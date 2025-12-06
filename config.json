@@ -1,0 +1,23 @@
+{
+  "repository": "twann503/bgtracker",
+  "github_api_base": "https://api.github.com",
+  "poll_interval_minutes": 60,
+  "releases_dir": "releases",
+  "diffs_dir": "diffs",
+  "tracked_releases_file": "tracked_releases.json",
+  "architectures": [
+    {
+      "name": "mac-arm64",
+      "pattern": "BGTracker-mac-arm64.zip"
+    },
+    {
+      "name": "mac-x64",
+      "pattern": "BGTracker-mac-x64.zip"
+    },
+    {
+      "name": "windows",
+      "pattern": "BGTracker-Setup.exe"
+    }
+  ]
+}
+

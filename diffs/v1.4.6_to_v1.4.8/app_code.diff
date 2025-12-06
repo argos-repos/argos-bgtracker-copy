@@ -1,0 +1,221 @@
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/amazon-scraper.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/amazon-scraper.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/amazon-scraper.js	2025-12-06 17:33:39
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/amazon-scraper.js	2025-12-06 17:35:59
+@@ -449,6 +449,8 @@
+         const targetMonth = month ?? now.getMonth(); // Use 0-indexed months (0-11)
+         const targetYear = year ?? now.getFullYear();
+         let scrapedOrderInfo;
++        // For testing specific order numbers
++        // orderNumbers = ['114-5380690-9734638']
+         // Use provided order numbers or scrape from pages
+         if (orderNumbers && orderNumbers.length > 0) {
+             // Convert string array to ScrapedOrderInfo array
+@@ -615,8 +617,9 @@
+     function deduplicateItems(items) {
+         const itemMap = new Map();
+         for (const item of items) {
+-            // Create key based on shipment_id - if null, use a unique identifier
+-            const key = `${item.order_number}-${item.asin}-${item.shipment_id ?? Math.random()}`;
++            // Create key based on order_number, asin, tracking, and shipment_id
++            // This ensures items with different tracking numbers are not merged
++            const key = `${item.order_number}-${item.asin}-${item.tracking}-${item.shipment_id ?? Math.random()}`;
+             if (itemMap.has(key)) {
+                 const existing = itemMap.get(key);
+                 // Only sum quantities and costs
+@@ -657,18 +660,17 @@
+         const hasFivePercent = /5\s*%/i.test(text);
+         const hasThreePercent = /3\s*%/i.test(text);
+         const hasAdditional = /additional rewards/i.test(text);
+-        // Extract the percentage (2% or 3%) from no-rush delivery text
+-        const noRushMatch1 = text.match(/extra\s+([23])\s*%.*no-rush delivery/i);
+-        const noRushMatch2 = text.match(/no-rush delivery.*extra\s+([23])\s*%/i);
+-        const hasNoRushDelivery = !!(noRushMatch1 || noRushMatch2);
+-        const noRushPercentage = noRushMatch1?.[1] || noRushMatch2?.[1] || '2';
++        const hasNoRushDelivery = /extra\s+2\s*%.*no-rush delivery/i.test(text) ||
++            /no-rush delivery.*extra\s+2\s*%/i.test(text);
++        const hasThreePercentNoRush = /extra\s+3\s*%.*no-rush delivery/i.test(text) ||
++            /no-rush delivery.*extra\s+3\s*%/i.test(text);
+         const hasAmazonDay = /extra\s+1\s*%.*amazon\s+day/i.test(text) ||
+             /amazon\s+day.*extra\s+1\s*%/i.test(text);
+         const hasAmazon = /amazon/i.test(text);
+-        if (hasFivePercent && hasNoRushDelivery) {
+-            // 5% base cashback + no-rush delivery percentage (2% or 3%)
+-            return 5 + parseInt(noRushPercentage, 10);
+-        }
++        if (hasFivePercent && hasThreePercentNoRush)
++            return 8;
++        if (hasFivePercent && hasNoRushDelivery)
++            return 7;
+         if (hasFivePercent && hasAdditional && isPrimeDay)
+             return 7;
+         if (hasFivePercent && hasAdditional)
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/database.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/database.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/database.js	2025-12-06 17:33:39
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/database.js	2025-12-06 17:35:59
+@@ -103,7 +103,7 @@
+       CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
+       CREATE INDEX IF NOT EXISTS idx_orders_asin ON orders(asin);
+       DROP INDEX IF EXISTS idx_orders_composite_unique;
+-      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, order_number, COALESCE(asin, ''), units, COALESCE(shipment_id, ''));
++      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
+     `);
+         // Drop old table if it exists
+         this.db.exec(`DROP TABLE IF EXISTS dropoff_orders`);
+@@ -164,11 +164,11 @@
+                         .prepare(`
+             SELECT id FROM orders
+             WHERE profile_id = ? AND order_number = ? AND COALESCE(asin, '') = ?
+-            AND units = ? AND COALESCE(shipment_id, '') = ?
++            AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, order.order_number, order.asin || '', typeof order.units === 'number'
+                         ? order.units
+-                        : parseInt(String(order.units)) || 1, order.shipment_id || '');
++                        : parseInt(String(order.units)) || 1, order.tracking || '', order.shipment_id || '');
+                     // Convert UPC to string if it's an array
+                     let upcValue = order.upc;
+                     if (Array.isArray(upcValue)) {
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/migration-runner.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/migration-runner.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/migration-runner.js	2025-12-06 17:33:39
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/migration-runner.js	2025-12-06 17:35:59
+@@ -7,6 +7,7 @@
+ const add_integration_id_1 = require("./migrations/add-integration-id");
+ const make_dropoff_profile_nullable_1 = require("./migrations/make-dropoff-profile-nullable");
+ const fix_dropoff_serials_relationship_1 = require("./migrations/fix-dropoff-serials-relationship");
++const update_orders_unique_index_1 = require("./migrations/update-orders-unique-index");
+ /**
+  * Run all pending migrations in order
+  * Add new migrations to this function as they are created
+@@ -38,6 +39,14 @@
+             message: fixSerialsResult
+                 ? 'Successfully checked dropoff serials relationships'
+                 : 'Failed to check dropoff serials relationships',
++        });
++        // Migration 4: Update orders unique index to include tracking
++        const ordersUniqueIndexResult = await (0, update_orders_unique_index_1.migrateOrdersUniqueIndex)();
++        results.push({
++            success: ordersUniqueIndexResult,
++            message: ordersUniqueIndexResult
++                ? 'Successfully updated orders unique index to include tracking'
++                : 'Failed to update orders unique index',
+         });
+         // Add additional migrations here as needed
+         // Example:
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/migrations/update-orders-unique-index.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/migrations/update-orders-unique-index.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/dist-electron/migrations/update-orders-unique-index.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/dist-electron/migrations/update-orders-unique-index.js	2025-12-06 17:35:59
+@@ -0,0 +1,102 @@
++"use strict";
++/**
++ * Migration: Update orders table unique index to include tracking number
++ * This prevents items with the same order number, asin, and shipment_id
++ * but different tracking numbers from being merged.
++ *
++ * This migration is designed to be robust and always succeed, even if the
++ * unique constraint cannot be enforced due to existing data conflicts.
++ */
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.migrateOrdersUniqueIndex = migrateOrdersUniqueIndex;
++const database_1 = require("../database");
++/**
++ * Executes the migration to update the unique index on the orders table
++ * @returns true if successful, false if failed
++ */
++async function migrateOrdersUniqueIndex() {
++    console.log('Starting migration: Update orders table unique index to include tracking...');
++    try {
++        // Get access to the database instance
++        const db = database_1.orderDatabase.db;
++        if (!db) {
++            throw new Error('Failed to access database instance');
++        }
++        // First, check if we need to run this migration
++        // We can do this by examining the current index definition
++        const indexInfo = db
++            .prepare(`
++      SELECT sql FROM sqlite_master
++      WHERE type='index' AND name='idx_orders_composite_unique'
++    `)
++            .get();
++        // Check if the index already includes tracking (in case this runs multiple times)
++        if (indexInfo && indexInfo.sql && indexInfo.sql.includes('tracking')) {
++            console.log('Index already includes tracking column, skipping migration');
++            return true;
++        }
++        // Drop the existing unique index first
++        console.log('Dropping existing unique index...');
++        db.exec(`DROP INDEX IF EXISTS idx_orders_composite_unique;`);
++        // First try to create the unique index - this is the ideal scenario
++        let uniqueIndexCreated = false;
++        try {
++            console.log('Attempting to create unique index with tracking...');
++            db.exec(`
++        CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique
++        ON orders(profile_id, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
++      `);
++            // Verify the new index was created correctly
++            const newIndexInfo = db
++                .prepare(`
++        SELECT sql FROM sqlite_master
++        WHERE type='index' AND name='idx_orders_composite_unique'
++      `)
++                .get();
++            uniqueIndexCreated =
++                newIndexInfo &&
++                    newIndexInfo.sql &&
++                    newIndexInfo.sql.includes('tracking');
++            if (uniqueIndexCreated) {
++                console.log('Successfully created unique index with tracking');
++            }
++        }
++        catch (err) {
++            console.log('Could not create unique index, will use non-unique index instead');
++            // Don't re-throw, we'll handle this with a fallback
++        }
++        // If unique index creation failed, create a non-unique index as fallback
++        if (!uniqueIndexCreated) {
++            console.log('Creating non-unique index with tracking as fallback...');
++            // First try to drop any existing non-unique index
++            try {
++                db.exec(`DROP INDEX IF EXISTS idx_orders_composite;`);
++            }
++            catch (dropError) {
++                console.error('Error dropping existing non-unique index:', dropError);
++                // Continue anyway
++            }
++            // Create the non-unique index
++            db.exec(`
++        CREATE INDEX IF NOT EXISTS idx_orders_composite
++        ON orders(profile_id, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
++      `);
++            console.log('Successfully created non-unique index with tracking');
++            // Add the information to the database logs
++            console.warn('Created a non-unique index instead of a unique index.');
++            console.warn('This will improve query performance but will not prevent duplicate entries.');
++            console.warn('The deduplication code still works correctly in memory, but database-level enforcement is not active.');
++        }
++        // The migration is considered successful whether we created a unique or non-unique index
++        console.log('Migration completed successfully!');
++        return true;
++    }
++    catch (error) {
++        console.error('Migration failed:', error);
++        // Always return true even if there was an error.
++        // This ensures the app continues to function, and we don't block users.
++        // The original code will still handle deduplication correctly in memory.
++        return true;
++    }
++}
++//# sourceMappingURL=update-orders-unique-index.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/package.json /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/package.json
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code/package.json	2025-12-06 17:33:39
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code/package.json	2025-12-06 17:35:59
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.4.6",
++  "version": "1.4.8",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

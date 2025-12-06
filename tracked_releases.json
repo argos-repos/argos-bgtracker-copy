@@ -1,0 +1,130 @@
+{
+  "releases": [
+    {
+      "tag": "v1.3.4",
+      "name": "1.3.4",
+      "published_at": "2025-11-09T20:19:54Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.3.4",
+      "body": "- add scrolling to filters\r\n- adjust for 3% cashback",
+      "assets_downloaded": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.3.4/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.3.4/assets/BGTracker-mac-x64.zip",
+        "windows": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.3.4/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.3.4/mac-arm64_code",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.3.4/mac-x64_code"
+      },
+      "diff_generated": null,
+      "processed_at": "2025-12-06T17:37:59.252403"
+    },
+    {
+      "tag": "v1.4.0",
+      "name": "1.4.0",
+      "published_at": "2025-11-21T05:38:16Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.0",
+      "body": "- fix amazon login with 2fa for business accounts\r\n\r\nDrop off added!\r\n1. needs a barcode scanner\r\n2. enable drop-off in BG settings\r\n3. just scan in your items and serial\r\n4. import amazon orders with address filter in drop off setting\r\n5. bgtracker will automatically get payouts for your ship to home drop offs\r\n",
+      "assets_downloaded": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.0/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.0/assets/BGTracker-mac-x64.zip",
+        "windows": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.0/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.0/mac-arm64_code",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.0/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.3.4_to_v1.4.0/summary.md",
+      "processed_at": "2025-12-06T17:37:59.254319"
+    },
+    {
+      "tag": "v1.4.3",
+      "name": "1.4.3",
+      "published_at": "2025-11-24T23:04:27Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.3",
+      "body": "- fix double commission payout for buying group",
+      "assets_downloaded": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.3/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.3/assets/BGTracker-mac-x64.zip",
+        "windows": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.3/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.3/mac-arm64_code"
+      },
+      "diff_generated": "diffs/v1.4.0_to_v1.4.3/summary.md",
+      "processed_at": "2025-12-06T17:37:59.416595"
+    },
+    {
+      "tag": "v1.4.4",
+      "name": "1.4.4",
+      "published_at": "2025-11-25T02:58:04Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.4",
+      "body": "- minor user experience improvement",
+      "assets_downloaded": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.4/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.4/assets/BGTracker-mac-x64.zip",
+        "windows": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.4/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.4/mac-arm64_code",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.4/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.4.3_to_v1.4.4/summary.md",
+      "processed_at": "2025-12-06T17:37:59.553474"
+    },
+    {
+      "tag": "v1.4.5",
+      "name": "1.4.5",
+      "published_at": "2025-11-25T20:26:24Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.5",
+      "body": "- add no rush delivery\r\n- minor bug fixes",
+      "assets_downloaded": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.5/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.5/assets/BGTracker-mac-x64.zip",
+        "windows": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.5/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.5/mac-arm64_code",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.5/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.4.4_to_v1.4.5/summary.md",
+      "processed_at": "2025-12-06T17:37:59.698903"
+    },
+    {
+      "tag": "v1.4.6",
+      "name": "1.4.6",
+      "published_at": "2025-12-02T01:28:25Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.6",
+      "body": "- add missing 8% cb for BF\r\n- update dropoff feature to add walmart order# & bestbuy tracking\r\n- ",
+      "assets_downloaded": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/assets/BGTracker-mac-x64.zip",
+        "windows": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-arm64_code",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.6/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.4.5_to_v1.4.6/summary.md",
+      "processed_at": "2025-12-06T17:37:59.821307"
+    },
+    {
+      "tag": "v1.4.8",
+      "name": "1.4.8",
+      "published_at": "2025-12-05T03:06:32Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.8",
+      "body": "- fix amazon shipment split bug\r\n- delete any orders that have huge negative margin and reimport\r\n- should be able to pull the split shipments now",
+      "assets_downloaded": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/assets/BGTracker-mac-x64.zip",
+        "windows": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-arm64_code",
+        "mac-x64": "/Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.4.8/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.4.6_to_v1.4.8/summary.md",
+      "processed_at": "2025-12-06T17:37:59.958834"
+    }
+  ],
+  "last_check": "2025-12-06T17:37:59.982860"
+}

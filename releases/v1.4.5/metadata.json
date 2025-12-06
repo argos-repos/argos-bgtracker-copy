@@ -1,0 +1,69 @@
+{
+  "tag": "v1.4.5",
+  "name": "1.4.5",
+  "published_at": "2025-11-25T20:26:24Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.5",
+  "body": "- add no rush delivery\r\n- minor bug fixes",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119429136,
+      "download_count": 5
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126864,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115061747,
+      "download_count": 11
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120124,
+      "download_count": 16
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 125901467,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 131966,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121507673,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129440,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94688790,
+      "download_count": 21
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99751,
+      "download_count": 16
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 60
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 110
+    }
+  ]
+}

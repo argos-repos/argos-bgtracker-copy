@@ -1,0 +1,69 @@
+{
+  "tag": "v1.4.6",
+  "name": "1.4.6",
+  "published_at": "2025-12-02T01:28:25Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.4.6",
+  "body": "- add missing 8% cb for BF\r\n- update dropoff feature to add walmart order# & bestbuy tracking\r\n- ",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119428678,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126143,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115061998,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120167,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 125910479,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132211,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121507861,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129429,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94689102,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99792,
+      "download_count": 7
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 2
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 6
+    }
+  ]
+}
