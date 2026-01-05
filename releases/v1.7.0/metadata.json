@@ -1,0 +1,69 @@
+{
+  "tag": "v1.7.0",
+  "name": "1.7.0",
+  "published_at": "2025-12-26T23:44:25Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.7.0",
+  "body": "This holiday season, our Secret Santa has been hard at work and delivered a brand-new **Deals Page** inside BGTracker.\r\n\r\nEver get tired of juggling multiple Chrome profiles and Amazon account; trying to figure out what you *can* buy, what you *can\u2019t*, and which deals actually work?\r\n\r\n:santa: **Not anymore.**\r\n\r\nOur new Deals Page automatically scans **each of your Amazon profiles** and shows you:\r\n\r\n* :white_check_mark: Which deals are eligible for checkout\r\n* :moneybag: Cashback percentage\r\n* :package: Available quantity\r\n\r\nOnce you find a deal you like, there\u2019s no need to leave BGTracker. You can **add to cart and check out directly from the app**. Who even needs Amazon tabs anymore?",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119769543,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126545,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115374137,
+      "download_count": 8
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120541,
+      "download_count": 11
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126134420,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132827,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121717703,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129948,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94877575,
+      "download_count": 11
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 101389,
+      "download_count": 19
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 10
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 12
+    }
+  ]
+}
