@@ -39,7 +39,10 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 ```
 ├── config.json                 # Configuration settings
 ├── tracker.py                  # Main tracking script
+├── apply_diffs.py              # Utility for programmatic diff application
 ├── tracked_releases.json       # State file (auto-generated)
+├── diff_chain.json             # Ordered version chain (auto-generated)
+├── diff_chain.schema.json      # JSON Schema for diff_chain.json
 ├── INDEX.md                    # Master index of releases (auto-generated)
 ├── README.md                   # This file (status section auto-updated)
 ├── releases/
@@ -161,7 +164,7 @@ The lean mode downloads all architectures but cleans up after extraction:
 | Mode | Per-Version Storage | Notes |
 |------|---------------------|-------|
 | **Full (old)** | ~1.1 GB | All binaries + extracted apps + code |
-| **Lean (new)** | ~60-100 MB | Only extracted JavaScript code (3 archs) |
+| **Lean (new)** | ~225 MB | Only extracted JavaScript code (3 archs) |
 | **Diffs only** | ~2-5 MB | Just the diff files + metadata |
 
 ## Viewing Diffs
@@ -170,6 +173,17 @@ The lean mode downloads all architectures but cleans up after extraction:
 2. Navigate to `diffs/<old>_to_<new>/summary.md` for a quick summary
 3. View the full diff in `diffs/<old>_to_<new>/app_code.diff`
 4. Compare platform-specific diffs if needed (`app_code_mac-x64.diff`, `app_code_windows.diff`)
+
+## Programmatic Usage
+
+Use `diff_chain.json` for machine-readable version ordering and `apply_diffs.py` for reconstruction:
+
+```bash
+python apply_diffs.py list                          # List versions
+python apply_diffs.py chain v1.5.0 v1.8.0           # Show diff chain
+python apply_diffs.py reconstruct v1.7.0 ./output   # Reconstruct version
+python apply_diffs.py --help                        # All commands
+```
 
 ## License
 

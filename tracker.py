@@ -673,6 +673,62 @@ class ReleaseTracker:
         
         readme_file.write_text(content)
     
+    def update_diff_chain(self):
+        """Update the diff_chain.json file for programmatic diff application."""
+        chain_file = self.base_dir / "diff_chain.json"
+        
+        releases = sorted(
+            self.tracked_releases["releases"],
+            key=lambda r: r.get("published_at", ""),
+        )
+        
+        if not releases:
+            return
+        
+        base_version = releases[0]["tag"]
+        
+        versions = []
+        for i, release in enumerate(releases):
+            version_entry = {
+                "version": release["tag"],
+                "published_at": release.get("published_at", ""),
+                "source_path": f"releases/{release['tag']}",
+            }
+            
+            if i == 0:
+                version_entry["is_base"] = True
+            else:
+                prev_release = releases[i - 1]
+                version_entry["previous_version"] = prev_release["tag"]
+                version_entry["diff_path"] = f"diffs/{prev_release['tag']}_to_{release['tag']}"
+            
+            versions.append(version_entry)
+        
+        # Build diff files mapping
+        diff_files = {}
+        for arch in self.architectures:
+            arch_name = arch["name"]
+            if arch_name == self.primary_arch:
+                diff_files[arch_name] = "app_code.diff"
+            else:
+                diff_files[arch_name] = f"app_code_{arch_name}.diff"
+        
+        chain = {
+            "$schema": "./diff_chain.schema.json",
+            "description": "Ordered chain of diffs for programmatic version reconstruction",
+            "base_version": base_version,
+            "base_path": f"releases/{base_version}",
+            "architectures": [a["name"] for a in self.architectures],
+            "primary_architecture": self.primary_arch,
+            "versions": versions,
+            "diff_files": diff_files,
+        }
+        
+        with open(chain_file, "w") as f:
+            json.dump(chain, f, indent=2)
+        
+        print(f"Updated diff_chain.json with {len(versions)} versions")
+    
     def run_once(self):
         """Run a single check for new releases."""
         print(f"Checking for new releases at {datetime.now().isoformat()}")
@@ -724,9 +780,10 @@ class ReleaseTracker:
         self.tracked_releases["last_check"] = datetime.now().isoformat()
         self._save_tracked_releases()
         
-        # Update index and README
+        # Update index, README, and diff chain
         self.update_master_index()
         self.update_readme()
+        self.update_diff_chain()
         
         if new_releases:
             print(f"\nProcessed {len(new_releases)} new release(s):")
