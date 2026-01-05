@@ -1,0 +1,69 @@
+{
+  "tag": "v1.6.0",
+  "name": "1.6.0",
+  "published_at": "2025-12-23T23:14:22Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.6.0",
+  "body": "\r\n* Bug fixes and stability improvements\r\n* Added support for **Walmart**\r\n* **BFMR** remains disabled for **Target & Walmart**\r\n\r\n  * BFMR will be enabled for these stores after the Amazon fix is complete\r\n* Added **Drop-Off Report** generation\r\n* Minor UI and performance fixes",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119749968,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126093,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115340883,
+      "download_count": 6
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120464,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126190451,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132856,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121786794,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129628,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94828957,
+      "download_count": 11
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99488,
+      "download_count": 14
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 4
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 23
+    }
+  ]
+}

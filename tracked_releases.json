@@ -124,7 +124,133 @@
       },
       "diff_generated": "diffs/v1.4.6_to_v1.4.8/summary.md",
       "processed_at": "2025-12-06T17:37:59.958834"
+    },
+    {
+      "tag": "v1.5.0",
+      "name": "1.5.0",
+      "published_at": "2025-12-15T19:12:08Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.5.0",
+      "body": "- Happy holidays!! \r\n- Target is now officially supported \r\n- Add ignore orders feature\r\n- QoL Improvements\r\n- Minor bug fixes\r\n- BFMR sync is disable for target (working on fix for amazon bug; will enable once that is done) ",
+      "assets_downloaded": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.5.0/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.5.0/assets/BGTracker-mac-x64.zip",
+        "windows": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.5.0/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.5.0/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.4.8_to_v1.5.0/summary.md",
+      "processed_at": "2026-01-05T00:50:40.591587"
+    },
+    {
+      "tag": "v1.6.0",
+      "name": "1.6.0",
+      "published_at": "2025-12-23T23:14:22Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.6.0",
+      "body": "\r\n* Bug fixes and stability improvements\r\n* Added support for **Walmart**\r\n* **BFMR** remains disabled for **Target & Walmart**\r\n\r\n  * BFMR will be enabled for these stores after the Amazon fix is complete\r\n* Added **Drop-Off Report** generation\r\n* Minor UI and performance fixes",
+      "assets_downloaded": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.0/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.0/assets/BGTracker-mac-x64.zip",
+        "windows": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.0/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.0/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.5.0_to_v1.6.0/summary.md",
+      "processed_at": "2026-01-05T00:51:03.546518"
+    },
+    {
+      "tag": "v1.6.1",
+      "name": "1.6.1",
+      "published_at": "2025-12-24T21:57:59Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.6.1",
+      "body": "**amazon auto split is here** \r\n- properly splits amazon orders automatically\r\n- auto delete canceled orders as well",
+      "assets_downloaded": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.1/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.1/assets/BGTracker-mac-x64.zip",
+        "windows": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.1/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.6.0_to_v1.6.1/summary.md",
+      "processed_at": "2026-01-05T00:51:19.718792"
+    },
+    {
+      "tag": "v1.7.0",
+      "name": "1.7.0",
+      "published_at": "2025-12-26T23:44:25Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.7.0",
+      "body": "This holiday season, our Secret Santa has been hard at work and delivered a brand-new **Deals Page** inside BGTracker.\r\n\r\nEver get tired of juggling multiple Chrome profiles and Amazon account; trying to figure out what you *can* buy, what you *can\u2019t*, and which deals actually work?\r\n\r\n:santa: **Not anymore.**\r\n\r\nOur new Deals Page automatically scans **each of your Amazon profiles** and shows you:\r\n\r\n* :white_check_mark: Which deals are eligible for checkout\r\n* :moneybag: Cashback percentage\r\n* :package: Available quantity\r\n\r\nOnce you find a deal you like, there\u2019s no need to leave BGTracker. You can **add to cart and check out directly from the app**. Who even needs Amazon tabs anymore?",
+      "assets_downloaded": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.0/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.0/assets/BGTracker-mac-x64.zip",
+        "windows": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.0/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.0/mac-arm64_code",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.6.1_to_v1.7.0/summary.md",
+      "processed_at": "2026-01-05T00:51:35.493031"
+    },
+    {
+      "tag": "v1.7.1",
+      "name": "1.7.1",
+      "published_at": "2025-12-27T19:21:18Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.7.1",
+      "body": "- fix amazon business eligibility check",
+      "assets_downloaded": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.1/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.1/assets/BGTracker-mac-x64.zip",
+        "windows": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.1/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.1/mac-arm64_code",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.1/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.7.0_to_v1.7.1/summary.md",
+      "processed_at": "2026-01-05T00:51:52.406209"
+    },
+    {
+      "tag": "v1.7.2",
+      "name": "1.7.2",
+      "published_at": "2025-12-27T21:18:24Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.7.2",
+      "body": "Ever been **incorrectly paid out by BG**?\r\nWrong commit, bad commit, or no commit at all?\r\nWant to **maximize profit** without manually checking every single order?\r\n\r\nSay no more :eyes:\r\n\r\n### :mag: **New Payout Variance Feature**\r\n\r\nYou can now **instantly compare payouts** and see exactly where money was gained or lost.\r\n\r\nWith this update, you can:\r\n\r\n* :white_check_mark: Quickly spot **underpaid orders**\r\n* :chart_with_downwards_trend: Identify items paid **less than expected**\r\n* :chart_with_upwards_trend: See items that were paid **more than before**\r\n* :detective: Catch even those **small, sneaky discrepancies** (yes, even a few dollars)\r\n\r\nAs you scale, manual checking becomes tedious and error-prone. This feature does the heavy lifting for you\u2014**no missed orders, no lost money**.\r\n\r\n:moneybag: Every dollar counts in this economy.\r\nAnd hey\u2026 those recovered dollars might just pay for your **BGTracker subscription** :wink:\r\n*Spend money to make money.*\r\n\r\nAs the year comes to a close, this feature helps you feel confident and secure:\r\n\r\n* No dollars missed\r\n* No stones unturned\r\n* Just clean data and optimized payouts",
+      "assets_downloaded": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.2/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.2/assets/BGTracker-mac-x64.zip",
+        "windows": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.2/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.2/mac-arm64_code",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.7.2/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.7.1_to_v1.7.2/summary.md",
+      "processed_at": "2026-01-05T00:52:09.660427"
+    },
+    {
+      "tag": "v1.8.0",
+      "name": "1.8.0",
+      "published_at": "2026-01-03T00:25:58Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.8.0",
+      "body": "### :sparkles: Improvements & New Features\r\n\r\n* Reworked **Deals Page** for easier browsing and shopping:\r\n\r\n  * Add items to cart per profile\r\n  * Checkout all items per profile at once\r\n  * Quick checkout option\r\n  * Performance improvements\r\n* Added direct URLs on the Deals page\r\n* New **Dark Theme**  easier on the eyes for long browsing sessions :crescent_moon:\r\n* Added tracking numbers to UPC payout details\r\n* Amazon order history export/import (almost complete)\r\n\r\n### :tools: Fixes\r\n\r\n* Fixed Amazon duplicate order issue\r\n* Fixed New Year bug that prevented importing new orders\r\n* Ignored orders no longer sync payouts\r\n* Improved update notifications\r\n* Cleaned up Orders Dashboard text\r\n* Check if retail profiles are logged in before import/sync\r\n* Various UI fixes and improvements",
+      "assets_downloaded": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.8.0/assets/BGTracker-mac-arm64.zip",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.8.0/assets/BGTracker-mac-x64.zip",
+        "windows": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.8.0/assets/BGTracker-Setup.exe"
+      },
+      "code_extracted": {
+        "mac-arm64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.8.0/mac-arm64_code",
+        "mac-x64": "/home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code"
+      },
+      "diff_generated": "diffs/v1.7.2_to_v1.8.0/summary.md",
+      "processed_at": "2026-01-05T00:52:26.173070"
     }
   ],
-  "last_check": "2025-12-06T17:37:59.982860"
+  "last_check": "2026-01-05T00:52:43.575481"
 }
