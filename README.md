@@ -1,133 +1,176 @@
 # BGTracker Release Tracker
 
-[![Track BGTracker Releases](https://github.com/YOUR_USERNAME/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml/badge.svg)](https://github.com/YOUR_USERNAME/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
+[![Track BGTracker Releases](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml/badge.svg)](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
 
-Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker) releases with version-to-version diffs.
+Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker) releases with version-to-version code diffs.
+
+<!-- STATUS:START - Do not remove or modify this section -->
+## 📊 Status
+
+| Metric | Value |
+|--------|-------|
+| **Total Releases Tracked** | 7 |
+| **Latest Version** | [v1.8.0](releases/v1.8.0/) |
+| **Latest Release Date** | 2026-01-03 |
+| **Last Checked** | 2026-01-04 19:39 UTC |
+
+👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
+<!-- STATUS:END -->
 
 ## Features
 
-- **Automatic Polling**: GitHub Actions runs hourly to check for new releases
-- **Source Code Tracking**: Downloads and stores source code for each release
-- **Diff Generation**: Generates diffs between consecutive versions
-- **Asset Tracking**: Records metadata for all architectures (mac-arm64, mac-x64, windows)
-- **Master Index**: Maintains an index of all releases and diffs
+- **Automated Tracking** — GitHub Actions checks for new releases weekly (Sundays at midnight UTC)
+- **Multi-Architecture** — Extracts code from macOS (arm64/x64) and Windows binaries
+- **Lean Mode** — Downloads binaries, extracts code, then deletes binaries to save space
+- **Code Extraction** — Extracts JavaScript source from Electron `.asar` archives
+- **Diff Generation** — Generates unified diffs between consecutive versions
+- **Index Maintenance** — Auto-updates `INDEX.md` and `README.md` with release status
+
+## Prerequisites
+
+- **Python 3.9+**
+- **Node.js 16+** (required for `npx @electron/asar` to extract app bundles)
+- **7zip** (optional, for Windows .exe extraction)
+  - macOS: `brew install p7zip`
+  - Linux: `apt install p7zip-full`
 
 ## Repository Structure
 
 ```
-├── config.json              # Configuration settings
-├── tracker.py               # Main tracking script
-├── tracked_releases.json    # State file (auto-generated)
-├── INDEX.md                 # Master index of releases (auto-generated)
+├── config.json                 # Configuration settings
+├── tracker.py                  # Main tracking script
+├── tracked_releases.json       # State file (auto-generated)
+├── INDEX.md                    # Master index of releases (auto-generated)
+├── README.md                   # This file (status section auto-updated)
 ├── releases/
-│   └── v1.4.8/
-│       ├── metadata.json    # Release metadata
-│       ├── source.zip       # Downloaded source archive
-│       └── source/          # Extracted source code
+│   └── v1.8.0/
+│       ├── metadata.json       # Release metadata
+│       ├── mac-arm64_code/     # Extracted asar (macOS ARM)
+│       ├── mac-x64_code/       # Extracted asar (macOS Intel)
+│       └── windows_code/       # Extracted asar (Windows)
 └── diffs/
-    └── v1.4.7_to_v1.4.8/
-        ├── summary.md       # Human-readable summary
-        └── changes.diff     # Full diff file
+    └── v1.7.2_to_v1.8.0/
+        ├── summary.md          # Human-readable summary
+        ├── app_code.diff       # Primary diff (mac-arm64)
+        ├── app_code_mac-x64.diff   # macOS Intel diff
+        └── app_code_windows.diff   # Windows diff
 ```
+
+> **Note:** Binaries and extracted bundles are automatically deleted after code extraction. Only the JavaScript source code directories are retained.
 
 ## Setup
 
-### Local Usage
+### Option 1: GitHub Actions (Recommended)
 
-1. Clone this repository:
+The repository includes a workflow that runs automatically:
+
+1. Fork or clone this repository to your GitHub account
+2. Go to **Settings → Actions → General**
+3. Under "Workflow permissions", enable **"Allow GitHub Actions to create and approve pull requests"**
+4. The workflow runs every Sunday at midnight UTC, or trigger manually from the **Actions** tab
+5. Review and merge the auto-generated PRs when new releases are detected
+
+### Option 2: Local Usage
+
+1. Clone the repository:
+
    ```bash
-   git clone https://github.com/YOUR_USERNAME/buyingaio-bgtracker-copy.git
+   git clone https://github.com/YiYang02/buyingaio-bgtracker-copy.git
    cd buyingaio-bgtracker-copy
    ```
 
 2. Install dependencies:
+
    ```bash
    pip install -r requirements.txt
    ```
 
 3. Run once:
+
    ```bash
    python tracker.py --once
    ```
 
 4. Or run with continuous polling:
+
    ```bash
-   python tracker.py --interval 60  # Check every 60 minutes
+   python tracker.py --interval 10080  # Check every week (10080 minutes)
    ```
 
-### GitHub Actions (Automated)
+### CLI Options
 
-The repository includes a GitHub Actions workflow that:
-- Runs once a week (every Sunday at midnight UTC)
-- Can be triggered manually via the Actions tab
-- Creates a Pull Request when new releases are detected (never pushes directly to main)
+| Flag | Description |
+|------|-------------|
+| `--once` | Run a single check and exit |
+| `--interval N` | Poll every N minutes (continuous mode) |
+| `--reprocess` | Clear state and reprocess all releases |
+| `--config PATH` | Use a custom config file |
+| `--keep-binaries` | Keep binaries after extraction (override config) |
 
-To enable:
-1. Fork/push this repository to GitHub
-2. The workflow will start running automatically on schedule
-3. Review and merge PRs when new releases are tracked
-4. Check the Actions tab for status
+## Configuration
 
-### Configuration
-
-Edit `config.json` to customize:
+Edit `config.json` to customize behavior:
 
 ```json
 {
   "repository": "twann503/bgtracker",
+  "github_api_base": "https://api.github.com",
   "poll_interval_minutes": 60,
   "releases_dir": "releases",
   "diffs_dir": "diffs",
+  "tracked_releases_file": "tracked_releases.json",
   "architectures": [
-    {"name": "mac-arm64", "pattern": "BGTracker-mac-arm64.zip"},
-    {"name": "mac-x64", "pattern": "BGTracker-mac-x64.zip"},
-    {"name": "windows", "pattern": "BGTracker-Setup.exe"}
-  ]
+    { "name": "mac-arm64", "pattern": "BGTracker-mac-arm64.zip", "type": "mac-zip" },
+    { "name": "mac-x64", "pattern": "BGTracker-mac-x64.zip", "type": "mac-zip" },
+    { "name": "windows", "pattern": "BGTracker-Setup.exe", "type": "windows-nsis" }
+  ],
+  "primary_architecture": "mac-arm64",
+  "cleanup": {
+    "delete_binary_after_extraction": true,
+    "delete_extracted_bundle_after_extraction": true
+  }
 }
 ```
 
+### Configuration Options
+
+| Option | Description |
+|--------|-------------|
+| `architectures` | List of architectures to track with their asset patterns and types |
+| `primary_architecture` | Which architecture to use for primary diff file (`app_code.diff`) |
+| `cleanup.delete_binary_after_extraction` | Delete the binary (`.zip`/`.exe`) after extraction |
+| `cleanup.delete_extracted_bundle_after_extraction` | Delete the extracted bundle (`.app`) after asar extraction |
+
+### Architecture Types
+
+| Type | Description |
+|------|-------------|
+| `mac-zip` | macOS `.zip` containing `.app` bundle with `Contents/Resources/app.asar` |
+| `windows-nsis` | Windows NSIS installer `.exe` (extracted with 7zip) |
+
 ### Environment Variables
 
-- `GITHUB_TOKEN`: Optional, but recommended for higher API rate limits
+| Variable | Description |
+|----------|-------------|
+| `GITHUB_TOKEN` | Optional. Increases GitHub API rate limits from 60 to 5000 requests/hour |
+
+## Storage Efficiency
+
+The lean mode downloads all architectures but cleans up after extraction:
+
+| Mode | Per-Version Storage | Notes |
+|------|---------------------|-------|
+| **Full (old)** | ~1.1 GB | All binaries + extracted apps + code |
+| **Lean (new)** | ~60-100 MB | Only extracted JavaScript code (3 archs) |
+| **Diffs only** | ~2-5 MB | Just the diff files + metadata |
 
 ## Viewing Diffs
 
-After running the tracker:
-
-1. Check `INDEX.md` for an overview of all tracked releases
-2. Navigate to `diffs/` to see version-to-version changes
-3. Each diff folder contains:
-   - `summary.md` - Quick stats and changed files list
-   - `changes.diff` - Full unified diff
-
-## Example Output
-
-### INDEX.md Preview
-
-| Version | Published | Assets | Diff from Previous |
-|---------|-----------|--------|-------------------|
-| v1.4.8 | 2025-12-05 | mac-arm64, mac-x64, windows | [View Diff](diffs/v1.4.7_to_v1.4.8/summary.md) |
-| v1.4.6 | 2025-12-02 | mac-arm64, mac-x64, windows | [View Diff](diffs/v1.4.5_to_v1.4.6/summary.md) |
-
-### Diff Summary Example
-
-```markdown
-# Diff Summary: v1.4.7 → v1.4.8
-
-**Generated:** 2025-12-06T10:30:00
-
-## Statistics
-- **Files Changed:** 12
-- **Lines Added:** 156
-- **Lines Removed:** 43
-
-## Changed Files
-- `src/main/index.js`
-- `src/renderer/components/Orders.vue`
-...
-```
+1. Check [`INDEX.md`](INDEX.md) for an overview of all tracked releases
+2. Navigate to `diffs/<old>_to_<new>/summary.md` for a quick summary
+3. View the full diff in `diffs/<old>_to_<new>/app_code.diff`
+4. Compare platform-specific diffs if needed (`app_code_mac-x64.diff`, `app_code_windows.diff`)
 
 ## License
 
 This tracking repository is for personal use. The tracked software (BGTracker) is owned by its respective developers.
-

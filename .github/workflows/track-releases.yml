@@ -1,4 +1,4 @@
-name: Track BGTracker Releases
+name: Track BGTracker.App Releases
 
 on:
   # Run once a week (every Sunday at midnight UTC)

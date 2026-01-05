@@ -4,10 +4,13 @@ BGTracker Release Tracker
 
 Polls the GitHub releases API and tracks diffs between versions.
 Extracts Electron app bundles and generates code diffs.
+
+Lean mode: Downloads all architectures, extracts code, then cleans up binaries.
 """
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -29,6 +32,15 @@ class ReleaseTracker:
         self.diffs_dir = self.base_dir / self.config["diffs_dir"]
         self.tracked_file = self.base_dir / self.config["tracked_releases_file"]
         self.tracked_releases = self._load_tracked_releases()
+        
+        # Cleanup settings
+        self.cleanup_config = self.config.get("cleanup", {})
+        self.delete_binary = self.cleanup_config.get("delete_binary_after_extraction", True)
+        self.delete_extracted_bundle = self.cleanup_config.get("delete_extracted_bundle_after_extraction", True)
+        
+        # Architectures to process
+        self.architectures = self.config.get("architectures", [])
+        self.primary_arch = self.config.get("primary_architecture", "mac-arm64")
         
         # Create directories
         self.releases_dir.mkdir(exist_ok=True)
@@ -74,6 +86,18 @@ class ReleaseTracker:
             page += 1
         
         return all_releases
+
+    def _check_7zip_available(self) -> bool:
+        """Check if 7zip is available for Windows extraction."""
+        for cmd in ["7z", "7za", "7zz"]:
+            try:
+                result = subprocess.run([cmd, "--help"], capture_output=True, timeout=10)
+                if result.returncode == 0:
+                    self._7zip_cmd = cmd
+                    return True
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                continue
+        return False
 
     def extract_asar(self, asar_path: Path, output_dir: Path) -> bool:
         """Extract an asar archive using npx asar."""
@@ -159,19 +183,114 @@ class ReleaseTracker:
         print(f"    Could not find app.asar in {arch_name}")
         return None
 
-    def download_and_extract_assets(self, release: dict) -> dict:
-        """Download binary assets and extract app code."""
+    def extract_windows_exe(self, exe_path: Path, version_dir: Path, arch_name: str) -> Optional[Path]:
+        """Extract a Windows NSIS installer and its asar contents."""
+        extract_dir = version_dir / f"{arch_name}_extracted"
+        app_code_dir = version_dir / f"{arch_name}_code"
+        
+        if app_code_dir.exists():
+            print(f"    App code already extracted for {arch_name}")
+            return app_code_dir
+        
+        if not exe_path.exists():
+            return None
+        
+        # Check if 7zip is available
+        if not self._check_7zip_available():
+            print(f"    7zip not found, skipping Windows extraction")
+            print(f"    Install with: brew install p7zip (macOS) or apt install p7zip-full (Linux)")
+            return None
+        
+        # Extract the NSIS installer using 7zip
+        if not extract_dir.exists():
+            print(f"    Extracting Windows installer: {exe_path.name}...")
+            extract_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                result = subprocess.run(
+                    [self._7zip_cmd, "x", "-y", f"-o{extract_dir}", str(exe_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=300
+                )
+                if result.returncode != 0:
+                    print(f"    7zip extraction failed: {result.stderr}")
+                    return None
+            except subprocess.TimeoutExpired:
+                print(f"    7zip extraction timed out")
+                return None
+            except Exception as e:
+                print(f"    Error extracting exe: {e}")
+                return None
+        
+        # Find the app.asar file in the extracted contents
+        # NSIS installers typically have: $PLUGINSDIR/app-64.7z or similar
+        asar_path = None
+        
+        # Look for app.asar directly
+        for potential in extract_dir.rglob("app.asar"):
+            asar_path = potential
+            break
+        
+        # If not found, look for nested archives (NSIS often packs app in a 7z)
+        if not asar_path:
+            for nested_archive in extract_dir.rglob("*.7z"):
+                nested_dir = nested_archive.parent / nested_archive.stem
+                if not nested_dir.exists():
+                    nested_dir.mkdir(parents=True, exist_ok=True)
+                    try:
+                        subprocess.run(
+                            [self._7zip_cmd, "x", "-y", f"-o{nested_dir}", str(nested_archive)],
+                            capture_output=True,
+                            text=True,
+                            timeout=300
+                        )
+                    except Exception:
+                        continue
+                
+                for potential in nested_dir.rglob("app.asar"):
+                    asar_path = potential
+                    break
+                
+                if asar_path:
+                    break
+        
+        # Also check resources folder (portable Electron apps)
+        if not asar_path:
+            resources_asar = extract_dir / "resources" / "app.asar"
+            if resources_asar.exists():
+                asar_path = resources_asar
+        
+        if asar_path and asar_path.exists():
+            if self.extract_asar(asar_path, app_code_dir):
+                return app_code_dir
+        
+        print(f"    Could not find app.asar in Windows installer")
+        return None
+
+    def download_and_extract_all(self, release: dict) -> dict:
+        """Download binaries for all architectures, extract code, then clean up.
+        
+        Downloads each architecture, extracts the asar code, then deletes
+        the binary and extracted bundle to save space.
+        """
         tag = release["tag_name"]
         version_dir = self.releases_dir / tag
-        assets_dir = version_dir / "assets"
-        assets_dir.mkdir(parents=True, exist_ok=True)
+        version_dir.mkdir(parents=True, exist_ok=True)
         
-        downloaded = {}
-        extracted_code = {}
+        results = {}
         
-        for arch_config in self.config["architectures"]:
+        for arch_config in self.architectures:
             arch_name = arch_config["name"]
             pattern = arch_config["pattern"]
+            arch_type = arch_config.get("type", "mac-zip")
+            
+            print(f"  Processing {arch_name}...")
+            
+            result = {
+                "downloaded": False,
+                "code_extracted": False,
+                "cleaned_up": False
+            }
             
             # Find matching asset
             asset = None
@@ -181,14 +300,25 @@ class ReleaseTracker:
                     break
             
             if not asset:
-                print(f"  Asset not found for {arch_name}: {pattern}")
+                print(f"    Asset not found: {pattern}")
+                results[arch_name] = result
                 continue
             
-            asset_path = assets_dir / asset["name"]
+            binary_path = version_dir / asset["name"]
+            extract_dir = version_dir / f"{arch_name}_extracted"
+            code_dir = version_dir / f"{arch_name}_code"
+            
+            # Skip if code already extracted and cleaned
+            if code_dir.exists():
+                print(f"    Code already extracted for {arch_name}")
+                result["code_extracted"] = True
+                result["cleaned_up"] = True
+                results[arch_name] = result
+                continue
             
             # Download if needed
-            if not asset_path.exists():
-                print(f"  Downloading {asset['name']}...")
+            if not binary_path.exists():
+                print(f"    Downloading {asset['name']}...")
                 headers = {"Accept": "application/octet-stream"}
                 github_token = os.environ.get("GITHUB_TOKEN")
                 if github_token:
@@ -198,24 +328,51 @@ class ReleaseTracker:
                     response = requests.get(asset["browser_download_url"], headers=headers, stream=True)
                     response.raise_for_status()
                     
-                    with open(asset_path, "wb") as f:
+                    with open(binary_path, "wb") as f:
                         for chunk in response.iter_content(chunk_size=8192):
                             f.write(chunk)
+                    result["downloaded"] = True
                 except Exception as e:
-                    print(f"  Error downloading {asset['name']}: {e}")
+                    print(f"    Error downloading: {e}")
+                    results[arch_name] = result
                     continue
             else:
-                print(f"  Asset already exists: {asset['name']}")
+                print(f"    Binary already exists: {asset['name']}")
+                result["downloaded"] = True
             
-            downloaded[arch_name] = str(asset_path)
+            # Extract code based on architecture type
+            extracted_code_dir = None
+            if arch_type == "mac-zip":
+                extracted_code_dir = self.extract_mac_app(binary_path, version_dir, arch_name)
+            elif arch_type == "windows-nsis":
+                extracted_code_dir = self.extract_windows_exe(binary_path, version_dir, arch_name)
+            else:
+                print(f"    Unknown architecture type: {arch_type}")
             
-            # Extract app code for macOS zip files
-            if asset_path.suffix == ".zip" and "mac" in arch_name:
-                code_dir = self.extract_mac_app(asset_path, version_dir, arch_name)
-                if code_dir:
-                    extracted_code[arch_name] = str(code_dir)
+            if extracted_code_dir:
+                result["code_extracted"] = True
+            
+            # Cleanup: delete binary and extracted bundle after code extraction
+            if result["code_extracted"]:
+                if self.delete_binary and binary_path.exists():
+                    print(f"    Cleaning up: Deleting binary...")
+                    try:
+                        binary_path.unlink()
+                    except Exception as e:
+                        print(f"    Warning: Could not delete binary: {e}")
+                
+                if self.delete_extracted_bundle and extract_dir.exists():
+                    print(f"    Cleaning up: Deleting extracted bundle...")
+                    try:
+                        shutil.rmtree(extract_dir)
+                    except Exception as e:
+                        print(f"    Warning: Could not delete extracted bundle: {e}")
+                
+                result["cleaned_up"] = True
+            
+            results[arch_name] = result
         
-        return {"downloaded": downloaded, "extracted_code": extracted_code}
+        return results
 
     def generate_diff(self, old_tag: str, new_tag: str) -> Optional[Path]:
         """Generate diff between two versions using extracted app code."""
@@ -237,30 +394,36 @@ class ReleaseTracker:
         all_files_changed = set()
         diff_sections = []
         
-        # Try to generate diff for mac-arm64 (primary architecture)
-        # Using only one architecture since the JS code should be identical
-        for arch_name in ["mac-arm64", "mac-x64"]:
+        # Generate diff for primary architecture first
+        primary_done = False
+        arch_order = [self.primary_arch] + [a["name"] for a in self.architectures if a["name"] != self.primary_arch]
+        
+        for arch_name in arch_order:
             old_code = old_version_dir / f"{arch_name}_code"
             new_code = new_version_dir / f"{arch_name}_code"
             
             if old_code.exists() and new_code.exists():
                 print(f"  Generating diff for {arch_name}: {old_tag} -> {new_tag}...")
                 
-                code_diff_file = diff_dir / "app_code.diff"
+                # Use different filenames for each arch
+                if arch_name == self.primary_arch:
+                    diff_file = diff_dir / "app_code.diff"
+                else:
+                    diff_file = diff_dir / f"app_code_{arch_name}.diff"
+                
                 lines_added, lines_removed, files_changed = self._generate_diff_file(
-                    old_code, new_code, code_diff_file,
+                    old_code, new_code, diff_file,
                     exclude_patterns=["node_modules", "*.node", "*.map", "*.woff", "*.woff2", "*.ttf", "*.eot", "*.png", "*.jpg", "*.gif", "*.ico", "*.icns"]
                 )
                 
-                total_lines_added = lines_added
-                total_lines_removed = lines_removed
-                all_files_changed = files_changed
+                if not primary_done:
+                    total_lines_added = lines_added
+                    total_lines_removed = lines_removed
+                    all_files_changed = files_changed
+                    primary_done = True
                 
                 if files_changed:
-                    diff_sections.append(("Application Code", code_diff_file.name, files_changed))
-                
-                # Only need one architecture for code comparison
-                break
+                    diff_sections.append((f"Application Code ({arch_name})", diff_file.name, files_changed))
         
         if not diff_sections:
             print(f"  No code directories found for diff between {old_tag} and {new_tag}")
@@ -293,18 +456,20 @@ class ReleaseTracker:
                 for section_name, diff_file_name, files in diff_sections:
                     f.write(f"### {section_name}\n\n")
                     f.write(f"[View Full Diff](./{diff_file_name})\n\n")
-                    f.write("**Changed Files:**\n\n")
-                    for file in sorted(files)[:100]:
-                        f.write(f"- `{file}`\n")
-                    if len(files) > 100:
-                        f.write(f"- ... and {len(files) - 100} more files\n")
-                    f.write("\n")
+                    if section_name.startswith("Application Code (mac-arm64"):
+                        f.write("**Changed Files:**\n\n")
+                        for file in sorted(files)[:100]:
+                            f.write(f"- `{file}`\n")
+                        if len(files) > 100:
+                            f.write(f"- ... and {len(files) - 100} more files\n")
+                        f.write("\n")
             else:
                 f.write("## Notes\n\n")
                 f.write("Could not extract application code for diff comparison.\n")
                 f.write("This may be because:\n")
                 f.write("- The assets haven't been downloaded yet\n")
                 f.write("- The asar extraction failed (requires Node.js/npx)\n")
+                f.write("- Windows extraction failed (requires 7zip)\n")
         
         return diff_dir
 
@@ -367,16 +532,17 @@ class ReleaseTracker:
             "published_at": release.get("published_at"),
             "html_url": release.get("html_url"),
             "body": release.get("body", ""),
-            "assets_downloaded": {},
-            "code_extracted": {},
+            "architectures": {},
             "diff_generated": None,
             "processed_at": datetime.now().isoformat()
         }
         
-        # Download and extract assets
-        asset_result = self.download_and_extract_assets(release)
-        result["assets_downloaded"] = asset_result["downloaded"]
-        result["code_extracted"] = asset_result["extracted_code"]
+        # Download and extract code for all architectures (lean mode)
+        extract_results = self.download_and_extract_all(release)
+        result["architectures"] = {
+            arch: {"code_extracted": r["code_extracted"]}
+            for arch, r in extract_results.items()
+        }
         
         # Save release metadata
         version_dir = self.releases_dir / tag
@@ -412,10 +578,10 @@ class ReleaseTracker:
             f.write(f"**Total Releases Tracked:** {len(releases)}\n\n")
             
             f.write("## Releases\n\n")
-            f.write("| Version | Published | Code Extracted | Diff from Previous |\n")
-            f.write("|---------|-----------|----------------|--------------------|\n")
+            f.write("| Version | Published | mac-arm64 | mac-x64 | windows | Diff |\n")
+            f.write("|---------|-----------|-----------|---------|---------|------|\n")
             
-            for i, release in enumerate(releases):
+            for release in releases:
                 tag = release["tag"]
                 published = release.get("published_at", "N/A")
                 if published and published != "N/A":
@@ -424,13 +590,25 @@ class ReleaseTracker:
                     except:
                         pass
                 
-                code_extracted = "✅" if release.get("code_extracted") else "❌"
+                # Handle both old and new format
+                archs = release.get("architectures", {})
+                if not archs and release.get("code_extracted"):
+                    # Old format compatibility
+                    old_extracted = release.get("code_extracted", {})
+                    if isinstance(old_extracted, dict):
+                        archs = {k: {"code_extracted": True} for k in old_extracted.keys()}
+                    elif old_extracted:
+                        archs = {"mac-arm64": {"code_extracted": True}}
+                
+                arm64 = "✅" if archs.get("mac-arm64", {}).get("code_extracted") else "❌"
+                x64 = "✅" if archs.get("mac-x64", {}).get("code_extracted") else "❌"
+                windows = "✅" if archs.get("windows", {}).get("code_extracted") else "❌"
                 
                 diff_link = "N/A"
                 if release.get("diff_generated"):
-                    diff_link = f"[View Diff]({release['diff_generated']})"
+                    diff_link = f"[View]({release['diff_generated']})"
                 
-                f.write(f"| [{tag}](releases/{tag}/) | {published} | {code_extracted} | {diff_link} |\n")
+                f.write(f"| [{tag}](releases/{tag}/) | {published} | {arm64} | {x64} | {windows} | {diff_link} |\n")
             
             f.write("\n## Diffs\n\n")
             
@@ -442,9 +620,65 @@ class ReleaseTracker:
                         if summary_file.exists():
                             f.write(f"- [{diff_dir.name}](diffs/{diff_dir.name}/summary.md)\n")
 
+    def update_readme(self):
+        """Update the status section in README.md."""
+        readme_file = self.base_dir / "README.md"
+        
+        if not readme_file.exists():
+            return
+        
+        releases = sorted(
+            self.tracked_releases["releases"],
+            key=lambda r: r.get("published_at", ""),
+            reverse=True
+        )
+        
+        latest = releases[0] if releases else None
+        latest_tag = latest["tag"] if latest else "N/A"
+        latest_date = latest.get("published_at", "N/A")[:10] if latest else "N/A"
+        
+        # Generate status section
+        status_section = f"""<!-- STATUS:START - Do not remove or modify this section -->
+## 📊 Status
+
+| Metric | Value |
+|--------|-------|
+| **Total Releases Tracked** | {len(releases)} |
+| **Latest Version** | [{latest_tag}](releases/{latest_tag}/) |
+| **Latest Release Date** | {latest_date} |
+| **Last Checked** | {datetime.now().strftime('%Y-%m-%d %H:%M UTC')} |
+
+👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
+<!-- STATUS:END -->"""
+        
+        content = readme_file.read_text()
+        
+        # Replace existing status section or insert after first heading
+        status_pattern = r'<!-- STATUS:START.*?<!-- STATUS:END -->'
+        
+        if re.search(status_pattern, content, re.DOTALL):
+            content = re.sub(status_pattern, status_section, content, flags=re.DOTALL)
+        else:
+            # Insert after the first line (title) and badge
+            lines = content.split('\n')
+            insert_idx = 1
+            for i, line in enumerate(lines):
+                if line.startswith('[![') or line.strip() == '':
+                    insert_idx = i + 1
+                elif line.startswith('##') or (line.startswith('Automated') and i > 2):
+                    insert_idx = i
+                    break
+            lines.insert(insert_idx, '\n' + status_section + '\n')
+            content = '\n'.join(lines)
+        
+        readme_file.write_text(content)
+    
     def run_once(self):
         """Run a single check for new releases."""
         print(f"Checking for new releases at {datetime.now().isoformat()}")
+        arch_names = [a["name"] for a in self.architectures]
+        print(f"Mode: Lean multi-arch ({', '.join(arch_names)})")
+        print(f"Cleanup: binary={self.delete_binary}, bundle={self.delete_extracted_bundle}")
         
         releases = self.fetch_releases()
         print(f"Found {len(releases)} releases on GitHub")
@@ -490,8 +724,9 @@ class ReleaseTracker:
         self.tracked_releases["last_check"] = datetime.now().isoformat()
         self._save_tracked_releases()
         
-        # Update index
+        # Update index and README
         self.update_master_index()
+        self.update_readme()
         
         if new_releases:
             print(f"\nProcessed {len(new_releases)} new release(s):")
@@ -526,10 +761,16 @@ def main():
     parser.add_argument("--interval", type=int, help="Polling interval in minutes")
     parser.add_argument("--config", default="config.json", help="Path to config file")
     parser.add_argument("--reprocess", action="store_true", help="Reprocess all releases")
+    parser.add_argument("--keep-binaries", action="store_true", help="Keep binaries after extraction (override config)")
     
     args = parser.parse_args()
     
     tracker = ReleaseTracker(config_path=args.config)
+    
+    # Override cleanup settings if requested
+    if args.keep_binaries:
+        tracker.delete_binary = False
+        tracker.delete_extracted_bundle = False
     
     if args.reprocess:
         tracker.tracked_releases = {"releases": [], "last_check": None}

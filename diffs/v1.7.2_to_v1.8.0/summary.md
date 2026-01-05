@@ -1,6 +1,6 @@
 # Diff Summary: v1.7.2 → v1.8.0
 
-**Generated:** 2026-01-05T00:52:43.575429
+**Generated:** 2026-01-04T19:39:56.485568
 
 ## Release Notes
 
@@ -37,7 +37,7 @@
 
 ## Diff Files
 
-### Application Code
+### Application Code (mac-arm64)
 
 [View Full Diff](./app_code.diff)
 
@@ -60,4 +60,12 @@
 - `dist/assets/index-9d732956.css`
 - `dist/index.html`
 - `package.json`
+
+### Application Code (mac-x64)
+
+[View Full Diff](./app_code_mac-x64.diff)
+
+### Application Code (windows)
+
+[View Full Diff](./app_code_windows.diff)
 

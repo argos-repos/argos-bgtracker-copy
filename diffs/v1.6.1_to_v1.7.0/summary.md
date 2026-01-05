@@ -1,6 +1,6 @@
 # Diff Summary: v1.6.1 → v1.7.0
 
-**Generated:** 2026-01-05T00:51:52.406153
+**Generated:** 2026-01-04T19:38:58.339489
 
 ## Release Notes
 
@@ -28,7 +28,7 @@ Once you find a deal you like, there’s no need to leave BGTracker. You can **a
 
 ## Diff Files
 
-### Application Code
+### Application Code (mac-arm64)
 
 [View Full Diff](./app_code.diff)
 
@@ -48,4 +48,12 @@ Once you find a deal you like, there’s no need to leave BGTracker. You can **a
 - `dist/assets/index-ecf45c46.css`
 - `dist/index.html`
 - `package.json`
+
+### Application Code (mac-x64)
+
+[View Full Diff](./app_code_mac-x64.diff)
+
+### Application Code (windows)
+
+[View Full Diff](./app_code_windows.diff)
 

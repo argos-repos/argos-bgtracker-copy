@@ -1,6 +1,6 @@
 # Diff Summary: v1.5.0 → v1.6.0
 
-**Generated:** 2026-01-05T00:51:19.718738
+**Generated:** 2026-01-04T19:38:21.429938
 
 ## Release Notes
 
@@ -23,7 +23,7 @@
 
 ## Diff Files
 
-### Application Code
+### Application Code (mac-arm64)
 
 [View Full Diff](./app_code.diff)
 
@@ -51,4 +51,12 @@
 - `dist/assets/index-ecf45c46.css`
 - `dist/index.html`
 - `package.json`
+
+### Application Code (mac-x64)
+
+[View Full Diff](./app_code_mac-x64.diff)
+
+### Application Code (windows)
+
+[View Full Diff](./app_code_windows.diff)
 
