@@ -3,7 +3,11 @@
   "description": "Ordered chain of diffs for programmatic version reconstruction",
   "base_version": "v1.5.0",
   "base_path": "releases/v1.5.0",
-  "architectures": ["mac-arm64", "mac-x64", "windows"],
+  "architectures": [
+    "mac-arm64",
+    "mac-x64",
+    "windows"
+  ],
   "primary_architecture": "mac-arm64",
   "versions": [
     {
@@ -61,4 +65,3 @@
     "windows": "app_code_windows.diff"
   }
 }
-
