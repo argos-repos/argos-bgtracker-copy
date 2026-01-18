@@ -139,7 +139,27 @@
       },
       "diff_generated": "diffs/v1.7.2_to_v1.8.0/summary.md",
       "processed_at": "2026-01-04T19:39:37.586981"
+    },
+    {
+      "tag": "v1.8.1",
+      "name": "1.8.1",
+      "published_at": "2026-01-12T19:16:07Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.8.1",
+      "body": "- add ignore orders for BFMR\r\n- deal URL+ id right click copy\r\n- drop off bug fixes\r\n- minor improvements \r\n- profile validation b4 sync",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.8.0_to_v1.8.1/summary.md",
+      "processed_at": "2026-01-18T00:15:28.621210"
     }
   ],
-  "last_check": "2026-01-04T19:39:56.485676"
+  "last_check": "2026-01-18T00:16:00.121347"
 }

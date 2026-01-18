@@ -1,0 +1,69 @@
+{
+  "tag": "v1.8.1",
+  "name": "1.8.1",
+  "published_at": "2026-01-12T19:16:07Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.8.1",
+  "body": "- add ignore orders for BFMR\r\n- deal URL+ id right click copy\r\n- drop off bug fixes\r\n- minor improvements \r\n- profile validation b4 sync",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119797502,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 127436,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115407356,
+      "download_count": 8
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120449,
+      "download_count": 6
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126259638,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 133649,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121853282,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129830,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94866513,
+      "download_count": 12
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99749,
+      "download_count": 11
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 31
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 42
+    }
+  ]
+}
