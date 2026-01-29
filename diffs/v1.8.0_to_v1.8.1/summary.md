@@ -1,6 +1,6 @@
 # Diff Summary: v1.8.0 → v1.8.1
 
-**Generated:** 2026-01-18T00:16:00.121311
+**Generated:** 2026-01-28T21:09:20.917491
 
 ## Release Notes
 
@@ -14,14 +14,27 @@
 
 ## Statistics
 
-- **Files Changed:** 0
-- **Lines Added:** 0
-- **Lines Removed:** 0
+- **Files Changed:** 3
+- **Lines Added:** 85
+- **Lines Removed:** 13
 
-## Notes
+## Diff Files
 
-Could not extract application code for diff comparison.
-This may be because:
-- The assets haven't been downloaded yet
-- The asar extraction failed (requires Node.js/npx)
-- Windows extraction failed (requires 7zip)
+### Application Code (mac-arm64)
+
+[View Full Diff](./app_code.diff)
+
+**Changed Files:**
+
+- `dist-electron/buying-group.js`
+- `dist-electron/handlers/bfmr-handler.js`
+- `dist-electron/handlers/bg-dropoff-handler.js`
+
+### Application Code (mac-x64)
+
+[View Full Diff](./app_code_mac-x64.diff)
+
+### Application Code (windows)
+
+[View Full Diff](./app_code_windows.diff)
+

@@ -64,6 +64,13 @@
       "source_path": "releases/v1.8.1",
       "previous_version": "v1.8.0",
       "diff_path": "diffs/v1.8.0_to_v1.8.1"
+    },
+    {
+      "version": "v1.9.0",
+      "published_at": "2026-01-27T01:17:07Z",
+      "source_path": "releases/v1.9.0",
+      "previous_version": "v1.8.1",
+      "diff_path": "diffs/v1.8.1_to_v1.9.0"
     }
   ],
   "diff_files": {

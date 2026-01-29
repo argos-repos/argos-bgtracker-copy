@@ -1,0 +1,199 @@
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code/dist-electron/buying-group.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.1/mac-x64_code/dist-electron/buying-group.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code/dist-electron/buying-group.js	2026-01-04 20:39:47
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.1/mac-x64_code/dist-electron/buying-group.js	2026-01-28 21:09:04
+@@ -508,7 +508,7 @@
+     async getDropOffReceipts() {
+         await this.ensureAuth();
+         const form = new FormData();
+-        form.append('page_size', '10');
++        form.append('page_size', '100');
+         form.append('delivery', 'DROP_OFF');
+         const response = await this.request(`${this.config.baseUrl}/v1/receipt/get_receipts`, {
+             method: 'POST',
+@@ -533,6 +533,8 @@
+                         const receivedItemDetails = await this.getReceiptDetails(undefined, receipt.key);
+                         return {
+                             key: receipt.key,
++                            created_dt: receipt.created_dt,
++                            receipt_id: receipt.receipt_id,
+                             items: receivedItemDetails
+                                 ? Object.values(receivedItemDetails)
+                                 : [],
+@@ -540,13 +542,22 @@
+                     }
+                     catch (error) {
+                         logger_1.default.error(`Failed to fetch details for receipt ${receipt.receipt_id}:`, error);
+-                        return { key: receipt.key, items: [] };
++                        return {
++                            key: receipt.key,
++                            created_dt: receipt.created_dt,
++                            receipt_id: receipt.receipt_id,
++                            items: [],
++                        };
+                     }
+                 });
+                 const batchResults = await Promise.all(detailPromises);
+                 // Add results to the map
+                 for (const result of batchResults) {
+-                    receiptDetailsMap[result.key] = result.items;
++                    receiptDetailsMap[result.key] = {
++                        items: result.items,
++                        created_dt: result.created_dt,
++                        receipt_id: result.receipt_id,
++                    };
+                 }
+                 logger_1.default.info(`Processed batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(receipts.length / batchSize)}`);
+                 // Add a small delay between batches to avoid rate limiting
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code/dist-electron/handlers/bfmr-handler.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.1/mac-x64_code/dist-electron/handlers/bfmr-handler.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code/dist-electron/handlers/bfmr-handler.js	2026-01-04 20:39:47
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.1/mac-x64_code/dist-electron/handlers/bfmr-handler.js	2026-01-28 21:09:04
+@@ -109,11 +109,15 @@
+         // Get all orders from database and filter for the specific record IDs
+         const amazonOrders = database_1.orderDatabase.getAllOrders();
+         const targetOrders = amazonOrders.filter(record => recordIds.includes(record.id));
++        // Get ignored order numbers
++        const ignoredOrderNumbers = database_1.orderDatabase.getIgnoredOrderNumbers();
+         // Filter for orders with valid tracking numbers and BFMR integration
+         const ordersWithTracking = targetOrders.filter(record => record.tracking &&
+             record.tracking !== 'N/A' &&
+             record.tracking !== 'No tracking found' &&
+-            record.integration_id === 'bfmr');
++            record.integration_id === 'bfmr' &&
++            !ignoredOrderNumbers.has(record.order_number) // Skip ignored orders
++        );
+         logger_1.default.info(`Filtered orders needing tracking addition: ${ordersWithTracking.length}`);
+         // Get payouts from BFMR
+         const trackingPayoutsMap = await (0, bfmr_service_1.getTrackingPayouts)();
+@@ -219,6 +223,19 @@
+                 errorDetails: {
+                     id: recordId,
+                     reason: 'Record not found',
++                },
++            };
++        }
++        // Check if order is in ignore list
++        const ignoredOrderNumbers = database_1.orderDatabase.getIgnoredOrderNumbers();
++        if (ignoredOrderNumbers.has(record.order_number)) {
++            logger_1.default.info(`Order ${record.order_number} is in ignore list, skipping BFMR sync`);
++            return {
++                success: false,
++                error: 'Order is in ignore list and will not be synced',
++                errorDetails: {
++                    id: record.id,
++                    reason: 'Order is in ignore list',
+                 },
+             };
+         }
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.1/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js	2026-01-04 20:39:47
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.1/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js	2026-01-28 21:09:04
+@@ -79,22 +79,23 @@
+ }
+ /**
+  * Fetch and combine drop-off receipts with their serial data
+- * Combines receipt items with their corresponding serials from the API
++ * Merges ALL receipts into one mega-receipt to maximize serial matching
+  *
+  * @param client - BuyingGroup API client
+- * @returns Array of combined receipt data with items and serials
++ * @returns Array with a single mega-receipt containing all items and serials from all receipts
+  */
+ async function fetchCombinedReceipts(client) {
+     console.log('📦 Fetching drop-off receipts...');
+     const dropOffReceipts = await client.getDropOffReceipts();
+-    const combinedResults = [];
+-    for (const [receiptKey, receiptItems] of Object.entries(dropOffReceipts)) {
++    const receiptsData = [];
++    // First, fetch serial data for all receipts
++    for (const [receiptKey, receiptData] of Object.entries(dropOffReceipts)) {
+         console.log(`Processing receipt: ${receiptKey}`);
+         const serialsData = await client.getReceiptItems(receiptKey);
+         const { receipt_id, items: serialItems } = serialsData;
+         const items = [];
+         // Match up receipt items with serial items by UPC
+-        for (const receiptItem of receiptItems) {
++        for (const receiptItem of receiptData.items) {
+             const upc = receiptItem.upc;
+             const serialData = serialItems[upc];
+             if (serialData) {
+@@ -117,15 +118,53 @@
+             }
+         }
+         if (items.length > 0) {
+-            combinedResults.push({
++            receiptsData.push({
+                 receipt_id,
+                 receipt_key: receiptKey,
++                created_dt: receiptData.created_dt,
+                 items,
+             });
+         }
+     }
+-    console.log('~~~~ COMBINE RECEIPTS TO SERIALS ~~~~~~');
+-    console.log('%o', combinedResults);
++    // Merge ALL receipts into one (regardless of date)
++    console.log(`\n🔄 Merging all ${receiptsData.length} receipts into one...`);
++    const mergedItems = new Map();
++    // Merge items from all receipts
++    for (const receipt of receiptsData) {
++        for (const item of receipt.items) {
++            const upc = item.upc;
++            if (mergedItems.has(upc)) {
++                // Merge with existing item
++                const existingItem = mergedItems.get(upc);
++                existingItem.serials = [...existingItem.serials, ...item.serials];
++                existingItem.qty += item.qty;
++                existingItem.serials_count += item.serials_count;
++                existingItem.total = (parseFloat(existingItem.total) + parseFloat(item.total)).toFixed(2);
++                existingItem.serials_complete =
++                    existingItem.serials_complete && item.serials_complete;
++            }
++            else {
++                // Add new item (deep copy the serials array)
++                mergedItems.set(upc, { ...item, serials: [...item.serials] });
++            }
++        }
++    }
++    const megaReceipt = {
++        receipt_id: receiptsData[0]?.receipt_id || 'merged',
++        receipt_key: 'all_receipts_merged',
++        original_keys: receiptsData.map(r => r.receipt_key),
++        created_dt: receiptsData[0]?.created_dt || new Date().toISOString(),
++        items: Array.from(mergedItems.values()),
++    };
++    console.log(`✅ Merged into single mega-receipt with ${megaReceipt.items.length} unique UPCs`);
++    // Debug: log serials for each UPC
++    for (const item of megaReceipt.items) {
++        console.log(`   UPC ${item.upc}: ${item.serials_count} serials (qty: ${item.qty})`);
++    }
++    const combinedResults = [megaReceipt];
++    console.log('\n~~~~ FINAL COMBINED RECEIPTS ~~~~~~');
++    console.log(`Total receipts: ${combinedResults.length}`);
++    // console.log('%o', combinedResults)
+     return combinedResults;
+ }
+ /**
+@@ -193,6 +232,11 @@
+         .map(x => x.serial)
+         .filter((s) => s != null);
+     console.log(`\nChecking serial matches for tracking ${order.tracking}...`);
++    console.log(`Looking for these serials in receipt index:`);
++    serialsForPackage.forEach(serial => {
++        const found = serialIndex.has(serial);
++        console.log(`  ${serial}: ${found ? '✓ FOUND' : '✗ NOT FOUND'}`);
++    });
+     const bestMatch = findBestReceiptMatch(serialsForPackage, serialIndex);
+     if (!bestMatch) {
+         console.log(`⚠️ No high-confidence receipt match found for tracking ${order.tracking} (threshold: 70%)`);
+
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.0/mac-x64_code/package.json	2026-01-04 20:39:47
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.8.1/mac-x64_code/package.json	2026-01-28 21:09:04
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.8.0",
++  "version": "1.8.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
+\ No newline at end of file
