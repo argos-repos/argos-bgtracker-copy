@@ -1,6 +1,6 @@
 # Diff Summary: v1.6.0 → v1.6.1
 
-**Generated:** 2026-01-04T19:38:39.626515
+**Generated:** 2026-01-28T20:47:38.061788
 
 ## Release Notes
 
@@ -12,9 +12,9 @@
 
 ## Statistics
 
-- **Files Changed:** 8
-- **Lines Added:** 518
-- **Lines Removed:** 668
+- **Files Changed:** 4
+- **Lines Added:** 185
+- **Lines Removed:** 335
 
 ## Diff Files
 
@@ -28,10 +28,6 @@
 - `dist-electron/amazon-scraper.js`
 - `dist-electron/database.js`
 - `dist-electron/main.js`
-- `dist/assets/index-c2e819c2.js`
-- `dist/assets/index-d39a9e0e.js`
-- `dist/index.html`
-- `package.json`
 
 ### Application Code (mac-x64)
 

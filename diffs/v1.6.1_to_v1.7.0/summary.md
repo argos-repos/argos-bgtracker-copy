@@ -1,6 +1,6 @@
 # Diff Summary: v1.6.1 → v1.7.0
 
-**Generated:** 2026-01-04T19:38:58.339489
+**Generated:** 2026-01-28T20:47:38.189700
 
 ## Release Notes
 
@@ -22,9 +22,9 @@ Once you find a deal you like, there’s no need to leave BGTracker. You can **a
 
 ## Statistics
 
-- **Files Changed:** 14
-- **Lines Added:** 1834
-- **Lines Removed:** 341
+- **Files Changed:** 8
+- **Lines Added:** 1451
+- **Lines Removed:** 6
 
 ## Diff Files
 
@@ -42,12 +42,6 @@ Once you find a deal you like, there’s no need to leave BGTracker. You can **a
 - `dist-electron/main.js`
 - `dist-electron/types/eligibility.js`
 - `dist-electron/utils/profile-access-guard.js`
-- `dist/assets/index-37cad386.css`
-- `dist/assets/index-62788647.js`
-- `dist/assets/index-d39a9e0e.js`
-- `dist/assets/index-ecf45c46.css`
-- `dist/index.html`
-- `package.json`
 
 ### Application Code (mac-x64)
 

@@ -1,6 +1,6 @@
 # Diff Summary: v1.5.0 → v1.6.0
 
-**Generated:** 2026-01-04T19:38:21.429938
+**Generated:** 2026-01-28T20:47:37.967852
 
 ## Release Notes
 
@@ -17,9 +17,9 @@
 
 ## Statistics
 
-- **Files Changed:** 22
-- **Lines Added:** 2465
-- **Lines Removed:** 386
+- **Files Changed:** 16
+- **Lines Added:** 2130
+- **Lines Removed:** 53
 
 ## Diff Files
 
@@ -45,12 +45,6 @@
 - `dist-electron/walmart-order-manager.js`
 - `dist-electron/walmart-order-transformer.js`
 - `dist-electron/walmart-scraper.js`
-- `dist/assets/index-71b521dc.css`
-- `dist/assets/index-85b3844e.js`
-- `dist/assets/index-c2e819c2.js`
-- `dist/assets/index-ecf45c46.css`
-- `dist/index.html`
-- `package.json`
 
 ### Application Code (mac-x64)
 

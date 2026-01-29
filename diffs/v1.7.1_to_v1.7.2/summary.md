@@ -1,6 +1,6 @@
 # Diff Summary: v1.7.1 → v1.7.2
 
-**Generated:** 2026-01-04T19:39:37.586883
+**Generated:** 2026-01-28T20:47:38.347022
 
 ## Release Notes
 
@@ -37,30 +37,14 @@ As the year comes to a close, this feature helps you feel confident and secure:
 
 ## Statistics
 
-- **Files Changed:** 6
-- **Lines Added:** 394
-- **Lines Removed:** 384
+- **Files Changed:** 0
+- **Lines Added:** 1
+- **Lines Removed:** 1
 
-## Diff Files
+## Notes
 
-### Application Code (mac-arm64)
-
-[View Full Diff](./app_code.diff)
-
-**Changed Files:**
-
-- `dist/assets/index-37cad386.css`
-- `dist/assets/index-759dff55.js`
-- `dist/assets/index-9d732956.css`
-- `dist/assets/index-bddd5b72.js`
-- `dist/index.html`
-- `package.json`
-
-### Application Code (mac-x64)
-
-[View Full Diff](./app_code_mac-x64.diff)
-
-### Application Code (windows)
-
-[View Full Diff](./app_code_windows.diff)
-
+Could not extract application code for diff comparison.
+This may be because:
+- The assets haven't been downloaded yet
+- The asar extraction failed (requires Node.js/npx)
+- Windows extraction failed (requires 7zip)

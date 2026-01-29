@@ -1,6 +1,6 @@
 # Diff Summary: v1.7.2 → v1.8.0
 
-**Generated:** 2026-01-04T19:39:56.485568
+**Generated:** 2026-01-28T20:47:38.475268
 
 ## Release Notes
 
@@ -31,9 +31,9 @@
 
 ## Statistics
 
-- **Files Changed:** 17
-- **Lines Added:** 2308
-- **Lines Removed:** 471
+- **Files Changed:** 11
+- **Lines Added:** 1908
+- **Lines Removed:** 78
 
 ## Diff Files
 
@@ -54,12 +54,6 @@
 - `dist-electron/handlers/eligibility-handler.js`
 - `dist-electron/main.js`
 - `dist-electron/types/csv-import.js`
-- `dist/assets/index-0e5023f5.css`
-- `dist/assets/index-18571abe.js`
-- `dist/assets/index-759dff55.js`
-- `dist/assets/index-9d732956.css`
-- `dist/index.html`
-- `package.json`
 
 ### Application Code (mac-x64)
 
