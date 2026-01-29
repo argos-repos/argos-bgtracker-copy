@@ -38,6 +38,10 @@ class ReleaseTracker:
         self.delete_binary = self.cleanup_config.get("delete_binary_after_extraction", True)
         self.delete_extracted_bundle = self.cleanup_config.get("delete_extracted_bundle_after_extraction", True)
         
+        # Directory filtering - only retain these directories from extracted code
+        self.retain_directories = self.config.get("retain_directories", None)  # None = keep all
+        self.diff_include_directories = self.config.get("diff_include_directories", None)  # None = diff all
+        
         # Architectures to process
         self.architectures = self.config.get("architectures", [])
         self.primary_arch = self.config.get("primary_architecture", "mac-arm64")
@@ -98,6 +102,55 @@ class ReleaseTracker:
             except (FileNotFoundError, subprocess.TimeoutExpired):
                 continue
         return False
+
+    def filter_extracted_code(self, code_dir: Path) -> bool:
+        """Filter extracted code to only retain specified directories.
+        
+        If retain_directories is configured, delete everything except those directories.
+        This significantly reduces storage by removing minified frontend bundles.
+        """
+        if not self.retain_directories or not code_dir.exists():
+            return True
+        
+        print(f"    Filtering to only retain: {', '.join(self.retain_directories)}")
+        
+        try:
+            # Get list of all top-level items in the code directory
+            items_to_delete = []
+            for item in code_dir.iterdir():
+                # Check if this item should be retained
+                should_retain = False
+                for retain_dir in self.retain_directories:
+                    # Match directory name or file name
+                    if item.name == retain_dir or item.name.startswith(retain_dir + "/"):
+                        should_retain = True
+                        break
+                    # Also check if retain_dir is a file pattern
+                    if retain_dir.endswith(item.suffix) if item.suffix else False:
+                        should_retain = True
+                        break
+                
+                # Always retain package.json for reference
+                if item.name == "package.json":
+                    should_retain = True
+                
+                if not should_retain:
+                    items_to_delete.append(item)
+            
+            # Delete items not in retain list
+            for item in items_to_delete:
+                if item.is_dir():
+                    shutil.rmtree(item)
+                else:
+                    item.unlink()
+            
+            if items_to_delete:
+                print(f"    Removed {len(items_to_delete)} items not in retain list")
+            
+            return True
+        except Exception as e:
+            print(f"    Warning: Error filtering code directory: {e}")
+            return False
 
     def extract_asar(self, asar_path: Path, output_dir: Path) -> bool:
         """Extract an asar archive using npx asar."""
@@ -178,6 +231,8 @@ class ReleaseTracker:
         
         if asar_path and asar_path.exists():
             if self.extract_asar(asar_path, app_code_dir):
+                # Filter to only retain specified directories
+                self.filter_extracted_code(app_code_dir)
                 return app_code_dir
         
         print(f"    Could not find app.asar in {arch_name}")
@@ -262,6 +317,8 @@ class ReleaseTracker:
         
         if asar_path and asar_path.exists():
             if self.extract_asar(asar_path, app_code_dir):
+                # Filter to only retain specified directories
+                self.filter_extracted_code(app_code_dir)
                 return app_code_dir
         
         print(f"    Could not find app.asar in Windows installer")
@@ -411,9 +468,13 @@ class ReleaseTracker:
                 else:
                     diff_file = diff_dir / f"app_code_{arch_name}.diff"
                 
+                # Determine directories to include in diff
+                include_dirs = self.diff_include_directories
+                
                 lines_added, lines_removed, files_changed = self._generate_diff_file(
                     old_code, new_code, diff_file,
-                    exclude_patterns=["node_modules", "*.node", "*.map", "*.woff", "*.woff2", "*.ttf", "*.eot", "*.png", "*.jpg", "*.gif", "*.ico", "*.icns"]
+                    exclude_patterns=["node_modules", "*.node", "*.map", "*.woff", "*.woff2", "*.ttf", "*.eot", "*.png", "*.jpg", "*.gif", "*.ico", "*.icns"],
+                    include_directories=include_dirs
                 )
                 
                 if not primary_done:
@@ -474,48 +535,79 @@ class ReleaseTracker:
         return diff_dir
 
     def _generate_diff_file(self, old_dir: Path, new_dir: Path, diff_file: Path, 
-                           exclude_patterns: list = None) -> tuple:
-        """Generate a diff file between two directories."""
+                           exclude_patterns: list = None,
+                           include_directories: list = None) -> tuple:
+        """Generate a diff file between two directories.
+        
+        Args:
+            old_dir: Old version directory
+            new_dir: New version directory  
+            diff_file: Output diff file path
+            exclude_patterns: Patterns to exclude from diff
+            include_directories: If specified, only diff these subdirectories
+        """
         try:
-            cmd = ["diff", "-ruN"]
+            all_diff_content = []
+            total_lines_added = 0
+            total_lines_removed = 0
+            all_files_changed = set()
             
-            if exclude_patterns:
-                for pattern in exclude_patterns:
-                    cmd.extend(["--exclude", pattern])
+            # If include_directories is specified, only diff those subdirectories
+            if include_directories:
+                dirs_to_diff = []
+                for subdir in include_directories:
+                    old_subdir = old_dir / subdir
+                    new_subdir = new_dir / subdir
+                    if old_subdir.exists() or new_subdir.exists():
+                        dirs_to_diff.append((old_subdir, new_subdir, subdir))
+                
+                # Also always include package.json if it exists
+                old_pkg = old_dir / "package.json"
+                new_pkg = new_dir / "package.json"
+                if old_pkg.exists() or new_pkg.exists():
+                    dirs_to_diff.append((old_pkg, new_pkg, "package.json"))
+            else:
+                dirs_to_diff = [(old_dir, new_dir, "")]
             
-            cmd.extend([str(old_dir), str(new_dir)])
+            for old_path, new_path, subdir_name in dirs_to_diff:
+                cmd = ["diff", "-ruN"]
+                
+                if exclude_patterns:
+                    for pattern in exclude_patterns:
+                        cmd.extend(["--exclude", pattern])
+                
+                cmd.extend([str(old_path), str(new_path)])
+                
+                result = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+                
+                if result.stdout.strip():
+                    all_diff_content.append(result.stdout)
+                
+                # Parse diff for statistics
+                for line in result.stdout.split("\n"):
+                    if line.startswith("diff "):
+                        # Extract filename from diff header
+                        parts = line.split()
+                        if len(parts) >= 4:
+                            new_file = parts[-1]
+                            # Extract just the filename relative to the code directory
+                            # Path looks like: .../releases/v1.4.8/mac-arm64_code/dist-electron/file.js
+                            if "_code/" in new_file:
+                                rel_path = new_file.split("_code/", 1)[-1]
+                                all_files_changed.add(rel_path)
+                            elif "/" in new_file:
+                                rel_path = new_file.split("/")[-1]
+                                all_files_changed.add(rel_path)
+                    elif line.startswith("+") and not line.startswith("+++"):
+                        total_lines_added += 1
+                    elif line.startswith("-") and not line.startswith("---"):
+                        total_lines_removed += 1
             
-            result = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
-            
-            # Write diff content
+            # Write combined diff content
             with open(diff_file, "w") as f:
-                f.write(result.stdout)
+                f.write("\n".join(all_diff_content))
             
-            # Parse diff for statistics
-            lines_added = 0
-            lines_removed = 0
-            files_changed = set()
-            
-            for line in result.stdout.split("\n"):
-                if line.startswith("diff "):
-                    # Extract filename from diff header
-                    parts = line.split()
-                    if len(parts) >= 4:
-                        new_file = parts[-1]
-                        # Extract just the filename relative to the code directory
-                        # Path looks like: .../releases/v1.4.8/mac-arm64_code/dist-electron/file.js
-                        if "_code/" in new_file:
-                            rel_path = new_file.split("_code/", 1)[-1]
-                            files_changed.add(rel_path)
-                        elif "/" in new_file:
-                            rel_path = new_file.split("/")[-1]
-                            files_changed.add(rel_path)
-                elif line.startswith("+") and not line.startswith("+++"):
-                    lines_added += 1
-                elif line.startswith("-") and not line.startswith("---"):
-                    lines_removed += 1
-            
-            return lines_added, lines_removed, files_changed
+            return total_lines_added, total_lines_removed, all_files_changed
             
         except Exception as e:
             print(f"  Error generating diff: {e}")
@@ -809,6 +901,46 @@ class ReleaseTracker:
             print(f"\nNext check in {interval} minutes...")
             time.sleep(interval * 60)
 
+    def regenerate_all_diffs(self):
+        """Regenerate all diffs from existing extracted code directories."""
+        print("Regenerating all diffs from existing code...")
+        if self.diff_include_directories:
+            print(f"Including only: {', '.join(self.diff_include_directories)}")
+        
+        # Sort releases by date
+        releases = sorted(
+            self.tracked_releases["releases"],
+            key=lambda r: r.get("published_at", ""),
+        )
+        
+        if len(releases) < 2:
+            print("Need at least 2 releases to generate diffs")
+            return
+        
+        # Regenerate diffs between consecutive versions
+        for i in range(1, len(releases)):
+            old_release = releases[i - 1]
+            new_release = releases[i]
+            old_tag = old_release["tag"]
+            new_tag = new_release["tag"]
+            
+            print(f"\nGenerating diff: {old_tag} -> {new_tag}")
+            
+            diff_dir = self.generate_diff(old_tag, new_tag)
+            if diff_dir:
+                # Update the tracked release record
+                new_release["diff_generated"] = f"diffs/{diff_dir.name}/summary.md"
+        
+        # Save updated tracking data
+        self._save_tracked_releases()
+        
+        # Update index and diff chain
+        self.update_master_index()
+        self.update_readme()
+        self.update_diff_chain()
+        
+        print("\nDiff regeneration complete!")
+
 
 def main():
     import argparse
@@ -819,6 +951,7 @@ def main():
     parser.add_argument("--config", default="config.json", help="Path to config file")
     parser.add_argument("--reprocess", action="store_true", help="Reprocess all releases")
     parser.add_argument("--keep-binaries", action="store_true", help="Keep binaries after extraction (override config)")
+    parser.add_argument("--regenerate-diffs", action="store_true", help="Regenerate all diffs from existing code")
     
     args = parser.parse_args()
     
@@ -828,6 +961,10 @@ def main():
     if args.keep_binaries:
         tracker.delete_binary = False
         tracker.delete_extracted_bundle = False
+    
+    if args.regenerate_diffs:
+        tracker.regenerate_all_diffs()
+        return
     
     if args.reprocess:
         tracker.tracked_releases = {"releases": [], "last_check": None}

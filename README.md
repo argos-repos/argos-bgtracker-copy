@@ -48,9 +48,11 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 ├── releases/
 │   └── v1.8.0/
 │       ├── metadata.json       # Release metadata
-│       ├── mac-arm64_code/     # Extracted asar (macOS ARM)
-│       ├── mac-x64_code/       # Extracted asar (macOS Intel)
-│       └── windows_code/       # Extracted asar (Windows)
+│       ├── mac-arm64_code/     # Extracted backend code (macOS ARM)
+│       │   ├── dist-electron/  # Backend JavaScript (human-readable)
+│       │   └── package.json    # Dependencies
+│       ├── mac-x64_code/       # Extracted backend code (macOS Intel)
+│       └── windows_code/       # Extracted backend code (Windows)
 └── diffs/
     └── v1.7.2_to_v1.8.0/
         ├── summary.md          # Human-readable summary
@@ -59,7 +61,7 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
         └── app_code_windows.diff   # Windows diff
 ```
 
-> **Note:** Binaries and extracted bundles are automatically deleted after code extraction. Only the JavaScript source code directories are retained.
+> **Note:** By default, only the `dist-electron/` directory (backend code) and `package.json` are retained. Minified frontend bundles (`dist/assets/`) are excluded to save space (~2-5 MB vs ~75 MB per architecture). Configure `retain_directories` in `config.json` to customize.
 
 ## Setup
 
@@ -128,6 +130,8 @@ Edit `config.json` to customize behavior:
     { "name": "windows", "pattern": "BGTracker-Setup.exe", "type": "windows-nsis" }
   ],
   "primary_architecture": "mac-arm64",
+  "retain_directories": ["dist-electron"],
+  "diff_include_directories": ["dist-electron"],
   "cleanup": {
     "delete_binary_after_extraction": true,
     "delete_extracted_bundle_after_extraction": true
@@ -141,6 +145,8 @@ Edit `config.json` to customize behavior:
 |--------|-------------|
 | `architectures` | List of architectures to track with their asset patterns and types |
 | `primary_architecture` | Which architecture to use for primary diff file (`app_code.diff`) |
+| `retain_directories` | Directories to keep after extraction (default: `["dist-electron"]`). Set to `null` to keep everything |
+| `diff_include_directories` | Directories to include in diffs (default: `["dist-electron"]`). Set to `null` to diff everything |
 | `cleanup.delete_binary_after_extraction` | Delete the binary (`.zip`/`.exe`) after extraction |
 | `cleanup.delete_extracted_bundle_after_extraction` | Delete the extracted bundle (`.app`) after asar extraction |
 
@@ -159,13 +165,16 @@ Edit `config.json` to customize behavior:
 
 ## Storage Efficiency
 
-The lean mode downloads all architectures but cleans up after extraction:
+The lean mode downloads all architectures, extracts only backend code, then cleans up:
 
 | Mode | Per-Version Storage | Notes |
 |------|---------------------|-------|
-| **Full (old)** | ~1.1 GB | All binaries + extracted apps + code |
-| **Lean (new)** | ~225 MB | Only extracted JavaScript code (3 archs) |
-| **Diffs only** | ~2-5 MB | Just the diff files + metadata |
+| **Full** | ~1.1 GB | All binaries + extracted apps + full code |
+| **All code** | ~225 MB | Full extracted JavaScript (3 archs) |
+| **Backend only (default)** | ~6-15 MB | Only `dist-electron/` + `package.json` (3 archs) |
+| **Diffs only** | ~50-200 KB | Just the diff files + metadata (no minified bundles) |
+
+By default, minified frontend bundles (`dist/assets/`) are excluded since they're not useful for understanding or porting code changes.
 
 ## Viewing Diffs
 
