@@ -1,0 +1,69 @@
+{
+  "tag": "v1.9.0",
+  "name": "1.9.0",
+  "published_at": "2026-01-27T01:17:07Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.0",
+  "body": "- BestBuy integration is here!\r\n- profile name can now be changed\r\n- default cashback setting\r\n- bug fixes\r\n- optimizations\r\n- other minor changes",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119784335,
+      "download_count": 6
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 125930,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115420673,
+      "download_count": 10
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120451,
+      "download_count": 9
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126277507,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132335,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121866579,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129777,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94878105,
+      "download_count": 10
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99584,
+      "download_count": 7
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 30
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 27
+    }
+  ]
+}

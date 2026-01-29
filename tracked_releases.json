@@ -158,8 +158,28 @@
         }
       },
       "diff_generated": "diffs/v1.8.0_to_v1.8.1/summary.md",
-      "processed_at": "2026-01-18T00:15:28.621210"
+      "processed_at": "2026-01-28T21:08:36.532314"
+    },
+    {
+      "tag": "v1.9.0",
+      "name": "1.9.0",
+      "published_at": "2026-01-27T01:17:07Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.0",
+      "body": "- BestBuy integration is here!\r\n- profile name can now be changed\r\n- default cashback setting\r\n- bug fixes\r\n- optimizations\r\n- other minor changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.8.1_to_v1.9.0/summary.md",
+      "processed_at": "2026-01-28T21:09:20.917731"
     }
   ],
-  "last_check": "2026-01-18T00:16:00.121347"
+  "last_check": "2026-01-28T21:10:02.649277"
 }
