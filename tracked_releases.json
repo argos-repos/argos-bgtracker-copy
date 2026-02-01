@@ -179,7 +179,27 @@
       },
       "diff_generated": "diffs/v1.8.1_to_v1.9.0/summary.md",
       "processed_at": "2026-01-28T21:09:20.917731"
+    },
+    {
+      "tag": "v1.9.1",
+      "name": "1.9.1",
+      "published_at": "2026-01-29T18:37:55Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.1",
+      "body": "- fix bg login via google",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.0_to_v1.9.1/summary.md",
+      "processed_at": "2026-02-01T00:20:01.343378"
     }
   ],
-  "last_check": "2026-01-28T21:10:02.649277"
+  "last_check": "2026-02-01T00:20:34.452693"
 }
