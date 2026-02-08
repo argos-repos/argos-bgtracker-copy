@@ -1,0 +1,186 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/buying-group.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/buying-group.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/buying-group.js	2026-02-08 00:23:55.826250116 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/buying-group.js	2026-02-08 00:24:18.022110584 +0000
+@@ -917,23 +917,34 @@
+      * Creates authentication window with appropriate settings
+      */
+     createAuthWindow(silent) {
++        const googleAuthSession = electron_1.session.fromPartition('persist:google-auth');
+         return new electron_1.BrowserWindow({
+             width: BG_CONSTANTS.OAUTH.WINDOW_WIDTH,
+             height: BG_CONSTANTS.OAUTH.WINDOW_HEIGHT,
+             show: !silent,
+             webPreferences: {
++                session: googleAuthSession,
+                 nodeIntegration: false,
+-                contextIsolation: true,
++                contextIsolation: false,
+             },
+         });
+     }
+     /**
++     * Flushes session storage and closes the auth window
++     */
++    async closeAuthWindow(authWindow) {
++        if (!authWindow.isDestroyed()) {
++            await authWindow.webContents.session.flushStorageData();
++            authWindow.close();
++        }
++    }
++    /**
+      * Sets up authentication timeout
+      */
+     setupAuthTimeout(authWindow, timeout, reject) {
+-        return setTimeout(() => {
++        return setTimeout(async () => {
+             if (!authWindow.isDestroyed()) {
+-                authWindow.close();
++                await this.closeAuthWindow(authWindow);
+                 reject(new BuyingGroupError('Google authentication timed out'));
+             }
+         }, timeout);
+@@ -971,7 +982,7 @@
+     `;
+         authWindow.webContents
+             .executeJavaScript(script)
+-            .then(storageData => {
++            .then(async (storageData) => {
+             // Clear timeout since we got a response
+             clearTimeout(authTimeout);
+             const data = JSON.parse(storageData);
+@@ -983,15 +994,15 @@
+             // Handle access token expiry
+             this.handleAccessTokenExpiry(localData.token_expiry);
+             logger_1.default.info(`${silent ? 'Silent' : 'Interactive'} Google login successful`);
+-            authWindow.close();
++            await this.closeAuthWindow(authWindow);
+             resolve();
+         })
+-            .catch(error => {
++            .catch(async (error) => {
+             // If we can't get storage data, use defaults
+             clearTimeout(authTimeout);
+             this.accessExpiresAt = Math.floor(Date.now() / 1000) + BG_CONSTANTS.AUTH.DEFAULT_ACCESS_TOKEN_EXPIRY;
+             logger_1.default.info(`${silent ? 'Silent' : 'Interactive'} login partial success (limited info):`, error);
+-            authWindow.close();
++            await this.closeAuthWindow(authWindow);
+             resolve();
+         });
+     }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/main.js	2026-02-08 00:23:55.829250116 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/main.js	2026-02-08 00:24:18.025110568 +0000
+@@ -44,7 +44,7 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
+-const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'profithub2' : 'profithub');
++const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ // Single instance lock - prevent multiple instances of the app
+ const gotTheLock = electron_1.app.requestSingleInstanceLock();
+@@ -202,7 +202,24 @@
+     }
+     event.preventDefault();
+     try {
+-        electron_1.session.defaultSession.flushStorageData();
++        // Flush default session
++        await electron_1.session.defaultSession.flushStorageData();
++        // Flush all profile sessions to persist cookies
++        // Profile sessions use partitions like 'persist:${profileId}'
++        const { profileManager } = await Promise.resolve().then(() => __importStar(require('./profile-manager')));
++        const profiles = profileManager.getProfiles();
++        const flushPromises = profiles.map(async (profile) => {
++            try {
++                const profileSession = electron_1.session.fromPartition(`persist:${profile.id}`);
++                await profileSession.flushStorageData();
++                console.log(`Flushed session for profile: ${profile.name}`);
++            }
++            catch (err) {
++                console.error(`Error flushing session for profile ${profile.name}:`, err);
++            }
++        });
++        await Promise.all(flushPromises);
++        console.log('All profile sessions flushed successfully');
+     }
+     catch (error) {
+         console.error('Error flushing sessions on shutdown:', error);
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/profile-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/profile-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/profile-manager.js	2026-02-08 00:23:55.830250116 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/profile-manager.js	2026-02-08 00:24:18.026110563 +0000
+@@ -71,6 +71,9 @@
+     getProfileById(profileId) {
+         return this.profiles.find(p => p.id === profileId);
+     }
++    getProfiles() {
++        return this.profiles;
++    }
+     trackWindow(key, window, onClose) {
+         this.profileWindows.set(key, window);
+         window.on('closed', () => {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/retailers/base-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/retailers/base-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/retailers/base-retailer.js	2026-02-08 00:23:55.830250116 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/retailers/base-retailer.js	2026-02-08 00:24:18.027110557 +0000
+@@ -30,6 +30,8 @@
+             title,
+             webPreferences: {
+                 session: profileSession,
++                nodeIntegration: false,
++                contextIsolation: false,
+             },
+         });
+         (0, window_menu_1.addNavigationMenu)(win);
+@@ -50,7 +52,7 @@
+             webPreferences: {
+                 session: profileSession,
+                 nodeIntegration: false,
+-                contextIsolation: true,
++                contextIsolation: false,
+             },
+         });
+     }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/retailers/target-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/retailers/target-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/dist-electron/retailers/target-retailer.js	2026-02-08 00:23:55.830250116 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/dist-electron/retailers/target-retailer.js	2026-02-08 00:24:18.027110557 +0000
+@@ -1,9 +1,7 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.TargetRetailer = void 0;
+-const electron_1 = require("electron");
+ const base_retailer_1 = require("./base-retailer");
+-const window_menu_1 = require("../utils/window-menu");
+ const TARGET_VALIDATION_SCRIPT = `
+   (function() {
+     try {
+@@ -64,19 +62,9 @@
+             console.log(`Opening Target website for profile ${profile.name} which is not marked as logged in`);
+             await this.checkForAuthCookies(profile);
+         }
+-        const targetSession = this.getProfileSession(profileId);
+-        const window = new electron_1.BrowserWindow({
+-            width: 1200,
+-            height: 800,
++        const window = this.createProfileWindow(profileId, `Target - ${profile.name}`, {
+             show: showWindow,
+-            title: `Target - ${profile.name}`,
+-            webPreferences: {
+-                session: targetSession,
+-                nodeIntegration: false,
+-                contextIsolation: true,
+-            },
+         });
+-        (0, window_menu_1.addNavigationMenu)(window);
+         this.setupLoginDetection(window, profile);
+         await window.loadURL(targetUrl);
+         console.log(`Successfully opened Target.com for profile ${profile.name}`);
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.1/mac-arm64_code/package.json	2026-02-08 00:23:55.835250116 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-arm64_code/package.json	2026-02-08 00:24:18.031110536 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.9.1",
++  "version": "1.9.2",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
