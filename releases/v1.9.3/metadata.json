@@ -8,7 +8,7 @@
     {
       "name": "BGTracker-mac-arm64.dmg",
       "size": 119821483,
-      "download_count": 3
+      "download_count": 8
     },
     {
       "name": "BGTracker-mac-arm64.dmg.blockmap",
@@ -18,12 +18,12 @@
     {
       "name": "BGTracker-mac-arm64.zip",
       "size": 115428104,
-      "download_count": 11
+      "download_count": 15
     },
     {
       "name": "BGTracker-mac-arm64.zip.blockmap",
       "size": 120398,
-      "download_count": 9
+      "download_count": 12
     },
     {
       "name": "BGTracker-mac-x64.dmg",
@@ -38,7 +38,7 @@
     {
       "name": "BGTracker-mac-x64.zip",
       "size": 121873970,
-      "download_count": 0
+      "download_count": 1
     },
     {
       "name": "BGTracker-mac-x64.zip.blockmap",
@@ -48,22 +48,22 @@
     {
       "name": "BGTracker-Setup.exe",
       "size": 94883865,
-      "download_count": 10
+      "download_count": 14
     },
     {
       "name": "BGTracker-Setup.exe.blockmap",
       "size": 99656,
-      "download_count": 8
+      "download_count": 10
     },
     {
       "name": "latest-mac.yml",
       "size": 799,
-      "download_count": 55
+      "download_count": 106
     },
     {
       "name": "latest.yml",
       "size": 334,
-      "download_count": 65
+      "download_count": 124
     }
   ]
 }

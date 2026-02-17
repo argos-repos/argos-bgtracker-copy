@@ -12,7 +12,7 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 | **Total Releases Tracked** | 12 |
 | **Latest Version** | [v1.9.3](releases/v1.9.3/) |
 | **Latest Release Date** | 2026-02-02 |
-| **Last Checked** | 2026-02-08 00:24 UTC |
+| **Last Checked** | 2026-02-15 00:20 UTC |
 
 👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
 <!-- STATUS:END -->

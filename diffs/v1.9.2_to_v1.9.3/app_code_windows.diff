@@ -1,6 +1,6 @@
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/handlers/cookie-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/handlers/cookie-handler.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/handlers/cookie-handler.js	2026-02-08 00:24:33.753019747 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/handlers/cookie-handler.js	2026-02-08 00:24:54.662896660 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/handlers/cookie-handler.js	2026-02-15 00:19:46.586789833 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/handlers/cookie-handler.js	2026-02-15 00:20:06.924536550 +0000
 @@ -46,15 +46,25 @@
          if (cookieData && cookieData.isChunked) {
              console.log(`Received chunked cookie data (${cookieInput.length} bytes, chunk ${cookieData.chunk})`);
@@ -70,8 +70,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
          }
          return {
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/main.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/main.js	2026-02-08 00:24:33.755019733 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/main.js	2026-02-08 00:24:54.664896649 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/main.js	2026-02-15 00:19:46.587789821 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/main.js	2026-02-15 00:20:06.925536538 +0000
 @@ -44,6 +44,8 @@
  const isDev = process.env.NODE_ENV === 'development';
  // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
@@ -82,8 +82,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
  electron_1.app.setPath('userData', localUserData);
  // Single instance lock - prevent multiple instances of the app
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/profile-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/profile-manager.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/profile-manager.js	2026-02-08 00:24:33.756019726 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/profile-manager.js	2026-02-08 00:24:54.666896638 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/profile-manager.js	2026-02-15 00:19:46.588789808 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/profile-manager.js	2026-02-15 00:20:06.926536526 +0000
 @@ -234,15 +234,50 @@
                  profile.status = profile.sessionActive ? 'logged-in' : 'idle';
              }
@@ -140,8 +140,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
              }
              else {
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/amazon-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/amazon-retailer.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/amazon-retailer.js	2026-02-08 00:24:33.756019726 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/amazon-retailer.js	2026-02-08 00:24:54.666896638 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/amazon-retailer.js	2026-02-15 00:19:46.588789808 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/amazon-retailer.js	2026-02-15 00:20:06.926536526 +0000
 @@ -2,28 +2,55 @@
  Object.defineProperty(exports, "__esModule", { value: true });
  exports.AmazonRetailer = void 0;
@@ -305,8 +305,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
              // Window cleanup handled by ProfileManager
          });
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/base-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/base-retailer.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/base-retailer.js	2026-02-08 00:24:33.756019726 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/base-retailer.js	2026-02-08 00:24:54.666896638 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/base-retailer.js	2026-02-15 00:19:46.588789808 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/base-retailer.js	2026-02-15 00:20:06.926536526 +0000
 @@ -3,8 +3,23 @@
  exports.BaseRetailer = void 0;
  const electron_1 = require("electron");
@@ -553,8 +553,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
      /**
       * Common blocked domains for request blocking
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/bestbuy-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/bestbuy-retailer.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/bestbuy-retailer.js	2026-02-08 00:24:33.757019719 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/bestbuy-retailer.js	2026-02-08 00:24:54.666896638 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/bestbuy-retailer.js	2026-02-15 00:19:46.588789808 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/bestbuy-retailer.js	2026-02-15 00:20:06.926536526 +0000
 @@ -27,7 +27,8 @@
      }
    })()
@@ -645,8 +645,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
              window.webContents.on('did-navigate', (event, navUrl) => {
                  if (navUrl.includes('/identity/signin') || navUrl.includes('/identity/global/signin')) {
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/target-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/target-retailer.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/target-retailer.js	2026-02-08 00:24:33.757019719 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/target-retailer.js	2026-02-08 00:24:54.666896638 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/target-retailer.js	2026-02-15 00:19:46.588789808 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/target-retailer.js	2026-02-15 00:20:06.927536513 +0000
 @@ -2,6 +2,8 @@
  Object.defineProperty(exports, "__esModule", { value: true });
  exports.TargetRetailer = void 0;
@@ -808,8 +808,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
              window.webContents.on('did-navigate', (event, url) => {
                  if (url.includes('signin') || url.includes('login')) {
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/walmart-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/walmart-retailer.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/walmart-retailer.js	2026-02-08 00:24:33.757019719 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/walmart-retailer.js	2026-02-08 00:24:54.667896632 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/walmart-retailer.js	2026-02-15 00:19:46.588789808 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/walmart-retailer.js	2026-02-15 00:20:06.927536513 +0000
 @@ -2,6 +2,8 @@
  Object.defineProperty(exports, "__esModule", { value: true });
  exports.WalmartRetailer = void 0;
@@ -894,8 +894,8 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
          window.on('closed', () => {
              // Window cleanup handled by ProfileManager
 
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/package.json	2026-02-08 00:24:33.762019684 +0000
-+++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/package.json	2026-02-08 00:24:54.672896604 +0000
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/package.json	2026-02-15 00:19:46.591789772 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/package.json	2026-02-15 00:20:06.930536476 +0000
 @@ -1,6 +1,6 @@
  {
    "name": "bgtracker",
