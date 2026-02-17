@@ -198,8 +198,48 @@
         }
       },
       "diff_generated": "diffs/v1.9.0_to_v1.9.1/summary.md",
-      "processed_at": "2026-02-01T00:20:01.343378"
+      "processed_at": "2026-02-08T00:23:46.563166"
+    },
+    {
+      "tag": "v1.9.2",
+      "name": "1.9.2",
+      "published_at": "2026-02-01T09:00:34Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.2",
+      "body": "- fix profile logging out\r\n- fix order update bug",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.1_to_v1.9.2/summary.md",
+      "processed_at": "2026-02-08T00:24:11.854792"
+    },
+    {
+      "tag": "v1.9.3",
+      "name": "1.9.3",
+      "published_at": "2026-02-02T18:14:30Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.3",
+      "body": "- profile session fix again \ud83d\ude4f ",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.2_to_v1.9.3/summary.md",
+      "processed_at": "2026-02-08T00:24:34.054828"
     }
   ],
-  "last_check": "2026-02-01T00:20:34.452693"
+  "last_check": "2026-02-08T00:24:54.968162"
 }

@@ -78,6 +78,20 @@
       "source_path": "releases/v1.9.1",
       "previous_version": "v1.9.0",
       "diff_path": "diffs/v1.9.0_to_v1.9.1"
+    },
+    {
+      "version": "v1.9.2",
+      "published_at": "2026-02-01T09:00:34Z",
+      "source_path": "releases/v1.9.2",
+      "previous_version": "v1.9.1",
+      "diff_path": "diffs/v1.9.1_to_v1.9.2"
+    },
+    {
+      "version": "v1.9.3",
+      "published_at": "2026-02-02T18:14:30Z",
+      "source_path": "releases/v1.9.3",
+      "previous_version": "v1.9.2",
+      "diff_path": "diffs/v1.9.2_to_v1.9.3"
     }
   ],
   "diff_files": {

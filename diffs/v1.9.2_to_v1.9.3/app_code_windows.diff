@@ -1,0 +1,906 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/handlers/cookie-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/handlers/cookie-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/handlers/cookie-handler.js	2026-02-08 00:24:33.753019747 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/handlers/cookie-handler.js	2026-02-08 00:24:54.662896660 +0000
+@@ -46,15 +46,25 @@
+         if (cookieData && cookieData.isChunked) {
+             console.log(`Received chunked cookie data (${cookieInput.length} bytes, chunk ${cookieData.chunk})`);
+         }
+-        const success = await retailerImpl.importCookies(cookieInput, profileId, profile, { skipValidation: true });
++        // Don't skip validation - we want to verify cookies work after import
++        const success = await retailerImpl.importCookies(cookieInput, profileId, profile, { skipValidation: false });
+         if (success) {
+             profile_manager_1.profileManager.saveProfiles();
+             return {
+                 success: true,
+-                message: `${retailer} cookies imported successfully`,
++                message: `${retailer} cookies imported and validated successfully`,
+             };
+         }
+         else {
++            // Even if validation failed, cookies may have been imported
++            // Check if profile is now marked as active
++            if (profile.sessionActive) {
++                profile_manager_1.profileManager.saveProfiles();
++                return {
++                    success: true,
++                    message: `${retailer} cookies imported (validation inconclusive)`,
++                };
++            }
+             return {
+                 success: false,
+                 message: `Failed to import ${retailer} cookies. Please try again.`,
+@@ -103,9 +113,36 @@
+             profile_manager_1.profileManager.saveProfiles();
+             isValid = profile.sessionActive;
+         }
+-        catch {
+-            profile.sessionActive = false;
+-            profile.status = 'idle';
++        catch (validationError) {
++            console.warn(`${retailer} validation error:`, validationError);
++            // LENIENT FALLBACK: Check for session cookies before marking as logged out
++            try {
++                const profileSession = retailerImpl.getProfileSession(profileId);
++                const retailerDomain = `.${retailer.toLowerCase()}.com`;
++                const cookies = await profileSession.cookies.get({
++                    url: `https://www.${retailer.toLowerCase()}.com`,
++                    domain: retailerDomain,
++                });
++                // Look for session-related cookies
++                const sessionCookies = cookies.filter((c) => {
++                    const name = c.name.toLowerCase();
++                    return name.includes('session') || name.includes('token') || name.includes('auth');
++                });
++                if (sessionCookies.length >= 2) {
++                    console.log(`${retailer}: Validation failed but has ${sessionCookies.length} session cookies - keeping active`);
++                    profile.sessionActive = true;
++                    profile.status = 'logged-in';
++                    isValid = true;
++                }
++                else {
++                    profile.sessionActive = false;
++                    profile.status = 'idle';
++                }
++            }
++            catch {
++                profile.sessionActive = false;
++                profile.status = 'idle';
++            }
+             profile_manager_1.profileManager.saveProfiles();
+         }
+         return {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/main.js	2026-02-08 00:24:33.755019733 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/main.js	2026-02-08 00:24:54.664896649 +0000
+@@ -44,6 +44,8 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
++// NOTE: Keep 'profithub2' for dev to preserve existing session data
++// Changing this path will lose all cookies/sessions!
+ const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ // Single instance lock - prevent multiple instances of the app
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/profile-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/profile-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/profile-manager.js	2026-02-08 00:24:33.756019726 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/profile-manager.js	2026-02-08 00:24:54.666896638 +0000
+@@ -234,15 +234,50 @@
+                 profile.status = profile.sessionActive ? 'logged-in' : 'idle';
+             }
+             if (profile.sessionActive) {
++                const retailer = this.getRetailerForProfile(profile);
+                 try {
+-                    const retailer = this.getRetailerForProfile(profile);
+                     await retailer.validateSession(profile);
+                     console.log(`Profile ${profile.name} validation successful`);
+                 }
+                 catch (error) {
+-                    console.error(`Error validating session for profile ${profile.name}:`, error instanceof Error ? error.message : error);
+-                    profile.sessionActive = false;
+-                    profile.status = 'idle';
++                    const errorMessage = error instanceof Error ? error.message : String(error);
++                    console.warn(`Profile ${profile.name} validation error: ${errorMessage}`);
++                    // LENIENT FALLBACK: Check if we have valid cookies before marking as logged out
++                    // This prevents accidental logouts due to network issues or page changes
++                    try {
++                        const profileSession = retailer.getProfileSession(profile.id);
++                        const retailerName = profile.retailer.toLowerCase();
++                        const domain = `.${retailerName}.com`;
++                        const cookies = await profileSession.cookies.get({
++                            url: `https://www.${retailerName}.com`,
++                            domain,
++                        });
++                        // Look for any session-related cookies
++                        const sessionCookies = cookies.filter((c) => {
++                            const name = c.name.toLowerCase();
++                            return (name.includes('session') ||
++                                name.includes('token') ||
++                                name.includes('auth') ||
++                                name.includes('ubid') ||
++                                name.includes('at-main') ||
++                                name === 'x-main');
++                        });
++                        if (sessionCookies.length >= 2) {
++                            console.log(`Profile ${profile.name}: Validation failed but has ${sessionCookies.length} session cookies - keeping active`);
++                            profile.sessionActive = true;
++                            profile.status = 'logged-in';
++                        }
++                        else {
++                            console.log(`Profile ${profile.name}: Validation failed and insufficient cookies (${sessionCookies.length}) - marking inactive`);
++                            profile.sessionActive = false;
++                            profile.status = 'idle';
++                        }
++                    }
++                    catch (cookieError) {
++                        console.error(`Error checking cookies for ${profile.name}:`, cookieError);
++                        profile.sessionActive = false;
++                        profile.status = 'idle';
++                    }
+                 }
+             }
+             else {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/amazon-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/amazon-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/amazon-retailer.js	2026-02-08 00:24:33.756019726 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/amazon-retailer.js	2026-02-08 00:24:54.666896638 +0000
+@@ -2,28 +2,55 @@
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.AmazonRetailer = void 0;
+ const base_retailer_1 = require("./base-retailer");
++// More comprehensive validation script that handles both personal and business accounts
+ const AMAZON_VALIDATION_SCRIPT = `
+   (function() {
+     try {
+-      return document.querySelectorAll('li.order-card__list, div[data-order-id], .order').length > 0 ||
+-             document.body.textContent.includes('Your Orders') ||
+-             document.querySelector('#nav-link-accountList') !== null;
++      const pageContent = document.body.textContent || '';
++
++      // Check for order indicators (works for both personal and business)
++      const hasOrders = document.querySelectorAll('li.order-card__list, div[data-order-id], .order, .a-box-group, [data-component-type="s-order-card"]').length > 0;
++
++      // Check for account navigation (personal accounts)
++      const hasAccountNav = document.querySelector('#nav-link-accountList, #nav-link-yourAccount, .nav-line-1') !== null;
++
++      // Check for business account indicators
++      const hasBusinessNav = document.querySelector('#b2b-nav, .b2b-nav, [data-csa-c-content-id="nav_cs_business"]') !== null;
++
++      // Check page content for logged-in text
++      const hasLoggedInText = pageContent.includes('Your Orders') ||
++                              pageContent.includes('Order History') ||
++                              pageContent.includes('Your Account') ||
++                              pageContent.includes('Hello,') ||
++                              pageContent.includes('Business Prime');
++
++      // Check we're NOT on login page
++      const isLoginPage = pageContent.includes('Sign in') &&
++                         (document.querySelector('input[name="email"]') !== null ||
++                          document.querySelector('input[name="password"]') !== null);
++
++      return !isLoginPage && (hasOrders || hasAccountNav || hasBusinessNav || hasLoggedInText);
+     } catch(e) {
+       return false;
+     }
+   })()
+ `;
++// User agent for Amazon requests - keep updated
++const AMAZON_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+ class AmazonRetailer extends base_retailer_1.BaseRetailer {
+     name = 'amazon';
+     getRetailerConfig() {
+         return {
+             ordersPageUrl: 'https://www.amazon.com/gp/your-account/order-history',
+             defaultUrl: 'https://www.amazon.com/gp/your-account/order-history',
+-            loginPagePatterns: ['signin', 'ap/signin'],
++            loginPagePatterns: ['signin', 'ap/signin', '/ap/register'],
+             validationScript: AMAZON_VALIDATION_SCRIPT,
+             cookieDomain: '.amazon.com',
+-            essentialCookies: ['session-id', 'ubid-main', 'at-main', 'sess-at-main'],
+-            identificationCookies: ['x-main', 'session-token'],
++            // More lenient - only require session-id OR ubid-main (not all of them)
++            // Business accounts may have different cookie patterns
++            essentialCookies: ['session-id', 'ubid-main'],
++            // Any of these indicate a valid session
++            identificationCookies: ['x-main', 'session-token', 'at-main', 'sess-at-main', 'sst-main', 'lc-main'],
+         };
+     }
+     async openLoginWindow(profileId, profile) {
+@@ -48,53 +75,85 @@
+         return { profile, window };
+     }
+     async validateSession(profile) {
+-        console.log(`Validating Amazon session for profile ${profile.name}...`);
++        const isBusinessProfile = profile.isBusinessProfile === true;
++        console.log(`Validating Amazon session for profile ${profile.name}${isBusinessProfile ? ' (Business)' : ''}...`);
+         const profileSession = this.getProfileSession(profile.id);
+         const cookies = await profileSession.cookies.get({
+             url: 'https://www.amazon.com',
+             domain: '.amazon.com',
+         });
++        // More lenient cookie check - look for any session-related cookies
+         const sessionCookies = cookies.filter(cookie => {
+             const name = cookie.name.toLowerCase();
+             return ((name.includes('session') ||
+                 name.includes('auth') ||
+-                name === 'ubid-main' ||
+-                name === 'at-main' ||
+-                name === 'sess-at-main' ||
++                name.includes('ubid') ||
++                name.includes('at-main') ||
++                name.includes('sess-at') ||
++                name.includes('sst-') ||
++                name.includes('lc-') ||
+                 name === 'x-main') &&
+                 cookie.value.length > 5);
+         });
+-        console.log(`Profile ${profile.name} has ${cookies.length} Amazon cookies (${sessionCookies.length} session cookies)`);
++        console.log(`Profile ${profile.name} has ${cookies.length} Amazon cookies (${sessionCookies.length} session-related cookies)`);
++        // If no session cookies at all, definitely not logged in
+         if (sessionCookies.length === 0) {
+-            console.log(`Profile ${profile.name} has no valid session cookies`);
++            console.log(`Profile ${profile.name} has no session cookies - marking as logged out`);
+             profile.sessionActive = false;
+             profile.status = 'idle';
+             throw new Error('No valid Amazon session cookies found');
+         }
+-        // Visual validation
++        // Visual validation with proper user agent
+         try {
+-            const isValid = await this.performVisualValidation(profile.id, { timeoutMs: 10000 });
++            const isValid = await this.performVisualValidation(profile.id, {
++                timeoutMs: isBusinessProfile ? 15000 : 10000, // Business accounts need more time
++                resolveOnTimeout: true, // Be lenient - if timeout, assume still logged in if cookies exist
++                userAgent: AMAZON_USER_AGENT,
++            });
+             if (isValid) {
+                 console.log(`Profile ${profile.name} Amazon session validated successfully`);
+                 profile.sessionActive = true;
+                 profile.status = 'logged-in';
+             }
+             else {
+-                throw new Error('Visual validation failed');
++                // Visual validation failed, but we have session cookies
++                // Be lenient - keep session active but log the issue
++                console.log(`Profile ${profile.name} visual validation returned false, but has ${sessionCookies.length} session cookies`);
++                // For business accounts, be extra lenient since they have different page structures
++                if (isBusinessProfile || sessionCookies.length >= 3) {
++                    console.log(`Keeping session active due to ${isBusinessProfile ? 'business profile' : 'sufficient cookies'}`);
++                    profile.sessionActive = true;
++                    profile.status = 'logged-in';
++                }
++                else {
++                    throw new Error('Visual validation failed and insufficient session cookies');
++                }
+             }
+         }
+         catch (error) {
+-            console.log(`Profile ${profile.name} validation failed:`, error instanceof Error ? error.message : String(error));
+-            profile.sessionActive = false;
+-            profile.status = 'idle';
+-            throw error;
++            const errorMessage = error instanceof Error ? error.message : String(error);
++            console.log(`Profile ${profile.name} validation error: ${errorMessage}`);
++            // If we have session cookies, be lenient on validation errors (network issues, etc.)
++            if (sessionCookies.length >= 2) {
++                console.log(`Profile ${profile.name}: Validation error but has ${sessionCookies.length} session cookies - keeping active`);
++                profile.sessionActive = true;
++                profile.status = 'logged-in';
++            }
++            else {
++                profile.sessionActive = false;
++                profile.status = 'idle';
++                throw error;
++            }
+         }
+     }
+     /**
+      * Amazon login with 2FA detection and auto-close on success
+      */
+     async openAmazonLogin(profileId, profile) {
+-        const window = this.createProfileWindow(profileId, `Amazon Login - ${profile.name}${profile.isBusinessProfile ? ' (Business)' : ''}`, { show: true });
++        // Setup security headers on the session before creating window
++        const profileSession = this.getProfileSession(profileId);
++        this.setupSecurityHeaders(profileSession, AMAZON_USER_AGENT);
++        const window = this.createProfileWindow(profileId, `Amazon Login - ${profile.name}${profile.isBusinessProfile ? ' (Business)' : ''}`, { show: true, userAgent: AMAZON_USER_AGENT });
+         window.on('closed', () => {
+             // Window cleanup handled by ProfileManager
+         });
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/base-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/base-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/base-retailer.js	2026-02-08 00:24:33.756019726 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/base-retailer.js	2026-02-08 00:24:54.666896638 +0000
+@@ -3,8 +3,23 @@
+ exports.BaseRetailer = void 0;
+ const electron_1 = require("electron");
+ const window_menu_1 = require("../utils/window-menu");
+-// Default Chrome user agent to avoid bot detection
+-const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
++// Default Chrome user agent to avoid bot detection - keep updated!
++const DEFAULT_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
++// Security headers to mimic real browser behavior
++const DEFAULT_SEC_HEADERS = {
++    'sec-ch-ua': '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
++    'sec-ch-ua-mobile': '?0',
++    'sec-ch-ua-platform': '"Windows"',
++    'sec-fetch-dest': 'document',
++    'sec-fetch-mode': 'navigate',
++    'sec-fetch-site': 'none',
++    'sec-fetch-user': '?1',
++};
++/**
++ * Track which sessions have had security headers initialized
++ * Prevents stacking of webRequest handlers
++ */
++const initializedSessions = new Set();
+ /**
+  * Base abstract class for retailer implementations
+  */
+@@ -39,11 +54,16 @@
+     }
+     /**
+      * Create a hidden window for validation or background tasks
++     * Always uses a proper user agent to avoid bot detection
+      */
+     createHiddenWindow(profileId, options = {}) {
+         const profileSession = this.getProfileSession(profileId);
+-        if (options.userAgent) {
+-            profileSession.setUserAgent(options.userAgent);
++        const userAgent = options.userAgent || DEFAULT_USER_AGENT;
++        // Always set user agent to avoid Electron detection
++        profileSession.setUserAgent(userAgent);
++        // Setup security headers if requested (default true for hidden windows)
++        if (options.setupSecurityHeaders !== false) {
++            this.setupSecurityHeaders(profileSession, userAgent);
+         }
+         return new electron_1.BrowserWindow({
+             width: options.width || 800,
+@@ -56,6 +76,48 @@
+             },
+         });
+     }
++    /**
++     * Setup security headers on a session to mimic real browser behavior
++     * Only sets up once per session to avoid stacking handlers
++     */
++    setupSecurityHeaders(profileSession, userAgent = DEFAULT_USER_AGENT) {
++        // Get session partition to use as key
++        const partitionKey = `${this.name}-headers`;
++        // Check if already initialized for this session
++        // We use a combination of partition info to track
++        const sessionKey = profileSession.storagePath || 'default';
++        const fullKey = `${sessionKey}-${partitionKey}`;
++        if (initializedSessions.has(fullKey)) {
++            // Already initialized, just update user agent
++            profileSession.setUserAgent(userAgent);
++            return;
++        }
++        // Mark as initialized
++        initializedSessions.add(fullKey);
++        // Extract Chrome version from user agent for sec-ch-ua header
++        const chromeVersionMatch = userAgent.match(/Chrome\/(\d+)/);
++        const chromeVersion = chromeVersionMatch ? chromeVersionMatch[1] : '131';
++        profileSession.webRequest.onBeforeSendHeaders((details, callback) => {
++            // Apply user agent
++            details.requestHeaders['User-Agent'] = userAgent;
++            details.requestHeaders['Accept-Language'] = 'en-US,en;q=0.9';
++            // Apply security headers for same-site requests
++            if (details.url.includes('.amazon.com') ||
++                details.url.includes('.target.com') ||
++                details.url.includes('.walmart.com') ||
++                details.url.includes('.bestbuy.com')) {
++                details.requestHeaders['sec-ch-ua'] =
++                    `"Google Chrome";v="${chromeVersion}", "Chromium";v="${chromeVersion}", "Not_A Brand";v="24"`;
++                details.requestHeaders['sec-ch-ua-mobile'] = '?0';
++                details.requestHeaders['sec-ch-ua-platform'] = '"Windows"';
++                details.requestHeaders['sec-fetch-dest'] = details.resourceType === 'mainFrame' ? 'document' : 'empty';
++                details.requestHeaders['sec-fetch-mode'] = details.resourceType === 'mainFrame' ? 'navigate' : 'cors';
++                details.requestHeaders['sec-fetch-site'] = 'same-origin';
++                details.requestHeaders['sec-fetch-user'] = '?1';
++            }
++            callback({ requestHeaders: details.requestHeaders });
++        });
++    }
+     // ============================================================
+     // Default implementations (can be overridden if needed)
+     // ============================================================
+@@ -88,32 +150,45 @@
+     /**
+      * Perform visual validation by loading a page and checking for logged-in indicators
+      * Consolidates validateSessionWithQuickCheck and validateImported*Session patterns
++     *
++     * IMPORTANT: Uses proper user agent and security headers to avoid bot detection
+      */
+     performVisualValidation(profileId, options = {}) {
+         const config = this.getRetailerConfig();
+         const timeoutMs = options.timeoutMs ?? 15000;
+-        const resolveOnTimeout = options.resolveOnTimeout ?? false;
++        const resolveOnTimeout = options.resolveOnTimeout ?? true; // Default to true - be lenient on timeout
+         const url = options.url ?? config.ordersPageUrl;
++        const userAgent = options.userAgent ?? DEFAULT_USER_AGENT;
+         return new Promise(resolve => {
+-            console.log(`Validating ${this.name} session for profile ${profileId}`);
+-            const window = this.createHiddenWindow(profileId);
+-            const cleanup = (result) => {
++            console.log(`Validating ${this.name} session for profile ${profileId} (timeout: ${timeoutMs}ms)`);
++            // Create hidden window with proper user agent and security headers
++            const window = this.createHiddenWindow(profileId, {
++                userAgent,
++                setupSecurityHeaders: true,
++            });
++            let resolved = false;
++            const cleanup = (result, reason) => {
++                if (resolved)
++                    return;
++                resolved = true;
+                 clearTimeout(timeoutId);
++                if (reason) {
++                    console.log(`${this.name} validation for ${profileId}: ${reason}`);
++                }
+                 if (!window.isDestroyed()) {
+                     window.destroy();
+                 }
+                 resolve(result);
+             };
+             const timeoutId = setTimeout(() => {
+-                console.log(`${this.name} validation timed out for profile ${profileId}`);
+-                cleanup(resolveOnTimeout);
++                console.log(`${this.name} validation timed out for profile ${profileId} - returning ${resolveOnTimeout}`);
++                cleanup(resolveOnTimeout, `timeout after ${timeoutMs}ms`);
+             }, timeoutMs);
+             // Check for login redirect during navigation
+             window.webContents.on('did-navigate', (event, navUrl) => {
+                 const isLoginPage = config.loginPagePatterns.some(pattern => navUrl.includes(pattern));
+                 if (isLoginPage) {
+-                    console.log(`${this.name} validation failed - redirected to login`);
+-                    cleanup(false);
++                    cleanup(false, 'redirected to login page');
+                 }
+             });
+             window.webContents.on('did-finish-load', async () => {
+@@ -122,21 +197,28 @@
+                     // Double-check for login page
+                     const isLoginPage = config.loginPagePatterns.some(pattern => currentUrl.includes(pattern));
+                     if (isLoginPage) {
+-                        cleanup(false);
++                        cleanup(false, 'landed on login page');
+                         return;
+                     }
++                    // Execute validation script
+                     const isLoggedIn = await window.webContents.executeJavaScript(config.validationScript);
+-                    console.log(`${this.name} validation result: ${isLoggedIn ? 'valid' : 'invalid'}`);
+-                    cleanup(isLoggedIn);
++                    cleanup(isLoggedIn, isLoggedIn ? 'validation script returned true' : 'validation script returned false');
+                 }
+                 catch (error) {
+-                    console.log(`${this.name} validation error:`, error);
+-                    cleanup(false);
++                    console.log(`${this.name} validation script error:`, error);
++                    // On script error, be lenient - if we got to the page without redirect, probably OK
++                    cleanup(resolveOnTimeout, 'validation script error - being lenient');
+                 }
+             });
+-            window.webContents.on('did-fail-load', () => {
+-                console.log(`Failed to load ${this.name} page`);
+-                cleanup(false);
++            window.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
++                // Network errors shouldn't necessarily mean logged out
++                if (errorCode === -3) {
++                    // Aborted - ignore
++                    return;
++                }
++                console.log(`Failed to load ${this.name} page (${errorCode}): ${errorDescription}`);
++                // Be lenient on network failures - don't mark as logged out
++                cleanup(resolveOnTimeout, `page load failed: ${errorDescription}`);
+             });
+             window.loadURL(url);
+         });
+@@ -292,13 +374,17 @@
+     }
+     /**
+      * Import cookies into a session
++     * NOTE: Does NOT clear existing cookies - only updates/adds the provided cookies
++     * This preserves other session data and prevents accidental logout
+      */
+     async importCookiesToSession(cookies, profileSession, domain = `.${this.name}.com`) {
+         const url = `https://www.${this.name}.com`;
+-        console.log(`Importing ${cookies.length} cookies to ${this.name} session`);
+-        // Clear existing cookies first
+-        await profileSession.clearStorageData({ storages: ['cookies'] });
+-        // Set each cookie in the session
++        console.log(`Importing ${cookies.length} cookies to ${this.name} session (preserving existing cookies)`);
++        // Get existing cookies to log what we're updating
++        const existingCookies = await profileSession.cookies.get({ url, domain });
++        console.log(`Session has ${existingCookies.length} existing cookies for ${domain}`);
++        // Set each cookie in the session (this will overwrite if cookie with same name exists)
++        let successCount = 0;
+         for (const cookie of cookies) {
+             try {
+                 await profileSession.cookies.set({
+@@ -311,14 +397,36 @@
+                     httpOnly: cookie.httpOnly || false,
+                     expirationDate: cookie.expirationDate || Date.now() / 1000 + 86400 * 30,
+                 });
++                successCount++;
+             }
+             catch (error) {
+                 console.error(`Failed to set cookie ${cookie.name}:`, error);
+             }
+         }
++        // Flush to disk immediately to persist
+         await profileSession.flushStorageData();
+         const savedCookies = await profileSession.cookies.get({ url });
+-        console.log(`Successfully set ${savedCookies.length} ${this.name} cookies in session`);
++        console.log(`Successfully set ${successCount}/${cookies.length} cookies. Session now has ${savedCookies.length} total ${this.name} cookies`);
++    }
++    /**
++     * Clear all cookies for this retailer from a session
++     * Use this only when explicitly needed (e.g., logout, fresh import requested)
++     */
++    async clearRetailerCookies(profileSession) {
++        const url = `https://www.${this.name}.com`;
++        const config = this.getRetailerConfig();
++        console.log(`Clearing all ${this.name} cookies from session`);
++        const existingCookies = await profileSession.cookies.get({ url, domain: config.cookieDomain });
++        for (const cookie of existingCookies) {
++            try {
++                await profileSession.cookies.remove(url, cookie.name);
++            }
++            catch (error) {
++                console.error(`Failed to remove cookie ${cookie.name}:`, error);
++            }
++        }
++        await profileSession.flushStorageData();
++        console.log(`Cleared ${existingCookies.length} ${this.name} cookies`);
+     }
+     /**
+      * Common blocked domains for request blocking
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/bestbuy-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/bestbuy-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/bestbuy-retailer.js	2026-02-08 00:24:33.757019719 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/bestbuy-retailer.js	2026-02-08 00:24:54.666896638 +0000
+@@ -27,7 +27,8 @@
+     }
+   })()
+ `;
+-const CHROME_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
++// Keep user agent updated
++const BESTBUY_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+ class BestBuyRetailer extends base_retailer_1.BaseRetailer {
+     name = 'bestbuy';
+     getRetailerConfig() {
+@@ -77,10 +78,10 @@
+         const targetUrl = url || config.defaultUrl;
+         console.log(`Opening BestBuy.com for profile ${profileId}...`);
+         const bestbuySession = this.getProfileSession(profileId);
+-        this.setupRequestBlocking(bestbuySession, { userAgent: CHROME_USER_AGENT });
++        this.setupRequestBlocking(bestbuySession, { userAgent: BESTBUY_USER_AGENT });
+         const window = this.createProfileWindow(profileId, `BestBuy - ${profile.name}`, {
+             show: showWindow,
+-            userAgent: CHROME_USER_AGENT,
++            userAgent: BESTBUY_USER_AGENT,
+         });
+         await window.loadURL(targetUrl);
+         console.log(`Successfully opened BestBuy.com for profile ${profile.name}`);
+@@ -130,17 +131,34 @@
+                 return;
+             }
+             else {
+-                console.log(`Profile ${profile.name} purchases page not accessible - session expired`);
+-                profile.sessionActive = false;
+-                profile.status = 'idle';
+-                throw new Error('BestBuy session expired - purchases page not accessible');
++                // Be lenient - if we have good cookies, keep session active
++                if (hasAccessToken || (hasSessionId && hasUserToken)) {
++                    console.log(`Profile ${profile.name}: Visual check failed but has auth cookies - keeping active`);
++                    profile.sessionActive = true;
++                    profile.status = 'logged-in';
++                }
++                else {
++                    console.log(`Profile ${profile.name} purchases page not accessible - session expired`);
++                    profile.sessionActive = false;
++                    profile.status = 'idle';
++                    throw new Error('BestBuy session expired - purchases page not accessible');
++                }
+             }
+         }
+         catch (error) {
+-            console.log(`Profile ${profile.name} validation failed:`, error instanceof Error ? error.message : String(error));
+-            profile.sessionActive = false;
+-            profile.status = 'idle';
+-            throw error;
++            const errorMessage = error instanceof Error ? error.message : String(error);
++            console.log(`Profile ${profile.name} validation error: ${errorMessage}`);
++            // Be lenient on validation errors if we have auth cookies
++            if (hasAccessToken || (hasSessionId && hasUserToken)) {
++                console.log(`Profile ${profile.name}: Keeping active due to auth cookies`);
++                profile.sessionActive = true;
++                profile.status = 'logged-in';
++            }
++            else {
++                profile.sessionActive = false;
++                profile.status = 'idle';
++                throw error;
++            }
+         }
+     }
+     /**
+@@ -150,7 +168,8 @@
+         const purchasesUrl = 'https://www.bestbuy.com/purchasehistory/rest/purchases';
+         return new Promise(resolve => {
+             const window = this.createHiddenWindow(profileId, {
+-                userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
++                userAgent: BESTBUY_USER_AGENT,
++                setupSecurityHeaders: true,
+             });
+             const cleanup = (result) => {
+                 clearTimeout(timeoutId);
+@@ -160,9 +179,9 @@
+                 resolve(result);
+             };
+             const timeoutId = setTimeout(() => {
+-                console.log('BestBuy purchases check timed out');
+-                cleanup(false);
+-            }, 15000);
++                console.log('BestBuy purchases check timed out - being lenient');
++                cleanup(true); // Be lenient on timeout
++            }, 20000);
+             // Check for redirect to login page
+             window.webContents.on('did-navigate', (event, navUrl) => {
+                 if (navUrl.includes('/identity/signin') || navUrl.includes('/identity/global/signin')) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/target-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/target-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/target-retailer.js	2026-02-08 00:24:33.757019719 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/target-retailer.js	2026-02-08 00:24:54.666896638 +0000
+@@ -2,6 +2,8 @@
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.TargetRetailer = void 0;
+ const base_retailer_1 = require("./base-retailer");
++// Track which sessions have had Target headers initialized
++const targetInitializedSessions = new Set();
+ const TARGET_VALIDATION_SCRIPT = `
+   (function() {
+     try {
+@@ -23,7 +25,8 @@
+     }
+   })()
+ `;
+-const CHROME_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
++// Keep user agent updated and consistent
++const TARGET_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+ class TargetRetailer extends base_retailer_1.BaseRetailer {
+     name = 'target';
+     getRetailerConfig() {
+@@ -79,27 +82,43 @@
+         });
+         console.log(`Profile ${profile.name} has ${cookies.length} Target cookies`);
+         const config = this.getRetailerConfig();
+-        // Check for essential cookies
+-        const hasEssential = config.essentialCookies.every(name => cookies.some(c => c.name === name || c.name === name.toLowerCase()));
++        // Check for essential cookies (at least one required)
++        const hasEssential = config.essentialCookies.some(name => cookies.some(c => c.name === name || c.name === name.toLowerCase()));
+         // Check for identification cookies
+         const foundIdCookies = config.identificationCookies.filter(name => cookies.some(c => c.name === name || c.name === name.toLowerCase()));
+         console.log(`Profile ${profile.name} Target cookies: Essential (accessToken): ${hasEssential ? 'YES' : 'NO'}, Identification: ${foundIdCookies.join(', ') || 'NONE'}`);
+         if (hasEssential && foundIdCookies.length > 0) {
+             // Visual validation with retry
+             try {
+-                await this.validateWithRetry(profile.id, 1);
++                await this.validateWithRetry(profile.id, 2); // More retries
+                 console.log(`Profile ${profile.name} has valid Target session`);
+                 profile.sessionActive = true;
+                 profile.status = 'logged-in';
+             }
+             catch (error) {
+-                console.log(`Profile ${profile.name} has valid cookies but URL check failed:`, error instanceof Error ? error.message : error);
+-                profile.sessionActive = false;
+-                profile.status = 'idle';
++                const errorMessage = error instanceof Error ? error.message : String(error);
++                console.log(`Profile ${profile.name} visual validation failed: ${errorMessage}`);
++                // LENIENT FALLBACK: If we have valid cookies, keep session active
++                // This prevents logout due to network issues, page changes, etc.
++                if (hasEssential && foundIdCookies.length >= 2) {
++                    console.log(`Profile ${profile.name}: Keeping session active due to valid cookies (${foundIdCookies.length} ID cookies)`);
++                    profile.sessionActive = true;
++                    profile.status = 'logged-in';
++                }
++                else {
++                    profile.sessionActive = false;
++                    profile.status = 'idle';
++                }
+             }
+         }
+         else {
+             console.log(`Profile ${profile.name} Target session expired - missing required cookies`);
++            if (!hasEssential) {
++                console.log('  - Missing accessToken');
++            }
++            if (foundIdCookies.length === 0) {
++                console.log('  - Missing identification cookies');
++            }
+             profile.sessionActive = false;
+             profile.status = 'idle';
+         }
+@@ -127,12 +146,75 @@
+         }
+     }
+     /**
+-     * Target-specific validation using hidden window (like BestBuy)
++     * Setup Target-specific request headers
++     * Target requires specific headers to avoid bot detection
++     * Only sets up once per session to avoid stacking handlers
++     */
++    setupTargetRequestHeaders(profileId) {
++        // Check if already initialized for this profile
++        if (targetInitializedSessions.has(profileId)) {
++            return;
++        }
++        targetInitializedSessions.add(profileId);
++        const profileSession = this.getProfileSession(profileId);
++        // Extract Chrome version for headers
++        const chromeVersionMatch = TARGET_USER_AGENT.match(/Chrome\/(\d+)/);
++        const chromeVersion = chromeVersionMatch ? chromeVersionMatch[1] : '131';
++        profileSession.webRequest.onBeforeSendHeaders((details, callback) => {
++            // Apply user agent and accept headers
++            details.requestHeaders['User-Agent'] = TARGET_USER_AGENT;
++            details.requestHeaders['accept'] = '*/*';
++            details.requestHeaders['accept-language'] = 'en-US,en;q=0.9';
++            // Set security-related headers
++            details.requestHeaders['sec-ch-ua'] =
++                `"Google Chrome";v="${chromeVersion}", "Chromium";v="${chromeVersion}", "Not_A Brand";v="24"`;
++            details.requestHeaders['sec-ch-ua-mobile'] = '?0';
++            details.requestHeaders['sec-ch-ua-platform'] = '"Windows"';
++            details.requestHeaders['sec-fetch-dest'] = details.resourceType === 'mainFrame' ? 'document' : 'empty';
++            details.requestHeaders['sec-fetch-mode'] = details.resourceType === 'mainFrame' ? 'navigate' : 'cors';
++            details.requestHeaders['sec-fetch-site'] = 'same-origin';
++            // Set content type for Target API requests
++            if (details.url.includes('api.target.com') ||
++                details.url.includes('gsp.target.com') ||
++                details.url.includes('telemetry_data')) {
++                details.requestHeaders['content-type'] = 'application/json';
++                details.requestHeaders['priority'] = 'u=1, i';
++            }
++            // Fix the Referer header - remove Electron reference
++            if (details.requestHeaders['Referer']?.includes('Electron')) {
++                details.requestHeaders['Referer'] =
++                    'https://www.target.com/login?client_id=ecom-web-1.0.0&ui_namespace=ui-default&back_button_action=browser&keep_me_signed_in=true&kmsi_default=false&actions=create_session_request_username&signin_amr=true';
++            }
++            callback({ requestHeaders: details.requestHeaders });
++        });
++        // Configure Content Security Policy to allow Target's external resources
++        profileSession.webRequest.onHeadersReceived((details, callback) => {
++            if (details.url.includes('target.com')) {
++                const responseHeaders = details.responseHeaders || {};
++                // Relaxed CSP that allows Target's required domains
++                const newCSP = "default-src 'self' *.target.com *.targetimg1.com *.scene7.com *.zeronaught.com client.px-cloud.net edge.fullstory.com rs.fullstory.com d.btttag.com 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' *.target.com *.targetimg1.com *.scene7.com client.px-cloud.net; connect-src 'self' *.target.com *.targetimg1.com *.scene7.com *.zeronaught.com client.px-cloud.net edge.fullstory.com rs.fullstory.com d.btttag.com;";
++                // Replace existing CSP
++                if (responseHeaders['content-security-policy']) {
++                    delete responseHeaders['content-security-policy'];
++                }
++                responseHeaders['content-security-policy'] = [newCSP];
++                callback({ responseHeaders });
++            }
++            else {
++                callback({ responseHeaders: details.responseHeaders });
++            }
++        });
++    }
++    /**
++     * Target-specific validation using hidden window with proper headers
+      */
+     performTargetValidation(profileId) {
++        // Setup Target-specific headers before creating window
++        this.setupTargetRequestHeaders(profileId);
+         return new Promise(resolve => {
+             const window = this.createHiddenWindow(profileId, {
+-                userAgent: CHROME_USER_AGENT,
++                userAgent: TARGET_USER_AGENT,
++                setupSecurityHeaders: false, // We use Target-specific headers instead
+             });
+             const cleanup = (result) => {
+                 clearTimeout(timeoutId);
+@@ -142,9 +224,9 @@
+                 resolve(result);
+             };
+             const timeoutId = setTimeout(() => {
+-                console.log(`Target validation timed out for profile ${profileId}`);
+-                cleanup(false);
+-            }, 15000);
++                console.log(`Target validation timed out for profile ${profileId} - being lenient`);
++                cleanup(true); // Be lenient on timeout - assume still logged in
++            }, 20000); // Increased timeout
+             // Check for redirect to login page
+             window.webContents.on('did-navigate', (event, url) => {
+                 if (url.includes('signin') || url.includes('login')) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/walmart-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/walmart-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/dist-electron/retailers/walmart-retailer.js	2026-02-08 00:24:33.757019719 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/dist-electron/retailers/walmart-retailer.js	2026-02-08 00:24:54.667896632 +0000
+@@ -2,6 +2,8 @@
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.WalmartRetailer = void 0;
+ const base_retailer_1 = require("./base-retailer");
++// Keep user agent updated
++const WALMART_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+ const WALMART_VALIDATION_SCRIPT = `
+   (function() {
+     try {
+@@ -69,7 +71,8 @@
+                 name.includes('token') ||
+                 name === 'auth' ||
+                 name === 'bm_sv' ||
+-                name === 'vtc') &&
++                name === 'vtc' ||
++                name === 'customer') &&
+                 cookie.value.length > 5);
+         });
+         console.log(`Profile ${profile.name} has ${cookies.length} Walmart cookies (${sessionCookies.length} session cookies)`);
+@@ -79,31 +82,56 @@
+             profile.status = 'idle';
+             throw new Error('No valid Walmart session cookies found');
+         }
+-        // Visual validation
++        // Visual validation with lenient timeout handling and proper user agent
+         try {
+-            const isValid = await this.performVisualValidation(profile.id, { timeoutMs: 10000 });
++            const isValid = await this.performVisualValidation(profile.id, {
++                timeoutMs: 12000,
++                resolveOnTimeout: true, // Be lenient on timeout
++                userAgent: WALMART_USER_AGENT,
++            });
+             if (isValid) {
+                 console.log(`Profile ${profile.name} Walmart session validated successfully`);
+                 profile.sessionActive = true;
+                 profile.status = 'logged-in';
+             }
+             else {
+-                throw new Error('Visual validation failed');
++                // Visual validation failed but we have cookies - be lenient
++                if (sessionCookies.length >= 2) {
++                    console.log(`Profile ${profile.name}: Visual validation failed but has ${sessionCookies.length} session cookies - keeping active`);
++                    profile.sessionActive = true;
++                    profile.status = 'logged-in';
++                }
++                else {
++                    throw new Error('Visual validation failed');
++                }
+             }
+         }
+         catch (error) {
+-            console.log(`Profile ${profile.name} validation failed:`, error instanceof Error ? error.message : String(error));
+-            profile.sessionActive = false;
+-            profile.status = 'idle';
+-            throw error;
++            const errorMessage = error instanceof Error ? error.message : String(error);
++            console.log(`Profile ${profile.name} validation error: ${errorMessage}`);
++            // Be lenient if we have session cookies
++            if (sessionCookies.length >= 2) {
++                console.log(`Profile ${profile.name}: Keeping active due to ${sessionCookies.length} session cookies`);
++                profile.sessionActive = true;
++                profile.status = 'logged-in';
++            }
++            else {
++                profile.sessionActive = false;
++                profile.status = 'idle';
++                throw error;
++            }
+         }
+     }
+     /**
+      * Walmart login with auto-close on success
+      */
+     async openWalmartLogin(profileId, profile) {
++        // Setup security headers on the session before creating window
++        const profileSession = this.getProfileSession(profileId);
++        this.setupSecurityHeaders(profileSession, WALMART_USER_AGENT);
+         const window = this.createProfileWindow(profileId, `Walmart Login - ${profile.name}`, {
+             show: true,
++            userAgent: WALMART_USER_AGENT,
+         });
+         window.on('closed', () => {
+             // Window cleanup handled by ProfileManager
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/windows_code/package.json	2026-02-08 00:24:33.762019684 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/windows_code/package.json	2026-02-08 00:24:54.672896604 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.9.2",
++  "version": "1.9.3",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
