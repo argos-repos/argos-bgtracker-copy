@@ -808,7 +808,7 @@ diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude 
              window.webContents.on('did-navigate', (event, url) => {
                  if (url.includes('signin') || url.includes('login')) {
 diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-x64_code/dist-electron/retailers/walmart-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/mac-x64_code/dist-electron/retailers/walmart-retailer.js
---- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-x64_code/dist-electron/retailers/walmart-retailer.js	2026-02-15 00:19:38.254930391 +0000
+x--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.2/mac-x64_code/dist-electron/retailers/walmart-retailer.js	2026-02-15 00:19:38.254930391 +0000
 +++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.9.3/mac-x64_code/dist-electron/retailers/walmart-retailer.js	2026-02-15 00:19:58.494643098 +0000
 @@ -2,6 +2,8 @@
  Object.defineProperty(exports, "__esModule", { value: true });
