@@ -239,7 +239,87 @@
       },
       "diff_generated": "diffs/v1.9.2_to_v1.9.3/summary.md",
       "processed_at": "2026-02-15T00:19:46.771098"
+    },
+    {
+      "tag": "v1.10.0",
+      "name": "1.10.0",
+      "published_at": "2026-02-17T00:26:43Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.10.0",
+      "body": "- amazon order history import enabled\r\n- drop off bug fix\r\n- profile bug fix\r\n- other bug fixes and improvements",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.3_to_v1.10.0/summary.md",
+      "processed_at": "2026-03-08T00:17:17.484569"
+    },
+    {
+      "tag": "v1.20.1",
+      "name": "1.20.1",
+      "published_at": "2026-02-18T06:54:53Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.20.1",
+      "body": "- Costco is here\r\n- update order table filters\r\n- other minor fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.10.0_to_v1.20.1/summary.md",
+      "processed_at": "2026-03-08T00:17:49.188508"
+    },
+    {
+      "tag": "v1.21.0",
+      "name": "1.21.0",
+      "published_at": "2026-02-20T17:28:54Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.0",
+      "body": "- added new algorithm to pull hidden orders for amazon\r\n- added bulk edit features\r\n- tweak UI buttons\r\n- made payout variance feature more prominent\r\n- added auto sync automation",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.20.1_to_v1.21.0/summary.md",
+      "processed_at": "2026-03-08T00:18:13.958051"
+    },
+    {
+      "tag": "v1.21.1",
+      "name": "1.21.1",
+      "published_at": "2026-03-01T19:55:41Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.1",
+      "body": "- minor bugs and improvements fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.21.0_to_v1.21.1/summary.md",
+      "processed_at": "2026-03-08T00:18:39.566591"
     }
   ],
-  "last_check": "2026-02-15T00:20:07.098844"
+  "last_check": "2026-03-08T00:19:05.152478"
 }
