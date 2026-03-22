@@ -1,0 +1,222 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/amazon-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/amazon-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/amazon-order-manager.js	2026-03-22 00:21:05.108667289 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/amazon-order-manager.js	2026-03-22 00:21:25.541769710 +0000
+@@ -296,10 +296,12 @@
+             const results = [];
+             // Loop through each profile to scrape
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     // Update profile status and create window
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.amazon.com/gp/your-account/order-history');
+                     await new Promise(resolve => setTimeout(resolve, 500));
+                     // Execute scraping with filters
+@@ -339,7 +341,9 @@
+                             console.error(`Profile ${profile.name}: Error saving orders to database:`, error);
+                         }
+                     }
+-                    window.close();
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     // Update profile status back to logged-in
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+@@ -353,6 +357,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/bestbuy-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/bestbuy-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/bestbuy-order-manager.js	2026-03-22 00:21:05.109667293 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/bestbuy-order-manager.js	2026-03-22 00:21:25.542769715 +0000
+@@ -188,12 +188,17 @@
+             let totalNewOrders = 0;
+             const results = [];
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.bestbuy.com/purchasehistory/rest/purchases');
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = (await window.webContents.executeJavaScript(script));
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
+                     // Collect unique SKUs that need UPC fetching
+                     const skuSet = new Set();
+@@ -264,6 +269,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/bestbuy-scraper.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/bestbuy-scraper.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/bestbuy-scraper.js	2026-03-22 00:21:05.109667293 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/bestbuy-scraper.js	2026-03-22 00:21:25.542769715 +0000
+@@ -248,7 +248,7 @@
+             if (item.reference?.type === 'bonus') {
+                 continue;
+             }
+-            if (item.price?.itemTotal === 0 || item.price?.unitCurrentPrice === 0) {
++            if (item.price?.itemTotal === 0) {
+                 continue;
+             }
+             if (item.fulfillment?.type !== 'shipping') {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/costco-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/costco-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/costco-order-manager.js	2026-03-22 00:21:05.110667298 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/costco-order-manager.js	2026-03-22 00:21:25.543769721 +0000
+@@ -93,13 +93,18 @@
+             let totalNewOrders = 0;
+             const results = [];
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting Costco import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.costco.com/my/AccountHomeView');
+                     await this.waitForPageReady(window);
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = await window.webContents.executeJavaScript(script);
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
+                     const transformedOrders = (0, costco_order_transformer_1.transformCostcoOrders)(result);
+                     console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
+@@ -145,6 +150,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/target-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/target-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/target-order-manager.js	2026-03-22 00:21:05.115667320 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/target-order-manager.js	2026-03-22 00:21:25.548769747 +0000
+@@ -116,9 +116,11 @@
+             const results = [];
+             // Loop through each profile to scrape
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.target.com/orders?lnk=acct_nav_my_account');
+                     // create our script with parameters
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+@@ -168,7 +170,9 @@
+                             console.error(`Profile ${profile.name}: Error saving orders to database:`, error);
+                         }
+                     }
+-                    window.close();
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     // Update profile status back to logged-in
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+@@ -182,6 +186,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/walmart-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/walmart-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/walmart-order-manager.js	2026-03-22 00:21:05.118667334 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/walmart-order-manager.js	2026-03-22 00:21:25.551769763 +0000
+@@ -127,14 +127,18 @@
+             const results = [];
+             // Loop through each profile to scrape
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.walmart.com/');
+                     // create our script with parameters
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = (await window.webContents.executeJavaScript(script));
+-                    window.close();
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     // Transform orders - flattens each item into separate records
+                     const transformedOrders = (0, walmart_order_transformer_1.transformWalmartOrders)(result);
+                     console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
+@@ -202,6 +206,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/woot-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/woot-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/dist-electron/woot-order-manager.js	2026-03-22 00:21:05.118667334 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/woot-order-manager.js	2026-03-22 00:21:25.551769763 +0000
+@@ -94,9 +94,11 @@
+             let totalNewOrders = 0;
+             const results = [];
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting Woot import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     // Strip X-Frame-Options / frame-ancestors / CORS headers so iframes and fetch work
+                     window.webContents.session.webRequest.onHeadersReceived({ urls: ['https://*.woot.com/*'] }, (details, callback) => {
+                         const headers = { ...details.responseHeaders };
+@@ -119,6 +121,10 @@
+                     await this.waitForPageReady(window);
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = await window.webContents.executeJavaScript(script);
++                    // Close the import window now that scraping is done
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
+                     const transformedOrders = (0, woot_order_transformer_1.transformWootOrders)(result);
+                     // Look up UPC from ASIN
+@@ -184,6 +190,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/mac-x64_code/package.json	2026-03-22 00:21:05.120667343 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/package.json	2026-03-22 00:21:25.553769774 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.30.0",
++  "version": "1.30.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

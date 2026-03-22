@@ -1,0 +1,1536 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/bestbuy-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/bestbuy-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/bestbuy-order-manager.js	2026-03-22 00:20:31.360503340 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/bestbuy-order-manager.js	2026-03-22 00:20:51.841611849 +0000
+@@ -4,6 +4,7 @@
+ };
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.bestbuyOrderManager = void 0;
++const electron_1 = require("electron");
+ const profile_manager_1 = require("./profile-manager");
+ const bestbuy_order_transformer_1 = require("./bestbuy-order-transformer");
+ const database_1 = require("./database");
+@@ -59,6 +60,116 @@
+         }
+         return { updated: false, updatedFields: [] };
+     }
++    // Fetch UPCs for multiple SKUs using a fresh default-session window.
++    // Product pages are public — the profile session's bot-detection flags
++    // cause ERR_HTTP2_PROTOCOL_ERROR, so we use a clean session instead.
++    async fetchUPCs(skus) {
++        if (skus.length === 0)
++            return {};
++        console.log(`🏷️ Fetching UPCs for ${skus.length} SKUs...`);
++        // Use a fresh isolated session with Chrome UA to avoid bot detection
++        // Must match the actual platform to avoid UA/TLS fingerprint mismatch
++        const CHROME_UA = process.platform === 'darwin'
++            ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
++            : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36';
++        const upcSession = electron_1.session.fromPartition(`upc-${Date.now()}`);
++        upcSession.webRequest.onBeforeSendHeaders((details, callback) => {
++            details.requestHeaders['User-Agent'] = CHROME_UA;
++            callback({ requestHeaders: details.requestHeaders });
++        });
++        const upcWindow = new electron_1.BrowserWindow({
++            width: 800,
++            height: 600,
++            show: false,
++            webPreferences: {
++                nodeIntegration: false,
++                contextIsolation: true,
++                session: upcSession,
++            },
++        });
++        upcWindow.webContents.setUserAgent(CHROME_UA);
++        try {
++            console.log('  Loading bestbuy.com homepage for UPC fetching...');
++            await Promise.race([
++                upcWindow.loadURL('https://www.bestbuy.com/'),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('Homepage load timeout')), 15000)),
++            ]);
++            console.log('  Homepage loaded, waiting for JS...');
++            await new Promise(r => setTimeout(r, 3000));
++            console.log('  Running UPC fetch script...');
++            const script = `
++        (async function() {
++          const skus = ${JSON.stringify(skus)};
++          const results = {};
++          const logs = [];
++          const CONCURRENCY = 3;
++
++          async function fetchUPC(sku) {
++            try {
++              const url = '/site/' + sku + '.p?skuId=' + sku;
++              logs.push('Fetching: ' + url);
++              const res = await fetch(url, {
++                credentials: 'include',
++                headers: { 'Accept': 'text/html' }
++              });
++              logs.push('SKU ' + sku + ': status=' + res.status + ' finalUrl=' + res.url);
++              if (!res.ok) {
++                logs.push('SKU ' + sku + ': non-ok response, skipping');
++                return;
++              }
++              const html = await res.text();
++              logs.push('SKU ' + sku + ': response length=' + html.length);
++              const patterns = [
++                /"displayName"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
++                /"name"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
++              ];
++              for (const p of patterns) {
++                const m = html.match(p);
++                if (m && m[1]) {
++                  logs.push('SKU ' + sku + ': FOUND UPC ' + m[1]);
++                  results[sku] = m[1];
++                  return;
++                }
++              }
++              logs.push('SKU ' + sku + ': no UPC pattern match in response');
++            } catch (e) {
++              logs.push('SKU ' + sku + ': ERROR ' + (e.message || e));
++            }
++          }
++
++          for (let i = 0; i < skus.length; i += CONCURRENCY) {
++            const batch = skus.slice(i, i + CONCURRENCY);
++            await Promise.all(batch.map(fetchUPC));
++          }
++
++          return { results, logs };
++        })()
++      `;
++            const { results: upcMap, logs: scriptLogs } = await Promise.race([
++                upcWindow.webContents.executeJavaScript(script),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('UPC script timeout')), 60000)),
++            ]);
++            for (const logLine of scriptLogs) {
++                console.log(`  🏷️ ${logLine}`);
++            }
++            for (const [sku, upc] of Object.entries(upcMap)) {
++                console.log(`  ✓ SKU ${sku} -> UPC ${upc}`);
++            }
++            const missed = skus.length - Object.keys(upcMap).length;
++            if (missed > 0)
++                console.warn(`  ✗ ${missed} SKUs missing UPC`);
++            console.log(`🏷️ Fetched UPCs: ${Object.keys(upcMap).length}/${skus.length}`);
++            return upcMap;
++        }
++        catch (e) {
++            console.error(`🏷️ UPC fetch failed: ${e.message}`);
++            return {};
++        }
++        finally {
++            if (!upcWindow.isDestroyed())
++                upcWindow.close();
++        }
++    }
+     async importOrders(body) {
+         const { targetMonth, targetYear, profileId } = body;
+         try {
+@@ -86,6 +197,27 @@
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = (await window.webContents.executeJavaScript(script));
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
++                    // Collect unique SKUs that need UPC fetching
++                    const skuSet = new Set();
++                    for (const order of result) {
++                        for (const item of order.items || []) {
++                            if (item.sku && !item.upc) {
++                                skuSet.add(item.sku);
++                            }
++                        }
++                    }
++                    // Fetch UPCs via page source
++                    if (skuSet.size > 0) {
++                        const upcMap = await this.fetchUPCs(Array.from(skuSet));
++                        // Apply UPCs back to results
++                        for (const order of result) {
++                            for (const item of order.items || []) {
++                                if (!item.upc && upcMap[item.sku]) {
++                                    item.upc = upcMap[item.sku];
++                                }
++                            }
++                        }
++                    }
+                     // Transform orders
+                     const transformedOrders = (0, bestbuy_order_transformer_1.transformBestBuyOrders)(result);
+                     console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/bestbuy-scraper.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/bestbuy-scraper.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/bestbuy-scraper.js	2026-03-22 00:20:31.361503345 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/bestbuy-scraper.js	2026-03-22 00:20:51.841611849 +0000
+@@ -64,45 +64,6 @@
+         await Promise.all(workers);
+         return results;
+     }
+-    // Fetches UPC from a BestBuy product page by parsing the page source
+-    async function fetchUPCForSku(sku) {
+-        const start = Date.now();
+-        try {
+-            const url = `https://www.bestbuy.com/site/${sku}.p?`;
+-            const response = await fetchWithRetry(url, {
+-                method: 'GET',
+-                headers: {
+-                    accept: 'text/html',
+-                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+-                },
+-                credentials: 'include',
+-            });
+-            if (!response.ok) {
+-                console.warn(`Failed to fetch product page for SKU ${sku}: ${response.status} (${Date.now() - start}ms)`);
+-                return null;
+-            }
+-            const html = await response.text();
+-            // Parse UPC from Apollo SSR data in the page source
+-            const upcPatterns = [
+-                /"displayName"\s*:\s*"UPC"\s*,\s*"value"\s*:\s*"(\d+)"/,
+-                /\{"__typename":"ProductSpecification","displayName":"UPC","value":"(\d+)"\}/,
+-                /"name"\s*:\s*"UPC"\s*,\s*"value"\s*:\s*"(\d+)"/,
+-            ];
+-            for (const pattern of upcPatterns) {
+-                const match = html.match(pattern);
+-                if (match && match[1]) {
+-                    console.log(`🏷️ UPC ${sku}: ${Date.now() - start}ms`);
+-                    return match[1];
+-                }
+-            }
+-            console.warn(`UPC not found for SKU ${sku} (${Date.now() - start}ms)`);
+-            return null;
+-        }
+-        catch (error) {
+-            console.error(`Error fetching UPC for SKU ${sku} (${Date.now() - start}ms):`, error);
+-            return null;
+-        }
+-    }
+     // Fetches order summaries (order numbers, dates, shipping addresses) for filtering
+     async function fetchOrderSummaries(targetYear, targetMonth, existingOrderSet) {
+         console.log(`📦 Fetching BestBuy order summaries for year ${targetYear}...`);
+@@ -162,6 +123,7 @@
+                         continue;
+                     }
+                     const shippingAddresses = [];
++                    const skuProductUrls = {};
+                     for (const line of order.lines || []) {
+                         if (line.type === 'EMAIL_DELIVERY' ||
+                             line.sku?.isDigital ||
+@@ -169,6 +131,12 @@
+                             line.type !== 'SHIPTOHOME') {
+                             continue;
+                         }
++                        // Extract productLinks URL for this SKU
++                        const skuId = line.skuId || line.sku?.id;
++                        const productLink = line.sku?.productLinks?.find((p) => p.linkLabel === 'pdpUrl');
++                        if (skuId && productLink?.linkUri) {
++                            skuProductUrls[skuId] = productLink.linkUri;
++                        }
+                         if (line.shipTo?.addressLine1) {
+                             shippingAddresses.push({
+                                 addressLine1: line.shipTo.addressLine1,
+@@ -183,6 +151,7 @@
+                             orderId: order.id,
+                             orderDate: order.date,
+                             shippingAddresses,
++                            skuProductUrls,
+                         });
+                     }
+                 }
+@@ -218,6 +187,7 @@
+         }
+         const data = await response.json();
+         console.log(`📋 Order ${orderId}: ${Date.now() - start}ms`);
++        console.log(`📋 RAW ORDER DATA for ${orderId}:`, JSON.stringify(data, null, 2));
+         return data;
+     }
+     // Helper: Check if address matches integration filters
+@@ -238,6 +208,17 @@
+             console.warn('No order object found in response');
+             return transformed;
+         }
++        // Debug logging for tracking info
++        console.log(`📦 ORDER ITEMS (${order.items?.length || 0}):`);
++        for (const item of order.items || []) {
++            console.log(`  Item ${item.id}: sku=${item.sku}, qty=${item.quantity}, fulfillment.tracking=`, item.fulfillment?.tracking);
++        }
++        console.log(`📦 FULFILLMENT GROUPS (${order.groups?.fulfillmentGroups?.length || 0}):`);
++        for (const group of order.groups?.fulfillmentGroups || []) {
++            console.log(`  Group ${group.groupId}: type=${group.grouping?.type}, tracking=`, group.tracking);
++            console.log(`    Members:`, group.members?.map(m => m.itemKey));
++        }
++        console.log(`📦 SUPPLEMENTAL ACTIVITY:`, order.supplementalActivity);
+         const payment = order.payments?.[0];
+         const paymentMethod = payment
+             ? {
+@@ -438,61 +419,35 @@
+                 console.log('✅ No orders to fetch details for after filtering');
+                 return [];
+             }
+-            // Fetch order details AND stream UPC fetches concurrently
+-            console.log(`📋 Fetching full details for ${orderSummaries.length} orders (streaming UPC fetches)...`);
++            // Fetch order details
++            console.log(`📋 Fetching full details for ${orderSummaries.length} orders...`);
+             const CONCURRENCY = 5;
+             const transformedOrders = [];
+-            const upcFetchedSkus = new Set();
+-            const upcPromises = [];
+             const orderResults = await processWithConcurrency(orderSummaries, async (summary) => {
+                 const orderDetails = await fetchOrderDetails(summary.orderId);
+-                // Extract SKUs and start UPC fetches immediately for new SKUs
+-                const order = orderDetails?.order;
+-                if (order?.items) {
+-                    for (const item of order.items) {
+-                        if (item.sku &&
+-                            !upcFetchedSkus.has(item.sku) &&
+-                            item.fulfillment?.type === 'shipping' &&
+-                            item.reference?.type !== 'bonus') {
+-                            upcFetchedSkus.add(item.sku);
+-                            upcPromises.push(fetchUPCForSku(item.sku).then(upc => ({ sku: item.sku, upc })));
+-                        }
+-                    }
+-                }
+                 return {
+                     orderDetails,
+                     integrationId: summary.matchedIntegrationId,
++                    skuProductUrls: summary.skuProductUrls || {},
+                 };
+             }, CONCURRENCY);
+-            // Process order results
+             for (const { item: summary, result, error } of orderResults) {
+                 if (result) {
+                     const transformed = transformOrderDetails(result.orderDetails, result.integrationId);
++                    // Attach productUrl to each item for UPC fetching
++                    for (const order of transformed) {
++                        for (const item of order.items) {
++                            if (result.skuProductUrls[item.sku]) {
++                                item.productUrl = result.skuProductUrls[item.sku];
++                            }
++                        }
++                    }
+                     transformedOrders.push(...transformed);
+                 }
+                 else if (error) {
+                     console.error(`Failed to fetch details for order ${summary.orderId}:`, error);
+                 }
+             }
+-            // Wait for all streamed UPC fetches to complete
+-            console.log(`📦 Waiting for ${upcPromises.length} UPC fetches to complete...`);
+-            const upcResults = await Promise.allSettled(upcPromises);
+-            // Build UPC map from results
+-            const upcMap = {};
+-            for (const result of upcResults) {
+-                if (result.status === 'fulfilled' && result.value.upc) {
+-                    upcMap[result.value.sku] = result.value.upc;
+-                }
+-            }
+-            console.log(`✓ Fetched UPCs for ${Object.keys(upcMap).length}/${upcFetchedSkus.size} SKUs`);
+-            // Update orders with UPCs
+-            for (const order of transformedOrders) {
+-                for (const item of order.items) {
+-                    if (upcMap[item.sku]) {
+-                        item.upc = upcMap[item.sku];
+-                    }
+-                }
+-            }
+             console.log(`✅ BestBuy scraper completed successfully`);
+             console.log(`Total orders to return: ${transformedOrders.length}`);
+             console.log(transformedOrders);
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/database.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/database.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/database.js	2026-03-22 00:20:31.362503350 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/database.js	2026-03-22 00:20:51.843611860 +0000
+@@ -69,33 +69,33 @@
+     }
+     initializeSchema() {
+         // Create orders table
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS orders (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        profile_id TEXT NOT NULL,
+-        retailer TEXT NOT NULL DEFAULT 'amazon',
+-        date DATE NOT NULL,
+-        order_number TEXT NOT NULL,
+-        archive TEXT,
+-        item TEXT NOT NULL,
+-        url TEXT,
+-        unit_price TEXT,
+-        cost TEXT,
+-        tracking TEXT,
+-        payout REAL,
+-        profit REAL,
+-        cashback INTEGER DEFAULT 1,
+-        address TEXT,
+-        asin TEXT,
+-        upc TEXT,
+-        units INTEGER DEFAULT 1,
+-        shipment_status TEXT,
+-        shipment_date DATE,
+-        shipment_id TEXT,
+-        scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS orders (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        profile_id TEXT NOT NULL,
++        retailer TEXT NOT NULL DEFAULT 'amazon',
++        date DATE NOT NULL,
++        order_number TEXT NOT NULL,
++        archive TEXT,
++        item TEXT NOT NULL,
++        url TEXT,
++        unit_price TEXT,
++        cost TEXT,
++        tracking TEXT,
++        payout REAL,
++        profit REAL,
++        cashback INTEGER DEFAULT 1,
++        address TEXT,
++        asin TEXT,
++        upc TEXT,
++        units INTEGER DEFAULT 1,
++        shipment_status TEXT,
++        shipment_date DATE,
++        shipment_id TEXT,
++        scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Add retailer column if it doesn't exist (migration for existing databases)
+         try {
+@@ -106,66 +106,66 @@
+             // Column already exists, ignore
+         }
+         // Create indexes for better query performance
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_orders_profile_id ON orders(profile_id);
+-      CREATE INDEX IF NOT EXISTS idx_orders_retailer ON orders(retailer);
+-      CREATE INDEX IF NOT EXISTS idx_orders_date ON orders(date);
+-      CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
+-      CREATE INDEX IF NOT EXISTS idx_orders_asin ON orders(asin);
+-      DROP INDEX IF EXISTS idx_orders_composite_unique;
+-      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, retailer, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_orders_profile_id ON orders(profile_id);
++      CREATE INDEX IF NOT EXISTS idx_orders_retailer ON orders(retailer);
++      CREATE INDEX IF NOT EXISTS idx_orders_date ON orders(date);
++      CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
++      CREATE INDEX IF NOT EXISTS idx_orders_asin ON orders(asin);
++      DROP INDEX IF EXISTS idx_orders_composite_unique;
++      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, retailer, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
+     `);
+         // Drop old table if it exists
+         this.db.exec(`DROP TABLE IF EXISTS dropoff_orders`);
+         // Create drop-off shipments table (one row per tracking number)
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS dropoff_shipments (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        profile_id TEXT,
+-        tracking TEXT NOT NULL UNIQUE,
+-        shipment_status TEXT DEFAULT 'Drop-off',
+-        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS dropoff_shipments (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        profile_id TEXT,
++        tracking TEXT NOT NULL UNIQUE,
++        shipment_status TEXT DEFAULT 'Drop-off',
++        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Create drop-off serials table (one row per item/serial)
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS dropoff_serials (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        shipment_id INTEGER NOT NULL,
+-        upc TEXT NOT NULL,
+-        serial TEXT,
+-        item_name TEXT,
+-        cost TEXT,
+-        payout REAL,
+-        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        FOREIGN KEY (shipment_id) REFERENCES dropoff_shipments(id) ON DELETE CASCADE
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS dropoff_serials (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        shipment_id INTEGER NOT NULL,
++        upc TEXT NOT NULL,
++        serial TEXT,
++        item_name TEXT,
++        cost TEXT,
++        payout REAL,
++        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        FOREIGN KEY (shipment_id) REFERENCES dropoff_shipments(id) ON DELETE CASCADE
++      )
+     `);
+         // Create indexes for drop-off tables
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_profile_id ON dropoff_shipments(profile_id);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_tracking ON dropoff_shipments(tracking);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_scanned_at ON dropoff_shipments(scanned_at);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_shipment_id ON dropoff_serials(shipment_id);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_upc ON dropoff_serials(upc);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_serial ON dropoff_serials(serial);
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_profile_id ON dropoff_shipments(profile_id);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_tracking ON dropoff_shipments(tracking);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_scanned_at ON dropoff_shipments(scanned_at);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_shipment_id ON dropoff_serials(shipment_id);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_upc ON dropoff_serials(upc);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_serial ON dropoff_serials(serial);
+     `);
+         // Create ignored_orders table
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS ignored_orders (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        order_number TEXT NOT NULL UNIQUE,
+-        retailer TEXT NOT NULL DEFAULT 'amazon',
+-        reason TEXT,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS ignored_orders (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        order_number TEXT NOT NULL UNIQUE,
++        retailer TEXT NOT NULL DEFAULT 'amazon',
++        reason TEXT,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Create index for ignored_orders
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_ignored_orders_order_number ON ignored_orders(order_number);
+-      CREATE INDEX IF NOT EXISTS idx_ignored_orders_retailer ON ignored_orders(retailer);
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_ignored_orders_order_number ON ignored_orders(order_number);
++      CREATE INDEX IF NOT EXISTS idx_ignored_orders_retailer ON ignored_orders(retailer);
+     `);
+         console.log('Database schema initialized successfully');
+     }
+@@ -184,12 +184,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, archive, item, url, unit_price, cost,
+-        tracking, payout, cashback, address, asin, upc,
+-        units, shipment_status, shipment_date, shipment_id, scraped_at, integration_id
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, archive, item, url, unit_price, cost,
++        tracking, payout, cashback, address, asin, upc,
++        units, shipment_status, shipment_date, shipment_id, scraped_at, integration_id
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0, deleted = 0;
+@@ -200,11 +200,11 @@
+                 const cancelledOrders = orders.filter(o => o.shipment_id === '__CANCELLED__');
+                 const cancelledOrderNumbers = new Set(cancelledOrders.map(o => o.order_number));
+                 if (cancelledOrders.length > 0) {
+-                    const deleteAllStmt = this.db.prepare(`
+-            DELETE FROM orders
+-            WHERE profile_id = ?
+-              AND retailer = ?
+-              AND order_number = ?
++                    const deleteAllStmt = this.db.prepare(`
++            DELETE FROM orders
++            WHERE profile_id = ?
++              AND retailer = ?
++              AND order_number = ?
+           `);
+                     for (const cancelledOrder of cancelledOrders) {
+                         const result = deleteAllStmt.run(profileId, retailer, cancelledOrder.order_number);
+@@ -217,20 +217,20 @@
+                 // Delete unlocked items for non-cancelled orders
+                 // A record is "locked" only if it has BOTH a real shipment_id AND a real tracking number
+                 // Delete if either is missing/invalid (not yet fully shipped/tracked)
+-                const deleteStmt = this.db.prepare(`
+-          DELETE FROM orders
+-          WHERE profile_id = ?
+-            AND retailer = ?
+-            AND order_number = ?
+-            AND (
+-              shipment_id IS NULL
+-              OR shipment_id = ''
+-              OR shipment_id GLOB '????????-????-????-????-????????????'
+-              OR tracking IS NULL
+-              OR tracking = ''
+-              OR tracking = 'Not shipped'
+-              OR tracking = 'No tracking found'
+-            )
++                const deleteStmt = this.db.prepare(`
++          DELETE FROM orders
++          WHERE profile_id = ?
++            AND retailer = ?
++            AND order_number = ?
++            AND (
++              shipment_id IS NULL
++              OR shipment_id = ''
++              OR shipment_id GLOB '????????-????-????-????-????????????'
++              OR tracking IS NULL
++              OR tracking = ''
++              OR tracking = 'Not shipped'
++              OR tracking = 'No tracking found'
++            )
+         `);
+                 for (const orderNumber of uniqueOrderNumbers) {
+                     // Skip cancelled orders (already handled above)
+@@ -248,10 +248,10 @@
+                 try {
+                     // Check if record already exists and get full record for comparison
+                     const existingRecord = this.db
+-                        .prepare(`
+-            SELECT * FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ? AND COALESCE(asin, '') = ?
+-            AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT * FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ? AND COALESCE(asin, '') = ?
++            AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, retailer, order.order_number, order.asin || '', typeof order.units === 'number'
+                         ? order.units
+@@ -318,12 +318,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, upc, asin,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, upc, asin,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -331,10 +331,10 @@
+                 try {
+                     // Check if record already exists using unique_key as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'target', order.order_number, order.unique_id);
+                     // Format shipping address as JSON string
+@@ -396,12 +396,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -409,12 +409,12 @@
+                 try {
+                     // Check if record already exists using displayId + shipment_id + asin + units as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
+-            AND asin = ?
+-            AND units = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
++            AND asin = ?
++            AND units = ?
+           `)
+                         .get(profileId, 'walmart', order.displayId, order.groupId, order.usItemId, order.quantity);
+                     // Format order date to YYYY-MM-DD
+@@ -490,12 +490,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -503,10 +503,10 @@
+                 try {
+                     // Check if record already exists using unique_id as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'bestbuy', order.order_number, order.unique_id);
+                     // Format shipping address - only address lines
+@@ -522,8 +522,8 @@
+                     const itemName = order.item.serial_number
+                         ? `${order.item.name} [S/N: ${order.item.serial_number}]`
+                         : order.item.name;
+-                    // Use actual UPC if available, fallback to model number
+-                    const upcValue = order.item.upc || order.item.model_number || null;
++                    // Use actual UPC only - model numbers are not valid UPCs and won't match scanned items
++                    const upcValue = order.item.upc || null;
+                     const result = insertStmt.run(profileId, 'bestbuy', order.order_date, order.order_number, itemName, order.item.sku, // Store SKU in asin field
+                     upcValue, order.item.unit_price.toFixed(2).toString(), `$${totalCost.toFixed(2)}`, order.item.qty, order.shipment.tracking_number || null, order.shipment.status || null, order.shipment.delivery_date || order.shipment.status_date || null, order.unique_id, addressString, new Date().toISOString(), order.integration_id, order.cashback ?? 1);
+                     if (result.changes > 0) {
+@@ -574,22 +574,22 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+             for (const order of orders) {
+                 try {
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'costco', order.order_number, order.unique_id);
+                     const addressString = order.shipping_address?.address_line1 || null;
+@@ -646,16 +646,16 @@
+      * Get all orders for a specific profile
+      */
+     getOrdersByProfile(profileId, retailer = 'amazon') {
+-        const stmt = this.db.prepare(`
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE profile_id = ? AND retailer = ?
+-      ORDER BY date DESC, created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE profile_id = ? AND retailer = ?
++      ORDER BY date DESC, created_at DESC
+     `);
+         return stmt.all(profileId, retailer);
+     }
+@@ -663,15 +663,15 @@
+      * Get orders within a date range
+      */
+     getOrdersByDateRange(startDate, endDate, profileId, retailer = 'amazon') {
+-        let query = `
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE date BETWEEN ? AND ? AND retailer = ?
++        let query = `
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE date BETWEEN ? AND ? AND retailer = ?
+     `;
+         const params = [startDate, endDate, retailer];
+         if (profileId) {
+@@ -686,14 +686,14 @@
+      * Get orders by ASIN
+      */
+     getOrdersByASIN(asin, profileId) {
+-        let query = `
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders WHERE asin = ?
++        let query = `
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders WHERE asin = ?
+     `;
+         const params = [asin];
+         if (profileId) {
+@@ -708,14 +708,14 @@
+      * Search orders by item name
+      */
+     searchOrders(searchTerm, profileId) {
+-        let query = `
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders WHERE item LIKE ?
++        let query = `
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders WHERE item LIKE ?
+     `;
+         const params = [`%${searchTerm}%`];
+         if (profileId) {
+@@ -730,22 +730,22 @@
+      * Get order statistics for a profile
+      */
+     getOrderStats(profileId) {
+-        const statsStmt = this.db.prepare(`
+-      SELECT 
+-        COUNT(*) as totalOrders,
+-        COALESCE(SUM(
+-          CASE 
+-            WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-            THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-            ELSE 0 
+-          END
+-        ), 0) as totalProfit,
+-        COALESCE(SUM(cashback), 0) as totalCashback,
+-        COUNT(DISTINCT asin) as uniqueASINs,
+-        MIN(date) as startDate,
+-        MAX(date) as endDate
+-      FROM orders 
+-      WHERE profile_id = ?
++        const statsStmt = this.db.prepare(`
++      SELECT 
++        COUNT(*) as totalOrders,
++        COALESCE(SUM(
++          CASE 
++            WHEN payout IS NOT NULL AND cost IS NOT NULL 
++            THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++            ELSE 0 
++          END
++        ), 0) as totalProfit,
++        COALESCE(SUM(cashback), 0) as totalCashback,
++        COUNT(DISTINCT asin) as uniqueASINs,
++        MIN(date) as startDate,
++        MAX(date) as endDate
++      FROM orders 
++      WHERE profile_id = ?
+     `);
+         const result = statsStmt.get(profileId);
+         return {
+@@ -762,15 +762,15 @@
+      * Get a single order by its ID
+      */
+     getOrderById(orderId) {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      WHERE id = ?
+     `);
+         const result = stmt.get(orderId);
+         return result || null;
+@@ -779,15 +779,15 @@
+         if (ids.length === 0)
+             return [];
+         const placeholders = ids.map(() => '?').join(',');
+-        const stmt = this.db.prepare(`
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE id IN (${placeholders})
++        const stmt = this.db.prepare(`
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE id IN (${placeholders})
+     `);
+         return stmt.all(...ids);
+     }
+@@ -815,10 +815,10 @@
+             return false; // No updates to perform
+         }
+         updates.push('updated_at = CURRENT_TIMESTAMP');
+-        const stmt = this.db.prepare(`
+-      UPDATE orders
+-      SET ${updates.join(', ')}
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders
++      SET ${updates.join(', ')}
++      WHERE id = ?
+     `);
+         values.push(orderId);
+         const result = stmt.run(...values);
+@@ -848,10 +848,10 @@
+         }
+         updates.push('updated_at = CURRENT_TIMESTAMP');
+         try {
+-            const stmt = this.db.prepare(`
+-        UPDATE orders
+-        SET ${updates.join(', ')}
+-        WHERE id = ?
++            const stmt = this.db.prepare(`
++        UPDATE orders
++        SET ${updates.join(', ')}
++        WHERE id = ?
+       `);
+             values.push(orderId);
+             const result = stmt.run(...values);
+@@ -905,8 +905,8 @@
+             return 0;
+         // First, find order numbers that have at least one item with no tracking
+         const placeholders = orderNumbers.map(() => '?').join(',');
+-        const findStmt = this.db.prepare(`SELECT DISTINCT order_number FROM orders
+-       WHERE (tracking IS NULL OR tracking = '')
++        const findStmt = this.db.prepare(`SELECT DISTINCT order_number FROM orders
++       WHERE (tracking IS NULL OR tracking = '')
+        AND order_number IN (${placeholders})`);
+         const ordersToDelete = findStmt.all(...orderNumbers);
+         if (ordersToDelete.length === 0)
+@@ -1044,16 +1044,16 @@
+      * Get recent orders across all profiles
+      */
+     getRecentOrders(limit = 50) {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      ORDER BY created_at DESC 
+-      LIMIT ?
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      ORDER BY created_at DESC 
++      LIMIT ?
+     `);
+         return stmt.all(limit);
+     }
+@@ -1061,15 +1061,15 @@
+      * Get all orders across all profiles (no limit)
+      */
+     getAllOrders() {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      ORDER BY created_at DESC
+     `);
+         return stmt.all();
+     }
+@@ -1086,14 +1086,14 @@
+      * Returns orders with "No tracking found" that match the provided criteria
+      */
+     findMatchingOrdersForTracking(orderNumber, item, cost) {
+-        const stmt = this.db.prepare(`
+-      SELECT *
+-      FROM orders 
+-      WHERE order_number = ? 
+-        AND item LIKE ? 
+-        AND cost = ? 
+-        AND (tracking IS NULL OR tracking = '' OR tracking = 'No tracking found')
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *
++      FROM orders 
++      WHERE order_number = ? 
++        AND item LIKE ? 
++        AND cost = ? 
++        AND (tracking IS NULL OR tracking = '' OR tracking = 'No tracking found')
++      ORDER BY created_at DESC
+     `);
+         // Use LIKE for item matching to handle slight variations
+         const itemPattern = `%${item.trim()}%`;
+@@ -1104,10 +1104,10 @@
+      */
+     bulkUpdateTracking(updates) {
+         let updatedCount = 0;
+-        const stmt = this.db.prepare(`
+-      UPDATE orders 
+-      SET tracking = ?, updated_at = CURRENT_TIMESTAMP, shipment_status = 'Delivered'
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders 
++      SET tracking = ?, updated_at = CURRENT_TIMESTAMP, shipment_status = 'Delivered'
++      WHERE id = ?
+     `);
+         // Use transaction for better performance and atomicity
+         const updateMany = this.db.transaction((updates) => {
+@@ -1125,13 +1125,13 @@
+      * Get all records where UPC is null/undefined/empty/N/A but ASIN exists
+      */
+     getRecordsWithNullUpc() {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM orders
+-      WHERE (upc IS NULL OR upc = '' OR upc = 'undefined' OR upc = 'N/A')
+-        AND asin IS NOT NULL
+-        AND asin != ''
+-        AND asin != 'undefined'
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT * FROM orders
++      WHERE (upc IS NULL OR upc = '' OR upc = 'undefined' OR upc = 'N/A')
++        AND asin IS NOT NULL
++        AND asin != ''
++        AND asin != 'undefined'
++      ORDER BY created_at DESC
+     `);
+         return stmt.all();
+     }
+@@ -1139,19 +1139,19 @@
+      * Debug method to check UPC values in database
+      */
+     debugUpcValues() {
+-        const stmt = this.db.prepare(`
+-      SELECT id, asin, upc,
+-        CASE
+-          WHEN upc IS NULL THEN 'NULL'
+-          WHEN upc = '' THEN 'EMPTY_STRING'
+-          WHEN upc = 'undefined' THEN 'STRING_UNDEFINED'
+-          ELSE 'HAS_VALUE'
+-        END as upc_status,
+-        LENGTH(upc) as upc_length
+-      FROM orders
+-      WHERE asin IS NOT NULL AND asin != ''
+-      ORDER BY created_at DESC
+-      LIMIT 20
++        const stmt = this.db.prepare(`
++      SELECT id, asin, upc,
++        CASE
++          WHEN upc IS NULL THEN 'NULL'
++          WHEN upc = '' THEN 'EMPTY_STRING'
++          WHEN upc = 'undefined' THEN 'STRING_UNDEFINED'
++          ELSE 'HAS_VALUE'
++        END as upc_status,
++        LENGTH(upc) as upc_length
++      FROM orders
++      WHERE asin IS NOT NULL AND asin != ''
++      ORDER BY created_at DESC
++      LIMIT 20
+     `);
+         return stmt.all();
+     }
+@@ -1159,10 +1159,10 @@
+      * Update UPC for a specific order
+      */
+     updateOrderUpc(orderId, upc) {
+-        const stmt = this.db.prepare(`
+-      UPDATE orders
+-      SET upc = ?, updated_at = CURRENT_TIMESTAMP
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders
++      SET upc = ?, updated_at = CURRENT_TIMESTAMP
++      WHERE id = ?
+     `);
+         const result = stmt.run(upc, orderId);
+         return result.changes > 0;
+@@ -1177,19 +1177,19 @@
+             // Get current local timestamp
+             const now = new Date().toISOString();
+             // Insert or get existing shipment
+-            const shipmentStmt = this.db.prepare(`
+-        INSERT INTO dropoff_shipments (profile_id, tracking, scanned_at, created_at, updated_at)
+-        VALUES (?, ?, ?, ?, ?)
+-        ON CONFLICT(tracking) DO UPDATE SET updated_at = ?
+-        RETURNING id
++            const shipmentStmt = this.db.prepare(`
++        INSERT INTO dropoff_shipments (profile_id, tracking, scanned_at, created_at, updated_at)
++        VALUES (?, ?, ?, ?, ?)
++        ON CONFLICT(tracking) DO UPDATE SET updated_at = ?
++        RETURNING id
+       `);
+             const shipmentResult = shipmentStmt.get(shipmentData.profileId || null, // Use null if profileId is not provided
+             shipmentData.tracking, now, now, now, now);
+             const shipmentId = shipmentResult.id;
+             // Insert all serials
+-            const serialStmt = this.db.prepare(`
+-        INSERT INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
+-        VALUES (?, ?, ?, ?, ?, ?, ?)
++            const serialStmt = this.db.prepare(`
++        INSERT INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
++        VALUES (?, ?, ?, ?, ?, ?, ?)
+       `);
+             const serialIds = [];
+             for (const item of shipmentData.serials) {
+@@ -1205,10 +1205,10 @@
+      */
+     getDropOffShipmentsByProfile(profileId) {
+         const shipments = this.db
+-            .prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE profile_id = ?
+-      ORDER BY scanned_at DESC
++            .prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE profile_id = ?
++      ORDER BY scanned_at DESC
+     `)
+             .all(profileId);
+         return shipments.map(shipment => ({
+@@ -1221,9 +1221,9 @@
+      */
+     getAllDropOffShipments() {
+         const shipments = this.db
+-            .prepare(`
+-      SELECT * FROM dropoff_shipments
+-      ORDER BY scanned_at DESC
++            .prepare(`
++      SELECT * FROM dropoff_shipments
++      ORDER BY scanned_at DESC
+     `)
+             .all();
+         return shipments.map(shipment => ({
+@@ -1235,10 +1235,10 @@
+      * Get serials for a specific shipment
+      */
+     getSerialsByShipmentId(shipmentId) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_serials
+-      WHERE shipment_id = ?
+-      ORDER BY scanned_at ASC
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_serials
++      WHERE shipment_id = ?
++      ORDER BY scanned_at ASC
+     `);
+         return stmt.all(shipmentId);
+     }
+@@ -1246,9 +1246,9 @@
+      * Get a single shipment by ID with its serials
+      */
+     getDropOffShipmentById(shipmentId) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE id = ?
+     `);
+         const shipment = stmt.get(shipmentId);
+         if (!shipment)
+@@ -1262,9 +1262,9 @@
+      * Get a shipment by tracking number with its serials
+      */
+     getDropOffShipmentByTracking(tracking) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE tracking = ?
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE tracking = ?
+     `);
+         const shipment = stmt.get(tracking);
+         if (!shipment)
+@@ -1291,10 +1291,10 @@
+         if (updates.length === 0) {
+             return false;
+         }
+-        const stmt = this.db.prepare(`
+-      UPDATE dropoff_serials
+-      SET ${updates.join(', ')}
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE dropoff_serials
++      SET ${updates.join(', ')}
++      WHERE id = ?
+     `);
+         values.push(serialId);
+         const result = stmt.run(...values);
+@@ -1304,10 +1304,10 @@
+      * Update shipment status
+      */
+     updateDropOffShipmentStatus(shipmentId, status) {
+-        const stmt = this.db.prepare(`
+-      UPDATE dropoff_shipments
+-      SET shipment_status = ?, updated_at = CURRENT_TIMESTAMP
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE dropoff_shipments
++      SET shipment_status = ?, updated_at = CURRENT_TIMESTAMP
++      WHERE id = ?
+     `);
+         const result = stmt.run(status, shipmentId);
+         return result.changes > 0;
+@@ -1340,10 +1340,10 @@
+      * Get drop-off item count (total serials) for a profile
+      */
+     getDropOffItemCount(profileId) {
+-        let sql = `
+-      SELECT COUNT(s.id) as count
+-      FROM dropoff_serials s
+-      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
++        let sql = `
++      SELECT COUNT(s.id) as count
++      FROM dropoff_serials s
++      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
+     `;
+         const params = [];
+         if (profileId) {
+@@ -1372,12 +1372,12 @@
+      * Check if a serial number already exists in the database
+      */
+     checkSerialExists(serial) {
+-        const stmt = this.db.prepare(`
+-      SELECT sh.tracking, s.upc
+-      FROM dropoff_serials s
+-      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
+-      WHERE s.serial = ?
+-      LIMIT 1
++        const stmt = this.db.prepare(`
++      SELECT sh.tracking, s.upc
++      FROM dropoff_serials s
++      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
++      WHERE s.serial = ?
++      LIMIT 1
+     `);
+         const result = stmt.get(serial);
+         if (result) {
+@@ -1395,13 +1395,13 @@
+     lookupProductNameByUpc(upc) {
+         try {
+             const result = this.db
+-                .prepare(`
+-          SELECT item
+-          FROM orders
+-          WHERE upc = ?
+-          AND item IS NOT NULL
+-          AND item != ''
+-          LIMIT 1
++                .prepare(`
++          SELECT item
++          FROM orders
++          WHERE upc = ?
++          AND item IS NOT NULL
++          AND item != ''
++          LIMIT 1
+         `)
+                 .get(upc);
+             if (result?.item) {
+@@ -1420,12 +1420,12 @@
+     getUniqueProductNames() {
+         try {
+             return this.db
+-                .prepare(`
+-          SELECT DISTINCT upc, item
+-          FROM orders
+-          WHERE upc IS NOT NULL
+-          AND item IS NOT NULL
+-          AND item != ''
++                .prepare(`
++          SELECT DISTINCT upc, item
++          FROM orders
++          WHERE upc IS NOT NULL
++          AND item IS NOT NULL
++          AND item != ''
+         `)
+                 .all();
+         }
+@@ -1439,9 +1439,9 @@
+      */
+     addToIgnoreList(orderNumber, retailer = 'amazon', reason) {
+         try {
+-            const stmt = this.db.prepare(`
+-        INSERT INTO ignored_orders (order_number, retailer, reason)
+-        VALUES (?, ?, ?)
++            const stmt = this.db.prepare(`
++        INSERT INTO ignored_orders (order_number, retailer, reason)
++        VALUES (?, ?, ?)
+       `);
+             stmt.run(orderNumber, retailer, reason || null);
+             return {
+@@ -1465,8 +1465,8 @@
+      */
+     removeFromIgnoreList(orderNumber) {
+         try {
+-            const stmt = this.db.prepare(`
+-        DELETE FROM ignored_orders WHERE order_number = ?
++            const stmt = this.db.prepare(`
++        DELETE FROM ignored_orders WHERE order_number = ?
+       `);
+             const result = stmt.run(orderNumber);
+             if (result.changes > 0) {
+@@ -1493,8 +1493,8 @@
+      */
+     isOrderIgnored(orderNumber) {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT 1 FROM ignored_orders WHERE order_number = ? LIMIT 1
++            const stmt = this.db.prepare(`
++        SELECT 1 FROM ignored_orders WHERE order_number = ? LIMIT 1
+       `);
+             const result = stmt.get(orderNumber);
+             return !!result;
+@@ -1520,8 +1520,8 @@
+     }
+     getIgnoredOrderNumbers() {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT order_number FROM ignored_orders
++            const stmt = this.db.prepare(`
++        SELECT order_number FROM ignored_orders
+       `);
+             const results = stmt.all();
+             return new Set(results.map(r => r.order_number));
+@@ -1536,10 +1536,10 @@
+      */
+     getIgnoredOrders() {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT id, order_number, retailer, reason, created_at
+-        FROM ignored_orders
+-        ORDER BY created_at DESC
++            const stmt = this.db.prepare(`
++        SELECT id, order_number, retailer, reason, created_at
++        FROM ignored_orders
++        ORDER BY created_at DESC
+       `);
+             return stmt.all();
+         }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/handlers/bg-dropoff-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/handlers/bg-dropoff-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/handlers/bg-dropoff-handler.js	2026-03-22 00:20:31.363503356 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/handlers/bg-dropoff-handler.js	2026-03-22 00:20:51.844611866 +0000
+@@ -4,26 +4,30 @@
+ const database_1 = require("../database");
+ const buying_group_1 = require("../buying-group");
+ const upc_util_1 = require("../upc-util");
+-/**
+- * Process a single order using the analytics API for serial-based price lookup
+- *
+- * Flow:
+- * 1. Look up shipment by tracking in local DB
+- * 2. Get scanned serials for the shipment
+- * 3. Filter serials by order UPC (including alternative UPCs from ASIN)
+- * 4. Call getReceiptAnalytics() for each matching serial (batched 5 at a time)
+- * 5. Extract price from first analytics result and calculate payout
+- */
+ async function processOrder(orderId, order, client) {
++    console.log(`\n=== Processing order ${order.order_number} (id=${orderId}) ===`);
++    console.log(`  tracking: ${order.tracking || 'MISSING'}`);
++    console.log(`  upc: ${order.upc || 'MISSING'}`);
++    console.log(`  units: ${order.units}`);
+     if (!order.tracking || !order.upc) {
+-        console.log(`Order ${order.order_number} missing tracking or UPC, skipping`);
+-        return { status: 'skip', reason: 'missing_tracking_or_upc' };
++        console.log(`❌ SKIP: Order ${order.order_number} missing ${!order.tracking ? 'tracking' : 'UPC'}`);
++        return {
++            status: 'skip',
++            reason: 'missing_tracking_or_upc',
++            orderId,
++            order_number: order.order_number,
++        };
+     }
+     // Get the shipment from database
+     const shipment = database_1.orderDatabase.getDropOffShipmentByTracking(order.tracking);
+     if (!shipment) {
+-        console.log(`skipping.. ${order.tracking} has not been scanned in yet`);
+-        return { status: 'skip', reason: 'not_scanned' };
++        console.log(`❌ SKIP: ${order.tracking} has not been scanned in yet`);
++        return {
++            status: 'skip',
++            reason: 'not_scanned',
++            orderId,
++            order_number: order.order_number,
++        };
+     }
+     console.log(`tracking=${order.tracking} scanned in, orderId=${order.order_number} upc=${order.upc} qty=${order.units}`);
+     // Use serials already loaded by getDropOffShipmentByTracking
+@@ -91,28 +95,25 @@
+             tracking: order.tracking,
+         };
+     }
+-    // Calculate payout
+-    const orderQty = Number(order.units);
+-    if (!orderQty || orderQty <= 0) {
+-        console.log(`Order ${order.order_number} has invalid qty: ${order.units}`);
+-        return { status: 'skip', reason: 'invalid_qty' };
+-    }
+-    const totalPayout = price * orderQty;
+-    console.log(`Payout calculation: ${price} x ${orderQty} = $${totalPayout.toFixed(2)}`);
++    // Calculate payout based on actual matched serials, not order quantity
++    const matchedQty = matchingSerials.length;
++    const totalPayout = price * matchedQty;
++    console.log(`Payout calculation: ${price} x ${matchedQty} matched serials = $${totalPayout.toFixed(2)}`);
+     // Update the order
+     const updateSuccess = database_1.orderDatabase.updateOrderFinancials(orderId, totalPayout);
+     if (!updateSuccess) {
+         console.log(`Failed to update order ${orderId}`);
+         return { status: 'update_failed', orderId };
+     }
+-    console.log(`Updated order ${orderId} with payout $${totalPayout.toFixed(2)} (${orderQty} units)`);
++    const orderQty = Number(order.units);
++    console.log(`Updated order ${orderId} with payout $${totalPayout.toFixed(2)} (${matchedQty}/${orderQty} units)`);
+     return {
+         status: 'matched',
+         orderId,
+         order_number: order.order_number,
+         upc: orderUpc,
+         payout: totalPayout,
+-        matched_items: orderQty,
++        matched_items: matchedQty,
+         required_qty: orderQty,
+     };
+ }
+@@ -157,10 +158,13 @@
+         let matched = 0;
+         let unmatched = 0;
+         const results = [];
++        let skipped = 0;
+         for (const orderId of recordIds) {
+             const order = database_1.orderDatabase.getOrderById(orderId);
+             if (!order) {
+                 console.log(`Order ${orderId} not found`);
++                results.push({ status: 'skip', reason: 'not_found', orderId });
++                skipped++;
+                 continue;
+             }
+             const result = await processOrder(orderId, order, client);
+@@ -172,12 +176,15 @@
+                 unmatched++;
+                 results.push(result);
+             }
++            else if (result.status === 'skip') {
++                skipped++;
++                results.push(result);
++            }
+             else if (result.status === 'update_failed') {
+                 results.push(result);
+             }
+-            // Skip results with status 'skip' (not_scanned, no_serials)
+         }
+-        console.log(`Sync complete: ${matched} matched, ${unmatched} unmatched`);
++        console.log(`Sync complete: ${matched} matched, ${unmatched} unmatched, ${skipped} skipped`);
+         // Single-order response format for inline UI updates
+         if (isSingleOrder) {
+             const result = results[0];
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/dist-electron/main.js	2026-03-22 00:20:31.365503367 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/dist-electron/main.js	2026-03-22 00:20:51.846611877 +0000
+@@ -43,7 +43,7 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
+-const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'profithub2' : 'profithub');
++const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ // Single instance lock - prevent multiple instances of the app
+ const gotTheLock = electron_1.app.requestSingleInstanceLock();
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/windows_code/package.json	2026-03-22 00:20:31.373503411 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/windows_code/package.json	2026-03-22 00:20:51.854611920 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.21.1",
++  "version": "1.22.0",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

@@ -9,10 +9,10 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 
 | Metric | Value |
 |--------|-------|
-| **Total Releases Tracked** | 12 |
-| **Latest Version** | [v1.9.3](releases/v1.9.3/) |
-| **Latest Release Date** | 2026-02-02 |
-| **Last Checked** | 2026-02-15 00:20 UTC |
+| **Total Releases Tracked** | 19 |
+| **Latest Version** | [v1.30.1](releases/v1.30.1/) |
+| **Latest Release Date** | 2026-03-18 |
+| **Last Checked** | 2026-03-22 00:21 UTC |
 
 👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
 <!-- STATUS:END -->
