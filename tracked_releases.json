@@ -239,7 +239,147 @@
       },
       "diff_generated": "diffs/v1.9.2_to_v1.9.3/summary.md",
       "processed_at": "2026-02-15T00:19:46.771098"
+    },
+    {
+      "tag": "v1.10.0",
+      "name": "1.10.0",
+      "published_at": "2026-02-17T00:26:43Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.10.0",
+      "body": "- amazon order history import enabled\r\n- drop off bug fix\r\n- profile bug fix\r\n- other bug fixes and improvements",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.3_to_v1.10.0/summary.md",
+      "processed_at": "2026-03-29T00:22:03.331510"
+    },
+    {
+      "tag": "v1.20.1",
+      "name": "1.20.1",
+      "published_at": "2026-02-18T06:54:53Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.20.1",
+      "body": "- Costco is here\r\n- update order table filters\r\n- other minor fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.10.0_to_v1.20.1/summary.md",
+      "processed_at": "2026-03-29T00:22:31.402636"
+    },
+    {
+      "tag": "v1.21.0",
+      "name": "1.21.0",
+      "published_at": "2026-02-20T17:28:54Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.0",
+      "body": "- added new algorithm to pull hidden orders for amazon\r\n- added bulk edit features\r\n- tweak UI buttons\r\n- made payout variance feature more prominent\r\n- added auto sync automation",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.20.1_to_v1.21.0/summary.md",
+      "processed_at": "2026-03-29T00:22:55.799227"
+    },
+    {
+      "tag": "v1.21.1",
+      "name": "1.21.1",
+      "published_at": "2026-03-01T19:55:41Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.1",
+      "body": "- minor bugs and improvements fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.21.0_to_v1.21.1/summary.md",
+      "processed_at": "2026-03-29T00:23:20.113919"
+    },
+    {
+      "tag": "v1.22.0",
+      "name": "1.22.0",
+      "published_at": "2026-03-12T05:40:42Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.22.0",
+      "body": "- update bestbuy to account for new changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.21.1_to_v1.22.0/summary.md",
+      "processed_at": "2026-03-29T00:23:45.339657"
+    },
+    {
+      "tag": "v1.30.0",
+      "name": "1.30.0",
+      "published_at": "2026-03-13T19:13:26Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.30.0",
+      "body": "- woot added\r\n- users who use amazon to login to woot can link their amazon profiles directly while creating a woot profile, skipping the need to login\r\n- minor bug fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.22.0_to_v1.30.0/summary.md",
+      "processed_at": "2026-03-29T00:24:10.993420"
+    },
+    {
+      "tag": "v1.30.1",
+      "name": "1.30.1",
+      "published_at": "2026-03-18T00:01:18Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.30.1",
+      "body": "- fixes for bestbuy",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.30.0_to_v1.30.1/summary.md",
+      "processed_at": "2026-03-29T00:24:35.516389"
     }
   ],
-  "last_check": "2026-02-15T00:20:07.098844"
+  "last_check": "2026-03-29T00:24:58.966734"
 }

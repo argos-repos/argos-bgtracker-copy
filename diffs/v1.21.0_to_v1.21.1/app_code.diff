@@ -1,0 +1,251 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/csv-parser.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/csv-parser.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/csv-parser.js	2026-03-29 00:23:02.747786149 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/csv-parser.js	2026-03-29 00:23:27.850819886 +0000
+@@ -77,7 +77,28 @@
+     return result;
+ }
+ /**
+- * Validate CSV headers match expected Amazon format
++ * Detect which CSV format we're dealing with
++ * Returns 'standard' for the original format, 'alternate' for the new alphabetical format
++ */
++function detectCSVFormat(headers) {
++    // Check standard format (starts with "Website")
++    if (headers[0] === 'Website' &&
++        headers.length === csv_import_1.EXPECTED_CSV_HEADERS.length) {
++        const standardMatch = csv_import_1.EXPECTED_CSV_HEADERS.every((h, i) => h === headers[i]);
++        if (standardMatch)
++            return 'standard';
++    }
++    // Check alternate format (starts with "ASIN", alphabetical order)
++    if (headers[0] === 'ASIN' &&
++        headers.length === csv_import_1.ALTERNATE_CSV_HEADERS.length) {
++        const alternateMatch = csv_import_1.ALTERNATE_CSV_HEADERS.every((h, i) => h === headers[i]);
++        if (alternateMatch)
++            return 'alternate';
++    }
++    return 'unknown';
++}
++/**
++ * Validate CSV headers match expected Amazon format (standard or alternate)
+  */
+ function validateHeaders(headers) {
+     const errors = [];
+@@ -86,42 +107,54 @@
+     if (headers[0]?.startsWith('\ufeff')) {
+         headers[0] = headers[0].substring(1);
+     }
+-    // Check if we have the expected number of columns
+-    if (headers.length !== csv_import_1.EXPECTED_CSV_HEADERS.length) {
+-        errors.push(`Expected ${csv_import_1.EXPECTED_CSV_HEADERS.length} columns, but found ${headers.length}`);
+-    }
+-    // Check each expected header
+-    for (let i = 0; i < csv_import_1.EXPECTED_CSV_HEADERS.length; i++) {
+-        const expected = csv_import_1.EXPECTED_CSV_HEADERS[i];
+-        const actual = headers[i];
+-        if (actual !== expected) {
+-            errors.push(`Column ${i + 1}: Expected "${expected}", found "${actual}"`);
+-        }
++    const format = detectCSVFormat(headers);
++    if (format === 'standard') {
++        return { isValid: true, errors: [], warnings, format };
+     }
+-    // If we have errors, it's not a valid Amazon CSV
+-    if (errors.length > 0) {
++    if (format === 'alternate') {
+         return {
+-            isValid: false,
+-            errors,
+-            warnings,
++            isValid: true,
++            errors: [],
++            warnings: ['Using alternate Amazon CSV format'],
++            format,
+         };
+     }
+-    return {
+-        isValid: true,
+-        errors: [],
+-        warnings,
+-    };
++    // Unknown format - provide helpful error
++    // Check if it's close to standard format
++    if (headers.length === csv_import_1.EXPECTED_CSV_HEADERS.length) {
++        for (let i = 0; i < csv_import_1.EXPECTED_CSV_HEADERS.length; i++) {
++            if (headers[i] !== csv_import_1.EXPECTED_CSV_HEADERS[i]) {
++                errors.push(`Column ${i + 1}: Expected "${csv_import_1.EXPECTED_CSV_HEADERS[i]}", found "${headers[i]}"`);
++            }
++        }
++    }
++    else if (headers.length === csv_import_1.ALTERNATE_CSV_HEADERS.length) {
++        for (let i = 0; i < csv_import_1.ALTERNATE_CSV_HEADERS.length; i++) {
++            if (headers[i] !== csv_import_1.ALTERNATE_CSV_HEADERS[i]) {
++                errors.push(`Column ${i + 1}: Expected "${csv_import_1.ALTERNATE_CSV_HEADERS[i]}", found "${headers[i]}"`);
++            }
++        }
++    }
++    else {
++        errors.push(`Expected ${csv_import_1.EXPECTED_CSV_HEADERS.length} columns, but found ${headers.length}. File may not be an Amazon order export.`);
++    }
++    return { isValid: false, errors, warnings };
+ }
+ /**
+  * Convert array of values to AmazonOrderCSVRow object
++ * Normalizes alternate header names to standard names
+  */
+-function rowToObject(headers, values) {
++function rowToObject(headers, values, format = 'standard') {
+     if (values.length !== headers.length) {
+         return null;
+     }
+     const obj = {};
+     for (let i = 0; i < headers.length; i++) {
+-        obj[headers[i]] = values[i];
++        // Map alternate header names to standard names
++        const key = format === 'alternate'
++            ? csv_import_1.ALTERNATE_HEADER_MAP[headers[i]] || headers[i]
++            : headers[i];
++        obj[key] = values[i];
+     }
+     return obj;
+ }
+@@ -157,17 +190,18 @@
+                 validation: headerValidation,
+             };
+         }
++        const format = headerValidation.format || 'standard';
+         // Parse data rows
+         const data = [];
+         const errors = [];
+-        const warnings = [];
++        const warnings = [...(headerValidation.warnings || [])];
+         for (let i = 1; i < lines.length; i++) {
+             const line = lines[i].trim();
+             // Skip empty lines
+             if (!line)
+                 continue;
+             const values = parseCSVLine(line);
+-            const rowObj = rowToObject(headers, values);
++            const rowObj = rowToObject(headers, values, format);
+             if (rowObj) {
+                 data.push(rowObj);
+             }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/auth-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/handlers/auth-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/auth-handler.js	2026-03-29 00:23:02.747786149 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/handlers/auth-handler.js	2026-03-29 00:23:27.851819888 +0000
+@@ -21,11 +21,25 @@
+         .single();
+     if (error)
+         throw new Error('Failed to fetch user profile');
+-    const { data: subscription } = await supabase
++    // Active first, fallback to latest of any status (handles subscribe → cancel → resubscribe)
++    let { data: subscription } = await supabase
+         .from('subscriptions')
+         .select('*')
+         .eq('user_id', userId)
+-        .single();
++        .eq('status', 'active')
++        .order('created_at', { ascending: false })
++        .limit(1)
++        .maybeSingle();
++    if (!subscription) {
++        const { data: latestSub } = await supabase
++            .from('subscriptions')
++            .select('*')
++            .eq('user_id', userId)
++            .order('created_at', { ascending: false })
++            .limit(1)
++            .maybeSingle();
++        subscription = latestSub;
++    }
+     let subscriptionStatus = 'trial';
+     let subscriptionExpiresAt = null;
+     let planTier = 'trial';
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/main.js	2026-03-29 00:23:02.749786151 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/main.js	2026-03-29 00:23:27.854819892 +0000
+@@ -43,7 +43,7 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
+-const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'profithub' : 'profithub');
++const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'profithub2' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ // Single instance lock - prevent multiple instances of the app
+ const gotTheLock = electron_1.app.requestSingleInstanceLock();
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/types/csv-import.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/types/csv-import.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/types/csv-import.js	2026-03-29 00:23:02.752786154 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/dist-electron/types/csv-import.js	2026-03-29 00:23:27.857819896 +0000
+@@ -3,7 +3,7 @@
+  * Type definitions for Amazon Order History CSV import
+  */
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.EXPECTED_CSV_HEADERS = void 0;
++exports.ALTERNATE_HEADER_MAP = exports.ALTERNATE_CSV_HEADERS = exports.EXPECTED_CSV_HEADERS = void 0;
+ exports.EXPECTED_CSV_HEADERS = [
+     'Website',
+     'Order ID',
+@@ -34,4 +34,51 @@
+     'Gift Recipient Contact Details',
+     'Item Serial Number',
+ ];
++/**
++ * Alternate Amazon CSV format (alphabetical headers, different field names)
++ * This format uses different column names for some fields:
++ * - "Original Quantity" instead of "Quantity"
++ * - "Payment Method Type" instead of "Payment Instrument Type"
++ * - "Total Amount" instead of "Total Owed"
++ * - "Gift Recipient Contact" instead of "Gift Recipient Contact Details"
++ */
++exports.ALTERNATE_CSV_HEADERS = [
++    'ASIN',
++    'Billing Address',
++    'Carrier Name & Tracking Number',
++    'Currency',
++    'Gift Message',
++    'Gift Recipient Contact',
++    'Gift Sender Name',
++    'Item Serial Number',
++    'Order Date',
++    'Order ID',
++    'Order Status',
++    'Original Quantity',
++    'Payment Method Type',
++    'Product Condition',
++    'Product Name',
++    'Purchase Order Number',
++    'Ship Date',
++    'Shipment Item Subtotal',
++    'Shipment Item Subtotal Tax',
++    'Shipment Status',
++    'Shipping Address',
++    'Shipping Charge',
++    'Shipping Option',
++    'Total Amount',
++    'Total Discounts',
++    'Unit Price',
++    'Unit Price Tax',
++    'Website',
++];
++/**
++ * Maps alternate header names to standard header names
++ */
++exports.ALTERNATE_HEADER_MAP = {
++    'Original Quantity': 'Quantity',
++    'Payment Method Type': 'Payment Instrument Type',
++    'Total Amount': 'Total Owed',
++    'Gift Recipient Contact': 'Gift Recipient Contact Details',
++};
+ //# sourceMappingURL=csv-import.js.map
+\ No newline at end of file
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/package.json	2026-03-29 00:23:02.756786159 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-arm64_code/package.json	2026-03-29 00:23:27.861819901 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.21.0",
++  "version": "1.21.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

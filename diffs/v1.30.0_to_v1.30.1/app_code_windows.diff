@@ -1,0 +1,394 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/amazon-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/amazon-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/amazon-order-manager.js	2026-03-29 00:24:35.284900787 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/amazon-order-manager.js	2026-03-29 00:24:58.719928118 +0000
+@@ -296,10 +296,12 @@
+             const results = [];
+             // Loop through each profile to scrape
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     // Update profile status and create window
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.amazon.com/gp/your-account/order-history');
+                     await new Promise(resolve => setTimeout(resolve, 500));
+                     // Execute scraping with filters
+@@ -339,7 +341,9 @@
+                             console.error(`Profile ${profile.name}: Error saving orders to database:`, error);
+                         }
+                     }
+-                    window.close();
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     // Update profile status back to logged-in
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+@@ -353,6 +357,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/bestbuy-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/bestbuy-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/bestbuy-order-manager.js	2026-03-29 00:24:35.285900789 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/bestbuy-order-manager.js	2026-03-29 00:24:58.719928118 +0000
+@@ -95,53 +95,53 @@
+             console.log('  Homepage loaded, waiting for JS...');
+             await new Promise(r => setTimeout(r, 3000));
+             console.log('  Running UPC fetch script...');
+-            const script = `
+-        (async function() {
+-          const skus = ${JSON.stringify(skus)};
+-          const results = {};
+-          const logs = [];
+-          const CONCURRENCY = 3;
+-
+-          async function fetchUPC(sku) {
+-            try {
+-              const url = '/site/' + sku + '.p?skuId=' + sku;
+-              logs.push('Fetching: ' + url);
+-              const res = await fetch(url, {
+-                credentials: 'include',
+-                headers: { 'Accept': 'text/html' }
+-              });
+-              logs.push('SKU ' + sku + ': status=' + res.status + ' finalUrl=' + res.url);
+-              if (!res.ok) {
+-                logs.push('SKU ' + sku + ': non-ok response, skipping');
+-                return;
+-              }
+-              const html = await res.text();
+-              logs.push('SKU ' + sku + ': response length=' + html.length);
+-              const patterns = [
+-                /"displayName"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
+-                /"name"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
+-              ];
+-              for (const p of patterns) {
+-                const m = html.match(p);
+-                if (m && m[1]) {
+-                  logs.push('SKU ' + sku + ': FOUND UPC ' + m[1]);
+-                  results[sku] = m[1];
+-                  return;
+-                }
+-              }
+-              logs.push('SKU ' + sku + ': no UPC pattern match in response');
+-            } catch (e) {
+-              logs.push('SKU ' + sku + ': ERROR ' + (e.message || e));
+-            }
+-          }
+-
+-          for (let i = 0; i < skus.length; i += CONCURRENCY) {
+-            const batch = skus.slice(i, i + CONCURRENCY);
+-            await Promise.all(batch.map(fetchUPC));
+-          }
+-
+-          return { results, logs };
+-        })()
++            const script = `
++        (async function() {
++          const skus = ${JSON.stringify(skus)};
++          const results = {};
++          const logs = [];
++          const CONCURRENCY = 3;
++
++          async function fetchUPC(sku) {
++            try {
++              const url = '/site/' + sku + '.p?skuId=' + sku;
++              logs.push('Fetching: ' + url);
++              const res = await fetch(url, {
++                credentials: 'include',
++                headers: { 'Accept': 'text/html' }
++              });
++              logs.push('SKU ' + sku + ': status=' + res.status + ' finalUrl=' + res.url);
++              if (!res.ok) {
++                logs.push('SKU ' + sku + ': non-ok response, skipping');
++                return;
++              }
++              const html = await res.text();
++              logs.push('SKU ' + sku + ': response length=' + html.length);
++              const patterns = [
++                /"displayName"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
++                /"name"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
++              ];
++              for (const p of patterns) {
++                const m = html.match(p);
++                if (m && m[1]) {
++                  logs.push('SKU ' + sku + ': FOUND UPC ' + m[1]);
++                  results[sku] = m[1];
++                  return;
++                }
++              }
++              logs.push('SKU ' + sku + ': no UPC pattern match in response');
++            } catch (e) {
++              logs.push('SKU ' + sku + ': ERROR ' + (e.message || e));
++            }
++          }
++
++          for (let i = 0; i < skus.length; i += CONCURRENCY) {
++            const batch = skus.slice(i, i + CONCURRENCY);
++            await Promise.all(batch.map(fetchUPC));
++          }
++
++          return { results, logs };
++        })()
+       `;
+             const { results: upcMap, logs: scriptLogs } = await Promise.race([
+                 upcWindow.webContents.executeJavaScript(script),
+@@ -188,12 +188,17 @@
+             let totalNewOrders = 0;
+             const results = [];
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.bestbuy.com/purchasehistory/rest/purchases');
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = (await window.webContents.executeJavaScript(script));
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
+                     // Collect unique SKUs that need UPC fetching
+                     const skuSet = new Set();
+@@ -264,6 +269,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+@@ -470,14 +477,14 @@
+     }
+     buildScraperScript(orderNumbers, targetMonth, targetYear, existingOrderNumbers) {
+         const integrationFilters = (0, integration_filter_1.generateIntegrationFilter)();
+-        return `
+-      (${bestbuy_scraper_1.bestbuyOrderScraper.toString()})(
+-        ${orderNumbers ? JSON.stringify(orderNumbers) : 'undefined'},
+-        ${targetMonth ?? 'undefined'},
+-        ${targetYear ?? 'undefined'},
+-        ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
+-        ${JSON.stringify(integrationFilters)}
+-      )()
++        return `
++      (${bestbuy_scraper_1.bestbuyOrderScraper.toString()})(
++        ${orderNumbers ? JSON.stringify(orderNumbers) : 'undefined'},
++        ${targetMonth ?? 'undefined'},
++        ${targetYear ?? 'undefined'},
++        ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
++        ${JSON.stringify(integrationFilters)}
++      )()
+     `;
+     }
+ }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/bestbuy-scraper.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/bestbuy-scraper.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/bestbuy-scraper.js	2026-03-29 00:24:35.285900789 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/bestbuy-scraper.js	2026-03-29 00:24:58.719928118 +0000
+@@ -248,7 +248,7 @@
+             if (item.reference?.type === 'bonus') {
+                 continue;
+             }
+-            if (item.price?.itemTotal === 0 || item.price?.unitCurrentPrice === 0) {
++            if (item.price?.itemTotal === 0) {
+                 continue;
+             }
+             if (item.fulfillment?.type !== 'shipping') {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/costco-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/costco-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/costco-order-manager.js	2026-03-29 00:24:35.286900790 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/costco-order-manager.js	2026-03-29 00:24:58.720928119 +0000
+@@ -93,13 +93,18 @@
+             let totalNewOrders = 0;
+             const results = [];
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting Costco import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.costco.com/my/AccountHomeView');
+                     await this.waitForPageReady(window);
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = await window.webContents.executeJavaScript(script);
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
+                     const transformedOrders = (0, costco_order_transformer_1.transformCostcoOrders)(result);
+                     console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
+@@ -145,6 +150,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/target-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/target-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/target-order-manager.js	2026-03-29 00:24:35.292900797 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/target-order-manager.js	2026-03-29 00:24:58.727928126 +0000
+@@ -116,9 +116,11 @@
+             const results = [];
+             // Loop through each profile to scrape
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.target.com/orders?lnk=acct_nav_my_account');
+                     // create our script with parameters
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+@@ -168,7 +170,9 @@
+                             console.error(`Profile ${profile.name}: Error saving orders to database:`, error);
+                         }
+                     }
+-                    window.close();
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     // Update profile status back to logged-in
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+@@ -182,6 +186,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+@@ -501,15 +507,15 @@
+         });
+         console.log(integrationFilters);
+         // integrationFilters now contains all enabled filters ready for use
+-        return `
+-        (${target_scraper_1.targetOrderScraper.toString()})(
+-          ${JSON.stringify(asinUpcLookup)},
+-          ${orderNumbers ? JSON.stringify(orderNumbers) : 'undefined'},
+-          ${targetMonth ?? 'undefined'},
+-          ${targetYear ?? 'undefined'},
+-          ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
+-          ${JSON.stringify(integrationFilters)}
+-        )()
++        return `
++        (${target_scraper_1.targetOrderScraper.toString()})(
++          ${JSON.stringify(asinUpcLookup)},
++          ${orderNumbers ? JSON.stringify(orderNumbers) : 'undefined'},
++          ${targetMonth ?? 'undefined'},
++          ${targetYear ?? 'undefined'},
++          ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
++          ${JSON.stringify(integrationFilters)}
++        )()
+       `;
+     }
+ }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/walmart-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/walmart-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/walmart-order-manager.js	2026-03-29 00:24:35.295900801 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/walmart-order-manager.js	2026-03-29 00:24:58.729928128 +0000
+@@ -127,14 +127,18 @@
+             const results = [];
+             // Loop through each profile to scrape
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     await window.loadURL('https://www.walmart.com/');
+                     // create our script with parameters
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = (await window.webContents.executeJavaScript(script));
+-                    window.close();
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     // Transform orders - flattens each item into separate records
+                     const transformedOrders = (0, walmart_order_transformer_1.transformWalmartOrders)(result);
+                     console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
+@@ -202,6 +206,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+@@ -516,14 +522,14 @@
+     // Helper: Build scraper injection script
+     buildScraperScript(orderNumbers, targetMonth, targetYear, existingOrderNumbers) {
+         const itemIdUpcLookup = (0, upc_util_1.getItemIdToUpcMap)();
+-        return `
+-          (${walmart_scraper_1.walmartOrderScraper.toString()})(
+-            ${JSON.stringify(itemIdUpcLookup)},
+-            ${orderNumbers ? JSON.stringify(orderNumbers.map(num => num.replace(/-/g, ''))) : 'undefined'},
+-            ${targetMonth ?? 'undefined'},
+-            ${targetYear ?? 'undefined'},
+-            ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
+-          )()
++        return `
++          (${walmart_scraper_1.walmartOrderScraper.toString()})(
++            ${JSON.stringify(itemIdUpcLookup)},
++            ${orderNumbers ? JSON.stringify(orderNumbers.map(num => num.replace(/-/g, ''))) : 'undefined'},
++            ${targetMonth ?? 'undefined'},
++            ${targetYear ?? 'undefined'},
++            ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
++          )()
+         `;
+     }
+ }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/woot-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/woot-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/dist-electron/woot-order-manager.js	2026-03-29 00:24:35.295900801 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/dist-electron/woot-order-manager.js	2026-03-29 00:24:58.730928129 +0000
+@@ -94,9 +94,11 @@
+             let totalNewOrders = 0;
+             const results = [];
+             for (const profile of profiles) {
++                let importWindow = null;
+                 try {
+                     console.log(`\n--- Starting Woot import for profile: ${profile.name} ---`);
+                     const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    importWindow = window;
+                     // Strip X-Frame-Options / frame-ancestors / CORS headers so iframes and fetch work
+                     window.webContents.session.webRequest.onHeadersReceived({ urls: ['https://*.woot.com/*'] }, (details, callback) => {
+                         const headers = { ...details.responseHeaders };
+@@ -119,6 +121,10 @@
+                     await this.waitForPageReady(window);
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = await window.webContents.executeJavaScript(script);
++                    // Close the import window now that scraping is done
++                    if (!window.isDestroyed())
++                        window.close();
++                    importWindow = null;
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
+                     const transformedOrders = (0, woot_order_transformer_1.transformWootOrders)(result);
+                     // Look up UPC from ASIN
+@@ -184,6 +190,8 @@
+                 }
+                 catch (error) {
+                     console.error(`Profile ${profile.name}: Import error:`, error);
++                    if (importWindow && !importWindow.isDestroyed())
++                        importWindow.close();
+                     await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
+                     results.push({
+                         profileId: profile.id,
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.0/windows_code/package.json	2026-03-29 00:24:35.297900803 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/windows_code/package.json	2026-03-29 00:24:58.731928129 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.30.0",
++  "version": "1.30.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
