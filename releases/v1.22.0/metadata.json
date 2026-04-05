@@ -1,0 +1,69 @@
+{
+  "tag": "v1.22.0",
+  "name": "1.22.0",
+  "published_at": "2026-03-12T05:40:42Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.22.0",
+  "body": "- update bestbuy to account for new changes",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119874589,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126782,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115457922,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120517,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126350800,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 134068,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121903798,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 130113,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94898122,
+      "download_count": 9
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 100420,
+      "download_count": 9
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 4
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 17
+    }
+  ]
+}

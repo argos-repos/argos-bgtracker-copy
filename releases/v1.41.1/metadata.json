@@ -1,0 +1,69 @@
+{
+  "tag": "v1.41.1",
+  "name": "1.41.1",
+  "published_at": "2026-04-02T02:08:17Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.41.1",
+  "body": "- fix macos icon",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119791960,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 125456,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115325141,
+      "download_count": 7
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120538,
+      "download_count": 6
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126245952,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 133331,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121771052,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129625,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94957559,
+      "download_count": 12
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 100324,
+      "download_count": 11
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 15
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 33
+    }
+  ]
+}

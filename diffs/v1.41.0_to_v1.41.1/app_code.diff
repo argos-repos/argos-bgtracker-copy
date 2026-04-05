@@ -1,0 +1,10 @@
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.0/mac-arm64_code/package.json	2026-04-05 00:25:21.218255432 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.1/mac-arm64_code/package.json	2026-04-05 00:25:38.120256237 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.41.0",
++  "version": "1.41.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

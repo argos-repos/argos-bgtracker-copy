@@ -1,0 +1,69 @@
+{
+  "tag": "v1.40.0",
+  "name": "1.40.0",
+  "published_at": "2026-04-01T23:32:22Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.40.0",
+  "body": "Chase Integration  \ud83c\udfe6 \r\n  \r\nConnect your Chase credit cards directly to BGTracker\r\n- Auto-detect and load all Chase accounts (credit cards with mask, balance, type)\r\n- View transactions per card with search & filtering\r\n- Automatically matches Chase transactions to your Amazon orders by order number\r\n- Track cashback earned and cashback % per transaction\r\n\r\nRecon / Audit Dashboard  \r\n- New Audit tab for full reconciliation between Chase spend and your tracked orders\r\n- See matched, missing, and mismatched orders at a glance\r\n- Summary stats: total Chase spend vs total app cost, cashback earned, and the gap between them\r\n- Filter and drill into missing or mismatched orders to find where money is slipping through\r\n\r\nOrder Verification Badges\r\n- Orders now show verification status badges (matched, mismatch, missing, refunded)\r\n- Quickly spot which orders need attention without digging into details\r\n\r\nImprovements\r\n- Added Glossary modals across Deals, Orders, Profiles, and Order Import; explaining key concepts for each page\r\n",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119949589,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126538,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115536961,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120779,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126399312,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132971,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121982848,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129901,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94958381,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 100500,
+      "download_count": 4
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 4
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 3
+    }
+  ]
+}

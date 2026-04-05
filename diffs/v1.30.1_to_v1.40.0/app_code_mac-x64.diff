@@ -1,0 +1,2140 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/database.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/database.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/database.js	2026-04-05 00:24:31.649244502 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/database.js	2026-04-05 00:24:50.139249801 +0000
+@@ -151,6 +151,7 @@
+       CREATE INDEX IF NOT EXISTS idx_dropoff_serials_shipment_id ON dropoff_serials(shipment_id);
+       CREATE INDEX IF NOT EXISTS idx_dropoff_serials_upc ON dropoff_serials(upc);
+       CREATE INDEX IF NOT EXISTS idx_dropoff_serials_serial ON dropoff_serials(serial);
++
+     `);
+         // Create ignored_orders table
+         this.db.exec(`
+@@ -167,6 +168,77 @@
+       CREATE INDEX IF NOT EXISTS idx_ignored_orders_order_number ON ignored_orders(order_number);
+       CREATE INDEX IF NOT EXISTS idx_ignored_orders_retailer ON ignored_orders(retailer);
+     `);
++        // Create chase_transactions table
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS chase_transactions (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        account_id TEXT NOT NULL,
++        date DATE NOT NULL,
++        post_date DATE,
++        description TEXT NOT NULL,
++        amount REAL NOT NULL,
++        type TEXT NOT NULL,
++        order_number TEXT,
++        cashback REAL DEFAULT 0,
++        cb_pct REAL DEFAULT 0,
++        dismissed INTEGER DEFAULT 0,
++        synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
++    `);
++        this.db.exec(`
++      CREATE UNIQUE INDEX IF NOT EXISTS idx_chase_tx_unique
++        ON chase_transactions(account_id, date, description, amount, COALESCE(order_number, ''));
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_account ON chase_transactions(account_id);
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_date ON chase_transactions(date);
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_order ON chase_transactions(order_number);
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_audit ON chase_transactions(order_number, date, description);
++    `);
++        // Chase sync metadata
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS chase_sync_meta (
++        account_id TEXT PRIMARY KEY,
++        last_sync_date DATE NOT NULL,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
++    `);
++        // Order verification table (Chase reconciliation results keyed by order_number)
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS order_verification (
++        order_number TEXT PRIMARY KEY,
++        status TEXT NOT NULL,
++        app_total REAL,
++        chase_charges REAL,
++        chase_refunds REAL,
++        chase_net REAL,
++        chase_cashback REAL,
++        chase_cb_pct REAL,
++        chase_tx_count INTEGER,
++        app_item_count INTEGER,
++        amount_diff REAL,
++        verified_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
++    `);
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_order_verification_status ON order_verification(status);
++    `);
++        // Audit dismissed issues table
++        // The UNIQUE(issue_type, issue_key) constraint creates a composite index
++        // that covers all query patterns, so no additional indexes needed
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS audit_dismissed (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        issue_type TEXT NOT NULL,
++        issue_key TEXT NOT NULL,
++        reason TEXT,
++        dismissed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        UNIQUE(issue_type, issue_key)
++      )
++    `);
++        // Drop redundant single-column indexes — the UNIQUE constraint covers these
++        this.db.exec(`
++      DROP INDEX IF EXISTS idx_audit_dismissed_type;
++      DROP INDEX IF EXISTS idx_audit_dismissed_key;
++    `);
+         console.log('Database schema initialized successfully');
+     }
+     /**
+@@ -1072,10 +1144,10 @@
+                 throw new Error(`Invalid month: ${month}`);
+             }
+             // Use LIKE query to match month part of YYYY-MM-DD format
+-            // For month 9, match '%-09-%' (all dates in September)
++            // For month 9, match '____-09-%' (all dates in September)
+             const monthStr = month.toString().padStart(2, '0');
+             sql = 'DELETE FROM orders WHERE date LIKE ?';
+-            params = [`%-${monthStr}-%`];
++            params = [`____-${monthStr}-%`];
+         }
+         // Handle todayexi
+         else if (range === 'today') {
+@@ -1143,6 +1215,26 @@
+         return stmt.all();
+     }
+     /**
++     * Get orders by a list of order numbers for reconciliation
++     */
++    getOrdersByOrderNumbers(orderNumbers) {
++        if (orderNumbers.length === 0)
++            return [];
++        const placeholders = orderNumbers.map(() => '?').join(',');
++        const stmt = this.db.prepare(`
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE order_number IN (${placeholders})
++      ORDER BY order_number, date DESC
++    `);
++        return stmt.all(...orderNumbers);
++    }
++    /**
+      * Get total count of orders
+      */
+     getTotalOrderCount() {
+@@ -1257,7 +1349,7 @@
+             const shipmentId = shipmentResult.id;
+             // Insert all serials
+             const serialStmt = this.db.prepare(`
+-        INSERT INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
++        INSERT OR IGNORE INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+       `);
+             const serialIds = [];
+@@ -1632,6 +1724,392 @@
+             return 0;
+         }
+     }
++    // ---- Chase Transactions ----
++    upsertChaseTransactions(accountId, transactions) {
++        const upsert = this.db.prepare(`
++      INSERT INTO chase_transactions (account_id, date, post_date, description, amount, type, order_number, cashback, cb_pct, synced_at)
++      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
++      ON CONFLICT(account_id, date, description, amount, COALESCE(order_number, ''))
++      DO UPDATE SET post_date = excluded.post_date, cashback = excluded.cashback, cb_pct = excluded.cb_pct, synced_at = CURRENT_TIMESTAMP
++    `);
++        let inserted = 0;
++        let updated = 0;
++        const run = this.db.transaction(() => {
++            for (const tx of transactions) {
++                const result = upsert.run(accountId, tx.date, tx.postDate, tx.description, tx.amount, tx.type, tx.orderNumber, tx.cashback, tx.cbPct);
++                if (result.changes > 0) {
++                    // SQLite doesn't distinguish insert vs update in ON CONFLICT, but lastInsertRowid > 0 means insert
++                    inserted++;
++                }
++            }
++        });
++        run();
++        return { inserted, updated };
++    }
++    getChaseTransactions(accountId, year) {
++        let query = `SELECT * FROM chase_transactions WHERE account_id = ?`;
++        const params = [accountId];
++        if (year) {
++            query += ` AND date >= ? AND date <= ?`;
++            params.push(`${year}-01-01`, `${year}-12-31`);
++        }
++        query += ` ORDER BY date DESC`;
++        return this.db.prepare(query).all(...params);
++    }
++    /** Get all account IDs that have synced chase transactions */
++    getSyncedChaseAccounts() {
++        return this.db
++            .prepare(`SELECT m.account_id, m.last_sync_date, COUNT(t.id) as tx_count
++         FROM chase_sync_meta m
++         LEFT JOIN chase_transactions t ON t.account_id = m.account_id
++         GROUP BY m.account_id
++         ORDER BY m.last_sync_date DESC`)
++            .all();
++    }
++    getChaseSyncMeta(accountId) {
++        const row = this.db
++            .prepare('SELECT last_sync_date FROM chase_sync_meta WHERE account_id = ?')
++            .get(accountId);
++        return row ? { lastSyncDate: row.last_sync_date } : null;
++    }
++    setChaseSyncMeta(accountId, lastSyncDate) {
++        this.db
++            .prepare(`INSERT INTO chase_sync_meta (account_id, last_sync_date, updated_at)
++         VALUES (?, ?, CURRENT_TIMESTAMP)
++         ON CONFLICT(account_id) DO UPDATE SET last_sync_date = excluded.last_sync_date, updated_at = CURRENT_TIMESTAMP`)
++            .run(accountId, lastSyncDate);
++    }
++    dismissChaseTransaction(id, dismissed) {
++        this.db
++            .prepare('UPDATE chase_transactions SET dismissed = ? WHERE id = ?')
++            .run(dismissed ? 1 : 0, id);
++    }
++    /**
++     * Get all chase transactions pooled across all accounts for a given order number
++     */
++    getChaseTransactionsByOrderNumber(orderNumber) {
++        return this.db
++            .prepare(`SELECT * FROM chase_transactions
++         WHERE order_number = ? AND dismissed = 0
++         ORDER BY date DESC`)
++            .all(orderNumber);
++    }
++    /**
++     * Run Chase reconciliation: match all chase TX against orders, persist to order_verification
++     */
++    runChaseReconciliation() {
++        // Get ALL chase transactions with order numbers (pooled across all accounts)
++        const chaseTxs = this.db
++            .prepare(`SELECT order_number, amount, type, cashback, cb_pct, date, description
++         FROM chase_transactions
++         WHERE order_number IS NOT NULL AND order_number != '' AND dismissed = 0`)
++            .all();
++        // Group by order_number
++        const chaseByOrder = new Map();
++        for (const tx of chaseTxs) {
++            const existing = chaseByOrder.get(tx.order_number) || [];
++            existing.push(tx);
++            chaseByOrder.set(tx.order_number, existing);
++        }
++        const orderNumbers = Array.from(chaseByOrder.keys());
++        if (orderNumbers.length === 0) {
++            return { verified: 0, mismatched: 0, missing: 0, refunds: 0 };
++        }
++        // Get all matching orders from the orders table
++        const orders = this.getOrdersByOrderNumbers(orderNumbers);
++        const ordersByNumber = new Map();
++        for (const order of orders) {
++            const existing = ordersByNumber.get(order.order_number) || [];
++            existing.push(order);
++            ordersByNumber.set(order.order_number, existing);
++        }
++        const upsert = this.db.prepare(`
++      INSERT INTO order_verification (order_number, status, app_total, chase_charges, chase_refunds, chase_net, chase_cashback, chase_cb_pct, chase_tx_count, app_item_count, amount_diff, verified_at)
++      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
++      ON CONFLICT(order_number) DO UPDATE SET
++        status = excluded.status,
++        app_total = excluded.app_total,
++        chase_charges = excluded.chase_charges,
++        chase_refunds = excluded.chase_refunds,
++        chase_net = excluded.chase_net,
++        chase_cashback = excluded.chase_cashback,
++        chase_cb_pct = excluded.chase_cb_pct,
++        chase_tx_count = excluded.chase_tx_count,
++        app_item_count = excluded.app_item_count,
++        amount_diff = excluded.amount_diff,
++        verified_at = CURRENT_TIMESTAMP
++    `);
++        let verified = 0, mismatched = 0, missing = 0, refunds = 0;
++        const transaction = this.db.transaction(() => {
++            for (const [orderNumber, txs] of Array.from(chaseByOrder.entries())) {
++                const charges = txs
++                    .filter((t) => t.type === 'debit')
++                    .reduce((s, t) => s + Math.abs(t.amount), 0);
++                const returns = txs
++                    .filter((t) => t.type === 'credit')
++                    .reduce((s, t) => s + Math.abs(t.amount), 0);
++                const net = Math.round((charges - returns) * 100) / 100;
++                const cashback = txs.reduce((s, t) => s + (t.cashback || 0), 0);
++                // Compute rate from charges only — refund clawbacks shouldn't dilute the actual rate
++                const chargeCashback = txs
++                    .filter((t) => t.type === 'debit')
++                    .reduce((s, t) => s + (t.cashback || 0), 0);
++                const cbPct = charges > 0 ? Math.round((chargeCashback / charges) * 1000) / 10 : 0;
++                const appItems = ordersByNumber.get(orderNumber) || [];
++                const appTotal = appItems.reduce((s, item) => {
++                    const cost = parseFloat(String(item.cost || '0')
++                        .replace('$', '')
++                        .replace(',', ''));
++                    return s + (isNaN(cost) ? 0 : cost);
++                }, 0);
++                const appTotalRounded = Math.round(appTotal * 100) / 100;
++                const diff = Math.round((appTotalRounded - charges) * 100) / 100;
++                // Skip orders not in our app — no row to display verification on
++                if (appItems.length === 0) {
++                    missing++;
++                    continue;
++                }
++                let status;
++                if (returns > 0 && net <= 0) {
++                    status = 'full_refund';
++                    refunds++;
++                }
++                else if (returns > 0) {
++                    status = 'partial_refund';
++                    refunds++;
++                }
++                else if (Math.abs(diff) <= 0.1) {
++                    status = 'matched';
++                    verified++;
++                }
++                else {
++                    status = 'mismatch';
++                    mismatched++;
++                }
++                upsert.run(orderNumber, status, appTotalRounded, Math.round(charges * 100) / 100, Math.round(returns * 100) / 100, net, Math.round(cashback * 100) / 100, cbPct, txs.length, appItems.length, diff);
++            }
++        });
++        transaction();
++        console.log(`Chase reconciliation: ${verified} verified, ${mismatched} mismatched, ${missing} missing, ${refunds} refunds`);
++        return { verified, mismatched, missing, refunds };
++    }
++    /**
++     * Get all order verification records
++     */
++    getOrderVerifications() {
++        return this.db.prepare('SELECT * FROM order_verification').all();
++    }
++    // ─── Audit Methods ───────────────────────────────────────────
++    /**
++     * Get distinct chase transaction descriptions for filter UI
++     */
++    getAuditDescriptions() {
++        const rows = this.db
++            .prepare(`SELECT DISTINCT description FROM chase_transactions
++         WHERE order_number IS NOT NULL AND order_number != ''
++         ORDER BY description`)
++            .all();
++        return rows.map(r => r.description);
++    }
++    /** Build reusable WHERE clauses and params for chase_transactions filtering */
++    auditChaseFilter(alias, startDate, endDate, descriptions) {
++        const prefix = alias ? `${alias}.` : '';
++        const parts = [];
++        const params = [];
++        if (startDate && endDate) {
++            parts.push(`${prefix}date >= ? AND ${prefix}date <= ?`);
++            params.push(startDate, endDate);
++        }
++        if (descriptions && descriptions.length > 0) {
++            parts.push(`${prefix}description IN (${descriptions.map(() => '?').join(',')})`);
++            params.push(...descriptions);
++        }
++        return {
++            clause: parts.length > 0 ? 'AND ' + parts.join(' AND ') : '',
++            params,
++        };
++    }
++    /** Subquery that returns filtered order_numbers from chase_transactions */
++    auditFilteredOrderNumbers(f) {
++        return `SELECT DISTINCT ct.order_number FROM chase_transactions ct
++            WHERE ct.order_number IS NOT NULL AND ct.order_number != '' ${f.clause}`;
++    }
++    getAuditSummary(startDate, endDate, descriptions) {
++        const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
++        const orderFilter = this.auditFilteredOrderNumbers(f);
++        // Combined: matched, mismatch, cashback counts + totals in one query
++        const counts = this.db
++            .prepare(`SELECT
++          SUM(CASE WHEN ov.status = 'matched' THEN 1 ELSE 0 END) as matched,
++          SUM(CASE WHEN ov.status = 'mismatch' THEN 1 ELSE 0 END) as mismatch,
++          SUM(ov.chase_charges) as total_chase,
++          SUM(ov.app_total) as total_app,
++          SUM(CASE WHEN ov.chase_charges > 0
++            AND ABS(ov.chase_cb_pct - o.cashback) > 1.5
++            AND ov.status != 'full_refund'
++            AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'cashback')
++            THEN 1 ELSE 0 END) as cashback
++        FROM order_verification ov
++        INNER JOIN orders o ON ov.order_number = o.order_number
++        WHERE ov.order_number IN (${orderFilter})`)
++            .get(...f.params);
++        // Missing orders
++        const missingCount = this.db
++            .prepare(`SELECT COUNT(DISTINCT ct.order_number) as cnt
++         FROM chase_transactions ct
++         LEFT JOIN orders o ON ct.order_number = o.order_number
++         WHERE ct.order_number IS NOT NULL AND ct.order_number != ''
++           AND o.order_number IS NULL
++           ${f.clause}
++           AND ct.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'missing')`)
++            .get(...f.params);
++        const lastSync = this.db
++            .prepare('SELECT MAX(updated_at) as last_sync FROM chase_sync_meta')
++            .get();
++        const totalChase = counts?.total_chase || 0;
++        const totalApp = counts?.total_app || 0;
++        return {
++            matched: counts?.matched || 0,
++            missing: missingCount?.cnt || 0,
++            mismatch: counts?.mismatch || 0,
++            cashback: counts?.cashback || 0,
++            totalChaseSpend: Math.round(totalChase * 100) / 100,
++            totalAppCost: Math.round(totalApp * 100) / 100,
++            gap: Math.round((totalChase - totalApp) * 100) / 100,
++            lastSync: lastSync?.last_sync || null,
++        };
++    }
++    /** Get missing orders: Chase TX grouped by order_number with no match in orders table */
++    getAuditMissingOrders(startDate, endDate, descriptions) {
++        const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
++        return this.db
++            .prepare(`SELECT
++          ct.order_number,
++          MIN(ct.date) as date,
++          MAX(ct.description) as description,
++          SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) as chase_charges,
++          SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) as chase_refunds,
++          SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) -
++            SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) as chase_net,
++          SUM(ct.cashback) as cashback,
++          COUNT(*) as tx_count,
++          CASE WHEN SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) > 0
++            THEN ROUND(SUM(ct.cashback) / SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) * 100, 1)
++            ELSE 0 END as cb_pct
++        FROM chase_transactions ct
++        LEFT JOIN orders o ON ct.order_number = o.order_number
++        WHERE ct.order_number IS NOT NULL AND ct.order_number != ''
++          AND o.order_number IS NULL
++          ${f.clause}
++          AND ct.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'missing')
++        GROUP BY ct.order_number
++        HAVING chase_net > 0
++        ORDER BY chase_charges DESC`)
++            .all(...f.params);
++    }
++    /** Get mismatched orders from order_verification */
++    getAuditMismatches(startDate, endDate, descriptions) {
++        const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
++        const orderFilter = this.auditFilteredOrderNumbers(f);
++        return this.db
++            .prepare(`SELECT ov.*, GROUP_CONCAT(DISTINCT o.item) as items
++         FROM order_verification ov
++         LEFT JOIN orders o ON ov.order_number = o.order_number
++         WHERE ov.status = 'mismatch'
++           AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'mismatch')
++           AND ov.order_number IN (${orderFilter})
++         GROUP BY ov.order_number
++         ORDER BY ABS(ov.amount_diff) DESC`)
++            .all(...f.params);
++    }
++    /** Get cashback issues: orders with unexpected cashback rate */
++    getAuditCashbackIssues(startDate, endDate, descriptions) {
++        const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
++        const orderFilter = this.auditFilteredOrderNumbers(f);
++        return this.db
++            .prepare(`SELECT ov.*, GROUP_CONCAT(DISTINCT o.item) as items, o.cashback as app_cashback_account
++         FROM order_verification ov
++         INNER JOIN orders o ON ov.order_number = o.order_number
++         WHERE ov.chase_charges > 0
++           AND ABS(ov.chase_cb_pct - o.cashback) > 1.5
++           AND ov.status != 'full_refund'
++           AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'cashback')
++           AND ov.order_number IN (${orderFilter})
++         GROUP BY ov.order_number
++         ORDER BY ov.chase_charges DESC`)
++            .all(...f.params);
++    }
++    /** Get all audit data in a single call */
++    getAuditAll(startDate, endDate, descriptions) {
++        return {
++            summary: this.getAuditSummary(startDate, endDate, descriptions),
++            missing: this.getAuditMissingOrders(startDate, endDate, descriptions),
++            mismatch: this.getAuditMismatches(startDate, endDate, descriptions),
++            cashback: this.getAuditCashbackIssues(startDate, endDate, descriptions),
++        };
++    }
++    /** Dismiss an audit issue */
++    dismissAuditIssue(issueType, issueKey, reason) {
++        this.db
++            .prepare(`INSERT OR REPLACE INTO audit_dismissed (issue_type, issue_key, reason, dismissed_at)
++         VALUES (?, ?, ?, CURRENT_TIMESTAMP)`)
++            .run(issueType, issueKey, reason || null);
++    }
++    /** Bulk dismiss audit issues */
++    bulkDismissAuditIssues(issueType, issueKeys, reason) {
++        const stmt = this.db.prepare(`INSERT OR REPLACE INTO audit_dismissed (issue_type, issue_key, reason, dismissed_at)
++       VALUES (?, ?, ?, CURRENT_TIMESTAMP)`);
++        const run = this.db.transaction(() => {
++            let count = 0;
++            for (const key of issueKeys) {
++                stmt.run(issueType, key, reason || null);
++                count++;
++            }
++            return count;
++        });
++        return run();
++    }
++    /** Restore (un-dismiss) an audit issue */
++    restoreAuditIssue(issueType, issueKey) {
++        this.db
++            .prepare('DELETE FROM audit_dismissed WHERE issue_type = ? AND issue_key = ?')
++            .run(issueType, issueKey);
++    }
++    /** Restore all dismissed audit issues */
++    restoreAllAuditIssues() {
++        const result = this.db.prepare('DELETE FROM audit_dismissed').run();
++        return result.changes;
++    }
++    /** Check if any chase transactions exist at all */
++    hasChaseTransactions() {
++        const row = this.db
++            .prepare('SELECT 1 FROM chase_transactions LIMIT 1')
++            .get();
++        return !!row;
++    }
++    /** Get all months that have chase transaction data, as "YYYY-MM" strings */
++    getAvailableChaseMonths() {
++        const rows = this.db
++            .prepare(`SELECT DISTINCT strftime('%Y-%m', date) as ym FROM chase_transactions ORDER BY ym`)
++            .all();
++        return rows.map(r => r.ym);
++    }
++    /** Get the latest month/year with chase transaction data */
++    getLatestChaseMonth() {
++        const row = this.db
++            .prepare('SELECT MAX(date) as latest FROM chase_transactions')
++            .get();
++        if (!row?.latest)
++            return null;
++        const d = new Date(row.latest + 'T00:00:00');
++        return { month: d.getMonth(), year: d.getFullYear() };
++    }
++    /** Get all dismissed audit issues */
++    getDismissedAuditIssues() {
++        return this.db
++            .prepare('SELECT * FROM audit_dismissed ORDER BY dismissed_at DESC')
++            .all();
++    }
+ }
+ // Export singleton instance
+ exports.orderDatabase = new OrderDatabase();
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/audit-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/audit-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/audit-handler.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/audit-handler.js	2026-04-05 00:24:50.139249801 +0000
+@@ -0,0 +1,260 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.handleGetDismissedIssues = exports.handleHasChaseTransactions = exports.handleGetLatestChaseMonth = exports.handleGetAvailableMonths = exports.handleRestoreAllAuditIssues = exports.handleRestoreAuditIssue = exports.handleBulkDismissAuditIssues = exports.handleDismissAuditIssue = exports.handleGetAuditIssues = exports.handleGetAuditSummary = exports.handleGetAuditAll = exports.handleGetAuditDescriptions = void 0;
++const database_1 = require("../database");
++/** Parse the shared audit filter params from request body */
++function auditFilters(body) {
++    const { startDate, endDate, descriptions } = body || {};
++    return {
++        startDate: startDate || undefined,
++        endDate: endDate || undefined,
++        descriptions: Array.isArray(descriptions) && descriptions.length > 0
++            ? descriptions
++            : undefined,
++    };
++}
++/**
++ * GET /audit/descriptions — Distinct chase transaction descriptions for filter UI
++ */
++const handleGetAuditDescriptions = async () => {
++    try {
++        const descriptions = database_1.orderDatabase.getAuditDescriptions();
++        return { success: true, data: descriptions };
++    }
++    catch (error) {
++        console.error('Error getting audit descriptions:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetAuditDescriptions = handleGetAuditDescriptions;
++/**
++ * GET /audit/all — Summary + all issue categories in a single round-trip
++ */
++const handleGetAuditAll = async (req) => {
++    try {
++        const { startDate, endDate, descriptions } = auditFilters(req.body);
++        const data = database_1.orderDatabase.getAuditAll(startDate, endDate, descriptions);
++        return { success: true, data };
++    }
++    catch (error) {
++        console.error('Error getting audit data:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetAuditAll = handleGetAuditAll;
++/**
++ * GET /audit/summary — Counts and totals for the audit summary bar
++ */
++const handleGetAuditSummary = async (req) => {
++    try {
++        const { startDate, endDate, descriptions } = auditFilters(req.body);
++        const summary = database_1.orderDatabase.getAuditSummary(startDate, endDate, descriptions);
++        return { success: true, data: summary };
++    }
++    catch (error) {
++        console.error('Error getting audit summary:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetAuditSummary = handleGetAuditSummary;
++/**
++ * GET /audit/issues — Get issues by category
++ */
++const handleGetAuditIssues = async (req) => {
++    try {
++        const { category = 'missing' } = req.body || {};
++        const { startDate, endDate, descriptions } = auditFilters(req.body);
++        let issues = [];
++        switch (category) {
++            case 'missing':
++                issues = database_1.orderDatabase.getAuditMissingOrders(startDate, endDate, descriptions);
++                break;
++            case 'mismatch':
++                issues = database_1.orderDatabase.getAuditMismatches(startDate, endDate, descriptions);
++                break;
++            case 'cashback':
++                issues = database_1.orderDatabase.getAuditCashbackIssues(startDate, endDate, descriptions);
++                break;
++            default:
++                return { success: false, error: `Unknown category: ${category}` };
++        }
++        return { success: true, data: issues };
++    }
++    catch (error) {
++        console.error('Error getting audit issues:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetAuditIssues = handleGetAuditIssues;
++/**
++ * POST /audit/dismiss — Dismiss a single audit issue
++ */
++const handleDismissAuditIssue = async (req) => {
++    try {
++        const { issueType, issueKey, reason } = req.body || {};
++        if (!issueType || !issueKey) {
++            return { success: false, error: 'issueType and issueKey are required' };
++        }
++        const validTypes = ['missing', 'mismatch', 'cashback'];
++        if (!validTypes.includes(issueType)) {
++            return { success: false, error: 'Invalid issue type' };
++        }
++        database_1.orderDatabase.dismissAuditIssue(issueType, issueKey, reason);
++        return { success: true };
++    }
++    catch (error) {
++        console.error('Error dismissing audit issue:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleDismissAuditIssue = handleDismissAuditIssue;
++/**
++ * POST /audit/bulk-dismiss — Dismiss multiple audit issues
++ */
++const handleBulkDismissAuditIssues = async (req) => {
++    try {
++        const { issueType, issueKeys, reason } = req.body || {};
++        if (!issueType || !Array.isArray(issueKeys) || issueKeys.length === 0) {
++            return {
++                success: false,
++                error: 'issueType and issueKeys array are required',
++            };
++        }
++        const validTypes = ['missing', 'mismatch', 'cashback'];
++        if (!validTypes.includes(issueType)) {
++            return { success: false, error: 'Invalid issue type' };
++        }
++        const count = database_1.orderDatabase.bulkDismissAuditIssues(issueType, issueKeys, reason);
++        return { success: true, data: { dismissed: count } };
++    }
++    catch (error) {
++        console.error('Error bulk dismissing audit issues:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleBulkDismissAuditIssues = handleBulkDismissAuditIssues;
++/**
++ * POST /audit/restore — Un-dismiss an audit issue
++ */
++const handleRestoreAuditIssue = async (req) => {
++    try {
++        const { issueType, issueKey } = req.body || {};
++        if (!issueType || !issueKey) {
++            return { success: false, error: 'issueType and issueKey are required' };
++        }
++        database_1.orderDatabase.restoreAuditIssue(issueType, issueKey);
++        return { success: true };
++    }
++    catch (error) {
++        console.error('Error restoring audit issue:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleRestoreAuditIssue = handleRestoreAuditIssue;
++/**
++ * POST /audit/restore-all — Un-dismiss all audit issues
++ */
++const handleRestoreAllAuditIssues = async () => {
++    try {
++        const count = database_1.orderDatabase.restoreAllAuditIssues();
++        return { success: true, data: { restored: count } };
++    }
++    catch (error) {
++        console.error('Error restoring all audit issues:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleRestoreAllAuditIssues = handleRestoreAllAuditIssues;
++/**
++ * GET /audit/available-months — Get all months with chase data
++ */
++const handleGetAvailableMonths = async () => {
++    try {
++        const months = database_1.orderDatabase.getAvailableChaseMonths();
++        return { success: true, data: months };
++    }
++    catch (error) {
++        console.error('Error getting available months:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetAvailableMonths = handleGetAvailableMonths;
++/**
++ * GET /audit/latest-month — Get the latest month with chase data
++ */
++const handleGetLatestChaseMonth = async () => {
++    try {
++        const result = database_1.orderDatabase.getLatestChaseMonth();
++        return { success: true, data: result };
++    }
++    catch (error) {
++        console.error('Error getting latest chase month:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetLatestChaseMonth = handleGetLatestChaseMonth;
++/**
++ * GET /audit/has-transactions — Check if any chase transactions exist
++ */
++const handleHasChaseTransactions = async () => {
++    try {
++        const has = database_1.orderDatabase.hasChaseTransactions();
++        return { success: true, data: has };
++    }
++    catch (error) {
++        console.error('Error checking chase transactions:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleHasChaseTransactions = handleHasChaseTransactions;
++/**
++ * GET /audit/dismissed — Get all dismissed issues
++ */
++const handleGetDismissedIssues = async () => {
++    try {
++        const dismissed = database_1.orderDatabase.getDismissedAuditIssues();
++        return { success: true, data: dismissed };
++    }
++    catch (error) {
++        console.error('Error getting dismissed issues:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetDismissedIssues = handleGetDismissedIssues;
++//# sourceMappingURL=audit-handler.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js	2026-04-05 00:24:31.649244502 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js	2026-04-05 00:24:50.140249801 +0000
+@@ -9,11 +9,29 @@
+     console.log(`  tracking: ${order.tracking || 'MISSING'}`);
+     console.log(`  upc: ${order.upc || 'MISSING'}`);
+     console.log(`  units: ${order.units}`);
+-    if (!order.tracking || !order.upc) {
+-        console.log(`❌ SKIP: Order ${order.order_number} missing ${!order.tracking ? 'tracking' : 'UPC'}`);
++    if (!order.tracking) {
++        console.log(`❌ SKIP: Order ${order.order_number} missing tracking`);
+         return {
+             status: 'skip',
+-            reason: 'missing_tracking_or_upc',
++            reason: 'missing_tracking',
++            orderId,
++            order_number: order.order_number,
++        };
++    }
++    // If UPC is missing, try to resolve from ASIN and persist it
++    if (!order.upc && order.asin) {
++        const upcs = (0, upc_util_1.getUpcFromAsin)(order.asin);
++        if (upcs && upcs.length > 0) {
++            order.upc = upcs[0];
++            database_1.orderDatabase.updateOrderUpc(orderId, order.upc);
++            console.log(`  Resolved UPC from ASIN ${order.asin}: ${order.upc} (saved)`);
++        }
++    }
++    if (!order.upc) {
++        console.log(`❌ SKIP: Order ${order.order_number} missing UPC (no ASIN mapping found)`);
++        return {
++            status: 'skip',
++            reason: 'missing_upc',
+             orderId,
+             order_number: order.order_number,
+         };
+@@ -154,6 +172,16 @@
+                 needsReauth: needsReauth || false,
+             };
+         }
++        // Refresh ASIN→UPC mappings and update orders with null UPC (same as non-drop-off sync)
++        try {
++            console.log('Refreshing UPC library before drop-off sync...');
++            await client.getAsinToUpcMap();
++            await (0, upc_util_1.updateNullUpcRecords)();
++            console.log('UPC library refreshed');
++        }
++        catch (err) {
++            console.error('Failed to refresh UPC library:', err);
++        }
+         // Process each order
+         let matched = 0;
+         let unmatched = 0;
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js	2026-04-05 00:24:31.650244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js	2026-04-05 00:24:50.140249801 +0000
+@@ -344,6 +344,11 @@
+ }
+ async function handleSaveCommitment(req) {
+     try {
++        // Feature gate: Deal commitments require Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('DEAL_COMMITMENTS');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { commitments } = req.body;
+         if (!commitments ||
+             !Array.isArray(commitments) ||
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/chase-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/chase-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/chase-handler.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/chase-handler.js	2026-04-05 00:24:50.140249801 +0000
+@@ -0,0 +1,678 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.handleGetChaseStatus = exports.handleGetSyncedAccounts = exports.handleGetChaseTransactionsForOrder = exports.handleGetVerificationData = exports.handleRunChaseVerification = exports.handleReconcileChaseTransactions = exports.handleGetChaseTransactions = exports.handleSyncChaseTransactions = exports.handleGetChaseAccounts = exports.handleOpenChaseLogin = void 0;
++const electron_1 = require("electron");
++const user_agent_1 = require("../utils/user-agent");
++const window_menu_1 = require("../utils/window-menu");
++const database_1 = require("../database");
++const main_1 = require("../main");
++let chaseWindow = null;
++const CHASE_BASE = 'https://secure.chase.com';
++function getChaseSession() {
++    const chaseSession = electron_1.session.fromPartition('persist:chase');
++    chaseSession.setUserAgent((0, user_agent_1.getChromeUserAgent)());
++    return chaseSession;
++}
++async function chaseApiFetch(path, method = 'GET', silent = false) {
++    const url = `${CHASE_BASE}${path}`;
++    return new Promise((resolve, reject) => {
++        const request = electron_1.net.request({
++            url,
++            method,
++            session: getChaseSession(),
++            useSessionCookies: true,
++        });
++        request.setHeader('accept', 'application/json, text/plain, */*');
++        request.setHeader('accept-language', 'en-US');
++        request.setHeader('x-jpmc-channel', 'id=C30');
++        request.setHeader('x-jpmc-csrf-token', 'NONE');
++        request.setHeader('Referer', `${CHASE_BASE}/web/auth/dashboard`);
++        if (method === 'POST') {
++            request.setHeader('content-type', 'application/x-www-form-urlencoded; charset=UTF-8');
++        }
++        let body = '';
++        request.on('response', response => {
++            response.on('data', chunk => {
++                body += chunk.toString();
++            });
++            response.on('end', () => {
++                if (response.statusCode !== 200) {
++                    if (!silent) {
++                        console.error(`Chase API ${response.statusCode} ${path}:`, body.slice(0, 200));
++                    }
++                    reject(new Error(`Chase API ${response.statusCode}: ${path}`));
++                    return;
++                }
++                try {
++                    resolve(JSON.parse(body));
++                }
++                catch {
++                    reject(new Error(`Invalid JSON from ${path}`));
++                }
++            });
++        });
++        request.on('error', err => reject(err));
++        request.end();
++    });
++}
++// --- Open Chase login window ---
++const handleOpenChaseLogin = async () => {
++    try {
++        if (chaseWindow && !chaseWindow.isDestroyed()) {
++            chaseWindow.focus();
++            return { success: true, data: { reused: true } };
++        }
++        chaseWindow = new electron_1.BrowserWindow({
++            width: 1400,
++            height: 900,
++            show: true,
++            title: 'Chase',
++            webPreferences: {
++                session: getChaseSession(),
++            },
++        });
++        (0, window_menu_1.addNavigationMenu)(chaseWindow);
++        chaseWindow.on('closed', async () => {
++            // Persist session cookies before cleanup
++            try {
++                const chaseSession = getChaseSession();
++                const cookies = await chaseSession.cookies.get({ domain: '.chase.com' });
++                const expiry = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
++                for (const cookie of cookies) {
++                    if (!cookie.expirationDate) {
++                        try {
++                            await chaseSession.cookies.set({
++                                url: `https://${cookie.domain?.replace(/^\./, '') || 'secure.chase.com'}${cookie.path || '/'}`,
++                                name: cookie.name,
++                                value: cookie.value,
++                                domain: cookie.domain,
++                                path: cookie.path,
++                                secure: cookie.secure,
++                                httpOnly: cookie.httpOnly,
++                                sameSite: cookie.sameSite,
++                                expirationDate: expiry,
++                            });
++                        }
++                        catch (e) {
++                            console.error('Chase: failed to persist cookie:', cookie.name, e);
++                        }
++                    }
++                }
++                await chaseSession.cookies.flushStore();
++                console.log(`Chase window closed — ${cookies.length} cookies persisted`);
++            }
++            catch (e) {
++                console.error('Chase cookie persist error:', e);
++            }
++            chaseWindow = null;
++        });
++        // Auto-close: only after we've seen a login page first, then land on dashboard
++        let loginPageTime = 0;
++        const checkNav = (_event, url) => {
++            if (!chaseWindow || chaseWindow.isDestroyed())
++                return;
++            // Detect login/auth pages
++            if (url.includes('/logon') ||
++                url.includes('/signin') ||
++                url.includes('/identify')) {
++                loginPageTime = Date.now();
++                console.log('Chase: login page detected');
++                return;
++            }
++            // Only auto-close if user spent >3s on login page (not a quick redirect)
++            const timeOnLogin = loginPageTime > 0 ? Date.now() - loginPageTime : 0;
++            if (loginPageTime > 0 &&
++                timeOnLogin > 3000 &&
++                url.includes('/dashboard')) {
++                console.log(`Chase login successful (${Math.round(timeOnLogin / 1000)}s on login) — closing window`);
++                // Notify renderer to auto-load accounts after window closes
++                const mw = (0, main_1.getMainWindow)();
++                if (mw && !mw.isDestroyed()) {
++                    mw.webContents.send('chase-login-success');
++                }
++                if (chaseWindow && !chaseWindow.isDestroyed()) {
++                    chaseWindow.webContents
++                        .executeJavaScript(`
++            (function() {
++              if (document.getElementById('chase-login-notice')) return;
++              const div = document.createElement('div');
++              div.id = 'chase-login-notice';
++              div.innerHTML = '<div style="font-size:16px;font-weight:600;margin-bottom:4px">✓ Login successful</div><div style="font-size:13px;opacity:0.9">This window will close automatically...</div>';
++              div.style.cssText = 'position:fixed;top:20px;right:20px;background:#005eb8;color:white;padding:16px 24px;border-radius:10px;z-index:99999;font-family:Arial,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,0.3);animation:fadeIn 0.3s ease;';
++              const style = document.createElement('style');
++              style.textContent = '@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}';
++              document.head.appendChild(style);
++              document.body.appendChild(div);
++            })()
++          `)
++                        .catch(e => console.error('Chase: failed to inject login notice:', e));
++                }
++                setTimeout(() => {
++                    if (chaseWindow && !chaseWindow.isDestroyed()) {
++                        chaseWindow.close();
++                    }
++                }, 3000);
++            }
++        };
++        chaseWindow.webContents.on('did-navigate', checkNav);
++        chaseWindow.webContents.on('did-navigate-in-page', checkNav);
++        await chaseWindow.loadURL(`${CHASE_BASE}/web/auth/dashboard#/dashboard/overview`);
++        // Debug: log cookie count on launch
++        const cookies = await getChaseSession().cookies.get({
++            domain: '.chase.com',
++        });
++        console.log(`Chase: ${cookies.length} cookies for .chase.com (session cookies: ${cookies.filter(c => !c.expirationDate).length})`);
++        return { success: true };
++    }
++    catch (error) {
++        console.error('Error opening Chase window:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleOpenChaseLogin = handleOpenChaseLogin;
++// --- Get all accounts via API ---
++const handleGetChaseAccounts = async () => {
++    try {
++        const data = await chaseApiFetch('/svc/rl/accounts/l4/v1/app/data/list', 'POST');
++        // Find the dashboard tiles in the cache
++        const tilesEntry = data.cache?.find((c) => c.url === '/svc/rr/accounts/secure/v4/dashboard/tiles/list');
++        if (!tilesEntry?.response?.accountTiles) {
++            return {
++                success: false,
++                error: 'No account data found. Are you logged in?',
++            };
++        }
++        const tiles = tilesEntry.response.accountTiles;
++        const cards = tiles
++            .filter((t) => t.accountTileType === 'CARD')
++            .map((t) => ({
++            accountId: t.accountId,
++            name: t.nickname,
++            mask: t.mask,
++            cardType: t.cardType,
++            balance: t.tileDetail?.currentBalance ?? 0,
++            closed: t.tileDetail?.closed ?? false,
++            rewardsEligible: t.rewardsEligible ?? false,
++        }));
++        // Also extract profileId from user metadata
++        const metaEntry = data.cache?.find((c) => c.url === '/svc/rl/accounts/secure/v1/user/metadata/list');
++        const profileId = metaEntry?.response?.profileId ?? null;
++        return {
++            success: true,
++            data: { cards, profileId },
++        };
++    }
++    catch (error) {
++        console.error('Error fetching Chase accounts:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetChaseAccounts = handleGetChaseAccounts;
++// --- Map raw Chase API activities to our transaction format ---
++function mapActivities(activities) {
++    return activities
++        .filter((t) => t.transactionStatusCode !== 'Pending')
++        .map((tx) => {
++        const amount = tx.creditDebitCode === 'C'
++            ? -tx.transactionAmount
++            : tx.transactionAmount;
++        const rewardsPts = tx.earnedRewardsAmount || 0;
++        const cashback = rewardsPts / 100;
++        const cbPct = amount !== 0 ? Math.abs((cashback / amount) * 100) : 0;
++        return {
++            date: tx.transactionDate,
++            postDate: tx.transactionPostDate || null,
++            description: tx.merchantDetails?.enrichedMerchants?.[0]?.merchantName ||
++                tx.merchantDetails?.rawMerchantDetails?.merchantDbaName ||
++                'Unknown',
++            amount,
++            type: tx.creditDebitCode === 'C' ? 'credit' : 'debit',
++            orderNumber: tx.merchantOrderIdentifier || null,
++            cashback: Math.round(cashback * 100) / 100,
++            cbPct: Math.round(cbPct * 10) / 10,
++        };
++    });
++}
++// --- Build summary from transaction list ---
++function buildSummary(transactions, dateRange) {
++    const charges = transactions
++        .filter((t) => t.type === 'debit')
++        .reduce((s, t) => s + Math.abs(t.amount), 0);
++    const returns = transactions
++        .filter((t) => t.type === 'credit' && t.orderNumber)
++        .reduce((s, t) => s + Math.abs(t.amount), 0);
++    const totalCashback = transactions.reduce((s, t) => s + t.cashback, 0);
++    return {
++        total: transactions.length,
++        charges: Math.round(charges * 100) / 100,
++        returns: Math.round(returns * 100) / 100,
++        net: Math.round((charges - returns) * 100) / 100,
++        cashback: Math.round(totalCashback * 100) / 100,
++        withOrderNumber: transactions.filter((t) => t.orderNumber).length,
++        dateRange,
++    };
++}
++// --- Fetch transactions from Chase API with pagination ---
++async function fetchChaseTransactions(accountId, startDate, endDate) {
++    const allActivities = [];
++    let lastSortValue = null;
++    let paginationContext = null;
++    let page = 0;
++    const MAX_PAGES = 200;
++    while (true) {
++        page++;
++        if (page > MAX_PAGES) {
++            console.warn(`Chase: hit MAX_PAGES limit (${MAX_PAGES}), stopping pagination`);
++            break;
++        }
++        let path = `/svc/rr/accounts/secure/gateway/credit-card/transactions/inquiry-maintenance/etu-transactions/v4/accounts/transactions` +
++            `?digital-account-identifier=${accountId}` +
++            `&provide-available-statement-indicator=true` +
++            `&record-count=50` +
++            `&sort-order-code=D` +
++            `&sort-key-code=T` +
++            `&account-activity-start-date=${startDate}` +
++            `&account-activity-end-date=${endDate}` +
++            `&request-type-code=T`;
++        if (lastSortValue) {
++            path += `&last-sort-field-value-text=${lastSortValue}`;
++        }
++        if (paginationContext) {
++            path += `&pagination-contextual-text=${encodeURIComponent(paginationContext)}`;
++        }
++        const data = await chaseApiFetch(path);
++        const activities = data.activities || [];
++        allActivities.push(...activities);
++        console.log(`Chase page ${page}: +${activities.length} (total: ${allActivities.length}, more: ${data.moreTransactionsIndicator})`);
++        if (!data.moreTransactionsIndicator)
++            break;
++        if (activities.length === 0)
++            break;
++        lastSortValue = data.lastSortFieldValueText || null;
++        paginationContext = data.paginationContextualText || null;
++        if (!lastSortValue && !paginationContext)
++            break;
++    }
++    return allActivities;
++}
++// --- Sync transactions: fetch from API, persist to DB, return results ---
++const handleSyncChaseTransactions = async (req) => {
++    try {
++        const { startYear, endYear, fullSync } = req.body || {};
++        if (!req.body?.accountId) {
++            return { success: false, error: 'accountId is required' };
++        }
++        const accountId = String(req.body.accountId);
++        const today = new Date().toISOString().slice(0, 10);
++        const sYear = startYear || new Date().getFullYear();
++        const eYear = endYear || sYear;
++        const endDate = `${eYear}-12-31` > today ? today : `${eYear}-12-31`;
++        // Incremental sync: check last sync date unless fullSync requested
++        let startDate = `${sYear}-01-01`;
++        if (!fullSync) {
++            const meta = database_1.orderDatabase.getChaseSyncMeta(accountId);
++            if (meta?.lastSyncDate &&
++                meta.lastSyncDate >= startDate &&
++                meta.lastSyncDate <= endDate) {
++                // Go back 7 days from last sync to catch any late-posting transactions
++                const overlap = new Date(meta.lastSyncDate);
++                overlap.setDate(overlap.getDate() - 7);
++                const overlapDate = overlap.toISOString().slice(0, 10);
++                // Only use incremental start if it's before the end date
++                if (overlapDate < endDate) {
++                    startDate = overlapDate;
++                }
++                console.log(`Chase: incremental sync from ${startDate} (last sync: ${meta.lastSyncDate})`);
++            }
++        }
++        console.log(`Chase: syncing transactions for ${accountId} (${startDate} to ${endDate})`);
++        const allActivities = await fetchChaseTransactions(accountId, startDate, endDate);
++        const results = mapActivities(allActivities);
++        // Persist to SQLite
++        const { inserted } = database_1.orderDatabase.upsertChaseTransactions(accountId, results);
++        console.log(`Chase sync: ${results.length} fetched, ${inserted} upserted to DB`);
++        // Update sync metadata
++        database_1.orderDatabase.setChaseSyncMeta(accountId, today);
++        // Load all transactions for the requested year from DB (includes previously synced)
++        const allTx = database_1.orderDatabase.getChaseTransactions(accountId, sYear);
++        const mapped = allTx.map((row) => ({
++            date: row.date,
++            postDate: row.post_date,
++            description: row.description,
++            amount: row.amount,
++            type: row.type,
++            orderNumber: row.order_number,
++            cashback: row.cashback,
++            cbPct: row.cb_pct,
++        }));
++        const summary = buildSummary(mapped, {
++            startDate: `${sYear}-01-01`,
++            endDate,
++        });
++        console.log(`Chase sync complete: ${mapped.length} total transactions, $${summary.cashback.toFixed(2)} cashback`);
++        // Auto-run verification after sync
++        try {
++            const verifyResults = database_1.orderDatabase.runChaseReconciliation();
++            console.log('Auto-verification after sync:', verifyResults);
++        }
++        catch (e) {
++            console.error('Auto-verification failed (non-fatal):', e);
++        }
++        return {
++            success: true,
++            data: {
++                transactions: mapped,
++                summary,
++                syncInfo: { fetched: results.length, upserted: inserted },
++            },
++        };
++    }
++    catch (error) {
++        console.error('Error syncing Chase transactions:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleSyncChaseTransactions = handleSyncChaseTransactions;
++// --- Load stored transactions from DB (no API call) ---
++const handleGetChaseTransactions = async (req) => {
++    try {
++        const { year } = req.body || {};
++        if (!req.body?.accountId) {
++            return { success: false, error: 'accountId is required' };
++        }
++        const accountId = String(req.body.accountId);
++        const allTx = database_1.orderDatabase.getChaseTransactions(accountId, year ? Number(year) : undefined);
++        const mapped = allTx.map((row) => ({
++            date: row.date,
++            postDate: row.post_date,
++            description: row.description,
++            amount: row.amount,
++            type: row.type,
++            orderNumber: row.order_number,
++            cashback: row.cashback,
++            cbPct: row.cb_pct,
++        }));
++        const today = new Date().toISOString().slice(0, 10);
++        const y = year || new Date().getFullYear();
++        const summary = buildSummary(mapped, {
++            startDate: `${y}-01-01`,
++            endDate: `${y}-12-31` > today ? today : `${y}-12-31`,
++        });
++        const meta = database_1.orderDatabase.getChaseSyncMeta(accountId);
++        return {
++            success: true,
++            data: {
++                transactions: mapped,
++                summary,
++                lastSyncDate: meta?.lastSyncDate || null,
++            },
++        };
++    }
++    catch (error) {
++        console.error('Error loading Chase transactions:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetChaseTransactions = handleGetChaseTransactions;
++// --- Reconciliation: match Chase TX against order records ---
++const handleReconcileChaseTransactions = async (req) => {
++    try {
++        const { transactions } = req.body || {};
++        if (!transactions || !Array.isArray(transactions)) {
++            return { success: false, error: 'transactions array is required' };
++        }
++        // Get all unique Amazon order numbers from Chase TX (exclude payments/credits without orders)
++        const chaseTxWithOrders = transactions.filter((tx) => tx.orderNumber && tx.orderNumber.length > 5);
++        const chaseOrderNumbers = [
++            ...new Set(chaseTxWithOrders.map((tx) => tx.orderNumber)),
++        ];
++        console.log(`Reconciliation: ${chaseTxWithOrders.length} Chase TX with orders, ${chaseOrderNumbers.length} unique order numbers`);
++        // Fetch matching orders from our database
++        const dbOrders = database_1.orderDatabase.getOrdersByOrderNumbers(chaseOrderNumbers);
++        // Group DB orders by order_number
++        const dbOrderMap = new Map();
++        for (const order of dbOrders) {
++            const existing = dbOrderMap.get(order.order_number) || [];
++            existing.push(order);
++            dbOrderMap.set(order.order_number, existing);
++        }
++        // Group Chase TX by order number (multiple TX per order = split shipments)
++        const chaseTxMap = new Map();
++        for (const tx of chaseTxWithOrders) {
++            const existing = chaseTxMap.get(tx.orderNumber) || [];
++            existing.push(tx);
++            chaseTxMap.set(tx.orderNumber, existing);
++        }
++        // Build reconciliation results
++        const matched = [];
++        const missingFromApp = []; // In Chase but not in our orders
++        const amountMismatch = [];
++        const cashbackIssues = [];
++        const splitShipments = [];
++        for (const orderNumber of chaseOrderNumbers) {
++            const chaseTxs = chaseTxMap.get(orderNumber) || [];
++            const dbItems = dbOrderMap.get(orderNumber) || [];
++            // Sum Chase amounts for this order (use abs to be sign-agnostic)
++            const chaseCharges = chaseTxs
++                .filter((tx) => tx.type === 'debit')
++                .reduce((s, tx) => s + Math.abs(tx.amount), 0);
++            const chaseReturns = chaseTxs
++                .filter((tx) => tx.type === 'credit')
++                .reduce((s, tx) => s + Math.abs(tx.amount), 0);
++            const chaseNet = Math.round((chaseCharges - chaseReturns) * 100) / 100;
++            const chaseCashback = chaseTxs.reduce((s, tx) => s + (tx.cashback || 0), 0);
++            // Flag split shipments (multiple charge TX for same order)
++            const chargeCount = chaseTxs.filter((tx) => tx.type === 'debit').length;
++            if (chargeCount > 1) {
++                splitShipments.push({
++                    orderNumber,
++                    chargeCount,
++                    totalCharged: chaseCharges,
++                    transactions: chaseTxs,
++                });
++            }
++            if (dbItems.length === 0) {
++                // NOT in our orders table — skip if fully returned (net <= 0)
++                if (chaseNet <= 0) {
++                    console.log(`Reconciliation: skipping fully-returned order ${orderNumber} (charges: ${chaseCharges}, returns: ${chaseReturns}, net: ${chaseNet})`);
++                    continue;
++                }
++                // Debug: log missing orders with high amounts
++                console.log(`Reconciliation: missing order ${orderNumber} — charges: ${chaseCharges}, returns: ${chaseReturns}, net: ${chaseNet}, txCount: ${chaseTxs.length}, breakdown:`, chaseTxs.map((tx) => `${tx.type} $${tx.amount} (${tx.date})`));
++                missingFromApp.push({
++                    orderNumber,
++                    chaseAmount: chaseCharges,
++                    chaseReturns,
++                    chaseNet,
++                    chaseCashback: Math.round(chaseCashback * 100) / 100,
++                    date: chaseTxs[0]?.date,
++                    description: chaseTxs[0]?.description,
++                    txCount: chaseTxs.length,
++                    cbPct: chaseCharges > 0
++                        ? Math.round((chaseCashback / chaseCharges) * 1000) / 10
++                        : 0,
++                });
++                continue;
++            }
++            // Sum DB order costs
++            const dbTotalCost = dbItems.reduce((s, item) => {
++                const cost = parseFloat(String(item.cost || '0')
++                    .replace('$', '')
++                    .replace(',', ''));
++                return s + (isNaN(cost) ? 0 : cost);
++            }, 0);
++            const dbTotalPayout = dbItems.reduce((s, item) => s + (item.payout || 0), 0);
++            const record = {
++                orderNumber,
++                chaseAmount: chaseCharges,
++                chaseReturns,
++                chaseNet,
++                chaseCashback: Math.round(chaseCashback * 100) / 100,
++                dbCost: Math.round(dbTotalCost * 100) / 100,
++                dbPayout: Math.round(dbTotalPayout * 100) / 100,
++                dbItemCount: dbItems.length,
++                date: chaseTxs[0]?.date,
++                amountDiff: Math.round((dbTotalCost - chaseCharges) * 100) / 100,
++            };
++            // Check cashback rate (Prime Visa should be ~5% on Amazon)
++            const expectedPct = 5;
++            const chasePct = chaseCharges > 0 ? (chaseCashback / chaseCharges) * 100 : 0;
++            record.chasePct = Math.round(chasePct * 10) / 10;
++            record.cbPct = record.chasePct;
++            if (chaseNet > 0 &&
++                chaseCharges > 0 &&
++                (chasePct < 4.5 || chasePct > 6.5)) {
++                cashbackIssues.push({
++                    ...record,
++                    expectedPct,
++                    chasePct: record.chasePct,
++                    cbDelta: Math.round((record.chasePct - expectedPct) * 10) / 10,
++                    cashbackAmount: Math.round(chaseCashback * 100) / 100,
++                    expectedCashback: Math.round(chaseCharges * expectedPct) / 100,
++                });
++            }
++            // Check amount match (allow $0.10 tolerance for rounding)
++            if (Math.abs(record.amountDiff) > 0.1) {
++                amountMismatch.push(record);
++            }
++            matched.push(record);
++        }
++        const summary = {
++            totalChaseTx: chaseTxWithOrders.length,
++            uniqueOrderNumbers: chaseOrderNumbers.length,
++            matched: matched.length,
++            missingFromApp: missingFromApp.length,
++            amountMismatch: amountMismatch.length,
++            cashbackIssues: cashbackIssues.length,
++            splitShipments: splitShipments.length,
++        };
++        console.log(`Reconciliation complete:`, summary);
++        return {
++            success: true,
++            data: {
++                summary,
++                matched,
++                missingFromApp,
++                amountMismatch,
++                cashbackIssues,
++                splitShipments,
++            },
++        };
++    }
++    catch (error) {
++        console.error('Error reconciling:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleReconcileChaseTransactions = handleReconcileChaseTransactions;
++// --- Run Chase verification (reconcile and persist) ---
++const handleRunChaseVerification = async () => {
++    try {
++        const results = database_1.orderDatabase.runChaseReconciliation();
++        return { success: true, data: results };
++    }
++    catch (error) {
++        console.error('Error running Chase verification:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleRunChaseVerification = handleRunChaseVerification;
++// --- Get all verification data ---
++const handleGetVerificationData = async () => {
++    try {
++        const verifications = database_1.orderDatabase.getOrderVerifications();
++        return { success: true, data: verifications };
++    }
++    catch (error) {
++        console.error('Error fetching verification data:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetVerificationData = handleGetVerificationData;
++// --- Get Chase transactions for a specific order number ---
++const handleGetChaseTransactionsForOrder = async (req) => {
++    try {
++        const { orderNumber } = req.body || {};
++        if (!orderNumber) {
++            return { success: false, error: 'orderNumber is required' };
++        }
++        const transactions = database_1.orderDatabase.getChaseTransactionsByOrderNumber(orderNumber);
++        const mapped = transactions.map((row) => ({
++            date: row.date,
++            postDate: row.post_date,
++            description: row.description,
++            amount: row.amount,
++            type: row.type,
++            orderNumber: row.order_number,
++            cashback: row.cashback,
++            cbPct: row.cb_pct,
++        }));
++        return { success: true, data: mapped };
++    }
++    catch (error) {
++        console.error('Error fetching Chase TX for order:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetChaseTransactionsForOrder = handleGetChaseTransactionsForOrder;
++// --- Status check with silent session test ---
++const handleGetSyncedAccounts = async () => {
++    try {
++        const accounts = database_1.orderDatabase.getSyncedChaseAccounts();
++        return { success: true, data: accounts };
++    }
++    catch (error) {
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleGetSyncedAccounts = handleGetSyncedAccounts;
++const handleGetChaseStatus = async () => {
++    const isOpen = chaseWindow !== null && !chaseWindow.isDestroyed();
++    // Check if session cookies exist
++    let loggedIn = false;
++    try {
++        const cookies = await getChaseSession().cookies.get({
++            domain: '.chase.com',
++            name: 'AMSESSION',
++        });
++        if (cookies.length > 0) {
++            // AMSESSION cookie exists — try a quick API call to verify
++            const data = await chaseApiFetch('/svc/rl/accounts/l4/v1/app/data/list', 'POST', true);
++            loggedIn = data?.code === 'SUCCESS';
++        }
++    }
++    catch (e) {
++        // 401 or network error — not logged in, that's fine
++        console.error('Chase status check failed:', e);
++    }
++    return { success: true, data: { isOpen, loggedIn } };
++};
++exports.handleGetChaseStatus = handleGetChaseStatus;
++//# sourceMappingURL=chase-handler.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/csv-import-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/csv-import-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/csv-import-handler.js	2026-04-05 00:24:31.650244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/csv-import-handler.js	2026-04-05 00:24:50.140249801 +0000
+@@ -40,11 +40,17 @@
+ exports.handleImportOrders = exports.handleAnalyzeCSVData = exports.handleGetFullCSVData = exports.handleParseCSVFile = exports.handleSelectCSVFile = void 0;
+ const csv_parser_1 = require("../csv-parser");
+ const electron_1 = require("electron");
++const profile_access_guard_1 = require("../utils/profile-access-guard");
+ /**
+  * Handle file selection dialog for CSV import
+  */
+ const handleSelectCSVFile = async (req) => {
+     try {
++        // Profile limit check
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CSV_IMPORT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const result = await electron_1.dialog.showOpenDialog({
+             title: 'Select Amazon Order History CSV',
+             properties: ['openFile'],
+@@ -89,6 +95,10 @@
+  */
+ const handleParseCSVFile = async (req) => {
+     try {
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CSV_IMPORT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { filePath } = req.body;
+         if (!filePath) {
+             return {
+@@ -129,6 +139,10 @@
+  */
+ const handleGetFullCSVData = async (req) => {
+     try {
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CSV_IMPORT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { filePath } = req.body;
+         if (!filePath) {
+             return {
+@@ -169,6 +183,10 @@
+  */
+ const handleAnalyzeCSVData = async (req) => {
+     try {
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CSV_IMPORT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { filePath } = req.body;
+         if (!filePath) {
+             return {
+@@ -242,6 +260,11 @@
+  */
+ const handleImportOrders = async (req) => {
+     try {
++        // Profile limit check
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CSV_IMPORT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { filePath, profileId, retailer = 'amazon', integrationId = 'buyinggroup', skipCancelled = true, startDate, endDate, cashbackConfig, } = req.body;
+         if (!filePath) {
+             return {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/database-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/database-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/database-handler.js	2026-04-05 00:24:31.650244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/database-handler.js	2026-04-05 00:24:50.140249801 +0000
+@@ -6,11 +6,15 @@
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.handleIsOrderIgnored = exports.handleGetIgnoredOrders = exports.handleRemoveFromIgnoreList = exports.handleAddToIgnoreList = exports.handleManualTrackingImport = exports.handleDeleteOrdersByRange = exports.handleDeleteProfileOrders = exports.handleBulkUpdateCashback = exports.handleBulkDeleteOrders = exports.handleDeleteOrder = exports.handleUpdateOrderTracking = exports.handleUpdateOrderFinancials = exports.handleGetOrderStats = exports.handleGetOrders = void 0;
+ const database_1 = require("../database");
++const profile_access_guard_1 = require("../utils/profile-access-guard");
+ const handleGetOrders = async (req) => {
+     try {
+-        const { profileId, startDate, endDate, limit, asin, searchTerm } = req.body;
++        const { profileId, startDate, endDate, limit, asin, searchTerm, orderNumber, } = req.body;
+         let orders;
+-        if (asin) {
++        if (orderNumber) {
++            orders = database_1.orderDatabase.getOrdersByOrderNumbers([orderNumber]);
++        }
++        else if (asin) {
+             orders = database_1.orderDatabase.getOrdersByASIN(asin, profileId);
+         }
+         else if (searchTerm) {
+@@ -40,6 +44,11 @@
+ exports.handleGetOrders = handleGetOrders;
+ const handleGetOrderStats = async (req) => {
+     try {
++        // Server-side enforcement: payout variance analysis requires Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('PAYOUT_VARIANCE');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { profileId } = req.body;
+         if (!profileId) {
+             return {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/eligibility-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/eligibility-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/eligibility-handler.js	2026-04-05 00:24:31.650244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/eligibility-handler.js	2026-04-05 00:24:50.141249801 +0000
+@@ -51,6 +51,11 @@
+  */
+ const handleAddToCart = async (req) => {
+     try {
++        // Feature gate: Cart automation requires Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CART_CHECKOUT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { profileId, asin, quantity } = req.body || {};
+         if (!profileId) {
+             return {
+@@ -81,6 +86,11 @@
+  */
+ const handleEmptyAllCarts = async (req) => {
+     try {
++        // Feature gate: Cart automation requires Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CART_CHECKOUT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const result = await amazon_eligibility_manager_1.amazonEligibilityManager.emptyAllCarts();
+         return result;
+     }
+@@ -99,6 +109,11 @@
+  */
+ const handleOpenAllCheckouts = async (req) => {
+     try {
++        // Feature gate: Checkout automation requires Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CART_CHECKOUT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { profileIds } = req.body || {};
+         const result = await amazon_eligibility_manager_1.amazonEligibilityManager.openAllCheckouts(profileIds);
+         return result;
+@@ -118,6 +133,11 @@
+  */
+ const handleOpenCheckout = async (req) => {
+     try {
++        // Feature gate: Checkout automation requires Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CART_CHECKOUT');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { profileId, asin, quantity } = req.body || {};
+         if (!profileId) {
+             return {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/settings-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/settings-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/handlers/settings-handler.js	2026-04-05 00:24:31.651244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/handlers/settings-handler.js	2026-04-05 00:24:50.141249801 +0000
+@@ -46,6 +46,7 @@
+ const bfmr_service_1 = require("../bfmr/bfmr-service");
+ const buying_group_1 = require("../buying-group");
+ const token_validators_1 = require("./token-validators");
++const profile_access_guard_1 = require("../utils/profile-access-guard");
+ /**
+  * GET handler for buying group credentials
+  * Handles retrieving buying group credentials with validation
+@@ -775,6 +776,11 @@
+  */
+ const setRetailerCashbackDefault = async (req) => {
+     try {
++        // Feature gate: Cashback overrides require Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CASHBACK_OVERRIDES');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { retailer, cashback } = req.body;
+         if (!retailer || typeof retailer !== 'string') {
+             return { success: false, error: 'Invalid retailer' };
+@@ -802,6 +808,11 @@
+  */
+ const setRetailerCashbackEnabled = async (req) => {
+     try {
++        // Feature gate: Cashback overrides require Shark+
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CASHBACK_OVERRIDES');
++        if (!guard.allowed) {
++            return { success: false, error: guard.error, limitInfo: guard.limitInfo };
++        }
+         const { retailer, enabled } = req.body;
+         if (!retailer || typeof retailer !== 'string') {
+             return { success: false, error: 'Invalid retailer' };
+@@ -844,6 +855,17 @@
+         if (!config || typeof config !== 'object') {
+             return { success: false, error: 'Invalid auto-sync config' };
+         }
++        // Feature gate: Auto Sync requires Shark+
++        if (config.enabled) {
++            const guard = (0, profile_access_guard_1.validateProfileAccess)('AUTO_SYNC');
++            if (!guard.allowed) {
++                return {
++                    success: false,
++                    error: guard.error,
++                    limitInfo: guard.limitInfo,
++                };
++            }
++        }
+         settings_manager_1.settingsManager.setAutoSyncConfig(config);
+         return {
+             success: true,
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/main.js	2026-04-05 00:24:31.651244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/main.js	2026-04-05 00:24:50.142249802 +0000
+@@ -67,6 +67,8 @@
+ const productLookupHandlers = __importStar(require("./handlers/product-lookup-handler"));
+ const eligibilityHandlers = __importStar(require("./handlers/eligibility-handler"));
+ const csvImportHandlers = __importStar(require("./handlers/csv-import-handler"));
++const chaseHandlers = __importStar(require("./handlers/chase-handler"));
++const auditHandlers = __importStar(require("./handlers/audit-handler"));
+ const supabase_session_store_1 = require("./supabase-session-store");
+ const window_state_manager_1 = require("./utils/window-state-manager");
+ const migration_runner_1 = require("./migration-runner"); // Import migration runner
+@@ -385,6 +387,32 @@
+     .post('/csv-import/analyze', csvImportHandlers.handleAnalyzeCSVData)
+     .post('/csv-import/get-full-data', csvImportHandlers.handleGetFullCSVData)
+     .post('/csv-import/import', csvImportHandlers.handleImportOrders);
++// Chase routes
++router
++    .post('/chase/open-login', chaseHandlers.handleOpenChaseLogin)
++    .get('/chase/status', chaseHandlers.handleGetChaseStatus)
++    .get('/chase/accounts', chaseHandlers.handleGetChaseAccounts)
++    .post('/chase/sync-transactions', chaseHandlers.handleSyncChaseTransactions)
++    .get('/chase/transactions', chaseHandlers.handleGetChaseTransactions)
++    .post('/chase/reconcile', chaseHandlers.handleReconcileChaseTransactions)
++    .post('/chase/verify', chaseHandlers.handleRunChaseVerification)
++    .get('/chase/verifications', chaseHandlers.handleGetVerificationData)
++    .get('/chase/order-transactions', chaseHandlers.handleGetChaseTransactionsForOrder)
++    .get('/chase/synced-accounts', chaseHandlers.handleGetSyncedAccounts);
++// Audit routes
++router
++    .get('/audit/descriptions', auditHandlers.handleGetAuditDescriptions)
++    .get('/audit/all', auditHandlers.handleGetAuditAll)
++    .get('/audit/summary', auditHandlers.handleGetAuditSummary)
++    .get('/audit/issues', auditHandlers.handleGetAuditIssues)
++    .post('/audit/dismiss', auditHandlers.handleDismissAuditIssue)
++    .post('/audit/bulk-dismiss', auditHandlers.handleBulkDismissAuditIssues)
++    .post('/audit/restore', auditHandlers.handleRestoreAuditIssue)
++    .post('/audit/restore-all', auditHandlers.handleRestoreAllAuditIssues)
++    .get('/audit/dismissed', auditHandlers.handleGetDismissedIssues)
++    .get('/audit/has-transactions', auditHandlers.handleHasChaseTransactions)
++    .get('/audit/latest-month', auditHandlers.handleGetLatestChaseMonth)
++    .get('/audit/available-months', auditHandlers.handleGetAvailableMonths);
+ // IPC handlers for flexible API calls
+ electron_1.ipcMain.handle('api-call', async (event, config) => {
+     const { url, method = 'GET', body } = config;
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/migration-runner.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/migration-runner.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/migration-runner.js	2026-04-05 00:24:31.651244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/migration-runner.js	2026-04-05 00:24:50.142249802 +0000
+@@ -9,6 +9,7 @@
+ const fix_dropoff_serials_relationship_1 = require("./migrations/fix-dropoff-serials-relationship");
+ const update_orders_unique_index_1 = require("./migrations/update-orders-unique-index");
+ const add_retailer_column_1 = require("./migrations/add-retailer-column");
++const dedup_dropoff_serials_1 = require("./migrations/dedup-dropoff-serials");
+ /**
+  * Run all pending migrations in order
+  * Add new migrations to this function as they are created
+@@ -57,6 +58,14 @@
+                 ? 'Successfully added retailer column to orders table'
+                 : 'Failed to add retailer column to orders table',
+         });
++        // Migration 6: Deduplicate dropoff_serials and add unique constraint
++        const dedupSerialsResult = await (0, dedup_dropoff_serials_1.migrateDeduplicateDropoffSerials)();
++        results.push({
++            success: dedupSerialsResult,
++            message: dedupSerialsResult
++                ? 'Successfully deduplicated dropoff_serials'
++                : 'Failed to deduplicate dropoff_serials',
++        });
+         // Add additional migrations here as needed
+         // Example:
+         // const newMigrationResult = await migrateNewFeature();
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/migrations/dedup-dropoff-serials.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/migrations/dedup-dropoff-serials.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/migrations/dedup-dropoff-serials.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/migrations/dedup-dropoff-serials.js	2026-04-05 00:24:50.142249802 +0000
+@@ -0,0 +1,133 @@
++"use strict";
++/**
++ * Migration: Deduplicate dropoff_serials and add unique constraint
++ * Fixes a bug where re-scanning a tracking number would insert duplicate serial rows,
++ * causing payout calculations to multiply incorrectly.
++ */
++var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
++    if (k2 === undefined) k2 = k;
++    var desc = Object.getOwnPropertyDescriptor(m, k);
++    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
++      desc = { enumerable: true, get: function() { return m[k]; } };
++    }
++    Object.defineProperty(o, k2, desc);
++}) : (function(o, m, k, k2) {
++    if (k2 === undefined) k2 = k;
++    o[k2] = m[k];
++}));
++var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
++    Object.defineProperty(o, "default", { enumerable: true, value: v });
++}) : function(o, v) {
++    o["default"] = v;
++});
++var __importStar = (this && this.__importStar) || (function () {
++    var ownKeys = function(o) {
++        ownKeys = Object.getOwnPropertyNames || function (o) {
++            var ar = [];
++            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
++            return ar;
++        };
++        return ownKeys(o);
++    };
++    return function (mod) {
++        if (mod && mod.__esModule) return mod;
++        var result = {};
++        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
++        __setModuleDefault(result, mod);
++        return result;
++    };
++})();
++var __importDefault = (this && this.__importDefault) || function (mod) {
++    return (mod && mod.__esModule) ? mod : { "default": mod };
++};
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.migrateDeduplicateDropoffSerials = migrateDeduplicateDropoffSerials;
++const better_sqlite3_1 = __importDefault(require("better-sqlite3"));
++const electron_1 = require("electron");
++const path = __importStar(require("path"));
++const fs = __importStar(require("fs"));
++async function migrateDeduplicateDropoffSerials() {
++    try {
++        console.log('Running migration: Deduplicate dropoff_serials and add unique index');
++        const userDataPath = electron_1.app.getPath('userData');
++        const dbPath = path.join(userDataPath, 'database', 'orders.db');
++        if (!fs.existsSync(dbPath)) {
++            console.log('Database file not found, migration not necessary');
++            return true;
++        }
++        const db = new better_sqlite3_1.default(dbPath);
++        // Check if dropoff_serials table exists
++        const tableCheck = db
++            .prepare(`
++      SELECT COUNT(*) as count
++      FROM sqlite_master
++      WHERE type='table' AND name='dropoff_serials'
++    `)
++            .get();
++        if (tableCheck.count === 0) {
++            console.log('dropoff_serials table does not exist, skipping migration');
++            db.close();
++            return true;
++        }
++        // Check if unique index already exists
++        const indexCheck = db
++            .prepare(`
++      SELECT COUNT(*) as count
++      FROM sqlite_master
++      WHERE type='index' AND name='idx_dropoff_serials_unique'
++    `)
++            .get();
++        if (indexCheck.count > 0) {
++            console.log('Unique index already exists, migration not needed');
++            db.close();
++            return true;
++        }
++        // Count duplicates before cleanup
++        const dupeCount = db
++            .prepare(`
++      SELECT COUNT(*) as count FROM dropoff_serials
++      WHERE serial IS NOT NULL AND id NOT IN (
++        SELECT MIN(id) FROM dropoff_serials
++        WHERE serial IS NOT NULL
++        GROUP BY shipment_id, upc, serial
++      )
++    `)
++            .get();
++        console.log(`Found ${dupeCount.count} duplicate serial rows to remove`);
++        db.exec('BEGIN TRANSACTION;');
++        try {
++            // Remove duplicate rows, keeping the oldest (lowest id) per group
++            // Only dedup rows where serial is NOT NULL to avoid deleting legitimate
++            // items that were scanned without serials (NULL != NULL in GROUP BY)
++            db.exec(`
++        DELETE FROM dropoff_serials
++        WHERE serial IS NOT NULL AND id NOT IN (
++          SELECT MIN(id)
++          FROM dropoff_serials
++          WHERE serial IS NOT NULL
++          GROUP BY shipment_id, upc, serial
++        )
++      `);
++            // Add unique index to prevent future duplicates
++            // Note: SQLite treats NULLs as distinct in unique indexes, so rows with
++            // NULL serial are never constrained by this index (which is correct)
++            db.exec(`
++        CREATE UNIQUE INDEX idx_dropoff_serials_unique
++          ON dropoff_serials(shipment_id, upc, serial)
++      `);
++            db.exec('COMMIT;');
++            console.log(`Migration complete: removed ${dupeCount.count} duplicates and added unique index`);
++        }
++        catch (error) {
++            db.exec('ROLLBACK;');
++            throw error;
++        }
++        db.close();
++        return true;
++    }
++    catch (error) {
++        console.error('Error in dedup dropoff_serials migration:', error);
++        return false;
++    }
++}
++//# sourceMappingURL=dedup-dropoff-serials.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/preload.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/preload.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/preload.js	2026-04-05 00:24:31.652244501 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/preload.js	2026-04-05 00:24:50.143249802 +0000
+@@ -1,6 +1,8 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+ const electron_1 = require("electron");
++// Map to track wrapped IPC listener references for proper cleanup
++const ipcListenerMap = new Map();
+ // Expose protected methods that allow the renderer process to use
+ // the ipcRenderer without exposing the entire object
+ electron_1.contextBridge.exposeInMainWorld('electronAPI', {
+@@ -29,9 +31,30 @@
+         electron_1.ipcRenderer.removeAllListeners('update-downloaded');
+     },
+     // Supabase auth event listeners
+-    on: (channel, callback) => electron_1.ipcRenderer.on(channel, (_event, ...args) => callback(...args)),
+-    removeListener: (channel, callback) => electron_1.ipcRenderer.removeListener(channel, callback),
+-    // Search bar focus shortcut
+-    onFocusSearchBar: (callback) => electron_1.ipcRenderer.on('focus-search-bar', () => callback()),
++    on: (channel, callback) => {
++        const wrapped = (_event, ...args) => callback(...args);
++        if (!ipcListenerMap.has(channel)) {
++            ipcListenerMap.set(channel, new Map());
++        }
++        ipcListenerMap.get(channel).set(callback, wrapped);
++        electron_1.ipcRenderer.on(channel, wrapped);
++    },
++    removeListener: (channel, callback) => {
++        const channelMap = ipcListenerMap.get(channel);
++        const wrapped = channelMap?.get(callback);
++        if (wrapped) {
++            electron_1.ipcRenderer.removeListener(channel, wrapped);
++            channelMap.delete(callback);
++        }
++    },
++    // Search bar focus shortcut (routes through ipcListenerMap for proper cleanup)
++    onFocusSearchBar: (callback) => {
++        const wrapped = (_event) => callback();
++        if (!ipcListenerMap.has('focus-search-bar')) {
++            ipcListenerMap.set('focus-search-bar', new Map());
++        }
++        ipcListenerMap.get('focus-search-bar').set(callback, wrapped);
++        electron_1.ipcRenderer.on('focus-search-bar', wrapped);
++    },
+ });
+ //# sourceMappingURL=preload.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/utils/profile-access-guard.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/utils/profile-access-guard.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/dist-electron/utils/profile-access-guard.js	2026-04-05 00:24:31.656244499 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/dist-electron/utils/profile-access-guard.js	2026-04-05 00:24:50.146249804 +0000
+@@ -8,6 +8,14 @@
+ exports.validateProfileAccess = validateProfileAccess;
+ const supabase_session_store_1 = require("../supabase-session-store");
+ const profile_manager_1 = require("../profile-manager");
++// IMPORTANT: Keep in sync with src/utils/feature-gates.ts
++const TIER_RANK = {
++    trial: 0,
++    shrimp: 1,
++    shark: 2,
++    whale: 3,
++    lifetime: 4,
++};
+ /**
+  * Get current profile limit information
+  */
+@@ -60,6 +68,7 @@
+             }
+             break;
+         case 'LOGIN_PROFILE':
++        case 'MANAGE_PROFILE':
+             if (!limitInfo.canLoginToProfiles) {
+                 return {
+                     allowed: false,
+@@ -108,7 +117,7 @@
+                 };
+             }
+             break;
+-        case 'CHECK_ELIGIBILITY':
++        case 'CHECK_ELIGIBILITY': {
+             // STRICT: Block eligibility checks if over limit
+             if (limitInfo.isOverLimit) {
+                 return {
+@@ -117,8 +126,19 @@
+                     limitInfo,
+                 };
+             }
++            // Tier check: requires Shrimp+
++            const tier = limitInfo.planTier.toLowerCase();
++            const rank = TIER_RANK[tier] ?? 0;
++            if (!user?.isLifetime && rank < 1) {
++                return {
++                    allowed: false,
++                    error: `Deal eligibility checking requires the Shrimp plan or higher. Your current plan is ${limitInfo.planTier}.`,
++                    limitInfo,
++                };
++            }
+             break;
+-        case 'FETCH_DEALS':
++        }
++        case 'FETCH_DEALS': {
+             // STRICT: Block fetching deals if over limit
+             if (limitInfo.isOverLimit) {
+                 return {
+@@ -127,10 +147,65 @@
+                     limitInfo,
+                 };
+             }
++            // Tier check: requires Shrimp+
++            const tier = limitInfo.planTier.toLowerCase();
++            const rank = TIER_RANK[tier] ?? 0;
++            if (!user?.isLifetime && rank < 1) {
++                return {
++                    allowed: false,
++                    error: `Deal browsing requires the Shrimp plan or higher. Your current plan is ${limitInfo.planTier}.`,
++                    limitInfo,
++                };
++            }
++            break;
++        }
++        case 'CSV_IMPORT':
++            // Block if over profile limit (available to all tiers)
++            if (limitInfo.isOverLimit) {
++                return {
++                    allowed: false,
++                    error: `Cannot import CSV while over profile limit. You have ${limitInfo.currentCount} profiles but your ${limitInfo.planTier} plan allows ${limitInfo.maxAllowed}. Delete ${limitInfo.currentCount - limitInfo.maxAllowed} profile(s) or upgrade to continue.`,
++                    limitInfo,
++                };
++            }
+             break;
+         case 'DELETE_PROFILE':
+             // ALWAYS ALLOW - users need to be able to delete profiles to get back under limit
+             return { allowed: true };
++        // Shrimp+ features
++        case 'DEAL_BROWSING':
++        case 'DEAL_COMMITMENTS':
++        case 'CASHBACK_OVERRIDES': {
++            if (user?.isLifetime)
++                break;
++            const tier = limitInfo.planTier.toLowerCase();
++            const rank = TIER_RANK[tier] ?? 0;
++            if (rank < 1) {
++                return {
++                    allowed: false,
++                    error: `This feature requires the Shrimp plan or higher. Your current plan is ${limitInfo.planTier}.`,
++                    limitInfo,
++                };
++            }
++            break;
++        }
++        // Shark+ features
++        case 'AUTO_SYNC':
++        case 'CART_CHECKOUT':
++        case 'PAYOUT_VARIANCE': {
++            if (user?.isLifetime)
++                break;
++            const tier = limitInfo.planTier.toLowerCase();
++            const rank = TIER_RANK[tier] ?? 0;
++            if (rank < 2) {
++                return {
++                    allowed: false,
++                    error: `This feature requires the Shark plan or higher. Your current plan is ${limitInfo.planTier}.`,
++                    limitInfo,
++                };
++            }
++            break;
++        }
+     }
+     return { allowed: true, limitInfo };
+ }
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.30.1/mac-x64_code/package.json	2026-04-05 00:24:31.658244499 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-x64_code/package.json	2026-04-05 00:24:50.149249805 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.30.1",
++  "version": "1.40.0",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
