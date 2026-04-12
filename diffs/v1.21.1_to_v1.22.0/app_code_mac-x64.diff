@@ -1,0 +1,486 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/bestbuy-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/bestbuy-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/bestbuy-order-manager.js	2026-04-12 00:25:11.771724080 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/bestbuy-order-manager.js	2026-04-12 00:25:30.182884407 +0000
+@@ -4,6 +4,7 @@
+ };
+ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.bestbuyOrderManager = void 0;
++const electron_1 = require("electron");
+ const profile_manager_1 = require("./profile-manager");
+ const bestbuy_order_transformer_1 = require("./bestbuy-order-transformer");
+ const database_1 = require("./database");
+@@ -59,6 +60,116 @@
+         }
+         return { updated: false, updatedFields: [] };
+     }
++    // Fetch UPCs for multiple SKUs using a fresh default-session window.
++    // Product pages are public — the profile session's bot-detection flags
++    // cause ERR_HTTP2_PROTOCOL_ERROR, so we use a clean session instead.
++    async fetchUPCs(skus) {
++        if (skus.length === 0)
++            return {};
++        console.log(`🏷️ Fetching UPCs for ${skus.length} SKUs...`);
++        // Use a fresh isolated session with Chrome UA to avoid bot detection
++        // Must match the actual platform to avoid UA/TLS fingerprint mismatch
++        const CHROME_UA = process.platform === 'darwin'
++            ? 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
++            : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36';
++        const upcSession = electron_1.session.fromPartition(`upc-${Date.now()}`);
++        upcSession.webRequest.onBeforeSendHeaders((details, callback) => {
++            details.requestHeaders['User-Agent'] = CHROME_UA;
++            callback({ requestHeaders: details.requestHeaders });
++        });
++        const upcWindow = new electron_1.BrowserWindow({
++            width: 800,
++            height: 600,
++            show: false,
++            webPreferences: {
++                nodeIntegration: false,
++                contextIsolation: true,
++                session: upcSession,
++            },
++        });
++        upcWindow.webContents.setUserAgent(CHROME_UA);
++        try {
++            console.log('  Loading bestbuy.com homepage for UPC fetching...');
++            await Promise.race([
++                upcWindow.loadURL('https://www.bestbuy.com/'),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('Homepage load timeout')), 15000)),
++            ]);
++            console.log('  Homepage loaded, waiting for JS...');
++            await new Promise(r => setTimeout(r, 3000));
++            console.log('  Running UPC fetch script...');
++            const script = `
++        (async function() {
++          const skus = ${JSON.stringify(skus)};
++          const results = {};
++          const logs = [];
++          const CONCURRENCY = 3;
++
++          async function fetchUPC(sku) {
++            try {
++              const url = '/site/' + sku + '.p?skuId=' + sku;
++              logs.push('Fetching: ' + url);
++              const res = await fetch(url, {
++                credentials: 'include',
++                headers: { 'Accept': 'text/html' }
++              });
++              logs.push('SKU ' + sku + ': status=' + res.status + ' finalUrl=' + res.url);
++              if (!res.ok) {
++                logs.push('SKU ' + sku + ': non-ok response, skipping');
++                return;
++              }
++              const html = await res.text();
++              logs.push('SKU ' + sku + ': response length=' + html.length);
++              const patterns = [
++                /"displayName"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
++                /"name"\\s*:\\s*"UPC"\\s*,\\s*"value"\\s*:\\s*"(\\d+)"/,
++              ];
++              for (const p of patterns) {
++                const m = html.match(p);
++                if (m && m[1]) {
++                  logs.push('SKU ' + sku + ': FOUND UPC ' + m[1]);
++                  results[sku] = m[1];
++                  return;
++                }
++              }
++              logs.push('SKU ' + sku + ': no UPC pattern match in response');
++            } catch (e) {
++              logs.push('SKU ' + sku + ': ERROR ' + (e.message || e));
++            }
++          }
++
++          for (let i = 0; i < skus.length; i += CONCURRENCY) {
++            const batch = skus.slice(i, i + CONCURRENCY);
++            await Promise.all(batch.map(fetchUPC));
++          }
++
++          return { results, logs };
++        })()
++      `;
++            const { results: upcMap, logs: scriptLogs } = await Promise.race([
++                upcWindow.webContents.executeJavaScript(script),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('UPC script timeout')), 60000)),
++            ]);
++            for (const logLine of scriptLogs) {
++                console.log(`  🏷️ ${logLine}`);
++            }
++            for (const [sku, upc] of Object.entries(upcMap)) {
++                console.log(`  ✓ SKU ${sku} -> UPC ${upc}`);
++            }
++            const missed = skus.length - Object.keys(upcMap).length;
++            if (missed > 0)
++                console.warn(`  ✗ ${missed} SKUs missing UPC`);
++            console.log(`🏷️ Fetched UPCs: ${Object.keys(upcMap).length}/${skus.length}`);
++            return upcMap;
++        }
++        catch (e) {
++            console.error(`🏷️ UPC fetch failed: ${e.message}`);
++            return {};
++        }
++        finally {
++            if (!upcWindow.isDestroyed())
++                upcWindow.close();
++        }
++    }
+     async importOrders(body) {
+         const { targetMonth, targetYear, profileId } = body;
+         try {
+@@ -86,6 +197,27 @@
+                     const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
+                     const result = (await window.webContents.executeJavaScript(script));
+                     console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
++                    // Collect unique SKUs that need UPC fetching
++                    const skuSet = new Set();
++                    for (const order of result) {
++                        for (const item of order.items || []) {
++                            if (item.sku && !item.upc) {
++                                skuSet.add(item.sku);
++                            }
++                        }
++                    }
++                    // Fetch UPCs via page source
++                    if (skuSet.size > 0) {
++                        const upcMap = await this.fetchUPCs(Array.from(skuSet));
++                        // Apply UPCs back to results
++                        for (const order of result) {
++                            for (const item of order.items || []) {
++                                if (!item.upc && upcMap[item.sku]) {
++                                    item.upc = upcMap[item.sku];
++                                }
++                            }
++                        }
++                    }
+                     // Transform orders
+                     const transformedOrders = (0, bestbuy_order_transformer_1.transformBestBuyOrders)(result);
+                     console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/bestbuy-scraper.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/bestbuy-scraper.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/bestbuy-scraper.js	2026-04-12 00:25:11.771724080 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/bestbuy-scraper.js	2026-04-12 00:25:30.182884407 +0000
+@@ -64,45 +64,6 @@
+         await Promise.all(workers);
+         return results;
+     }
+-    // Fetches UPC from a BestBuy product page by parsing the page source
+-    async function fetchUPCForSku(sku) {
+-        const start = Date.now();
+-        try {
+-            const url = `https://www.bestbuy.com/site/${sku}.p?`;
+-            const response = await fetchWithRetry(url, {
+-                method: 'GET',
+-                headers: {
+-                    accept: 'text/html',
+-                    'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+-                },
+-                credentials: 'include',
+-            });
+-            if (!response.ok) {
+-                console.warn(`Failed to fetch product page for SKU ${sku}: ${response.status} (${Date.now() - start}ms)`);
+-                return null;
+-            }
+-            const html = await response.text();
+-            // Parse UPC from Apollo SSR data in the page source
+-            const upcPatterns = [
+-                /"displayName"\s*:\s*"UPC"\s*,\s*"value"\s*:\s*"(\d+)"/,
+-                /\{"__typename":"ProductSpecification","displayName":"UPC","value":"(\d+)"\}/,
+-                /"name"\s*:\s*"UPC"\s*,\s*"value"\s*:\s*"(\d+)"/,
+-            ];
+-            for (const pattern of upcPatterns) {
+-                const match = html.match(pattern);
+-                if (match && match[1]) {
+-                    console.log(`🏷️ UPC ${sku}: ${Date.now() - start}ms`);
+-                    return match[1];
+-                }
+-            }
+-            console.warn(`UPC not found for SKU ${sku} (${Date.now() - start}ms)`);
+-            return null;
+-        }
+-        catch (error) {
+-            console.error(`Error fetching UPC for SKU ${sku} (${Date.now() - start}ms):`, error);
+-            return null;
+-        }
+-    }
+     // Fetches order summaries (order numbers, dates, shipping addresses) for filtering
+     async function fetchOrderSummaries(targetYear, targetMonth, existingOrderSet) {
+         console.log(`📦 Fetching BestBuy order summaries for year ${targetYear}...`);
+@@ -162,6 +123,7 @@
+                         continue;
+                     }
+                     const shippingAddresses = [];
++                    const skuProductUrls = {};
+                     for (const line of order.lines || []) {
+                         if (line.type === 'EMAIL_DELIVERY' ||
+                             line.sku?.isDigital ||
+@@ -169,6 +131,12 @@
+                             line.type !== 'SHIPTOHOME') {
+                             continue;
+                         }
++                        // Extract productLinks URL for this SKU
++                        const skuId = line.skuId || line.sku?.id;
++                        const productLink = line.sku?.productLinks?.find((p) => p.linkLabel === 'pdpUrl');
++                        if (skuId && productLink?.linkUri) {
++                            skuProductUrls[skuId] = productLink.linkUri;
++                        }
+                         if (line.shipTo?.addressLine1) {
+                             shippingAddresses.push({
+                                 addressLine1: line.shipTo.addressLine1,
+@@ -183,6 +151,7 @@
+                             orderId: order.id,
+                             orderDate: order.date,
+                             shippingAddresses,
++                            skuProductUrls,
+                         });
+                     }
+                 }
+@@ -218,6 +187,7 @@
+         }
+         const data = await response.json();
+         console.log(`📋 Order ${orderId}: ${Date.now() - start}ms`);
++        console.log(`📋 RAW ORDER DATA for ${orderId}:`, JSON.stringify(data, null, 2));
+         return data;
+     }
+     // Helper: Check if address matches integration filters
+@@ -238,6 +208,17 @@
+             console.warn('No order object found in response');
+             return transformed;
+         }
++        // Debug logging for tracking info
++        console.log(`📦 ORDER ITEMS (${order.items?.length || 0}):`);
++        for (const item of order.items || []) {
++            console.log(`  Item ${item.id}: sku=${item.sku}, qty=${item.quantity}, fulfillment.tracking=`, item.fulfillment?.tracking);
++        }
++        console.log(`📦 FULFILLMENT GROUPS (${order.groups?.fulfillmentGroups?.length || 0}):`);
++        for (const group of order.groups?.fulfillmentGroups || []) {
++            console.log(`  Group ${group.groupId}: type=${group.grouping?.type}, tracking=`, group.tracking);
++            console.log(`    Members:`, group.members?.map(m => m.itemKey));
++        }
++        console.log(`📦 SUPPLEMENTAL ACTIVITY:`, order.supplementalActivity);
+         const payment = order.payments?.[0];
+         const paymentMethod = payment
+             ? {
+@@ -438,61 +419,35 @@
+                 console.log('✅ No orders to fetch details for after filtering');
+                 return [];
+             }
+-            // Fetch order details AND stream UPC fetches concurrently
+-            console.log(`📋 Fetching full details for ${orderSummaries.length} orders (streaming UPC fetches)...`);
++            // Fetch order details
++            console.log(`📋 Fetching full details for ${orderSummaries.length} orders...`);
+             const CONCURRENCY = 5;
+             const transformedOrders = [];
+-            const upcFetchedSkus = new Set();
+-            const upcPromises = [];
+             const orderResults = await processWithConcurrency(orderSummaries, async (summary) => {
+                 const orderDetails = await fetchOrderDetails(summary.orderId);
+-                // Extract SKUs and start UPC fetches immediately for new SKUs
+-                const order = orderDetails?.order;
+-                if (order?.items) {
+-                    for (const item of order.items) {
+-                        if (item.sku &&
+-                            !upcFetchedSkus.has(item.sku) &&
+-                            item.fulfillment?.type === 'shipping' &&
+-                            item.reference?.type !== 'bonus') {
+-                            upcFetchedSkus.add(item.sku);
+-                            upcPromises.push(fetchUPCForSku(item.sku).then(upc => ({ sku: item.sku, upc })));
+-                        }
+-                    }
+-                }
+                 return {
+                     orderDetails,
+                     integrationId: summary.matchedIntegrationId,
++                    skuProductUrls: summary.skuProductUrls || {},
+                 };
+             }, CONCURRENCY);
+-            // Process order results
+             for (const { item: summary, result, error } of orderResults) {
+                 if (result) {
+                     const transformed = transformOrderDetails(result.orderDetails, result.integrationId);
++                    // Attach productUrl to each item for UPC fetching
++                    for (const order of transformed) {
++                        for (const item of order.items) {
++                            if (result.skuProductUrls[item.sku]) {
++                                item.productUrl = result.skuProductUrls[item.sku];
++                            }
++                        }
++                    }
+                     transformedOrders.push(...transformed);
+                 }
+                 else if (error) {
+                     console.error(`Failed to fetch details for order ${summary.orderId}:`, error);
+                 }
+             }
+-            // Wait for all streamed UPC fetches to complete
+-            console.log(`📦 Waiting for ${upcPromises.length} UPC fetches to complete...`);
+-            const upcResults = await Promise.allSettled(upcPromises);
+-            // Build UPC map from results
+-            const upcMap = {};
+-            for (const result of upcResults) {
+-                if (result.status === 'fulfilled' && result.value.upc) {
+-                    upcMap[result.value.sku] = result.value.upc;
+-                }
+-            }
+-            console.log(`✓ Fetched UPCs for ${Object.keys(upcMap).length}/${upcFetchedSkus.size} SKUs`);
+-            // Update orders with UPCs
+-            for (const order of transformedOrders) {
+-                for (const item of order.items) {
+-                    if (upcMap[item.sku]) {
+-                        item.upc = upcMap[item.sku];
+-                    }
+-                }
+-            }
+             console.log(`✅ BestBuy scraper completed successfully`);
+             console.log(`Total orders to return: ${transformedOrders.length}`);
+             console.log(transformedOrders);
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/database.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/database.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/database.js	2026-04-12 00:25:11.772724089 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/database.js	2026-04-12 00:25:30.183884415 +0000
+@@ -522,8 +522,8 @@
+                     const itemName = order.item.serial_number
+                         ? `${order.item.name} [S/N: ${order.item.serial_number}]`
+                         : order.item.name;
+-                    // Use actual UPC if available, fallback to model number
+-                    const upcValue = order.item.upc || order.item.model_number || null;
++                    // Use actual UPC only - model numbers are not valid UPCs and won't match scanned items
++                    const upcValue = order.item.upc || null;
+                     const result = insertStmt.run(profileId, 'bestbuy', order.order_date, order.order_number, itemName, order.item.sku, // Store SKU in asin field
+                     upcValue, order.item.unit_price.toFixed(2).toString(), `$${totalCost.toFixed(2)}`, order.item.qty, order.shipment.tracking_number || null, order.shipment.status || null, order.shipment.delivery_date || order.shipment.status_date || null, order.unique_id, addressString, new Date().toISOString(), order.integration_id, order.cashback ?? 1);
+                     if (result.changes > 0) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js	2026-04-12 00:25:11.773724098 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/handlers/bg-dropoff-handler.js	2026-04-12 00:25:30.184884424 +0000
+@@ -4,26 +4,30 @@
+ const database_1 = require("../database");
+ const buying_group_1 = require("../buying-group");
+ const upc_util_1 = require("../upc-util");
+-/**
+- * Process a single order using the analytics API for serial-based price lookup
+- *
+- * Flow:
+- * 1. Look up shipment by tracking in local DB
+- * 2. Get scanned serials for the shipment
+- * 3. Filter serials by order UPC (including alternative UPCs from ASIN)
+- * 4. Call getReceiptAnalytics() for each matching serial (batched 5 at a time)
+- * 5. Extract price from first analytics result and calculate payout
+- */
+ async function processOrder(orderId, order, client) {
++    console.log(`\n=== Processing order ${order.order_number} (id=${orderId}) ===`);
++    console.log(`  tracking: ${order.tracking || 'MISSING'}`);
++    console.log(`  upc: ${order.upc || 'MISSING'}`);
++    console.log(`  units: ${order.units}`);
+     if (!order.tracking || !order.upc) {
+-        console.log(`Order ${order.order_number} missing tracking or UPC, skipping`);
+-        return { status: 'skip', reason: 'missing_tracking_or_upc' };
++        console.log(`❌ SKIP: Order ${order.order_number} missing ${!order.tracking ? 'tracking' : 'UPC'}`);
++        return {
++            status: 'skip',
++            reason: 'missing_tracking_or_upc',
++            orderId,
++            order_number: order.order_number,
++        };
+     }
+     // Get the shipment from database
+     const shipment = database_1.orderDatabase.getDropOffShipmentByTracking(order.tracking);
+     if (!shipment) {
+-        console.log(`skipping.. ${order.tracking} has not been scanned in yet`);
+-        return { status: 'skip', reason: 'not_scanned' };
++        console.log(`❌ SKIP: ${order.tracking} has not been scanned in yet`);
++        return {
++            status: 'skip',
++            reason: 'not_scanned',
++            orderId,
++            order_number: order.order_number,
++        };
+     }
+     console.log(`tracking=${order.tracking} scanned in, orderId=${order.order_number} upc=${order.upc} qty=${order.units}`);
+     // Use serials already loaded by getDropOffShipmentByTracking
+@@ -91,28 +95,25 @@
+             tracking: order.tracking,
+         };
+     }
+-    // Calculate payout
+-    const orderQty = Number(order.units);
+-    if (!orderQty || orderQty <= 0) {
+-        console.log(`Order ${order.order_number} has invalid qty: ${order.units}`);
+-        return { status: 'skip', reason: 'invalid_qty' };
+-    }
+-    const totalPayout = price * orderQty;
+-    console.log(`Payout calculation: ${price} x ${orderQty} = $${totalPayout.toFixed(2)}`);
++    // Calculate payout based on actual matched serials, not order quantity
++    const matchedQty = matchingSerials.length;
++    const totalPayout = price * matchedQty;
++    console.log(`Payout calculation: ${price} x ${matchedQty} matched serials = $${totalPayout.toFixed(2)}`);
+     // Update the order
+     const updateSuccess = database_1.orderDatabase.updateOrderFinancials(orderId, totalPayout);
+     if (!updateSuccess) {
+         console.log(`Failed to update order ${orderId}`);
+         return { status: 'update_failed', orderId };
+     }
+-    console.log(`Updated order ${orderId} with payout $${totalPayout.toFixed(2)} (${orderQty} units)`);
++    const orderQty = Number(order.units);
++    console.log(`Updated order ${orderId} with payout $${totalPayout.toFixed(2)} (${matchedQty}/${orderQty} units)`);
+     return {
+         status: 'matched',
+         orderId,
+         order_number: order.order_number,
+         upc: orderUpc,
+         payout: totalPayout,
+-        matched_items: orderQty,
++        matched_items: matchedQty,
+         required_qty: orderQty,
+     };
+ }
+@@ -157,10 +158,13 @@
+         let matched = 0;
+         let unmatched = 0;
+         const results = [];
++        let skipped = 0;
+         for (const orderId of recordIds) {
+             const order = database_1.orderDatabase.getOrderById(orderId);
+             if (!order) {
+                 console.log(`Order ${orderId} not found`);
++                results.push({ status: 'skip', reason: 'not_found', orderId });
++                skipped++;
+                 continue;
+             }
+             const result = await processOrder(orderId, order, client);
+@@ -172,12 +176,15 @@
+                 unmatched++;
+                 results.push(result);
+             }
++            else if (result.status === 'skip') {
++                skipped++;
++                results.push(result);
++            }
+             else if (result.status === 'update_failed') {
+                 results.push(result);
+             }
+-            // Skip results with status 'skip' (not_scanned, no_serials)
+         }
+-        console.log(`Sync complete: ${matched} matched, ${unmatched} unmatched`);
++        console.log(`Sync complete: ${matched} matched, ${unmatched} unmatched, ${skipped} skipped`);
+         // Single-order response format for inline UI updates
+         if (isSingleOrder) {
+             const result = results[0];
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/dist-electron/main.js	2026-04-12 00:25:11.775724115 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/dist-electron/main.js	2026-04-12 00:25:30.185884433 +0000
+@@ -43,7 +43,7 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
+-const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'profithub2' : 'profithub');
++const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ // Single instance lock - prevent multiple instances of the app
+ const gotTheLock = electron_1.app.requestSingleInstanceLock();
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.1/mac-x64_code/package.json	2026-04-12 00:25:11.782724176 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.22.0/mac-x64_code/package.json	2026-04-12 00:25:30.191884485 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.21.1",
++  "version": "1.22.0",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

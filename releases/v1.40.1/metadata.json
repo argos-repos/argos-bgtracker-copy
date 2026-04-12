@@ -1,0 +1,69 @@
+{
+  "tag": "v1.40.1",
+  "name": "1.40.1",
+  "published_at": "2026-04-01T23:55:31Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.40.1",
+  "body": "- add logout button for chase login",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119950515,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126116,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115536853,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120489,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126400264,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 133896,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121982741,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129822,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94959084,
+      "download_count": 5
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 100455,
+      "download_count": 7
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 5
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 6
+    }
+  ]
+}

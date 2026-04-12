@@ -239,7 +239,227 @@
       },
       "diff_generated": "diffs/v1.9.2_to_v1.9.3/summary.md",
       "processed_at": "2026-02-15T00:19:46.771098"
+    },
+    {
+      "tag": "v1.10.0",
+      "name": "1.10.0",
+      "published_at": "2026-02-17T00:26:43Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.10.0",
+      "body": "- amazon order history import enabled\r\n- drop off bug fix\r\n- profile bug fix\r\n- other bug fixes and improvements",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.3_to_v1.10.0/summary.md",
+      "processed_at": "2026-04-12T00:24:02.926334"
+    },
+    {
+      "tag": "v1.20.1",
+      "name": "1.20.1",
+      "published_at": "2026-02-18T06:54:53Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.20.1",
+      "body": "- Costco is here\r\n- update order table filters\r\n- other minor fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.10.0_to_v1.20.1/summary.md",
+      "processed_at": "2026-04-12T00:24:24.560593"
+    },
+    {
+      "tag": "v1.21.0",
+      "name": "1.21.0",
+      "published_at": "2026-02-20T17:28:54Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.0",
+      "body": "- added new algorithm to pull hidden orders for amazon\r\n- added bulk edit features\r\n- tweak UI buttons\r\n- made payout variance feature more prominent\r\n- added auto sync automation",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.20.1_to_v1.21.0/summary.md",
+      "processed_at": "2026-04-12T00:24:42.303603"
+    },
+    {
+      "tag": "v1.21.1",
+      "name": "1.21.1",
+      "published_at": "2026-03-01T19:55:41Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.1",
+      "body": "- minor bugs and improvements fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.21.0_to_v1.21.1/summary.md",
+      "processed_at": "2026-04-12T00:25:00.089260"
+    },
+    {
+      "tag": "v1.22.0",
+      "name": "1.22.0",
+      "published_at": "2026-03-12T05:40:42Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.22.0",
+      "body": "- update bestbuy to account for new changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.21.1_to_v1.22.0/summary.md",
+      "processed_at": "2026-04-12T00:25:19.845827"
+    },
+    {
+      "tag": "v1.30.0",
+      "name": "1.30.0",
+      "published_at": "2026-03-13T19:13:26Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.30.0",
+      "body": "- woot added\r\n- users who use amazon to login to woot can link their amazon profiles directly while creating a woot profile, skipping the need to login\r\n- minor bug fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.22.0_to_v1.30.0/summary.md",
+      "processed_at": "2026-04-12T00:25:37.800168"
+    },
+    {
+      "tag": "v1.30.1",
+      "name": "1.30.1",
+      "published_at": "2026-03-18T00:01:18Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.30.1",
+      "body": "- fixes for bestbuy",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.30.0_to_v1.30.1/summary.md",
+      "processed_at": "2026-04-12T00:25:55.077259"
+    },
+    {
+      "tag": "v1.40.0",
+      "name": "1.40.0",
+      "published_at": "2026-04-01T23:32:22Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.40.0",
+      "body": "Chase Integration  \ud83c\udfe6 \r\n  \r\nConnect your Chase credit cards directly to BGTracker\r\n- Auto-detect and load all Chase accounts (credit cards with mask, balance, type)\r\n- View transactions per card with search & filtering\r\n- Automatically matches Chase transactions to your Amazon orders by order number\r\n- Track cashback earned and cashback % per transaction\r\n\r\nRecon / Audit Dashboard  \r\n- New Audit tab for full reconciliation between Chase spend and your tracked orders\r\n- See matched, missing, and mismatched orders at a glance\r\n- Summary stats: total Chase spend vs total app cost, cashback earned, and the gap between them\r\n- Filter and drill into missing or mismatched orders to find where money is slipping through\r\n\r\nOrder Verification Badges\r\n- Orders now show verification status badges (matched, mismatch, missing, refunded)\r\n- Quickly spot which orders need attention without digging into details\r\n\r\nImprovements\r\n- Added Glossary modals across Deals, Orders, Profiles, and Order Import; explaining key concepts for each page\r\n",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.30.1_to_v1.40.0/summary.md",
+      "processed_at": "2026-04-12T00:26:13.544423"
+    },
+    {
+      "tag": "v1.40.1",
+      "name": "1.40.1",
+      "published_at": "2026-04-01T23:55:31Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.40.1",
+      "body": "- add logout button for chase login",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.40.0_to_v1.40.1/summary.md",
+      "processed_at": "2026-04-12T00:26:31.092704"
+    },
+    {
+      "tag": "v1.41.0",
+      "name": "1.41.0",
+      "published_at": "2026-04-02T01:49:11Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.41.0",
+      "body": "- fixes for audit service\r\n- fix costco items to show full name (needs to be re-imported)\r\n- add \"remove from ignore list\" if already on ignore list\r\n- added changelogs in setting for past changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.40.1_to_v1.41.0/summary.md",
+      "processed_at": "2026-04-12T00:26:48.851589"
+    },
+    {
+      "tag": "v1.41.1",
+      "name": "1.41.1",
+      "published_at": "2026-04-02T02:08:17Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.41.1",
+      "body": "- fix macos icon",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.41.0_to_v1.41.1/summary.md",
+      "processed_at": "2026-04-12T00:27:05.619556"
     }
   ],
-  "last_check": "2026-02-15T00:20:07.098844"
+  "last_check": "2026-04-12T00:27:21.942196"
 }

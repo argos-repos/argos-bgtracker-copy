@@ -2,14 +2,25 @@
 
 **Repository:** [twann503/bgtracker](https://github.com/twann503/bgtracker)
 
-**Last Updated:** 2026-02-15T00:20:07.099266
+**Last Updated:** 2026-04-12T00:27:21.942929
 
-**Total Releases Tracked:** 12
+**Total Releases Tracked:** 23
 
 ## Releases
 
 | Version | Published | mac-arm64 | mac-x64 | windows | Diff |
 |---------|-----------|-----------|---------|---------|------|
+| [v1.41.1](releases/v1.41.1/) | 2026-04-02 | ✅ | ✅ | ✅ | [View](diffs/v1.41.0_to_v1.41.1/summary.md) |
+| [v1.41.0](releases/v1.41.0/) | 2026-04-02 | ✅ | ✅ | ✅ | [View](diffs/v1.40.1_to_v1.41.0/summary.md) |
+| [v1.40.1](releases/v1.40.1/) | 2026-04-01 | ✅ | ✅ | ✅ | [View](diffs/v1.40.0_to_v1.40.1/summary.md) |
+| [v1.40.0](releases/v1.40.0/) | 2026-04-01 | ✅ | ✅ | ✅ | [View](diffs/v1.30.1_to_v1.40.0/summary.md) |
+| [v1.30.1](releases/v1.30.1/) | 2026-03-18 | ✅ | ✅ | ✅ | [View](diffs/v1.30.0_to_v1.30.1/summary.md) |
+| [v1.30.0](releases/v1.30.0/) | 2026-03-13 | ✅ | ✅ | ✅ | [View](diffs/v1.22.0_to_v1.30.0/summary.md) |
+| [v1.22.0](releases/v1.22.0/) | 2026-03-12 | ✅ | ✅ | ✅ | [View](diffs/v1.21.1_to_v1.22.0/summary.md) |
+| [v1.21.1](releases/v1.21.1/) | 2026-03-01 | ✅ | ✅ | ✅ | [View](diffs/v1.21.0_to_v1.21.1/summary.md) |
+| [v1.21.0](releases/v1.21.0/) | 2026-02-20 | ✅ | ✅ | ✅ | [View](diffs/v1.20.1_to_v1.21.0/summary.md) |
+| [v1.20.1](releases/v1.20.1/) | 2026-02-18 | ✅ | ✅ | ✅ | [View](diffs/v1.10.0_to_v1.20.1/summary.md) |
+| [v1.10.0](releases/v1.10.0/) | 2026-02-17 | ✅ | ✅ | ✅ | [View](diffs/v1.9.3_to_v1.10.0/summary.md) |
 | [v1.9.3](releases/v1.9.3/) | 2026-02-02 | ✅ | ✅ | ✅ | [View](diffs/v1.9.2_to_v1.9.3/summary.md) |
 | [v1.9.2](releases/v1.9.2/) | 2026-02-01 | ✅ | ✅ | ✅ | [View](diffs/v1.9.1_to_v1.9.2/summary.md) |
 | [v1.9.1](releases/v1.9.1/) | 2026-01-29 | ✅ | ✅ | ✅ | [View](diffs/v1.9.0_to_v1.9.1/summary.md) |
@@ -25,6 +36,7 @@
 
 ## Diffs
 
+- [v1.9.3_to_v1.10.0](diffs/v1.9.3_to_v1.10.0/summary.md)
 - [v1.9.2_to_v1.9.3](diffs/v1.9.2_to_v1.9.3/summary.md)
 - [v1.9.1_to_v1.9.2](diffs/v1.9.1_to_v1.9.2/summary.md)
 - [v1.9.0_to_v1.9.1](diffs/v1.9.0_to_v1.9.1/summary.md)
@@ -36,3 +48,13 @@
 - [v1.6.1_to_v1.7.0](diffs/v1.6.1_to_v1.7.0/summary.md)
 - [v1.6.0_to_v1.6.1](diffs/v1.6.0_to_v1.6.1/summary.md)
 - [v1.5.0_to_v1.6.0](diffs/v1.5.0_to_v1.6.0/summary.md)
+- [v1.41.0_to_v1.41.1](diffs/v1.41.0_to_v1.41.1/summary.md)
+- [v1.40.1_to_v1.41.0](diffs/v1.40.1_to_v1.41.0/summary.md)
+- [v1.40.0_to_v1.40.1](diffs/v1.40.0_to_v1.40.1/summary.md)
+- [v1.30.1_to_v1.40.0](diffs/v1.30.1_to_v1.40.0/summary.md)
+- [v1.30.0_to_v1.30.1](diffs/v1.30.0_to_v1.30.1/summary.md)
+- [v1.22.0_to_v1.30.0](diffs/v1.22.0_to_v1.30.0/summary.md)
+- [v1.21.1_to_v1.22.0](diffs/v1.21.1_to_v1.22.0/summary.md)
+- [v1.21.0_to_v1.21.1](diffs/v1.21.0_to_v1.21.1/summary.md)
+- [v1.20.1_to_v1.21.0](diffs/v1.20.1_to_v1.21.0/summary.md)
+- [v1.10.0_to_v1.20.1](diffs/v1.10.0_to_v1.20.1/summary.md)
