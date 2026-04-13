@@ -9,6 +9,7 @@ Lean mode: Downloads all architectures, extracts code, then cleans up binaries.
 """
 
 import json
+import logging
 import os
 import re
 import subprocess
@@ -22,6 +23,27 @@ from typing import Optional
 
 import requests
 from dateutil import parser as date_parser
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = logging.getLogger(__name__)
+
+
+def parse_version(tag: str) -> tuple:
+    """Parse a version tag into a comparable tuple for semver-aware sorting.
+    
+    Handles tags like 'v1.5.0', 'v1.10.0', 'v1.20.1' etc.
+    Returns a tuple of integers for correct numeric comparison.
+    """
+    match = re.match(r"v?(\d+)\.(\d+)\.(\d+)", tag)
+    if match:
+        return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    # Fallback: return tag itself so it doesn't crash, just sorts lexically
+    return (0, 0, 0)
 
 
 class ReleaseTracker:
@@ -50,6 +72,23 @@ class ReleaseTracker:
         self.releases_dir.mkdir(exist_ok=True)
         self.diffs_dir.mkdir(exist_ok=True)
 
+    @staticmethod
+    def _code_dir_has_content(code_dir: Path) -> bool:
+        """Check if an extracted code directory has meaningful content.
+        
+        Returns False for empty dirs or dirs with only trivially small files,
+        which indicates a failed prior extraction.
+        """
+        if not code_dir.exists():
+            return False
+        files = list(code_dir.rglob("*"))
+        real_files = [f for f in files if f.is_file()]
+        if not real_files:
+            return False
+        total_size = sum(f.stat().st_size for f in real_files)
+        # A valid extraction should have at least a few KB of JS code
+        return total_size > 1024
+
     def _load_config(self, config_path: str) -> dict:
         config_file = self.base_dir / config_path
         with open(config_file) as f:
@@ -66,7 +105,7 @@ class ReleaseTracker:
             json.dump(self.tracked_releases, f, indent=2, default=str)
 
     def fetch_releases(self) -> list:
-        """Fetch all releases from GitHub API."""
+        """Fetch all releases from GitHub API with rate-limit handling."""
         url = f"{self.config['github_api_base']}/repos/{self.config['repository']}/releases"
         headers = {"Accept": "application/vnd.github.v3+json"}
         
@@ -79,8 +118,7 @@ class ReleaseTracker:
         page = 1
         
         while True:
-            response = requests.get(url, headers=headers, params={"page": page, "per_page": 100})
-            response.raise_for_status()
+            response = self._request_with_rate_limit(url, headers, params={"page": page, "per_page": 100})
             releases = response.json()
             
             if not releases:
@@ -90,6 +128,35 @@ class ReleaseTracker:
             page += 1
         
         return all_releases
+
+    def _request_with_rate_limit(self, url: str, headers: dict, params: dict = None, max_retries: int = 3) -> requests.Response:
+        """Make a GET request with rate-limit detection and retry/backoff."""
+        for attempt in range(max_retries):
+            response = requests.get(url, headers=headers, params=params)
+            
+            # Log rate limit status
+            remaining = response.headers.get("X-RateLimit-Remaining")
+            limit = response.headers.get("X-RateLimit-Limit")
+            if remaining and limit:
+                logger.info(f"GitHub API rate limit: {remaining}/{limit} remaining")
+            
+            if response.status_code == 403 and "rate limit" in response.text.lower():
+                reset_time = int(response.headers.get("X-RateLimit-Reset", 0))
+                wait_seconds = max(reset_time - int(time.time()), 60)
+                logger.warning(f"Rate limited. Waiting {wait_seconds}s until reset (attempt {attempt + 1}/{max_retries})")
+                time.sleep(wait_seconds)
+                continue
+            
+            if response.status_code == 429:
+                retry_after = int(response.headers.get("Retry-After", 60))
+                logger.warning(f"Too many requests. Waiting {retry_after}s (attempt {attempt + 1}/{max_retries})")
+                time.sleep(retry_after)
+                continue
+            
+            response.raise_for_status()
+            return response
+        
+        raise requests.exceptions.HTTPError(f"Failed after {max_retries} retries due to rate limiting")
 
     def _check_7zip_available(self) -> bool:
         """Check if 7zip is available for Windows extraction."""
@@ -112,7 +179,7 @@ class ReleaseTracker:
         if not self.retain_directories or not code_dir.exists():
             return True
         
-        print(f"    Filtering to only retain: {', '.join(self.retain_directories)}")
+        logger.info(f"    Filtering to only retain: {', '.join(self.retain_directories)}")
         
         try:
             # Get list of all top-level items in the code directory
@@ -145,23 +212,23 @@ class ReleaseTracker:
                     item.unlink()
             
             if items_to_delete:
-                print(f"    Removed {len(items_to_delete)} items not in retain list")
+                logger.info(f"    Removed {len(items_to_delete)} items not in retain list")
             
             return True
         except Exception as e:
-            print(f"    Warning: Error filtering code directory: {e}")
+            logger.error(f"    Warning: Error filtering code directory: {e}")
             return False
 
     def extract_asar(self, asar_path: Path, output_dir: Path) -> bool:
         """Extract an asar archive using npx asar."""
         if output_dir.exists():
-            print(f"    Asar already extracted: {output_dir.name}")
+            logger.info(f"    Asar already extracted: {output_dir.name}")
             return True
         
         output_dir.mkdir(parents=True, exist_ok=True)
         
         try:
-            print(f"    Extracting asar: {asar_path.name}...")
+            logger.info(f"    Extracting asar: {asar_path.name}...")
             result = subprocess.run(
                 ["npx", "--yes", "@electron/asar", "extract", str(asar_path), str(output_dir)],
                 capture_output=True,
@@ -169,10 +236,10 @@ class ReleaseTracker:
                 timeout=300
             )
             if result.returncode == 0:
-                print(f"    Successfully extracted asar")
+                logger.info(f"    Successfully extracted asar")
                 return True
             else:
-                print(f"    Asar extraction failed: {result.stderr}")
+                logger.error(f"    Asar extraction failed: {result.stderr}")
                 # Try alternate asar package
                 result = subprocess.run(
                     ["npx", "--yes", "asar", "extract", str(asar_path), str(output_dir)],
@@ -181,17 +248,17 @@ class ReleaseTracker:
                     timeout=300
                 )
                 if result.returncode == 0:
-                    print(f"    Successfully extracted asar (alternate)")
+                    logger.info(f"    Successfully extracted asar (alternate)")
                     return True
                 return False
         except subprocess.TimeoutExpired:
-            print(f"    Asar extraction timed out")
+            logger.warning(f"    Asar extraction timed out")
             return False
         except FileNotFoundError:
-            print(f"    npx not found, skipping asar extraction")
+            logger.error(f"    npx not found, skipping asar extraction")
             return False
         except Exception as e:
-            print(f"    Error extracting asar: {e}")
+            logger.error(f"    Error extracting asar: {e}")
             return False
 
     def extract_mac_app(self, zip_path: Path, version_dir: Path, arch_name: str) -> Optional[Path]:
@@ -200,7 +267,7 @@ class ReleaseTracker:
         app_code_dir = version_dir / f"{arch_name}_code"
         
         if app_code_dir.exists():
-            print(f"    App code already extracted for {arch_name}")
+            logger.info(f"    App code already extracted for {arch_name}")
             return app_code_dir
         
         if not zip_path.exists():
@@ -208,13 +275,13 @@ class ReleaseTracker:
         
         # Extract the zip if not already done
         if not extract_dir.exists():
-            print(f"    Extracting zip: {zip_path.name}...")
+            logger.info(f"    Extracting zip: {zip_path.name}...")
             extract_dir.mkdir(parents=True, exist_ok=True)
             try:
                 with zipfile.ZipFile(zip_path, "r") as zf:
                     zf.extractall(extract_dir)
             except Exception as e:
-                print(f"    Error extracting zip: {e}")
+                logger.error(f"    Error extracting zip: {e}")
                 return None
         
         # Find the app.asar file
@@ -235,7 +302,7 @@ class ReleaseTracker:
                 self.filter_extracted_code(app_code_dir)
                 return app_code_dir
         
-        print(f"    Could not find app.asar in {arch_name}")
+        logger.error(f"    Could not find app.asar in {arch_name}")
         return None
 
     def extract_windows_exe(self, exe_path: Path, version_dir: Path, arch_name: str) -> Optional[Path]:
@@ -244,7 +311,7 @@ class ReleaseTracker:
         app_code_dir = version_dir / f"{arch_name}_code"
         
         if app_code_dir.exists():
-            print(f"    App code already extracted for {arch_name}")
+            logger.info(f"    App code already extracted for {arch_name}")
             return app_code_dir
         
         if not exe_path.exists():
@@ -252,13 +319,13 @@ class ReleaseTracker:
         
         # Check if 7zip is available
         if not self._check_7zip_available():
-            print(f"    7zip not found, skipping Windows extraction")
-            print(f"    Install with: brew install p7zip (macOS) or apt install p7zip-full (Linux)")
+            logger.error(f"    7zip not found, skipping Windows extraction")
+            logger.info(f"    Install with: brew install p7zip (macOS) or apt install p7zip-full (Linux)")
             return None
         
         # Extract the NSIS installer using 7zip
         if not extract_dir.exists():
-            print(f"    Extracting Windows installer: {exe_path.name}...")
+            logger.info(f"    Extracting Windows installer: {exe_path.name}...")
             extract_dir.mkdir(parents=True, exist_ok=True)
             try:
                 result = subprocess.run(
@@ -268,13 +335,13 @@ class ReleaseTracker:
                     timeout=300
                 )
                 if result.returncode != 0:
-                    print(f"    7zip extraction failed: {result.stderr}")
+                    logger.error(f"    7zip extraction failed: {result.stderr}")
                     return None
             except subprocess.TimeoutExpired:
-                print(f"    7zip extraction timed out")
+                logger.warning(f"    7zip extraction timed out")
                 return None
             except Exception as e:
-                print(f"    Error extracting exe: {e}")
+                logger.error(f"    Error extracting exe: {e}")
                 return None
         
         # Find the app.asar file in the extracted contents
@@ -321,7 +388,7 @@ class ReleaseTracker:
                 self.filter_extracted_code(app_code_dir)
                 return app_code_dir
         
-        print(f"    Could not find app.asar in Windows installer")
+        logger.error(f"    Could not find app.asar in Windows installer")
         return None
 
     def download_and_extract_all(self, release: dict) -> dict:
@@ -341,7 +408,7 @@ class ReleaseTracker:
             pattern = arch_config["pattern"]
             arch_type = arch_config.get("type", "mac-zip")
             
-            print(f"  Processing {arch_name}...")
+            logger.info(f"  Processing {arch_name}...")
             
             result = {
                 "downloaded": False,
@@ -357,7 +424,7 @@ class ReleaseTracker:
                     break
             
             if not asset:
-                print(f"    Asset not found: {pattern}")
+                logger.error(f"    Asset not found: {pattern}")
                 results[arch_name] = result
                 continue
             
@@ -365,17 +432,22 @@ class ReleaseTracker:
             extract_dir = version_dir / f"{arch_name}_extracted"
             code_dir = version_dir / f"{arch_name}_code"
             
-            # Skip if code already extracted and cleaned
-            if code_dir.exists():
-                print(f"    Code already extracted for {arch_name}")
+            # Skip if code already extracted successfully (has actual content)
+            if code_dir.exists() and self._code_dir_has_content(code_dir):
+                logger.info(f"    Code already extracted for {arch_name}")
                 result["code_extracted"] = True
                 result["cleaned_up"] = True
                 results[arch_name] = result
                 continue
             
+            # Clean up previously failed extraction attempt
+            if code_dir.exists() and not self._code_dir_has_content(code_dir):
+                logger.info(f"    Removing incomplete extraction for {arch_name}, will retry")
+                shutil.rmtree(code_dir)
+            
             # Download if needed
             if not binary_path.exists():
-                print(f"    Downloading {asset['name']}...")
+                logger.info(f"    Downloading {asset['name']}...")
                 headers = {"Accept": "application/octet-stream"}
                 github_token = os.environ.get("GITHUB_TOKEN")
                 if github_token:
@@ -390,11 +462,11 @@ class ReleaseTracker:
                             f.write(chunk)
                     result["downloaded"] = True
                 except Exception as e:
-                    print(f"    Error downloading: {e}")
+                    logger.error(f"    Error downloading: {e}")
                     results[arch_name] = result
                     continue
             else:
-                print(f"    Binary already exists: {asset['name']}")
+                logger.info(f"    Binary already exists: {asset['name']}")
                 result["downloaded"] = True
             
             # Extract code based on architecture type
@@ -404,7 +476,7 @@ class ReleaseTracker:
             elif arch_type == "windows-nsis":
                 extracted_code_dir = self.extract_windows_exe(binary_path, version_dir, arch_name)
             else:
-                print(f"    Unknown architecture type: {arch_type}")
+                logger.info(f"    Unknown architecture type: {arch_type}")
             
             if extracted_code_dir:
                 result["code_extracted"] = True
@@ -412,18 +484,18 @@ class ReleaseTracker:
             # Cleanup: delete binary and extracted bundle after code extraction
             if result["code_extracted"]:
                 if self.delete_binary and binary_path.exists():
-                    print(f"    Cleaning up: Deleting binary...")
+                    logger.info(f"    Cleaning up: Deleting binary...")
                     try:
                         binary_path.unlink()
                     except Exception as e:
-                        print(f"    Warning: Could not delete binary: {e}")
+                        logger.error(f"    Warning: Could not delete binary: {e}")
                 
                 if self.delete_extracted_bundle and extract_dir.exists():
-                    print(f"    Cleaning up: Deleting extracted bundle...")
+                    logger.info(f"    Cleaning up: Deleting extracted bundle...")
                     try:
                         shutil.rmtree(extract_dir)
                     except Exception as e:
-                        print(f"    Warning: Could not delete extracted bundle: {e}")
+                        logger.error(f"    Warning: Could not delete extracted bundle: {e}")
                 
                 result["cleaned_up"] = True
             
@@ -460,7 +532,7 @@ class ReleaseTracker:
             new_code = new_version_dir / f"{arch_name}_code"
             
             if old_code.exists() and new_code.exists():
-                print(f"  Generating diff for {arch_name}: {old_tag} -> {new_tag}...")
+                logger.info(f"  Generating diff for {arch_name}: {old_tag} -> {new_tag}...")
                 
                 # Use different filenames for each arch
                 if arch_name == self.primary_arch:
@@ -487,7 +559,7 @@ class ReleaseTracker:
                     diff_sections.append((f"Application Code ({arch_name})", diff_file.name, files_changed))
         
         if not diff_sections:
-            print(f"  No code directories found for diff between {old_tag} and {new_tag}")
+            logger.info(f"  No code directories found for diff between {old_tag} and {new_tag}")
         
         # Get release notes
         new_notes = ""
@@ -610,13 +682,13 @@ class ReleaseTracker:
             return total_lines_added, total_lines_removed, all_files_changed
             
         except Exception as e:
-            print(f"  Error generating diff: {e}")
+            logger.error(f"  Error generating diff: {e}")
             return 0, 0, set()
 
     def process_release(self, release: dict) -> dict:
         """Process a single release."""
         tag = release["tag_name"]
-        print(f"\nProcessing release: {tag}")
+        logger.info(f"\nProcessing release: {tag}")
         
         result = {
             "tag": tag,
@@ -659,7 +731,7 @@ class ReleaseTracker:
         
         releases = sorted(
             self.tracked_releases["releases"],
-            key=lambda r: r.get("published_at", ""),
+            key=lambda r: parse_version(r.get("tag", "")),
             reverse=True
         )
         
@@ -721,7 +793,7 @@ class ReleaseTracker:
         
         releases = sorted(
             self.tracked_releases["releases"],
-            key=lambda r: r.get("published_at", ""),
+            key=lambda r: parse_version(r.get("tag", "")),
             reverse=True
         )
         
@@ -771,13 +843,11 @@ class ReleaseTracker:
         
         releases = sorted(
             self.tracked_releases["releases"],
-            key=lambda r: r.get("published_at", ""),
+            key=lambda r: parse_version(r.get("tag", "")),
         )
         
         if not releases:
             return
-        
-        base_version = releases[0]["tag"]
         
         versions = []
         for i, release in enumerate(releases):
@@ -819,20 +889,20 @@ class ReleaseTracker:
         with open(chain_file, "w") as f:
             json.dump(chain, f, indent=2)
         
-        print(f"Updated diff_chain.json with {len(versions)} versions")
+        logger.info(f"Updated diff_chain.json with {len(versions)} versions")
     
     def run_once(self):
         """Run a single check for new releases."""
-        print(f"Checking for new releases at {datetime.now().isoformat()}")
+        logger.info(f"Checking for new releases at {datetime.now().isoformat()}")
         arch_names = [a["name"] for a in self.architectures]
-        print(f"Mode: Lean multi-arch ({', '.join(arch_names)})")
-        print(f"Cleanup: binary={self.delete_binary}, bundle={self.delete_extracted_bundle}")
+        logger.info(f"Mode: Lean multi-arch ({', '.join(arch_names)})")
+        logger.info(f"Cleanup: binary={self.delete_binary}, bundle={self.delete_extracted_bundle}")
         
         releases = self.fetch_releases()
-        print(f"Found {len(releases)} releases on GitHub")
+        logger.info(f"Found {len(releases)} releases on GitHub")
         
-        # Sort by published date (oldest first)
-        releases.sort(key=lambda r: r.get("published_at", ""))
+        # Sort by version (oldest first)
+        releases.sort(key=lambda r: parse_version(r.get("tag_name", "")))
         
         # Track which tags we already have
         tracked_tags = {r["tag"] for r in self.tracked_releases["releases"]}
@@ -844,7 +914,7 @@ class ReleaseTracker:
         if self.tracked_releases["releases"]:
             sorted_tracked = sorted(
                 self.tracked_releases["releases"],
-                key=lambda r: r.get("published_at", ""),
+                key=lambda r: parse_version(r.get("tag", "")),
             )
             previous_tag = sorted_tracked[-1]["tag"] if sorted_tracked else None
         
@@ -878,43 +948,43 @@ class ReleaseTracker:
         self.update_diff_chain()
         
         if new_releases:
-            print(f"\nProcessed {len(new_releases)} new release(s):")
+            logger.info(f"\nProcessed {len(new_releases)} new release(s):")
             for r in new_releases:
-                print(f"  - {r['tag']}")
+                logger.info(f"  - {r['tag']}")
         else:
-            print("\nNo new releases found.")
+            logger.info("\nNo new releases found.")
         
         return new_releases
 
     def run_polling(self, interval_minutes: Optional[int] = None):
         """Run continuous polling for new releases."""
         interval = interval_minutes or self.config["poll_interval_minutes"]
-        print(f"Starting release tracker (polling every {interval} minutes)")
-        print("Press Ctrl+C to stop\n")
+        logger.info(f"Starting release tracker (polling every {interval} minutes)")
+        logger.info("Press Ctrl+C to stop\n")
         
         while True:
             try:
                 self.run_once()
             except Exception as e:
-                print(f"Error during check: {e}")
+                logger.error(f"Error during check: {e}")
             
-            print(f"\nNext check in {interval} minutes...")
+            logger.info(f"\nNext check in {interval} minutes...")
             time.sleep(interval * 60)
 
     def regenerate_all_diffs(self):
         """Regenerate all diffs from existing extracted code directories."""
-        print("Regenerating all diffs from existing code...")
+        logger.info("Regenerating all diffs from existing code...")
         if self.diff_include_directories:
-            print(f"Including only: {', '.join(self.diff_include_directories)}")
+            logger.info(f"Including only: {', '.join(self.diff_include_directories)}")
         
-        # Sort releases by date
+        # Sort releases by version
         releases = sorted(
             self.tracked_releases["releases"],
-            key=lambda r: r.get("published_at", ""),
+            key=lambda r: parse_version(r.get("tag", "")),
         )
         
         if len(releases) < 2:
-            print("Need at least 2 releases to generate diffs")
+            logger.info("Need at least 2 releases to generate diffs")
             return
         
         # Regenerate diffs between consecutive versions
@@ -924,7 +994,7 @@ class ReleaseTracker:
             old_tag = old_release["tag"]
             new_tag = new_release["tag"]
             
-            print(f"\nGenerating diff: {old_tag} -> {new_tag}")
+            logger.info(f"\nGenerating diff: {old_tag} -> {new_tag}")
             
             diff_dir = self.generate_diff(old_tag, new_tag)
             if diff_dir:
@@ -939,7 +1009,7 @@ class ReleaseTracker:
         self.update_readme()
         self.update_diff_chain()
         
-        print("\nDiff regeneration complete!")
+        logger.info("\nDiff regeneration complete!")
 
 
 def main():
@@ -969,7 +1039,7 @@ def main():
     if args.reprocess:
         tracker.tracked_releases = {"releases": [], "last_check": None}
         tracker._save_tracked_releases()
-        print("Cleared tracked releases, reprocessing all...")
+        logger.info("Cleared tracked releases, reprocessing all...")
     
     if args.once or args.reprocess:
         tracker.run_once()

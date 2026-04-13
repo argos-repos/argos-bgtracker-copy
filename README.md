@@ -71,9 +71,9 @@ The repository includes a workflow that runs automatically:
 
 1. Fork or clone this repository to your GitHub account
 2. Go to **Settings → Actions → General**
-3. Under "Workflow permissions", enable **"Allow GitHub Actions to create and approve pull requests"**
+3. Under "Workflow permissions", enable **"Read and write permissions"**
 4. The workflow runs every Sunday at midnight UTC, or trigger manually from the **Actions** tab
-5. Review and merge the auto-generated PRs when new releases are detected
+5. New releases are automatically committed and pushed to `main`
 
 ### Option 2: Local Usage
 
@@ -111,6 +111,7 @@ The repository includes a workflow that runs automatically:
 | `--reprocess` | Clear state and reprocess all releases |
 | `--config PATH` | Use a custom config file |
 | `--keep-binaries` | Keep binaries after extraction (override config) |
+| `--regenerate-diffs` | Regenerate all diffs from existing extracted code |
 
 ## Configuration
 
