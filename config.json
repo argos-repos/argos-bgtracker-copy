@@ -23,8 +23,11 @@
     }
   ],
   "primary_architecture": "mac-arm64",
-  "retain_directories": ["dist-electron"],
+  "retain_directories": ["dist-electron", "dist"],
   "diff_include_directories": ["dist-electron"],
+  "frontend_source_dir": "dist",
+  "frontend_snapshot_dir": "current_frontend",
+  "frontend_beautified_dir": "current_frontend_beautified",
   "cleanup": {
     "delete_binary_after_extraction": true,
     "delete_extracted_bundle_after_extraction": true
