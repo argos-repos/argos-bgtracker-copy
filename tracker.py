@@ -64,6 +64,11 @@ class ReleaseTracker:
         self.retain_directories = self.config.get("retain_directories", None)  # None = keep all
         self.diff_include_directories = self.config.get("diff_include_directories", None)  # None = diff all
         
+        # Frontend snapshot settings
+        self.frontend_source_dir = self.config.get("frontend_source_dir", "dist")
+        self.frontend_snapshot_dir = self.base_dir / self.config.get("frontend_snapshot_dir", "current_frontend")
+        self.frontend_beautified_dir = self.base_dir / self.config.get("frontend_beautified_dir", "current_frontend_beautified")
+
         # Architectures to process
         self.architectures = self.config.get("architectures", [])
         self.primary_arch = self.config.get("primary_architecture", "mac-arm64")
@@ -503,6 +508,130 @@ class ReleaseTracker:
         
         return results
 
+    def _beautify_directory(self, src_dir: Path, dest_dir: Path) -> bool:
+        """Recursively beautify JS/CSS/HTML files from src_dir into dest_dir.
+
+        Non-beautifiable files are copied verbatim. Returns False if npx is
+        unavailable, True otherwise.
+        """
+        BEAUTIFY_EXTENSIONS = {".js", ".css", ".html"}
+        dest_dir.mkdir(parents=True, exist_ok=True)
+
+        npx_available = None  # lazy-check once
+
+        for src_file in src_dir.rglob("*"):
+            if src_file.is_dir():
+                continue
+            rel = src_file.relative_to(src_dir)
+            dest_file = dest_dir / rel
+            dest_file.parent.mkdir(parents=True, exist_ok=True)
+
+            if src_file.suffix.lower() in BEAUTIFY_EXTENSIONS:
+                if npx_available is None:
+                    try:
+                        probe = subprocess.run(["npx", "--version"], capture_output=True, timeout=10)
+                        npx_available = probe.returncode == 0
+                        if not npx_available:
+                            logger.warning("    npx returned non-zero, skipping beautification")
+                    except (FileNotFoundError, subprocess.TimeoutExpired):
+                        npx_available = False
+                        logger.warning("    npx not available, skipping beautification")
+
+                if not npx_available:
+                    shutil.copy2(src_file, dest_file)
+                    continue
+
+                try:
+                    result = subprocess.run(
+                        ["npx", "--yes", "js-beautify", "--quiet", "-f", str(src_file), "-o", str(dest_file)],
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                    )
+                    if result.returncode != 0:
+                        logger.warning(f"    js-beautify failed for {rel}, copying verbatim")
+                        shutil.copy2(src_file, dest_file)
+                except subprocess.TimeoutExpired:
+                    logger.warning(f"    js-beautify timed out for {rel}, copying verbatim")
+                    shutil.copy2(src_file, dest_file)
+                except Exception as e:
+                    logger.warning(f"    js-beautify error for {rel}: {e}, copying verbatim")
+                    shutil.copy2(src_file, dest_file)
+            else:
+                shutil.copy2(src_file, dest_file)
+
+        return npx_available is not False
+
+    def update_frontend_snapshot(self, tag: str, code_dir: Path) -> bool:
+        """Copy the latest dist/ into current_frontend/ and produce a beautified copy.
+
+        Args:
+            tag: The version tag (e.g. "v1.41.1")
+            code_dir: Path to the extracted code directory (e.g. releases/v1.41.1/mac-arm64_code/)
+
+        Returns:
+            True if the snapshot was updated successfully, False otherwise.
+        """
+        src = code_dir / self.frontend_source_dir
+        if not src.exists() or not src.is_dir() or not any(src.iterdir()):
+            logger.warning(f"  Frontend snapshot: {self.frontend_source_dir}/ not found or empty in {code_dir.name}, skipping")
+            return False
+
+        # Copy raw frontend to current_frontend/ using atomic write-to-temp-then-rename
+        logger.info(f"  Updating {self.frontend_snapshot_dir.name}/ from {tag}...")
+        tmp_snapshot = self.frontend_snapshot_dir.parent / (self.frontend_snapshot_dir.name + ".tmp")
+        try:
+            if tmp_snapshot.exists():
+                shutil.rmtree(tmp_snapshot)
+            shutil.copytree(src, tmp_snapshot)
+
+            # Write version.json so we know which release this came from
+            version_meta = {
+                "version": tag,
+                "updated_at": datetime.now().isoformat(),
+                "source_architecture": self.primary_arch,
+                "source_dir": self.frontend_source_dir,
+            }
+            with open(tmp_snapshot / "version.json", "w") as f:
+                json.dump(version_meta, f, indent=2)
+
+            # Swap: only remove old snapshot after new one is ready
+            if self.frontend_snapshot_dir.exists():
+                shutil.rmtree(self.frontend_snapshot_dir)
+            tmp_snapshot.rename(self.frontend_snapshot_dir)
+
+            file_count = sum(1 for _ in self.frontend_snapshot_dir.rglob("*") if _.is_file())
+            logger.info(f"  {self.frontend_snapshot_dir.name}/ updated ({file_count} files)")
+        except Exception as e:
+            logger.error(f"  Failed to update {self.frontend_snapshot_dir.name}/: {e}")
+            if tmp_snapshot.exists():
+                shutil.rmtree(tmp_snapshot, ignore_errors=True)
+            return False
+
+        # Generate beautified copy using atomic write-to-temp-then-rename
+        logger.info(f"  Generating {self.frontend_beautified_dir.name}/...")
+        tmp_beautified = self.frontend_beautified_dir.parent / (self.frontend_beautified_dir.name + ".tmp")
+        try:
+            if tmp_beautified.exists():
+                shutil.rmtree(tmp_beautified)
+            success = self._beautify_directory(self.frontend_snapshot_dir, tmp_beautified)
+
+            # Swap
+            if self.frontend_beautified_dir.exists():
+                shutil.rmtree(self.frontend_beautified_dir)
+            tmp_beautified.rename(self.frontend_beautified_dir)
+
+            if success:
+                logger.info(f"  {self.frontend_beautified_dir.name}/ generated")
+            else:
+                logger.warning(f"  Beautification unavailable; {self.frontend_beautified_dir.name}/ contains raw copies")
+        except Exception as e:
+            logger.error(f"  Beautification error: {e}")
+            if tmp_beautified.exists():
+                shutil.rmtree(tmp_beautified, ignore_errors=True)
+
+        return True
+
     def generate_diff(self, old_tag: str, new_tag: str) -> Optional[Path]:
         """Generate diff between two versions using extracted app code."""
         old_version_dir = self.releases_dir / old_tag
@@ -707,7 +836,13 @@ class ReleaseTracker:
             arch: {"code_extracted": r["code_extracted"]}
             for arch, r in extract_results.items()
         }
-        
+
+        # Update frontend snapshot from primary architecture
+        primary_result = extract_results.get(self.primary_arch, {})
+        if primary_result.get("code_extracted"):
+            primary_code_dir = self.releases_dir / tag / f"{self.primary_arch}_code"
+            self.update_frontend_snapshot(tag, primary_code_dir)
+
         # Save release metadata
         version_dir = self.releases_dir / tag
         version_dir.mkdir(parents=True, exist_ok=True)
@@ -947,13 +1082,24 @@ class ReleaseTracker:
         self.update_readme()
         self.update_diff_chain()
         
+        # Backfill frontend snapshot if it doesn't exist yet
+        if not self.frontend_snapshot_dir.exists() and self.tracked_releases["releases"]:
+            latest = sorted(
+                self.tracked_releases["releases"],
+                key=lambda r: parse_version(r.get("tag", "")),
+            )[-1]
+            latest_code = self.releases_dir / latest["tag"] / f"{self.primary_arch}_code"
+            if latest_code.exists():
+                logger.info(f"\nBackfilling frontend snapshot from {latest['tag']}...")
+                self.update_frontend_snapshot(latest["tag"], latest_code)
+
         if new_releases:
             logger.info(f"\nProcessed {len(new_releases)} new release(s):")
             for r in new_releases:
                 logger.info(f"  - {r['tag']}")
         else:
             logger.info("\nNo new releases found.")
-        
+
         return new_releases
 
     def run_polling(self, interval_minutes: Optional[int] = None):

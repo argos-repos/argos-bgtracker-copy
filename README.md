@@ -24,12 +24,13 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 - **Lean Mode** — Downloads binaries, extracts code, then deletes binaries to save space
 - **Code Extraction** — Extracts JavaScript source from Electron `.asar` archives
 - **Diff Generation** — Generates unified diffs between consecutive versions
+- **Frontend Snapshot** — Keeps the latest version's `dist/` (frontend bundles) in `current_frontend/` with an auto-beautified copy in `current_frontend_beautified/`
 - **Index Maintenance** — Auto-updates `INDEX.md` and `README.md` with release status
 
 ## Prerequisites
 
 - **Python 3.9+**
-- **Node.js 16+** (required for `npx @electron/asar` to extract app bundles)
+- **Node.js 16+** (required for `npx @electron/asar` to extract app bundles and `npx js-beautify` for frontend beautification)
 - **7zip** (optional, for Windows .exe extraction)
   - macOS: `brew install p7zip`
   - Linux: `apt install p7zip-full`
@@ -45,14 +46,23 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 ├── diff_chain.schema.json      # JSON Schema for diff_chain.json
 ├── INDEX.md                    # Master index of releases (auto-generated)
 ├── README.md                   # This file (status section auto-updated)
+├── current_frontend/           # Latest version's raw dist/ (auto-generated)
+│   ├── index.html
+│   ├── assets/                 # Minified JS/CSS bundles
+│   └── version.json            # Which release this came from
+├── current_frontend_beautified/ # Beautified copy of dist/ (auto-generated)
+│   ├── index.html
+│   ├── assets/                 # Beautified JS/CSS
+│   └── version.json
 ├── releases/
 │   └── v1.8.0/
 │       ├── metadata.json       # Release metadata
-│       ├── mac-arm64_code/     # Extracted backend code (macOS ARM)
+│       ├── mac-arm64_code/     # Extracted code (macOS ARM, gitignored)
 │       │   ├── dist-electron/  # Backend JavaScript (human-readable)
+│       │   ├── dist/           # Frontend bundles (minified)
 │       │   └── package.json    # Dependencies
-│       ├── mac-x64_code/       # Extracted backend code (macOS Intel)
-│       └── windows_code/       # Extracted backend code (Windows)
+│       ├── mac-x64_code/       # Extracted code (macOS Intel, gitignored)
+│       └── windows_code/       # Extracted code (Windows, gitignored)
 └── diffs/
     └── v1.7.2_to_v1.8.0/
         ├── summary.md          # Human-readable summary
@@ -61,7 +71,7 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
         └── app_code_windows.diff   # Windows diff
 ```
 
-> **Note:** By default, only the `dist-electron/` directory (backend code) and `package.json` are retained. Minified frontend bundles (`dist/assets/`) are excluded to save space (~2-5 MB vs ~75 MB per architecture). Configure `retain_directories` in `config.json` to customize.
+> **Note:** The `dist-electron/` (backend) and `dist/` (frontend) directories are extracted from each release but only committed as diffs (backend) and as a latest-version snapshot (frontend). Per-version `*_code/` directories are gitignored. The `current_frontend/` directory always contains the most recent version's frontend bundles, with a beautified copy in `current_frontend_beautified/` for easier reverse engineering.
 
 ## Setup
 
@@ -131,8 +141,11 @@ Edit `config.json` to customize behavior:
     { "name": "windows", "pattern": "BGTracker-Setup.exe", "type": "windows-nsis" }
   ],
   "primary_architecture": "mac-arm64",
-  "retain_directories": ["dist-electron"],
+  "retain_directories": ["dist-electron", "dist"],
   "diff_include_directories": ["dist-electron"],
+  "frontend_source_dir": "dist",
+  "frontend_snapshot_dir": "current_frontend",
+  "frontend_beautified_dir": "current_frontend_beautified",
   "cleanup": {
     "delete_binary_after_extraction": true,
     "delete_extracted_bundle_after_extraction": true
@@ -146,8 +159,11 @@ Edit `config.json` to customize behavior:
 |--------|-------------|
 | `architectures` | List of architectures to track with their asset patterns and types |
 | `primary_architecture` | Which architecture to use for primary diff file (`app_code.diff`) |
-| `retain_directories` | Directories to keep after extraction (default: `["dist-electron"]`). Set to `null` to keep everything |
+| `retain_directories` | Directories to keep after extraction (default: `["dist-electron", "dist"]`). Set to `null` to keep everything |
 | `diff_include_directories` | Directories to include in diffs (default: `["dist-electron"]`). Set to `null` to diff everything |
+| `frontend_source_dir` | Subdirectory inside extracted asar to use for frontend snapshot (default: `"dist"`) |
+| `frontend_snapshot_dir` | Output directory for raw frontend snapshot (default: `"current_frontend"`) |
+| `frontend_beautified_dir` | Output directory for beautified frontend snapshot (default: `"current_frontend_beautified"`) |
 | `cleanup.delete_binary_after_extraction` | Delete the binary (`.zip`/`.exe`) after extraction |
 | `cleanup.delete_extracted_bundle_after_extraction` | Delete the extracted bundle (`.app`) after asar extraction |
 
@@ -166,16 +182,16 @@ Edit `config.json` to customize behavior:
 
 ## Storage Efficiency
 
-The lean mode downloads all architectures, extracts only backend code, then cleans up:
+The lean mode downloads all architectures, extracts backend + frontend code, then cleans up:
 
 | Mode | Per-Version Storage | Notes |
 |------|---------------------|-------|
 | **Full** | ~1.1 GB | All binaries + extracted apps + full code |
 | **All code** | ~225 MB | Full extracted JavaScript (3 archs) |
-| **Backend only (default)** | ~6-15 MB | Only `dist-electron/` + `package.json` (3 archs) |
-| **Diffs only** | ~50-200 KB | Just the diff files + metadata (no minified bundles) |
+| **Backend + frontend (default)** | ~7-16 MB | `dist-electron/` + `dist/` + `package.json` (3 archs) |
+| **Diffs only** | ~50-200 KB | Just the diff files + metadata |
 
-By default, minified frontend bundles (`dist/assets/`) are excluded since they're not useful for understanding or porting code changes.
+The `current_frontend/` and `current_frontend_beautified/` directories add ~1-2 MB total and are overwritten with each new release (not accumulated).
 
 ## Viewing Diffs
 
