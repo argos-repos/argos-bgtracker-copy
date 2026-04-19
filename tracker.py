@@ -1000,7 +1000,7 @@ class ReleaseTracker:
                 version_entry["diff_path"] = f"diffs/{prev_release['tag']}_to_{release['tag']}"
             
             versions.append(version_entry)
-        
+
         # Build diff files mapping
         diff_files = {}
         for arch in self.architectures:
@@ -1009,7 +1009,8 @@ class ReleaseTracker:
                 diff_files[arch_name] = "app_code.diff"
             else:
                 diff_files[arch_name] = f"app_code_{arch_name}.diff"
-        
+
+        base_version = releases[0]["tag"]
         chain = {
             "$schema": "./diff_chain.schema.json",
             "description": "Ordered chain of diffs for programmatic version reconstruction",
