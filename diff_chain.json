@@ -169,6 +169,20 @@
       "source_path": "releases/v1.41.1",
       "previous_version": "v1.41.0",
       "diff_path": "diffs/v1.41.0_to_v1.41.1"
+    },
+    {
+      "version": "v1.50.0",
+      "published_at": "2026-04-17T05:34:38Z",
+      "source_path": "releases/v1.50.0",
+      "previous_version": "v1.41.1",
+      "diff_path": "diffs/v1.41.1_to_v1.50.0"
+    },
+    {
+      "version": "v1.50.2",
+      "published_at": "2026-04-17T18:33:16Z",
+      "source_path": "releases/v1.50.2",
+      "previous_version": "v1.50.0",
+      "diff_path": "diffs/v1.50.0_to_v1.50.2"
     }
   ],
   "diff_files": {

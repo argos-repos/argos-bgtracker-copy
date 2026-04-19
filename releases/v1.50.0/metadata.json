@@ -1,0 +1,69 @@
+{
+  "tag": "v1.50.0",
+  "name": "1.50.0",
+  "published_at": "2026-04-17T05:34:38Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.50.0",
+  "body": "- reworked eligibility engine for deal searching\r\n- much faster checks\r\n- more accurate results\r\n- removed stack deals for better visibility\r\n- added option to check deals for single profiles",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119796087,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126800,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115345884,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120657,
+      "download_count": 6
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126263542,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 134227,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121791781,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129905,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94982257,
+      "download_count": 6
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 100410,
+      "download_count": 9
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 4
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 8
+    }
+  ]
+}
