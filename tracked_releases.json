@@ -459,7 +459,47 @@
       },
       "diff_generated": "diffs/v1.41.0_to_v1.41.1/summary.md",
       "processed_at": "2026-04-12T00:27:05.619556"
+    },
+    {
+      "tag": "v1.50.0",
+      "name": "1.50.0",
+      "published_at": "2026-04-17T05:34:38Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.50.0",
+      "body": "- reworked eligibility engine for deal searching\r\n- much faster checks\r\n- more accurate results\r\n- removed stack deals for better visibility\r\n- added option to check deals for single profiles",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.41.1_to_v1.50.0/summary.md",
+      "processed_at": "2026-04-19T16:49:29.523477"
+    },
+    {
+      "tag": "v1.50.2",
+      "name": "1.50.2",
+      "published_at": "2026-04-17T18:33:16Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.50.2",
+      "body": "- added Linux version of the app\r\n- chase business support + ui changes\r\n- add full deal filter\r\n- add flags for DE or OR only",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.50.0_to_v1.50.2/summary.md",
+      "processed_at": "2026-04-19T16:49:49.337462"
     }
   ],
-  "last_check": "2026-04-12T00:27:21.942196"
+  "last_check": "2026-04-19T16:50:05.542689"
 }
