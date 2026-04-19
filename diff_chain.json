@@ -6,7 +6,8 @@
   "architectures": [
     "mac-arm64",
     "mac-x64",
-    "windows"
+    "windows",
+    "linux"
   ],
   "primary_architecture": "mac-arm64",
   "versions": [
@@ -188,6 +189,7 @@
   "diff_files": {
     "mac-arm64": "app_code.diff",
     "mac-x64": "app_code_mac-x64.diff",
-    "windows": "app_code_windows.diff"
+    "windows": "app_code_windows.diff",
+    "linux": "app_code_linux.diff"
   }
 }
