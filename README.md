@@ -20,7 +20,7 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 ## Features
 
 - **Automated Tracking** — GitHub Actions checks for new releases weekly (Sundays at midnight UTC)
-- **Multi-Architecture** — Extracts code from macOS (arm64/x64) and Windows binaries
+- **Multi-Architecture** — Extracts code from macOS (arm64/x64), Windows, and Linux (.deb) binaries
 - **Lean Mode** — Downloads binaries, extracts code, then deletes binaries to save space
 - **Code Extraction** — Extracts JavaScript source from Electron `.asar` archives
 - **Diff Generation** — Generates unified diffs between consecutive versions
@@ -31,7 +31,7 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 
 - **Python 3.9+**
 - **Node.js 16+** (required for `npx @electron/asar` to extract app bundles and `npx js-beautify` for frontend beautification)
-- **7zip** (optional, for Windows .exe extraction)
+- **7zip** (required for Windows `.exe` and Linux `.deb` extraction)
   - macOS: `brew install p7zip`
   - Linux: `apt install p7zip-full`
 
@@ -62,13 +62,15 @@ Automated tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker
 │       │   ├── dist/           # Frontend bundles (minified)
 │       │   └── package.json    # Dependencies
 │       ├── mac-x64_code/       # Extracted code (macOS Intel, gitignored)
-│       └── windows_code/       # Extracted code (Windows, gitignored)
+│       ├── windows_code/       # Extracted code (Windows, gitignored)
+│       └── linux_code/         # Extracted code (Linux, gitignored)
 └── diffs/
     └── v1.7.2_to_v1.8.0/
         ├── summary.md          # Human-readable summary
         ├── app_code.diff       # Primary diff (mac-arm64)
         ├── app_code_mac-x64.diff   # macOS Intel diff
-        └── app_code_windows.diff   # Windows diff
+        ├── app_code_windows.diff   # Windows diff
+        └── app_code_linux.diff     # Linux diff
 ```
 
 > **Note:** The `dist-electron/` (backend) and `dist/` (frontend) directories are extracted from each release but only committed as diffs (backend) and as a latest-version snapshot (frontend). Per-version `*_code/` directories are gitignored. The `current_frontend/` directory always contains the most recent version's frontend bundles, with a beautified copy in `current_frontend_beautified/` for easier reverse engineering.
@@ -138,7 +140,8 @@ Edit `config.json` to customize behavior:
   "architectures": [
     { "name": "mac-arm64", "pattern": "BGTracker-mac-arm64.zip", "type": "mac-zip" },
     { "name": "mac-x64", "pattern": "BGTracker-mac-x64.zip", "type": "mac-zip" },
-    { "name": "windows", "pattern": "BGTracker-Setup.exe", "type": "windows-nsis" }
+    { "name": "windows", "pattern": "BGTracker-Setup.exe", "type": "windows-nsis" },
+    { "name": "linux", "pattern": "BGTracker-linux-amd64.deb", "type": "linux-deb" }
   ],
   "primary_architecture": "mac-arm64",
   "retain_directories": ["dist-electron", "dist"],
@@ -173,6 +176,7 @@ Edit `config.json` to customize behavior:
 |------|-------------|
 | `mac-zip` | macOS `.zip` containing `.app` bundle with `Contents/Resources/app.asar` |
 | `windows-nsis` | Windows NSIS installer `.exe` (extracted with 7zip) |
+| `linux-deb` | Linux Debian package `.deb` — `ar` archive whose `data.tar.*` contains `opt/<App>/resources/app.asar` (extracted with 7zip) |
 
 ### Environment Variables
 

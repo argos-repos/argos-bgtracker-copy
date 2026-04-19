@@ -396,6 +396,102 @@ class ReleaseTracker:
         logger.error(f"    Could not find app.asar in Windows installer")
         return None
 
+    def extract_linux_deb(self, deb_path: Path, version_dir: Path, arch_name: str) -> Optional[Path]:
+        """Extract a Linux .deb package and its asar contents.
+
+        A .deb is an ar archive containing `data.tar.{xz,gz,zst}` where the Electron
+        app bundle lives (typically `opt/<AppName>/resources/app.asar`). 7zip handles
+        ar and the compressed tarballs, so we run it in stages: deb → data.tar.* →
+        data.tar → file tree, then search for app.asar.
+        """
+        extract_dir = version_dir / f"{arch_name}_extracted"
+        app_code_dir = version_dir / f"{arch_name}_code"
+
+        if app_code_dir.exists():
+            logger.info(f"    App code already extracted for {arch_name}")
+            return app_code_dir
+
+        if not deb_path.exists():
+            return None
+
+        if not self._check_7zip_available():
+            logger.error(f"    7zip not found, skipping Linux extraction")
+            logger.info(f"    Install with: brew install p7zip (macOS) or apt install p7zip-full (Linux)")
+            return None
+
+        # Stage 1: extract the .deb (ar archive) to get data.tar.*
+        if not extract_dir.exists():
+            logger.info(f"    Extracting Linux package: {deb_path.name}...")
+            extract_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                result = subprocess.run(
+                    [self._7zip_cmd, "x", "-y", f"-o{extract_dir}", str(deb_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=300
+                )
+                if result.returncode != 0:
+                    logger.error(f"    7zip extraction failed: {result.stderr}")
+                    return None
+            except subprocess.TimeoutExpired:
+                logger.warning(f"    7zip extraction timed out")
+                return None
+            except Exception as e:
+                logger.error(f"    Error extracting deb: {e}")
+                return None
+
+        # Stage 2: decompress data.tar.* (e.g. data.tar.xz → data.tar)
+        for compressed in list(extract_dir.glob("data.tar.*")):
+            try:
+                result = subprocess.run(
+                    [self._7zip_cmd, "x", "-y", f"-o{extract_dir}", str(compressed)],
+                    capture_output=True,
+                    text=True,
+                    timeout=300
+                )
+                if result.returncode != 0:
+                    logger.error(f"    7zip decompression failed for {compressed.name}: {result.stderr}")
+                    continue
+            except subprocess.TimeoutExpired:
+                logger.warning(f"    Decompression timed out for {compressed.name}")
+                continue
+            except Exception as e:
+                logger.error(f"    Error decompressing {compressed.name}: {e}")
+                continue
+
+        # Stage 3: expand data.tar into the payload tree
+        data_tar = extract_dir / "data.tar"
+        if data_tar.exists():
+            data_payload_dir = extract_dir / "data"
+            data_payload_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                result = subprocess.run(
+                    [self._7zip_cmd, "x", "-y", f"-o{data_payload_dir}", str(data_tar)],
+                    capture_output=True,
+                    text=True,
+                    timeout=300
+                )
+                if result.returncode != 0:
+                    logger.error(f"    7zip extraction of data.tar failed: {result.stderr}")
+            except subprocess.TimeoutExpired:
+                logger.warning(f"    data.tar extraction timed out")
+            except Exception as e:
+                logger.error(f"    Error extracting data.tar: {e}")
+
+        # Find app.asar anywhere in the extracted tree
+        asar_path = None
+        for potential in extract_dir.rglob("app.asar"):
+            asar_path = potential
+            break
+
+        if asar_path and asar_path.exists():
+            if self.extract_asar(asar_path, app_code_dir):
+                self.filter_extracted_code(app_code_dir)
+                return app_code_dir
+
+        logger.error(f"    Could not find app.asar in Linux package")
+        return None
+
     def download_and_extract_all(self, release: dict) -> dict:
         """Download binaries for all architectures, extract code, then clean up.
         
@@ -480,6 +576,8 @@ class ReleaseTracker:
                 extracted_code_dir = self.extract_mac_app(binary_path, version_dir, arch_name)
             elif arch_type == "windows-nsis":
                 extracted_code_dir = self.extract_windows_exe(binary_path, version_dir, arch_name)
+            elif arch_type == "linux-deb":
+                extracted_code_dir = self.extract_linux_deb(binary_path, version_dir, arch_name)
             else:
                 logger.info(f"    Unknown architecture type: {arch_type}")
             
@@ -718,7 +816,7 @@ class ReleaseTracker:
                 for section_name, diff_file_name, files in diff_sections:
                     f.write(f"### {section_name}\n\n")
                     f.write(f"[View Full Diff](./{diff_file_name})\n\n")
-                    if section_name.startswith("Application Code (mac-arm64"):
+                    if section_name.startswith(f"Application Code ({self.primary_arch}"):
                         f.write("**Changed Files:**\n\n")
                         for file in sorted(files)[:100]:
                             f.write(f"- `{file}`\n")
@@ -876,10 +974,13 @@ class ReleaseTracker:
             f.write(f"**Last Updated:** {datetime.now().isoformat()}\n\n")
             f.write(f"**Total Releases Tracked:** {len(releases)}\n\n")
             
+            arch_names = [a["name"] for a in self.architectures]
+
             f.write("## Releases\n\n")
-            f.write("| Version | Published | mac-arm64 | mac-x64 | windows | Diff |\n")
-            f.write("|---------|-----------|-----------|---------|---------|------|\n")
-            
+            header_cells = ["Version", "Published", *arch_names, "Diff"]
+            f.write("| " + " | ".join(header_cells) + " |\n")
+            f.write("|" + "|".join(["---"] * len(header_cells)) + "|\n")
+
             for release in releases:
                 tag = release["tag"]
                 published = release.get("published_at", "N/A")
@@ -888,7 +989,7 @@ class ReleaseTracker:
                         published = date_parser.parse(published).strftime("%Y-%m-%d")
                     except:
                         pass
-                
+
                 # Handle both old and new format
                 archs = release.get("architectures", {})
                 if not archs and release.get("code_extracted"):
@@ -897,17 +998,19 @@ class ReleaseTracker:
                     if isinstance(old_extracted, dict):
                         archs = {k: {"code_extracted": True} for k in old_extracted.keys()}
                     elif old_extracted:
-                        archs = {"mac-arm64": {"code_extracted": True}}
-                
-                arm64 = "✅" if archs.get("mac-arm64", {}).get("code_extracted") else "❌"
-                x64 = "✅" if archs.get("mac-x64", {}).get("code_extracted") else "❌"
-                windows = "✅" if archs.get("windows", {}).get("code_extracted") else "❌"
-                
+                        archs = {self.primary_arch: {"code_extracted": True}}
+
+                arch_cells = [
+                    "✅" if archs.get(name, {}).get("code_extracted") else "❌"
+                    for name in arch_names
+                ]
+
                 diff_link = "N/A"
                 if release.get("diff_generated"):
                     diff_link = f"[View]({release['diff_generated']})"
-                
-                f.write(f"| [{tag}](releases/{tag}/) | {published} | {arm64} | {x64} | {windows} | {diff_link} |\n")
+
+                row = [f"[{tag}](releases/{tag}/)", published, *arch_cells, diff_link]
+                f.write("| " + " | ".join(row) + " |\n")
             
             f.write("\n## Diffs\n\n")
             

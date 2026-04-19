@@ -20,6 +20,11 @@
       "name": "windows",
       "pattern": "BGTracker-Setup.exe",
       "type": "windows-nsis"
+    },
+    {
+      "name": "linux",
+      "pattern": "BGTracker-linux-amd64.deb",
+      "type": "linux-deb"
     }
   ],
   "primary_architecture": "mac-arm64",
