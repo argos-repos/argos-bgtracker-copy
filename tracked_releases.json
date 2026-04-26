@@ -499,7 +499,76 @@
       },
       "diff_generated": "diffs/v1.50.0_to_v1.50.2/summary.md",
       "processed_at": "2026-04-19T16:49:49.337462"
+    },
+    {
+      "tag": "v1.51.0",
+      "name": "1.51.0",
+      "published_at": "2026-04-22T04:41:45Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.51.0",
+      "body": "New feature\r\n- auto checkout for amazon\r\n- deal finder showing amazon price\r\n- find deal by cashback %\r\n\r\nBug fixes\r\n- auto sync",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.50.2_to_v1.51.0/summary.md",
+      "processed_at": "2026-04-26T00:27:08.665719"
+    },
+    {
+      "tag": "v1.51.1",
+      "name": "1.51.1",
+      "published_at": "2026-04-24T01:06:14Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.51.1",
+      "body": "- add qty value for auto buy\r\n- minor bug fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.51.0_to_v1.51.1/summary.md",
+      "processed_at": "2026-04-26T00:27:38.879995"
+    },
+    {
+      "tag": "v1.51.2",
+      "name": "1.51.2",
+      "published_at": "2026-04-24T16:36:41Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.51.2",
+      "body": "- bug fix",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.51.1_to_v1.51.2/summary.md",
+      "processed_at": "2026-04-26T00:28:06.378898"
     }
   ],
-  "last_check": "2026-04-19T17:26:50.822345"
+  "last_check": "2026-04-26T00:28:27.127855"
 }
