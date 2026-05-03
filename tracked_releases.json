@@ -568,7 +568,53 @@
       },
       "diff_generated": "diffs/v1.51.1_to_v1.51.2/summary.md",
       "processed_at": "2026-04-26T00:28:06.378898"
+    },
+    {
+      "tag": "v1.60.0",
+      "name": "1.60.0",
+      "published_at": "2026-04-29T23:22:18Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.60.0",
+      "body": "- new navigation UI\r\n- fix run all button bug\r\n- fix auto sync bug\r\n- refine deals page\r\n- optimize auto checkout further\r\n- update recon feature\r\n",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.51.2_to_v1.60.0/summary.md",
+      "processed_at": "2026-05-03T00:30:54.541218"
+    },
+    {
+      "tag": "v1.60.1",
+      "name": "1.60.1",
+      "published_at": "2026-04-30T00:40:30Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.60.1",
+      "body": "- minor fix",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.60.0_to_v1.60.1/summary.md",
+      "processed_at": "2026-05-03T00:31:33.363853"
     }
   ],
-  "last_check": "2026-04-26T00:28:27.127855"
+  "last_check": "2026-05-03T00:32:07.716763"
 }
