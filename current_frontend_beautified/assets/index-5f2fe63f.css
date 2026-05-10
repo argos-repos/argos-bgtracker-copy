@@ -709,8 +709,8 @@ body {
     z-index: 9999
 }
 
-.col-span-4 {
-    grid-column: span 4 / span 4
+.col-span-5 {
+    grid-column: span 5 / span 5
 }
 
 .col-start-4 {
@@ -1701,8 +1701,8 @@ body {
     grid-template-columns: 110px 1fr auto
 }
 
-.grid-cols-\[160px_80px_1fr_150px_150px_90px_72px\] {
-    grid-template-columns: 160px 80px 1fr 150px 150px 90px 72px
+.grid-cols-\[160px_80px_1fr_140px_140px_160px_90px_72px\] {
+    grid-template-columns: 160px 80px 1fr 140px 140px 160px 90px 72px
 }
 
 .grid-cols-\[18px_1fr_auto\] {

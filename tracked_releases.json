@@ -614,7 +614,30 @@
       },
       "diff_generated": "diffs/v1.60.0_to_v1.60.1/summary.md",
       "processed_at": "2026-05-03T00:31:33.363853"
+    },
+    {
+      "tag": "v1.60.2",
+      "name": "1.60.2",
+      "published_at": "2026-05-03T23:23:29Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.60.2",
+      "body": "- auto checkout improvement\r\n- eligibility improvement ",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.60.1_to_v1.60.2/summary.md",
+      "processed_at": "2026-05-10T00:32:29.189245"
     }
   ],
-  "last_check": "2026-05-03T00:32:07.716763"
+  "last_check": "2026-05-10T00:33:07.835638"
 }

@@ -105,7 +105,7 @@ var s = Fp.exports,
     Yp = {
         exports: {}
     },
-    Le = {};
+    Ue = {};
 /**
  * @license React
  * react.production.js
@@ -122,8 +122,8 @@ var yh = Symbol.for("react.transitional.element"),
     Rj = Symbol.for("react.profiler"),
     Mj = Symbol.for("react.consumer"),
     Dj = Symbol.for("react.context"),
-    Pj = Symbol.for("react.forward_ref"),
-    $j = Symbol.for("react.suspense"),
+    $j = Symbol.for("react.forward_ref"),
+    Pj = Symbol.for("react.suspense"),
     zj = Symbol.for("react.memo"),
     Kp = Symbol.for("react.lazy"),
     og = Symbol.iterator;
@@ -305,7 +305,7 @@ var dg = typeof reportError == "function" ? reportError : function(e) {
 };
 
 function Gj() {}
-Le.Children = {
+Ue.Children = {
     map: gc,
     forEach: function(e, t, r) {
         gc(e, function() {
@@ -328,25 +328,25 @@ Le.Children = {
         return e
     }
 };
-Le.Component = xi;
-Le.Fragment = Tj;
-Le.Profiler = Rj;
-Le.PureComponent = vh;
-Le.StrictMode = Oj;
-Le.Suspense = $j;
-Le.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Mt;
-Le.__COMPILER_RUNTIME = {
+Ue.Component = xi;
+Ue.Fragment = Tj;
+Ue.Profiler = Rj;
+Ue.PureComponent = vh;
+Ue.StrictMode = Oj;
+Ue.Suspense = Pj;
+Ue.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Mt;
+Ue.__COMPILER_RUNTIME = {
     __proto__: null,
     c: function(e) {
         return Mt.H.useMemoCache(e)
     }
 };
-Le.cache = function(e) {
+Ue.cache = function(e) {
     return function() {
         return e.apply(null, arguments)
     }
 };
-Le.cloneElement = function(e, t, r) {
+Ue.cloneElement = function(e, t, r) {
     if (e == null) throw Error("The argument must be a React element, but you passed " + e + ".");
     var a = Xp({}, e.props),
         n = e.key,
@@ -361,7 +361,7 @@ Le.cloneElement = function(e, t, r) {
     }
     return jh(e.type, n, void 0, void 0, o, a)
 };
-Le.createContext = function(e) {
+Ue.createContext = function(e) {
     return e = {
         $$typeof: Dj,
         _currentValue: e,
@@ -374,7 +374,7 @@ Le.createContext = function(e) {
         _context: e
     }, e
 };
-Le.createElement = function(e, t, r) {
+Ue.createElement = function(e, t, r) {
     var a, n = {},
         o = null;
     if (t != null)
@@ -389,19 +389,19 @@ Le.createElement = function(e, t, r) {
         for (a in i = e.defaultProps, i) n[a] === void 0 && (n[a] = i[a]);
     return jh(e, o, void 0, void 0, null, n)
 };
-Le.createRef = function() {
+Ue.createRef = function() {
     return {
         current: null
     }
 };
-Le.forwardRef = function(e) {
+Ue.forwardRef = function(e) {
     return {
-        $$typeof: Pj,
+        $$typeof: $j,
         render: e
     }
 };
-Le.isValidElement = Nh;
-Le.lazy = function(e) {
+Ue.isValidElement = Nh;
+Ue.lazy = function(e) {
     return {
         $$typeof: Kp,
         _payload: {
@@ -411,14 +411,14 @@ Le.lazy = function(e) {
         _init: Hj
     }
 };
-Le.memo = function(e, t) {
+Ue.memo = function(e, t) {
     return {
         $$typeof: zj,
         type: e,
         compare: t === void 0 ? null : t
     }
 };
-Le.startTransition = function(e) {
+Ue.startTransition = function(e) {
     var t = Mt.T,
         r = {};
     Mt.T = r;
@@ -432,65 +432,65 @@ Le.startTransition = function(e) {
         Mt.T = t
     }
 };
-Le.unstable_useCacheRefresh = function() {
+Ue.unstable_useCacheRefresh = function() {
     return Mt.H.useCacheRefresh()
 };
-Le.use = function(e) {
+Ue.use = function(e) {
     return Mt.H.use(e)
 };
-Le.useActionState = function(e, t, r) {
+Ue.useActionState = function(e, t, r) {
     return Mt.H.useActionState(e, t, r)
 };
-Le.useCallback = function(e, t) {
+Ue.useCallback = function(e, t) {
     return Mt.H.useCallback(e, t)
 };
-Le.useContext = function(e) {
+Ue.useContext = function(e) {
     return Mt.H.useContext(e)
 };
-Le.useDebugValue = function() {};
-Le.useDeferredValue = function(e, t) {
+Ue.useDebugValue = function() {};
+Ue.useDeferredValue = function(e, t) {
     return Mt.H.useDeferredValue(e, t)
 };
-Le.useEffect = function(e, t, r) {
+Ue.useEffect = function(e, t, r) {
     var a = Mt.H;
     if (typeof r == "function") throw Error("useEffect CRUD overload is not enabled in this build of React.");
     return a.useEffect(e, t)
 };
-Le.useId = function() {
+Ue.useId = function() {
     return Mt.H.useId()
 };
-Le.useImperativeHandle = function(e, t, r) {
+Ue.useImperativeHandle = function(e, t, r) {
     return Mt.H.useImperativeHandle(e, t, r)
 };
-Le.useInsertionEffect = function(e, t) {
+Ue.useInsertionEffect = function(e, t) {
     return Mt.H.useInsertionEffect(e, t)
 };
-Le.useLayoutEffect = function(e, t) {
+Ue.useLayoutEffect = function(e, t) {
     return Mt.H.useLayoutEffect(e, t)
 };
-Le.useMemo = function(e, t) {
+Ue.useMemo = function(e, t) {
     return Mt.H.useMemo(e, t)
 };
-Le.useOptimistic = function(e, t) {
+Ue.useOptimistic = function(e, t) {
     return Mt.H.useOptimistic(e, t)
 };
-Le.useReducer = function(e, t, r) {
+Ue.useReducer = function(e, t, r) {
     return Mt.H.useReducer(e, t, r)
 };
-Le.useRef = function(e) {
+Ue.useRef = function(e) {
     return Mt.H.useRef(e)
 };
-Le.useState = function(e) {
+Ue.useState = function(e) {
     return Mt.H.useState(e)
 };
-Le.useSyncExternalStore = function(e, t, r) {
+Ue.useSyncExternalStore = function(e, t, r) {
     return Mt.H.useSyncExternalStore(e, t, r)
 };
-Le.useTransition = function() {
+Ue.useTransition = function() {
     return Mt.H.useTransition()
 };
-Le.version = "19.1.1";
-Yp.exports = Le;
+Ue.version = "19.1.1";
+Yp.exports = Ue;
 var u = Yp.exports;
 const qj = qp(u),
     eb = Sj({
@@ -515,43 +515,43 @@ var tb = {
  * LICENSE file in the root directory of this source tree.
  */
 (function(e) {
-    function t(L, W) {
-        var R = L.length;
-        L.push(W);
+    function t(U, X) {
+        var R = U.length;
+        U.push(X);
         e: for (; 0 < R;) {
             var V = R - 1 >>> 1,
-                I = L[V];
-            if (0 < n(I, W)) L[V] = W, L[R] = I, R = V;
+                I = U[V];
+            if (0 < n(I, X)) U[V] = X, U[R] = I, R = V;
             else break e
         }
     }
 
-    function r(L) {
-        return L.length === 0 ? null : L[0]
+    function r(U) {
+        return U.length === 0 ? null : U[0]
     }
 
-    function a(L) {
-        if (L.length === 0) return null;
-        var W = L[0],
-            R = L.pop();
-        if (R !== W) {
-            L[0] = R;
-            e: for (var V = 0, I = L.length, ce = I >>> 1; V < ce;) {
-                var P = 2 * (V + 1) - 1,
-                    M = L[P],
-                    O = P + 1,
-                    B = L[O];
-                if (0 > n(M, R)) O < I && 0 > n(B, M) ? (L[V] = B, L[O] = R, V = O) : (L[V] = M, L[P] = R, V = P);
-                else if (O < I && 0 > n(B, R)) L[V] = B, L[O] = R, V = O;
+    function a(U) {
+        if (U.length === 0) return null;
+        var X = U[0],
+            R = U.pop();
+        if (R !== X) {
+            U[0] = R;
+            e: for (var V = 0, I = U.length, ce = I >>> 1; V < ce;) {
+                var $ = 2 * (V + 1) - 1,
+                    M = U[$],
+                    O = $ + 1,
+                    B = U[O];
+                if (0 > n(M, R)) O < I && 0 > n(B, M) ? (U[V] = B, U[O] = R, V = O) : (U[V] = M, U[$] = R, V = $);
+                else if (O < I && 0 > n(B, R)) U[V] = B, U[O] = R, V = O;
                 else break e
             }
         }
-        return W
+        return X
     }
 
-    function n(L, W) {
-        var R = L.sortIndex - W.sortIndex;
-        return R !== 0 ? R : L.id - W.id
+    function n(U, X) {
+        var R = U.sortIndex - X.sortIndex;
+        return R !== 0 ? R : U.id - X.id
     }
     if (e.unstable_now = void 0, typeof performance == "object" && typeof performance.now == "function") {
         var o = performance;
@@ -578,21 +578,21 @@ var tb = {
         g = typeof clearTimeout == "function" ? clearTimeout : null,
         b = typeof setImmediate < "u" ? setImmediate : null;
 
-    function v(L) {
-        for (var W = r(d); W !== null;) {
-            if (W.callback === null) a(d);
-            else if (W.startTime <= L) a(d), W.sortIndex = W.expirationTime, t(c, W);
+    function v(U) {
+        for (var X = r(d); X !== null;) {
+            if (X.callback === null) a(d);
+            else if (X.startTime <= U) a(d), X.sortIndex = X.expirationTime, t(c, X);
             else break;
-            W = r(d)
+            X = r(d)
         }
     }
 
-    function _(L) {
-        if (w = !1, v(L), !p)
+    function _(U) {
+        if (w = !1, v(U), !p)
             if (r(c) !== null) p = !0, k || (k = !0, F());
             else {
-                var W = r(d);
-                W !== null && ie(_, W.startTime - L)
+                var X = r(d);
+                X !== null && ie(_, X.startTime - U)
             }
     }
     var k = !1,
@@ -604,11 +604,11 @@ var tb = {
         return N ? !0 : !(e.unstable_now() - D < S)
     }
 
-    function $() {
+    function P() {
         if (N = !1, k) {
-            var L = e.unstable_now();
-            D = L;
-            var W = !0;
+            var U = e.unstable_now();
+            D = U;
+            var X = !0;
             try {
                 e: {
                     p = !1,
@@ -617,23 +617,23 @@ var tb = {
                     var R = h;
                     try {
                         t: {
-                            for (v(L), f = r(c); f !== null && !(f.expirationTime > L && A());) {
+                            for (v(U), f = r(c); f !== null && !(f.expirationTime > U && A());) {
                                 var V = f.callback;
                                 if (typeof V == "function") {
                                     f.callback = null, h = f.priorityLevel;
-                                    var I = V(f.expirationTime <= L);
-                                    if (L = e.unstable_now(), typeof I == "function") {
-                                        f.callback = I, v(L), W = !0;
+                                    var I = V(f.expirationTime <= U);
+                                    if (U = e.unstable_now(), typeof I == "function") {
+                                        f.callback = I, v(U), X = !0;
                                         break t
                                     }
-                                    f === r(c) && a(c), v(L)
+                                    f === r(c) && a(c), v(U)
                                 } else a(c);
                                 f = r(c)
                             }
-                            if (f !== null) W = !0;
+                            if (f !== null) X = !0;
                             else {
                                 var ce = r(d);
-                                ce !== null && ie(_, ce.startTime - L), W = !1
+                                ce !== null && ie(_, ce.startTime - U), X = !1
                             }
                         }
                         break e
@@ -641,60 +641,60 @@ var tb = {
                     finally {
                         f = null, h = R, x = !1
                     }
-                    W = void 0
+                    X = void 0
                 }
             }
             finally {
-                W ? F() : k = !1
+                X ? F() : k = !1
             }
         }
     }
     var F;
     if (typeof b == "function") F = function() {
-        b($)
+        b(P)
     };
     else if (typeof MessageChannel < "u") {
         var ee = new MessageChannel,
             J = ee.port2;
-        ee.port1.onmessage = $, F = function() {
+        ee.port1.onmessage = P, F = function() {
             J.postMessage(null)
         }
     } else F = function() {
-        y($, 0)
+        y(P, 0)
     };
 
-    function ie(L, W) {
+    function ie(U, X) {
         j = y(function() {
-            L(e.unstable_now())
-        }, W)
+            U(e.unstable_now())
+        }, X)
     }
-    e.unstable_IdlePriority = 5, e.unstable_ImmediatePriority = 1, e.unstable_LowPriority = 4, e.unstable_NormalPriority = 3, e.unstable_Profiling = null, e.unstable_UserBlockingPriority = 2, e.unstable_cancelCallback = function(L) {
-        L.callback = null
-    }, e.unstable_forceFrameRate = function(L) {
-        0 > L || 125 < L ? console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported") : S = 0 < L ? Math.floor(1e3 / L) : 5
+    e.unstable_IdlePriority = 5, e.unstable_ImmediatePriority = 1, e.unstable_LowPriority = 4, e.unstable_NormalPriority = 3, e.unstable_Profiling = null, e.unstable_UserBlockingPriority = 2, e.unstable_cancelCallback = function(U) {
+        U.callback = null
+    }, e.unstable_forceFrameRate = function(U) {
+        0 > U || 125 < U ? console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported") : S = 0 < U ? Math.floor(1e3 / U) : 5
     }, e.unstable_getCurrentPriorityLevel = function() {
         return h
-    }, e.unstable_next = function(L) {
+    }, e.unstable_next = function(U) {
         switch (h) {
             case 1:
             case 2:
             case 3:
-                var W = 3;
+                var X = 3;
                 break;
             default:
-                W = h
+                X = h
         }
         var R = h;
-        h = W;
+        h = X;
         try {
-            return L()
+            return U()
         } finally {
             h = R
         }
     }, e.unstable_requestPaint = function() {
         N = !0
-    }, e.unstable_runWithPriority = function(L, W) {
-        switch (L) {
+    }, e.unstable_runWithPriority = function(U, X) {
+        switch (U) {
             case 1:
             case 2:
             case 3:
@@ -702,18 +702,18 @@ var tb = {
             case 5:
                 break;
             default:
-                L = 3
+                U = 3
         }
         var R = h;
-        h = L;
+        h = U;
         try {
-            return W()
+            return X()
         } finally {
             h = R
         }
-    }, e.unstable_scheduleCallback = function(L, W, R) {
+    }, e.unstable_scheduleCallback = function(U, X, R) {
         var V = e.unstable_now();
-        switch (typeof R == "object" && R !== null ? (R = R.delay, R = typeof R == "number" && 0 < R ? V + R : V) : R = V, L) {
+        switch (typeof R == "object" && R !== null ? (R = R.delay, R = typeof R == "number" && 0 < R ? V + R : V) : R = V, U) {
             case 1:
                 var I = -1;
                 break;
@@ -729,21 +729,21 @@ var tb = {
             default:
                 I = 5e3
         }
-        return I = R + I, L = {
+        return I = R + I, U = {
             id: m++,
-            callback: W,
-            priorityLevel: L,
+            callback: X,
+            priorityLevel: U,
             startTime: R,
             expirationTime: I,
             sortIndex: -1
-        }, R > V ? (L.sortIndex = R, t(d, L), r(c) === null && L === r(d) && (w ? (g(j), j = -1) : w = !0, ie(_, R - V))) : (L.sortIndex = I, t(c, L), p || x || (p = !0, k || (k = !0, F()))), L
-    }, e.unstable_shouldYield = A, e.unstable_wrapCallback = function(L) {
-        var W = h;
+        }, R > V ? (U.sortIndex = R, t(d, U), r(c) === null && U === r(d) && (w ? (g(j), j = -1) : w = !0, ie(_, R - V))) : (U.sortIndex = I, t(c, U), p || x || (p = !0, k || (k = !0, F()))), U
+    }, e.unstable_shouldYield = A, e.unstable_wrapCallback = function(U) {
+        var X = h;
         return function() {
             var R = h;
-            h = W;
+            h = X;
             try {
-                return L.apply(this, arguments)
+                return U.apply(this, arguments)
             } finally {
                 h = R
             }
@@ -1052,7 +1052,7 @@ var Et = Object.assign,
     Jj = Symbol.for("react.memo_cache_sentinel"),
     mg = Symbol.iterator;
 
-function Pi(e) {
+function $i(e) {
     return e === null || typeof e != "object" ? null : (e = mg && e[mg] || e["@@iterator"], typeof e == "function" ? e : null)
 }
 var eN = Symbol.for("react.client.reference");
@@ -1176,14 +1176,14 @@ var Zm = Object.prototype.hasOwnProperty,
     nN = es.log,
     oN = es.unstable_setDisableYieldValue,
     Hl = null,
-    Vs = null;
+    Ys = null;
 
 function Ba(e) {
-    if (typeof nN == "function" && oN(e), Vs && typeof Vs.setStrictMode == "function") try {
-        Vs.setStrictMode(Hl, e)
+    if (typeof nN == "function" && oN(e), Ys && typeof Ys.setStrictMode == "function") try {
+        Ys.setStrictMode(Hl, e)
     } catch {}
 }
-var Ys = Math.clz32 ? Math.clz32 : cN,
+var Ks = Math.clz32 ? Math.clz32 : cN,
     iN = Math.log,
     lN = Math.LN2;
 
@@ -1331,7 +1331,7 @@ function uN(e, t, r, a, n, o) {
         c = e.expirationTimes,
         d = e.hiddenUpdates;
     for (r = i & ~r; 0 < r;) {
-        var m = 31 - Ys(r),
+        var m = 31 - Ks(r),
             f = 1 << m;
         l[m] = 0, c[m] = -1;
         var h = d[m];
@@ -1347,14 +1347,14 @@ function uN(e, t, r, a, n, o) {
 
 function bb(e, t, r) {
     e.pendingLanes |= t, e.suspendedLanes &= ~t;
-    var a = 31 - Ys(t);
+    var a = 31 - Ks(t);
     e.entangledLanes |= t, e.entanglements[a] = e.entanglements[a] | 1073741824 | r & 4194090
 }
 
 function yb(e, t) {
     var r = e.entangledLanes |= t;
     for (e = e.entanglements; r;) {
-        var a = 31 - Ys(r),
+        var a = 31 - Ks(r),
             n = 1 << a;
         n & t | e[a] & t && (e[a] |= t), r &= ~n
     }
@@ -1419,7 +1419,7 @@ function mN(e, t) {
 }
 var on = Math.random().toString(36).slice(2),
     gs = "__reactFiber$" + on,
-    Ds = "__reactProps$" + on,
+    $s = "__reactProps$" + on,
     gi = "__reactContainer$" + on,
     Jm = "__reactEvents$" + on,
     fN = "__reactListeners$" + on,
@@ -1428,7 +1428,7 @@ var on = Math.random().toString(36).slice(2),
     Fl = "__reactMarker$" + on;
 
 function Th(e) {
-    delete e[gs], delete e[Ds], delete e[Jm], delete e[fN], delete e[hN]
+    delete e[gs], delete e[$s], delete e[Jm], delete e[fN], delete e[hN]
 }
 
 function Oo(e) {
@@ -1948,7 +1948,7 @@ var Ro = null,
 function yg(e) {
     var t = pi(e);
     if (t && (e = t.stateNode)) {
-        var r = e[Ds] || null;
+        var r = e[$s] || null;
         e: switch (e = t.stateNode, t.type) {
             case "input":
                 if (ef(e, r.value, r.defaultValue, r.defaultValue, r.checked, r.defaultChecked, r.type, r.name), t = r.name, r.type === "radio" && t != null) {
@@ -1956,7 +1956,7 @@ function yg(e) {
                     for (r = r.querySelectorAll('input[name="' + lr("" + t) + '"][type="radio"]'), t = 0; t < r.length; t++) {
                         var a = r[t];
                         if (a !== e && a.form === e.form) {
-                            var n = a[Ds] || null;
+                            var n = a[$s] || null;
                             if (!n) throw Error(oe(90));
                             ef(a, n.value, n.defaultValue, n.defaultValue, n.checked, n.defaultChecked, n.type, n.name)
                         }
@@ -1989,7 +1989,7 @@ function Ab(e, t, r) {
 function Nl(e, t) {
     var r = e.stateNode;
     if (r === null) return null;
-    var a = r[Ds] || null;
+    var a = r[$s] || null;
     if (a === null) return null;
     r = a[t];
     e: switch (t) {
@@ -2016,12 +2016,12 @@ function Nl(e, t) {
 var ua = !(typeof window > "u" || typeof window.document > "u" || typeof window.document.createElement > "u"),
     rf = !1;
 if (ua) try {
-    var $i = {};
-    Object.defineProperty($i, "passive", {
+    var Pi = {};
+    Object.defineProperty(Pi, "passive", {
         get: function() {
             rf = !0
         }
-    }), window.addEventListener("test", $i, $i), window.removeEventListener("test", $i, $i)
+    }), window.addEventListener("test", Pi, Pi), window.removeEventListener("test", Pi, Pi)
 } catch {
     rf = !1
 }
@@ -2198,15 +2198,15 @@ var Vn = {
         Shift: "shiftKey"
     };
 
-function PN(e) {
+function $N(e) {
     var t = this.nativeEvent;
     return t.getModifierState ? t.getModifierState(e) : (e = DN[e]) ? !!t[e] : !1
 }
 
 function Dh() {
-    return PN
+    return $N
 }
-var $N = Et({}, Vl, {
+var PN = Et({}, Vl, {
         key: function(e) {
             if (e.key) {
                 var t = RN[e.key] || e.key;
@@ -2233,7 +2233,7 @@ var $N = Et({}, Vl, {
             return e.type === "keypress" ? Qc(e) : e.type === "keydown" || e.type === "keyup" ? e.keyCode : 0
         }
     }),
-    zN = Ps($N),
+    zN = Ps(PN),
     LN = Et({}, ru, {
         pointerId: 0,
         width: 0,
@@ -2281,11 +2281,11 @@ var $N = Et({}, Vl, {
     }),
     VN = Ps(FN),
     YN = [9, 13, 27, 32],
-    Ph = ua && "CompositionEvent" in window,
+    $h = ua && "CompositionEvent" in window,
     tl = null;
 ua && "documentMode" in document && (tl = document.documentMode);
 var KN = ua && "TextEvent" in window && !tl,
-    Ob = ua && (!Ph || tl && 8 < tl && 11 >= tl),
+    Ob = ua && (!$h || tl && 8 < tl && 11 >= tl),
     kg = String.fromCharCode(32),
     Sg = !1;
 
@@ -2323,7 +2323,7 @@ function WN(e, t) {
 }
 
 function XN(e, t) {
-    if (Mo) return e === "compositionend" || !Ph && Rb(e, t) ? (e = Tb(), Xc = Mh = Ha = null, Mo = !1, e) : null;
+    if (Mo) return e === "compositionend" || !$h && Rb(e, t) ? (e = Tb(), Xc = Mh = Ha = null, Mo = !1, e) : null;
     switch (e) {
         case "paste":
             return null;
@@ -2383,7 +2383,7 @@ function au(e) {
 function _g(e, t) {
     if (e === "change") return t
 }
-var Pb = !1;
+var $b = !1;
 if (ua) {
     var Zu;
     if (ua) {
@@ -2394,14 +2394,14 @@ if (ua) {
         }
         Zu = Ju
     } else Zu = !1;
-    Pb = Zu && (!document.documentMode || 9 < document.documentMode)
+    $b = Zu && (!document.documentMode || 9 < document.documentMode)
 }
 
 function Ag() {
-    sl && (sl.detachEvent("onpropertychange", $b), kl = sl = null)
+    sl && (sl.detachEvent("onpropertychange", Pb), kl = sl = null)
 }
 
-function $b(e) {
+function Pb(e) {
     if (e.propertyName === "value" && au(kl)) {
         var t = [];
         Db(t, kl, e, Rh(e)), Ab(ZN, t)
@@ -2409,7 +2409,7 @@ function $b(e) {
 }
 
 function JN(e, t, r) {
-    e === "focusin" ? (Ag(), sl = t, kl = r, sl.attachEvent("onpropertychange", $b)) : e === "focusout" && Ag()
+    e === "focusin" ? (Ag(), sl = t, kl = r, sl.attachEvent("onpropertychange", Pb)) : e === "focusout" && Ag()
 }
 
 function ek(e) {
@@ -2427,17 +2427,17 @@ function sk(e, t) {
 function rk(e, t) {
     return e === t && (e !== 0 || 1 / e === 1 / t) || e !== e && t !== t
 }
-var Qs = typeof Object.is == "function" ? Object.is : rk;
+var Zs = typeof Object.is == "function" ? Object.is : rk;
 
 function Sl(e, t) {
-    if (Qs(e, t)) return !0;
+    if (Zs(e, t)) return !0;
     if (typeof e != "object" || e === null || typeof t != "object" || t === null) return !1;
     var r = Object.keys(e),
         a = Object.keys(t);
     if (r.length !== a.length) return !1;
     for (a = 0; a < r.length; a++) {
         var n = r[a];
-        if (!Zm.call(t, n) || !Qs(e[n], t[n])) return !1
+        if (!Zm.call(t, n) || !Zs(e[n], t[n])) return !1
     }
     return !0
 }
@@ -2491,7 +2491,7 @@ function Lb(e) {
     return t
 }
 
-function $h(e) {
+function Ph(e) {
     var t = e && e.nodeName && e.nodeName.toLowerCase();
     return t && (t === "input" && (e.type === "text" || e.type === "search" || e.type === "tel" || e.type === "url" || e.type === "password") || t === "textarea" || e.contentEditable === "true")
 }
@@ -2503,7 +2503,7 @@ var ak = ua && "documentMode" in document && 11 >= document.documentMode,
 
 function Rg(e, t, r) {
     var a = r.window === r ? r.document : r.nodeType === 9 ? r : r.ownerDocument;
-    nf || Do == null || Do !== hd(a) || (a = Do, "selectionStart" in a && $h(a) ? a = {
+    nf || Do == null || Do !== hd(a) || (a = Do, "selectionStart" in a && Ph(a) ? a = {
         start: a.selectionStart,
         end: a.selectionEnd
     } : (a = (a.ownerDocument && a.ownerDocument.defaultView || window).getSelection(), a = {
@@ -2521,7 +2521,7 @@ function bn(e, t) {
     var r = {};
     return r[e.toLowerCase()] = t.toLowerCase(), r["Webkit" + e] = "webkit" + t, r["Moz" + e] = "moz" + t, r
 }
-var Po = {
+var $o = {
         animationend: bn("Animation", "AnimationEnd"),
         animationiteration: bn("Animation", "AnimationIteration"),
         animationstart: bn("Animation", "AnimationStart"),
@@ -2532,12 +2532,12 @@ var Po = {
     },
     em = {},
     Ub = {};
-ua && (Ub = document.createElement("div").style, "AnimationEvent" in window || (delete Po.animationend.animation, delete Po.animationiteration.animation, delete Po.animationstart.animation), "TransitionEvent" in window || delete Po.transitionend.transition);
+ua && (Ub = document.createElement("div").style, "AnimationEvent" in window || (delete $o.animationend.animation, delete $o.animationiteration.animation, delete $o.animationstart.animation), "TransitionEvent" in window || delete $o.transitionend.transition);
 
 function Yn(e) {
     if (em[e]) return em[e];
-    if (!Po[e]) return e;
-    var t = Po[e],
+    if (!$o[e]) return e;
+    var t = $o[e],
         r;
     for (r in t)
         if (t.hasOwnProperty(r) && r in Ub) return em[e] = t[r];
@@ -2575,11 +2575,11 @@ function cr(e, t) {
     }
 }
 var rr = [],
-    $o = 0,
+    Po = 0,
     zh = 0;
 
 function nu() {
-    for (var e = $o, t = zh = $o = 0; t < e;) {
+    for (var e = Po, t = zh = Po = 0; t < e;) {
         var r = rr[t];
         rr[t++] = null;
         var a = rr[t];
@@ -2596,7 +2596,7 @@ function nu() {
 }
 
 function ou(e, t, r, a) {
-    rr[$o++] = e, rr[$o++] = t, rr[$o++] = r, rr[$o++] = a, zh |= a, e.lanes |= a, e = e.alternate, e !== null && (e.lanes |= a)
+    rr[Po++] = e, rr[Po++] = t, rr[Po++] = r, rr[Po++] = a, zh |= a, e.lanes |= a, e = e.alternate, e !== null && (e.lanes |= a)
 }
 
 function Lh(e, t, r, a) {
@@ -2612,7 +2612,7 @@ function Fb(e, t, r) {
     var a = e.alternate;
     a !== null && (a.lanes |= r);
     for (var n = !1, o = e.return; o !== null;) o.childLanes |= r, a = o.alternate, a !== null && (a.childLanes |= r), o.tag === 22 && (e = o.stateNode, e === null || e._visibility & 1 || (n = !0)), e = o, o = o.return;
-    return e.tag === 3 ? (o = e.stateNode, n && t !== null && (n = 31 - Ys(r), e = o.hiddenUpdates, a = e[n], a === null ? e[n] = [t] : a.push(t), t.lane = r | 536870912), o) : null
+    return e.tag === 3 ? (o = e.stateNode, n && t !== null && (n = 31 - Ks(r), e = o.hiddenUpdates, a = e[n], a === null ? e[n] = [t] : a.push(t), t.lane = r | 536870912), o) : null
 }
 
 function xd(e) {
@@ -2626,7 +2626,7 @@ function lk(e, t, r, a) {
     this.tag = e, this.key = r, this.sibling = this.child = this.return = this.stateNode = this.type = this.elementType = null, this.index = 0, this.refCleanup = this.ref = null, this.pendingProps = t, this.dependencies = this.memoizedState = this.updateQueue = this.memoizedProps = null, this.mode = a, this.subtreeFlags = this.flags = 0, this.deletions = null, this.childLanes = this.lanes = 0, this.alternate = null
 }
 
-function qs(e, t, r, a) {
+function Fs(e, t, r, a) {
     return new lk(e, t, r, a)
 }
 
@@ -2636,7 +2636,7 @@ function Uh(e) {
 
 function ia(e, t) {
     var r = e.alternate;
-    return r === null ? (r = qs(e.tag, t, e.key, e.mode), r.elementType = e.elementType, r.type = e.type, r.stateNode = e.stateNode, r.alternate = e, e.alternate = r) : (r.pendingProps = t, r.type = e.type, r.flags = 0, r.subtreeFlags = 0, r.deletions = null), r.flags = e.flags & 65011712, r.childLanes = e.childLanes, r.lanes = e.lanes, r.child = e.child, r.memoizedProps = e.memoizedProps, r.memoizedState = e.memoizedState, r.updateQueue = e.updateQueue, t = e.dependencies, r.dependencies = t === null ? null : {
+    return r === null ? (r = Fs(e.tag, t, e.key, e.mode), r.elementType = e.elementType, r.type = e.type, r.stateNode = e.stateNode, r.alternate = e, e.alternate = r) : (r.pendingProps = t, r.type = e.type, r.flags = 0, r.subtreeFlags = 0, r.deletions = null), r.flags = e.flags & 65011712, r.childLanes = e.childLanes, r.lanes = e.lanes, r.child = e.child, r.memoizedProps = e.memoizedProps, r.memoizedState = e.memoizedState, r.updateQueue = e.updateQueue, t = e.dependencies, r.dependencies = t === null ? null : {
         lanes: t.lanes,
         firstContext: t.firstContext
     }, r.sibling = e.sibling, r.index = e.index, r.ref = e.ref, r.refCleanup = e.refCleanup, r
@@ -2657,18 +2657,18 @@ function Zc(e, t, r, a, n, o) {
     else if (typeof e == "string") i = d2(e, r, Lr.current) ? 26 : e === "html" || e === "head" || e === "body" ? 27 : 5;
     else e: switch (e) {
         case Km:
-            return e = qs(31, r, t, n), e.elementType = Km, e.lanes = o, e;
+            return e = Fs(31, r, t, n), e.elementType = Km, e.lanes = o, e;
         case Ao:
             return Tn(r.children, n, o, t);
         case ub:
             i = 8, n |= 24;
             break;
         case Fm:
-            return e = qs(12, r, t, n | 2), e.elementType = Fm, e.lanes = o, e;
+            return e = Fs(12, r, t, n | 2), e.elementType = Fm, e.lanes = o, e;
         case Vm:
-            return e = qs(13, r, t, n), e.elementType = Vm, e.lanes = o, e;
+            return e = Fs(13, r, t, n), e.elementType = Vm, e.lanes = o, e;
         case Ym:
-            return e = qs(19, r, t, n), e.elementType = Ym, e.lanes = o, e;
+            return e = Fs(19, r, t, n), e.elementType = Ym, e.lanes = o, e;
         default:
             if (typeof e == "object" && e !== null) switch (e.$$typeof) {
                 case Zj:
@@ -2690,19 +2690,19 @@ function Zc(e, t, r, a, n, o) {
             }
             i = 29, r = Error(oe(130, e === null ? "null" : typeof e, "")), a = null
     }
-    return t = qs(i, r, t, n), t.elementType = e, t.type = a, t.lanes = o, t
+    return t = Fs(i, r, t, n), t.elementType = e, t.type = a, t.lanes = o, t
 }
 
 function Tn(e, t, r, a) {
-    return e = qs(7, e, a, t), e.lanes = r, e
+    return e = Fs(7, e, a, t), e.lanes = r, e
 }
 
 function tm(e, t, r) {
-    return e = qs(6, e, null, t), e.lanes = r, e
+    return e = Fs(6, e, null, t), e.lanes = r, e
 }
 
 function sm(e, t, r) {
-    return t = qs(4, e.children !== null ? e.children : [], e.key, t), t.lanes = r, t.stateNode = {
+    return t = Fs(4, e.children !== null ? e.children : [], e.key, t), t.lanes = r, t.stateNode = {
         containerInfo: e.containerInfo,
         pendingChildren: null,
         implementation: e.implementation
@@ -2726,12 +2726,12 @@ function Yb(e, t, r) {
     nr[or++] = ra, nr[or++] = aa, nr[or++] = On, On = e;
     var a = ra;
     e = aa;
-    var n = 32 - Ys(a) - 1;
+    var n = 32 - Ks(a) - 1;
     a &= ~(1 << n), r += 1;
-    var o = 32 - Ys(t) + n;
+    var o = 32 - Ks(t) + n;
     if (30 < o) {
         var i = n - n % 5;
-        o = (a & (1 << i) - 1).toString(32), a >>= i, n -= i, ra = 1 << 32 - Ys(t) + n | r << n | a, aa = o + e
+        o = (a & (1 << i) - 1).toString(32), a >>= i, n -= i, ra = 1 << 32 - Ks(t) + n | r << n | a, aa = o + e
     } else ra = 1 << o | r << n | a, aa = e
 }
 
@@ -2759,43 +2759,43 @@ function Dg(e) {
     var t = e.stateNode,
         r = e.type,
         a = e.memoizedProps;
-    switch (t[gs] = e, t[Ds] = a, r) {
+    switch (t[gs] = e, t[$s] = a, r) {
         case "dialog":
-            qe("cancel", t), qe("close", t);
+            Fe("cancel", t), Fe("close", t);
             break;
         case "iframe":
         case "object":
         case "embed":
-            qe("load", t);
+            Fe("load", t);
             break;
         case "video":
         case "audio":
-            for (r = 0; r < Al.length; r++) qe(Al[r], t);
+            for (r = 0; r < Al.length; r++) Fe(Al[r], t);
             break;
         case "source":
-            qe("error", t);
+            Fe("error", t);
             break;
         case "img":
         case "image":
         case "link":
-            qe("error", t), qe("load", t);
+            Fe("error", t), Fe("load", t);
             break;
         case "details":
-            qe("toggle", t);
+            Fe("toggle", t);
             break;
         case "input":
-            qe("invalid", t), Sb(t, a.value, a.defaultValue, a.checked, a.defaultChecked, a.type, a.name, !0), fd(t);
+            Fe("invalid", t), Sb(t, a.value, a.defaultValue, a.checked, a.defaultChecked, a.type, a.name, !0), fd(t);
             break;
         case "select":
-            qe("invalid", t);
+            Fe("invalid", t);
             break;
         case "textarea":
-            qe("invalid", t), _b(t, a.value, a.defaultValue, a.children), fd(t)
+            Fe("invalid", t), _b(t, a.value, a.defaultValue, a.children), fd(t)
     }
-    r = a.children, typeof r != "string" && typeof r != "number" && typeof r != "bigint" || t.textContent === "" + r || a.suppressHydrationWarning === !0 || Ev(t.textContent, r) ? (a.popover != null && (qe("beforetoggle", t), qe("toggle", t)), a.onScroll != null && qe("scroll", t), a.onScrollEnd != null && qe("scrollend", t), a.onClick != null && (t.onclick = hu), t = !0) : t = !1, t || zn(e)
+    r = a.children, typeof r != "string" && typeof r != "number" && typeof r != "bigint" || t.textContent === "" + r || a.suppressHydrationWarning === !0 || Ev(t.textContent, r) ? (a.popover != null && (Fe("beforetoggle", t), Fe("toggle", t)), a.onScroll != null && Fe("scroll", t), a.onScrollEnd != null && Fe("scrollend", t), a.onClick != null && (t.onclick = hu), t = !0) : t = !1, t || zn(e)
 }
 
-function Pg(e) {
+function $g(e) {
     for (Ss = e.return; Ss;) switch (Ss.tag) {
         case 5:
         case 13:
@@ -2812,10 +2812,10 @@ function Pg(e) {
 
 function Li(e) {
     if (e !== Ss) return !1;
-    if (!at) return Pg(e), at = !0, !1;
+    if (!at) return $g(e), at = !0, !1;
     var t = e.tag,
         r;
-    if ((r = t !== 3 && t !== 27) && ((r = t === 5) && (r = e.type, r = !(r !== "form" && r !== "button") || Df(e.type, e.memoizedProps)), r = !r), r && zt && zn(e), Pg(e), t === 13) {
+    if ((r = t !== 3 && t !== 27) && ((r = t === 5) && (r = e.type, r = !(r !== "form" && r !== "button") || Df(e.type, e.memoizedProps)), r = !r), r && zt && zn(e), $g(e), t === 13) {
         if (e = e.memoizedState, e = e !== null ? e.dehydrated : null, !e) throw Error(oe(317));
         e: {
             for (e = e.nextSibling, t = 0; e;) {
@@ -2839,9 +2839,9 @@ function Yl() {
     zt = Ss = null, at = !1
 }
 
-function $g() {
+function Pg() {
     var e = Rn;
-    return e !== null && (Rs === null ? Rs = e : Rs.push.apply(Rs, e), Rn = null), e
+    return e !== null && (Ms === null ? Ms = e : Ms.push.apply(Ms, e), Rn = null), e
 }
 
 function Cl(e) {
@@ -2851,7 +2851,7 @@ var cf = qr(null),
     Kn = null,
     na = null;
 
-function $a(e, t, r) {
+function Pa(e, t, r) {
     Dt(cf, t._currentValue), t._currentValue = r
 }
 
@@ -2916,7 +2916,7 @@ function Kl(e, t, r, a) {
             if (i === null) throw Error(oe(387));
             if (i = i.memoizedProps, i !== null) {
                 var l = n.type;
-                Qs(n.pendingProps.value, i.value) || (e !== null ? e.push(l) : e = [l])
+                Zs(n.pendingProps.value, i.value) || (e !== null ? e.push(l) : e = [l])
             }
         } else if (n === cd.current) {
             if (i = n.alternate, i === null) throw Error(oe(387));
@@ -2929,7 +2929,7 @@ function Kl(e, t, r, a) {
 
 function bd(e) {
     for (e = e.firstContext; e !== null;) {
-        if (!Qs(e.context._currentValue, e.memoizedValue)) return !0;
+        if (!Zs(e.context._currentValue, e.memoizedValue)) return !0;
         e = e.next
     }
     return !1
@@ -3122,7 +3122,7 @@ function Ig() {
 function Bg(e) {
     if (e === Xl || e === iu) throw Error(oe(483))
 }
-var Pa = !1;
+var $a = !1;
 
 function qh(e) {
     e.updateQueue = {
@@ -3217,7 +3217,7 @@ function il() {
 function ll(e, t, r, a) {
     xf = !1;
     var n = e.updateQueue;
-    Pa = !1;
+    $a = !1;
     var o = n.firstBaseUpdate,
         i = n.lastBaseUpdate,
         l = n.shared.pending;
@@ -3235,7 +3235,7 @@ function ll(e, t, r, a) {
         do {
             var h = l.lane & -536870913,
                 x = h !== l.lane;
-            if (x ? (Ze & h) === h : (a & h) === h) {
+            if (x ? (Je & h) === h : (a & h) === h) {
                 h !== 0 && h === si && (xf = !0), m !== null && (m = m.next = {
                     lane: 0,
                     tag: l.tag,
@@ -3262,7 +3262,7 @@ function ll(e, t, r, a) {
                             f = Et({}, f, h);
                             break e;
                         case 2:
-                            Pa = !0
+                            $a = !0
                     }
                 }
                 h = l.callback, h !== null && (e.flags |= 64, x && (e.flags |= 8192), x = n.callbacks, x === null ? n.callbacks = [h] : x.push(h))
@@ -3307,7 +3307,7 @@ function Fh() {
     ha = yd.current, is(ri), is(yd)
 }
 var en = 0,
-    Ie = null,
+    He = null,
     ht = null,
     Gt = null,
     vd = !1,
@@ -3325,23 +3325,23 @@ function It() {
 function Vh(e, t) {
     if (t === null) return !1;
     for (var r = 0; r < t.length && r < e.length; r++)
-        if (!Qs(e[r], t[r])) return !1;
+        if (!Zs(e[r], t[r])) return !1;
     return !0
 }
 
 function Yh(e, t, r, a, n, o) {
-    return en = o, Ie = t, t.memoizedState = null, t.updateQueue = null, t.lanes = 0, Oe.H = e === null || e.memoizedState === null ? Ty : Oy, Un = !1, o = r(a, n), Un = !1, Fo && (o = ty(t, r, a, n)), ey(e), o
+    return en = o, He = t, t.memoizedState = null, t.updateQueue = null, t.lanes = 0, Oe.H = e === null || e.memoizedState === null ? Ty : Oy, Un = !1, o = r(a, n), Un = !1, Fo && (o = ty(t, r, a, n)), ey(e), o
 }
 
 function ey(e) {
     Oe.H = jd;
     var t = ht !== null && ht.next !== null;
-    if (en = 0, Gt = ht = Ie = null, vd = !1, _l = 0, Vo = null, t) throw Error(oe(300));
+    if (en = 0, Gt = ht = He = null, vd = !1, _l = 0, Vo = null, t) throw Error(oe(300));
     e === null || os || (e = e.dependencies, e !== null && bd(e) && (os = !0))
 }
 
 function ty(e, t, r, a) {
-    Ie = e;
+    He = e;
     var n = 0;
     do {
         if (Fo && (Vo = null), _l = 0, Fo = !1, 25 <= n) throw Error(oe(301));
@@ -3357,7 +3357,7 @@ function ty(e, t, r, a) {
 function xk() {
     var e = Oe.H,
         t = e.useState()[0];
-    return t = typeof t.then == "function" ? Ql(t) : t, e = e.useState()[0], (ht !== null ? ht.memoizedState : null) !== e && (Ie.flags |= 1024), t
+    return t = typeof t.then == "function" ? Ql(t) : t, e = e.useState()[0], (ht !== null ? ht.memoizedState : null) !== e && (He.flags |= 1024), t
 }
 
 function Kh() {
@@ -3377,10 +3377,10 @@ function Xh(e) {
         }
         vd = !1
     }
-    en = 0, Gt = ht = Ie = null, Fo = !1, _l = wd = 0, Vo = null
+    en = 0, Gt = ht = He = null, Fo = !1, _l = wd = 0, Vo = null
 }
 
-function Ts() {
+function Os() {
     var e = {
         memoizedState: null,
         baseState: null,
@@ -3388,25 +3388,25 @@ function Ts() {
         queue: null,
         next: null
     };
-    return Gt === null ? Ie.memoizedState = Gt = e : Gt = Gt.next = e, Gt
+    return Gt === null ? He.memoizedState = Gt = e : Gt = Gt.next = e, Gt
 }
 
 function Ft() {
     if (ht === null) {
-        var e = Ie.alternate;
+        var e = He.alternate;
         e = e !== null ? e.memoizedState : null
     } else e = ht.next;
-    var t = Gt === null ? Ie.memoizedState : Gt.next;
+    var t = Gt === null ? He.memoizedState : Gt.next;
     if (t !== null) Gt = t, ht = e;
     else {
-        if (e === null) throw Ie.alternate === null ? Error(oe(467)) : Error(oe(310));
+        if (e === null) throw He.alternate === null ? Error(oe(467)) : Error(oe(310));
         ht = e, e = {
             memoizedState: ht.memoizedState,
             baseState: ht.baseState,
             baseQueue: ht.baseQueue,
             queue: ht.queue,
             next: null
-        }, Gt === null ? Ie.memoizedState = Gt = e : Gt = Gt.next = e
+        }, Gt === null ? He.memoizedState = Gt = e : Gt = Gt.next = e
     }
     return Gt
 }
@@ -3422,7 +3422,7 @@ function Qh() {
 
 function Ql(e) {
     var t = _l;
-    return _l += 1, Vo === null && (Vo = []), e = Qb(Vo, e, t), t = Ie, (Gt === null ? t.memoizedState : Gt.next) === null && (t = t.alternate, Oe.H = t === null || t.memoizedState === null ? Ty : Oy), e
+    return _l += 1, Vo === null && (Vo = []), e = Qb(Vo, e, t), t = He, (Gt === null ? t.memoizedState : Gt.next) === null && (t = t.alternate, Oe.H = t === null || t.memoizedState === null ? Ty : Oy), e
 }
 
 function lu(e) {
@@ -3435,9 +3435,9 @@ function lu(e) {
 
 function Zh(e) {
     var t = null,
-        r = Ie.updateQueue;
+        r = He.updateQueue;
     if (r !== null && (t = r.memoCache), t == null) {
-        var a = Ie.alternate;
+        var a = He.alternate;
         a !== null && (a = a.updateQueue, a !== null && (a = a.memoCache, a != null && (t = {
             data: a.data.map(function(n) {
                 return n.slice()
@@ -3448,7 +3448,7 @@ function Zh(e) {
     if (t == null && (t = {
             data: [],
             index: 0
-        }), r === null && (r = Qh(), Ie.updateQueue = r), r.memoCache = t, r = t.data[t.index], r === void 0)
+        }), r === null && (r = Qh(), He.updateQueue = r), r.memoCache = t, r = t.data[t.index], r === void 0)
         for (r = t.data[t.index] = Array(e), a = 0; a < e; a++) r[a] = Jj;
     return t.index++, r
 }
@@ -3484,7 +3484,7 @@ function Jh(e, t, r) {
             m = !1;
         do {
             var f = d.lane & -536870913;
-            if (f !== d.lane ? (Ze & f) === f : (en & f) === f) {
+            if (f !== d.lane ? (Je & f) === f : (en & f) === f) {
                 var h = d.revertLane;
                 if (h === 0) c !== null && (c = c.next = {
                     lane: 0,
@@ -3504,7 +3504,7 @@ function Jh(e, t, r) {
                     hasEagerState: d.hasEagerState,
                     eagerState: d.eagerState,
                     next: null
-                }, c === null ? (l = c = f, i = o) : c = c.next = f, Ie.lanes |= h, sn |= h;
+                }, c === null ? (l = c = f, i = o) : c = c.next = f, He.lanes |= h, sn |= h;
                 f = d.action, Un && r(o, f), o = d.hasEagerState ? d.eagerState : r(o, f)
             } else h = {
                 lane: f,
@@ -3513,10 +3513,10 @@ function Jh(e, t, r) {
                 hasEagerState: d.hasEagerState,
                 eagerState: d.eagerState,
                 next: null
-            }, c === null ? (l = c = h, i = o) : c = c.next = h, Ie.lanes |= f, sn |= f;
+            }, c === null ? (l = c = h, i = o) : c = c.next = h, He.lanes |= f, sn |= f;
             d = d.next
         } while (d !== null && d !== t);
-        if (c === null ? i = o : c.next = l, !Qs(o, e.memoizedState) && (os = !0, m && (r = qo, r !== null))) throw r;
+        if (c === null ? i = o : c.next = l, !Zs(o, e.memoizedState) && (os = !0, m && (r = qo, r !== null))) throw r;
         e.memoizedState = o, e.baseState = i, e.baseQueue = c, a.lastRenderedState = o
     }
     return n === null && (a.lanes = 0), [e.memoizedState, a.dispatch]
@@ -3534,20 +3534,20 @@ function am(e) {
         r.pending = null;
         var i = n = n.next;
         do o = e(o, i.action), i = i.next; while (i !== n);
-        Qs(o, t.memoizedState) || (os = !0), t.memoizedState = o, t.baseQueue === null && (t.baseState = o), r.lastRenderedState = o
+        Zs(o, t.memoizedState) || (os = !0), t.memoizedState = o, t.baseQueue === null && (t.baseState = o), r.lastRenderedState = o
     }
     return [o, a]
 }
 
 function sy(e, t, r) {
-    var a = Ie,
+    var a = He,
         n = Ft(),
         o = at;
     if (o) {
         if (r === void 0) throw Error(oe(407));
         r = r()
     } else r = t();
-    var i = !Qs((ht || n).memoizedState, r);
+    var i = !Zs((ht || n).memoizedState, r);
     i && (n.memoizedState = r, os = !0), n = n.queue;
     var l = ny.bind(null, a, n, e);
     if (Zl(2048, 8, l, [e]), n.getSnapshot !== t || i || Gt !== null && Gt.memoizedState.tag & 1) {
@@ -3561,7 +3561,7 @@ function ry(e, t, r) {
     e.flags |= 16384, e = {
         getSnapshot: t,
         value: r
-    }, t = Ie.updateQueue, t === null ? (t = Qh(), Ie.updateQueue = t, t.stores = [e]) : (r = t.stores, r === null ? t.stores = [e] : r.push(e))
+    }, t = He.updateQueue, t === null ? (t = Qh(), He.updateQueue = t, t.stores = [e]) : (r = t.stores, r === null ? t.stores = [e] : r.push(e))
 }
 
 function ay(e, t, r, a) {
@@ -3579,7 +3579,7 @@ function oy(e) {
     e = e.value;
     try {
         var r = t();
-        return !Qs(e, r)
+        return !Zs(e, r)
     } catch {
         return !0
     }
@@ -3587,11 +3587,11 @@ function oy(e) {
 
 function iy(e) {
     var t = bi(e, 2);
-    t !== null && Ws(t, e, 2)
+    t !== null && Xs(t, e, 2)
 }
 
 function pf(e) {
-    var t = Ts();
+    var t = Os();
     if (typeof e == "function") {
         var r = e;
         if (e = r(), Un) {
@@ -3695,7 +3695,7 @@ function Fg(e, t) {
         var r = Ct.formState;
         if (r !== null) {
             e: {
-                var a = Ie;
+                var a = He;
                 if (at) {
                     if (zt) {
                         t: {
@@ -3724,18 +3724,18 @@ function Fg(e, t) {
             a && (t = r[0])
         }
     }
-    return r = Ts(), r.memoizedState = r.baseState = t, a = {
+    return r = Os(), r.memoizedState = r.baseState = t, a = {
         pending: null,
         lanes: 0,
         dispatch: null,
         lastRenderedReducer: uy,
         lastRenderedState: t
-    }, r.queue = a, r = _y.bind(null, Ie, a), a.dispatch = r, a = pf(!1), o = rx.bind(null, Ie, !1, a.queue), a = Ts(), n = {
+    }, r.queue = a, r = _y.bind(null, He, a), a.dispatch = r, a = pf(!1), o = rx.bind(null, He, !1, a.queue), a = Os(), n = {
         state: t,
         dispatch: null,
         action: e,
         pending: null
-    }, a.queue = n, r = gk.bind(null, Ie, n, o, r), n.dispatch = r, a.memoizedState = e, [t, r, !1]
+    }, a.queue = n, r = gk.bind(null, He, n, o, r), n.dispatch = r, a.memoizedState = e, [t, r, !1]
 }
 
 function Vg(e) {
@@ -3752,7 +3752,7 @@ function my(e, t, r) {
     t = Ft();
     var n = t.queue,
         o = n.dispatch;
-    return r !== t.memoizedState && (Ie.flags |= 2048, ai(9, cu(), pk.bind(null, n, r), null)), [a, o, e]
+    return r !== t.memoizedState && (He.flags |= 2048, ai(9, cu(), pk.bind(null, n, r), null)), [a, o, e]
 }
 
 function pk(e, t) {
@@ -3775,7 +3775,7 @@ function ai(e, t, r, a) {
         deps: a,
         inst: t,
         next: null
-    }, t = Ie.updateQueue, t === null && (t = Qh(), Ie.updateQueue = t), r = t.lastEffect, r === null ? t.lastEffect = e.next = e : (a = r.next, r.next = e, e.next = a, t.lastEffect = e), e
+    }, t = He.updateQueue, t === null && (t = Qh(), He.updateQueue = t), r = t.lastEffect, r === null ? t.lastEffect = e.next = e : (a = r.next, r.next = e, e.next = a, t.lastEffect = e), e
 }
 
 function cu() {
@@ -3790,15 +3790,15 @@ function fy() {
 }
 
 function td(e, t, r, a) {
-    var n = Ts();
-    a = a === void 0 ? null : a, Ie.flags |= e, n.memoizedState = ai(1 | t, cu(), r, a)
+    var n = Os();
+    a = a === void 0 ? null : a, He.flags |= e, n.memoizedState = ai(1 | t, cu(), r, a)
 }
 
 function Zl(e, t, r, a) {
     var n = Ft();
     a = a === void 0 ? null : a;
     var o = n.memoizedState.inst;
-    ht !== null && a !== null && Vh(a, ht.memoizedState.deps) ? n.memoizedState = ai(t, o, r, a) : (Ie.flags |= e, n.memoizedState = ai(1 | t, o, r, a))
+    ht !== null && a !== null && Vh(a, ht.memoizedState.deps) ? n.memoizedState = ai(t, o, r, a) : (He.flags |= e, n.memoizedState = ai(1 | t, o, r, a))
 }
 
 function Kg(e, t) {
@@ -3861,11 +3861,11 @@ function vy(e, t) {
 }
 
 function tx(e, t, r) {
-    return r === void 0 || en & 1073741824 ? e.memoizedState = t : (e.memoizedState = r, e = dv(), Ie.lanes |= e, sn |= e, r)
+    return r === void 0 || en & 1073741824 ? e.memoizedState = t : (e.memoizedState = r, e = dv(), He.lanes |= e, sn |= e, r)
 }
 
 function wy(e, t, r, a) {
-    return Qs(r, t) ? r : ri.current !== null ? (e = tx(e, r, a), Qs(e, t) || (os = !0), e) : en & 42 ? (e = dv(), Ie.lanes |= e, sn |= e, t) : (os = !0, e.memoizedState = r)
+    return Zs(r, t) ? r : ri.current !== null ? (e = tx(e, r, a), Zs(e, t) || (os = !0), e) : en & 42 ? (e = dv(), He.lanes |= e, sn |= e, t) : (os = !0, e.memoizedState = r)
 }
 
 function jy(e, t, r, a, n) {
@@ -3879,14 +3879,14 @@ function jy(e, t, r, a, n) {
             d = Oe.S;
         if (d !== null && d(l, c), c !== null && typeof c == "object" && typeof c.then == "function") {
             var m = fk(c, a);
-            cl(e, t, m, Ks(e))
-        } else cl(e, t, a, Ks(e))
+            cl(e, t, m, Ws(e))
+        } else cl(e, t, a, Ws(e))
     } catch (f) {
         cl(e, t, {
             then: function() {},
             status: "rejected",
             reason: f
-        }, Ks())
+        }, Ws())
     } finally {
         nt.p = o, Oe.T = i
     }
@@ -3936,7 +3936,7 @@ function Ny(e) {
 
 function ky(e) {
     var t = Ny(e).next.queue;
-    cl(e, t, {}, Ks())
+    cl(e, t, {}, Ws())
 }
 
 function sx() {
@@ -3956,10 +3956,10 @@ function yk(e) {
         switch (t.tag) {
             case 24:
             case 3:
-                var r = Ks();
+                var r = Ws();
                 e = Ya(r);
                 var a = Ka(t, e, r);
-                a !== null && (Ws(a, t, r), ol(a, t, r)), t = {
+                a !== null && (Xs(a, t, r), ol(a, t, r)), t = {
                     cache: Hh()
                 }, e.payload = t;
                 return
@@ -3969,7 +3969,7 @@ function yk(e) {
 }
 
 function vk(e, t, r) {
-    var a = Ks();
+    var a = Ws();
     r = {
         lane: a,
         revertLane: 0,
@@ -3977,11 +3977,11 @@ function vk(e, t, r) {
         hasEagerState: !1,
         eagerState: null,
         next: null
-    }, du(e) ? Ey(t, r) : (r = Lh(e, t, r, a), r !== null && (Ws(r, e, a), Ay(r, t, a)))
+    }, du(e) ? Ey(t, r) : (r = Lh(e, t, r, a), r !== null && (Xs(r, e, a), Ay(r, t, a)))
 }
 
 function _y(e, t, r) {
-    var a = Ks();
+    var a = Ws();
     cl(e, t, r, a)
 }
 
@@ -4000,9 +4000,9 @@ function cl(e, t, r, a) {
         if (e.lanes === 0 && (o === null || o.lanes === 0) && (o = t.lastRenderedReducer, o !== null)) try {
             var i = t.lastRenderedState,
                 l = o(i, r);
-            if (n.hasEagerState = !0, n.eagerState = l, Qs(l, i)) return ou(e, t, n, 0), Ct === null && nu(), !1
+            if (n.hasEagerState = !0, n.eagerState = l, Zs(l, i)) return ou(e, t, n, 0), Ct === null && nu(), !1
         } catch {} finally {}
-        if (r = Lh(e, t, n, a), r !== null) return Ws(r, e, a), Ay(r, t, a), !0
+        if (r = Lh(e, t, n, a), r !== null) return Xs(r, e, a), Ay(r, t, a), !0
     }
     return !1
 }
@@ -4017,12 +4017,12 @@ function rx(e, t, r, a) {
             next: null
         }, du(e)) {
         if (t) throw Error(oe(479))
-    } else t = Lh(e, r, a, 2), t !== null && Ws(t, e, 2)
+    } else t = Lh(e, r, a, 2), t !== null && Xs(t, e, 2)
 }
 
 function du(e) {
     var t = e.alternate;
-    return e === Ie || t !== null && t === Ie
+    return e === He || t !== null && t === He
 }
 
 function Ey(e, t) {
@@ -4066,7 +4066,7 @@ var jd = {
         readContext: ps,
         use: lu,
         useCallback: function(e, t) {
-            return Ts().memoizedState = [e, t === void 0 ? null : t], e
+            return Os().memoizedState = [e, t === void 0 ? null : t], e
         },
         useContext: ps,
         useEffect: Kg,
@@ -4080,7 +4080,7 @@ var jd = {
             td(4, 2, e, t)
         },
         useMemo: function(e, t) {
-            var r = Ts();
+            var r = Os();
             t = t === void 0 ? null : t;
             var a = e();
             if (Un) {
@@ -4094,7 +4094,7 @@ var jd = {
             return r.memoizedState = [a, t], a
         },
         useReducer: function(e, t, r) {
-            var a = Ts();
+            var a = Os();
             if (r !== void 0) {
                 var n = r(t);
                 if (Un) {
@@ -4112,10 +4112,10 @@ var jd = {
                 dispatch: null,
                 lastRenderedReducer: e,
                 lastRenderedState: n
-            }, a.queue = e, e = e.dispatch = vk.bind(null, Ie, e), [a.memoizedState, e]
+            }, a.queue = e, e = e.dispatch = vk.bind(null, He, e), [a.memoizedState, e]
         },
         useRef: function(e) {
-            var t = Ts();
+            var t = Os();
             return e = {
                 current: e
             }, t.memoizedState = e
@@ -4123,27 +4123,27 @@ var jd = {
         useState: function(e) {
             e = pf(e);
             var t = e.queue,
-                r = _y.bind(null, Ie, t);
+                r = _y.bind(null, He, t);
             return t.dispatch = r, [e.memoizedState, r]
         },
         useDebugValue: ex,
         useDeferredValue: function(e, t) {
-            var r = Ts();
+            var r = Os();
             return tx(r, e, t)
         },
         useTransition: function() {
             var e = pf(!1);
-            return e = jy.bind(null, Ie, e.queue, !0, !1), Ts().memoizedState = e, [!1, e]
+            return e = jy.bind(null, He, e.queue, !0, !1), Os().memoizedState = e, [!1, e]
         },
         useSyncExternalStore: function(e, t, r) {
-            var a = Ie,
-                n = Ts();
+            var a = He,
+                n = Os();
             if (at) {
                 if (r === void 0) throw Error(oe(407));
                 r = r()
             } else {
                 if (r = t(), Ct === null) throw Error(oe(349));
-                Ze & 124 || ry(a, t, r)
+                Je & 124 || ry(a, t, r)
             }
             n.memoizedState = r;
             var o = {
@@ -4153,12 +4153,12 @@ var jd = {
             return n.queue = o, Kg(ny.bind(null, a, o, e), [e]), a.flags |= 2048, ai(9, cu(), ay.bind(null, a, o, r, t), null), r
         },
         useId: function() {
-            var e = Ts(),
+            var e = Os(),
                 t = Ct.identifierPrefix;
             if (at) {
                 var r = aa,
                     a = ra;
-                r = (a & ~(1 << 32 - Ys(a) - 1)).toString(32) + r, t = "«" + t + "R" + r, r = wd++, 0 < r && (t += "H" + r.toString(32)), t += "»"
+                r = (a & ~(1 << 32 - Ks(a) - 1)).toString(32) + r, t = "«" + t + "R" + r, r = wd++, 0 < r && (t += "H" + r.toString(32)), t += "»"
             } else r = hk++, t = "«" + t + "r" + r.toString(32) + "»";
             return e.memoizedState = t
         },
@@ -4166,7 +4166,7 @@ var jd = {
         useFormState: Fg,
         useActionState: Fg,
         useOptimistic: function(e) {
-            var t = Ts();
+            var t = Os();
             t.memoizedState = t.baseState = e;
             var r = {
                 pending: null,
@@ -4175,11 +4175,11 @@ var jd = {
                 lastRenderedReducer: null,
                 lastRenderedState: null
             };
-            return t.queue = r, t = rx.bind(null, Ie, !0, r), r.dispatch = t, [e, t]
+            return t.queue = r, t = rx.bind(null, He, !0, r), r.dispatch = t, [e, t]
         },
         useMemoCache: Zh,
         useCacheRefresh: function() {
-            return Ts().memoizedState = yk.bind(null, Ie)
+            return Os().memoizedState = yk.bind(null, He)
         }
     },
     Oy = {
@@ -4337,7 +4337,7 @@ function Ry(e) {
                     var v = g._init;
                     return g = v(g._payload), f(y, g, b)
             }
-            if (Xi(g) || Pi(g)) return g = Tn(g, y.mode, b, null), g.return = y, g;
+            if (Xi(g) || $i(g)) return g = Tn(g, y.mode, b, null), g.return = y, g;
             if (typeof g.then == "function") return f(y, kc(g), b);
             if (g.$$typeof === sa) return f(y, jc(y, g), b);
             Sc(y, g)
@@ -4357,7 +4357,7 @@ function Ry(e) {
                 case Da:
                     return _ = b._init, b = _(b._payload), h(y, g, b, v)
             }
-            if (Xi(b) || Pi(b)) return _ !== null ? null : m(y, g, b, v, null);
+            if (Xi(b) || $i(b)) return _ !== null ? null : m(y, g, b, v, null);
             if (typeof b.then == "function") return h(y, g, kc(b), v);
             if (b.$$typeof === sa) return h(y, g, jc(y, b), v);
             Sc(y, b)
@@ -4377,7 +4377,7 @@ function Ry(e) {
                     var k = v._init;
                     return v = k(v._payload), x(y, g, b, v, _)
             }
-            if (Xi(v) || Pi(v)) return y = y.get(b) || null, m(g, y, v, _, null);
+            if (Xi(v) || $i(v)) return y = y.get(b) || null, m(g, y, v, _, null);
             if (typeof v.then == "function") return x(y, g, b, kc(v), _);
             if (v.$$typeof === sa) return x(y, g, b, jc(g, v), _);
             Sc(g, v)
@@ -4401,8 +4401,8 @@ function Ry(e) {
             return at && kn(y, S), _
         }
         for (j = a(j); S < b.length; S++) D = x(j, y, S, b[S], v), D !== null && (e && D.alternate !== null && j.delete(D.key === null ? S : D.key), g = o(D, g, S), k === null ? _ = D : k.sibling = D, k = D);
-        return e && j.forEach(function($) {
-            return t(y, $)
+        return e && j.forEach(function(P) {
+            return t(y, P)
         }), at && kn(y, S), _
     }
 
@@ -4410,12 +4410,12 @@ function Ry(e) {
         if (b == null) throw Error(oe(151));
         for (var _ = null, k = null, j = g, S = g = 0, D = null, A = b.next(); j !== null && !A.done; S++, A = b.next()) {
             j.index > S ? (D = j, j = null) : D = j.sibling;
-            var $ = h(y, j, A.value, v);
-            if ($ === null) {
+            var P = h(y, j, A.value, v);
+            if (P === null) {
                 j === null && (j = D);
                 break
             }
-            e && j && $.alternate === null && t(y, j), g = o($, g, S), k === null ? _ = $ : k.sibling = $, k = $, j = D
+            e && j && P.alternate === null && t(y, j), g = o(P, g, S), k === null ? _ = P : k.sibling = P, k = P, j = D
         }
         if (A.done) return r(y, j), at && kn(y, S), _;
         if (j === null) {
@@ -4475,8 +4475,8 @@ function Ry(e) {
                     return _ = b._init, b = _(b._payload), N(y, g, b, v)
             }
             if (Xi(b)) return p(y, g, b, v);
-            if (Pi(b)) {
-                if (_ = Pi(b), typeof _ != "function") throw Error(oe(150));
+            if ($i(b)) {
+                if (_ = $i(b), typeof _ != "function") throw Error(oe(150));
                 return b = _.call(b), w(y, g, b, v)
             }
             if (typeof b.then == "function") return N(y, g, kc(b), v);
@@ -4492,7 +4492,7 @@ function Ry(e) {
             return Yo = null, _
         } catch (j) {
             if (j === Xl || j === iu) throw j;
-            var k = qs(29, j, null, y.mode);
+            var k = Fs(29, j, null, y.mode);
             return k.lanes = v, k.return = y, k
         } finally {}
     }
@@ -4529,7 +4529,7 @@ function Nd(e) {
     for (var t = e; t !== null;) {
         if (t.tag === 13) {
             var r = t.memoizedState;
-            if (r !== null && (r = r.dehydrated, r === null || r.data === "$?" || $f(r))) return t
+            if (r !== null && (r = r.dehydrated, r === null || r.data === "$?" || Pf(r))) return t
         } else if (t.tag === 19 && t.memoizedProps.revealOrder !== void 0) {
             if (t.flags & 128) return t
         } else if (t.child !== null) {
@@ -4552,21 +4552,21 @@ function nm(e, t, r, a) {
 var vf = {
     enqueueSetState: function(e, t, r) {
         e = e._reactInternals;
-        var a = Ks(),
+        var a = Ws(),
             n = Ya(a);
-        n.payload = t, r != null && (n.callback = r), t = Ka(e, n, a), t !== null && (Ws(t, e, a), ol(t, e, a))
+        n.payload = t, r != null && (n.callback = r), t = Ka(e, n, a), t !== null && (Xs(t, e, a), ol(t, e, a))
     },
     enqueueReplaceState: function(e, t, r) {
         e = e._reactInternals;
-        var a = Ks(),
+        var a = Ws(),
             n = Ya(a);
-        n.tag = 1, n.payload = t, r != null && (n.callback = r), t = Ka(e, n, a), t !== null && (Ws(t, e, a), ol(t, e, a))
+        n.tag = 1, n.payload = t, r != null && (n.callback = r), t = Ka(e, n, a), t !== null && (Xs(t, e, a), ol(t, e, a))
     },
     enqueueForceUpdate: function(e, t) {
         e = e._reactInternals;
-        var r = Ks(),
+        var r = Ws(),
             a = Ya(r);
-        a.tag = 2, t != null && (a.callback = t), t = Ka(e, a, r), t !== null && (Ws(t, e, r), ol(t, e, r))
+        a.tag = 2, t != null && (a.callback = t), t = Ka(e, a, r), t !== null && (Xs(t, e, r), ol(t, e, r))
     }
 };
 
@@ -4606,11 +4606,11 @@ var kd = typeof reportError == "function" ? reportError : function(e) {
     console.error(e)
 };
 
-function Py(e) {
+function $y(e) {
     kd(e)
 }
 
-function $y(e) {
+function Py(e) {
     console.error(e)
 }
 
@@ -4817,13 +4817,13 @@ function r0(e, t, r, a, n) {
             m = r.contextType;
         i = zo, typeof m == "object" && m !== null && (i = ps(m));
         var f = r.getDerivedStateFromProps;
-        m = typeof f == "function" || typeof o.getSnapshotBeforeUpdate == "function", l = t.pendingProps !== l, m || typeof o.UNSAFE_componentWillReceiveProps != "function" && typeof o.componentWillReceiveProps != "function" || (l || d !== i) && Qg(t, o, a, i), Pa = !1;
+        m = typeof f == "function" || typeof o.getSnapshotBeforeUpdate == "function", l = t.pendingProps !== l, m || typeof o.UNSAFE_componentWillReceiveProps != "function" && typeof o.componentWillReceiveProps != "function" || (l || d !== i) && Qg(t, o, a, i), $a = !1;
         var h = t.memoizedState;
-        o.state = h, ll(t, a, o, n), il(), d = t.memoizedState, l || h !== d || Pa ? (typeof f == "function" && (nm(t, r, f, a), d = t.memoizedState), (c = Pa || Xg(t, r, c, a, h, d, i)) ? (m || typeof o.UNSAFE_componentWillMount != "function" && typeof o.componentWillMount != "function" || (typeof o.componentWillMount == "function" && o.componentWillMount(), typeof o.UNSAFE_componentWillMount == "function" && o.UNSAFE_componentWillMount()), typeof o.componentDidMount == "function" && (t.flags |= 4194308)) : (typeof o.componentDidMount == "function" && (t.flags |= 4194308), t.memoizedProps = a, t.memoizedState = d), o.props = a, o.state = d, o.context = i, a = c) : (typeof o.componentDidMount == "function" && (t.flags |= 4194308), a = !1)
+        o.state = h, ll(t, a, o, n), il(), d = t.memoizedState, l || h !== d || $a ? (typeof f == "function" && (nm(t, r, f, a), d = t.memoizedState), (c = $a || Xg(t, r, c, a, h, d, i)) ? (m || typeof o.UNSAFE_componentWillMount != "function" && typeof o.componentWillMount != "function" || (typeof o.componentWillMount == "function" && o.componentWillMount(), typeof o.UNSAFE_componentWillMount == "function" && o.UNSAFE_componentWillMount()), typeof o.componentDidMount == "function" && (t.flags |= 4194308)) : (typeof o.componentDidMount == "function" && (t.flags |= 4194308), t.memoizedProps = a, t.memoizedState = d), o.props = a, o.state = d, o.context = i, a = c) : (typeof o.componentDidMount == "function" && (t.flags |= 4194308), a = !1)
     } else {
-        o = t.stateNode, hf(e, t), i = t.memoizedProps, m = In(r, i), o.props = m, f = t.pendingProps, h = o.context, d = r.contextType, c = zo, typeof d == "object" && d !== null && (c = ps(d)), l = r.getDerivedStateFromProps, (d = typeof l == "function" || typeof o.getSnapshotBeforeUpdate == "function") || typeof o.UNSAFE_componentWillReceiveProps != "function" && typeof o.componentWillReceiveProps != "function" || (i !== f || h !== c) && Qg(t, o, a, c), Pa = !1, h = t.memoizedState, o.state = h, ll(t, a, o, n), il();
+        o = t.stateNode, hf(e, t), i = t.memoizedProps, m = In(r, i), o.props = m, f = t.pendingProps, h = o.context, d = r.contextType, c = zo, typeof d == "object" && d !== null && (c = ps(d)), l = r.getDerivedStateFromProps, (d = typeof l == "function" || typeof o.getSnapshotBeforeUpdate == "function") || typeof o.UNSAFE_componentWillReceiveProps != "function" && typeof o.componentWillReceiveProps != "function" || (i !== f || h !== c) && Qg(t, o, a, c), $a = !1, h = t.memoizedState, o.state = h, ll(t, a, o, n), il();
         var x = t.memoizedState;
-        i !== f || h !== x || Pa || e !== null && e.dependencies !== null && bd(e.dependencies) ? (typeof l == "function" && (nm(t, r, l, a), x = t.memoizedState), (m = Pa || Xg(t, r, m, a, h, x, c) || e !== null && e.dependencies !== null && bd(e.dependencies)) ? (d || typeof o.UNSAFE_componentWillUpdate != "function" && typeof o.componentWillUpdate != "function" || (typeof o.componentWillUpdate == "function" && o.componentWillUpdate(a, x, c), typeof o.UNSAFE_componentWillUpdate == "function" && o.UNSAFE_componentWillUpdate(a, x, c)), typeof o.componentDidUpdate == "function" && (t.flags |= 4), typeof o.getSnapshotBeforeUpdate == "function" && (t.flags |= 1024)) : (typeof o.componentDidUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 4), typeof o.getSnapshotBeforeUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 1024), t.memoizedProps = a, t.memoizedState = x), o.props = a, o.state = x, o.context = c, a = m) : (typeof o.componentDidUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 4), typeof o.getSnapshotBeforeUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 1024), a = !1)
+        i !== f || h !== x || $a || e !== null && e.dependencies !== null && bd(e.dependencies) ? (typeof l == "function" && (nm(t, r, l, a), x = t.memoizedState), (m = $a || Xg(t, r, m, a, h, x, c) || e !== null && e.dependencies !== null && bd(e.dependencies)) ? (d || typeof o.UNSAFE_componentWillUpdate != "function" && typeof o.componentWillUpdate != "function" || (typeof o.componentWillUpdate == "function" && o.componentWillUpdate(a, x, c), typeof o.UNSAFE_componentWillUpdate == "function" && o.UNSAFE_componentWillUpdate(a, x, c)), typeof o.componentDidUpdate == "function" && (t.flags |= 4), typeof o.getSnapshotBeforeUpdate == "function" && (t.flags |= 1024)) : (typeof o.componentDidUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 4), typeof o.getSnapshotBeforeUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 1024), t.memoizedProps = a, t.memoizedState = x), o.props = a, o.state = x, o.context = c, a = m) : (typeof o.componentDidUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 4), typeof o.getSnapshotBeforeUpdate != "function" || i === e.memoizedProps && h === e.memoizedState || (t.flags |= 1024), a = !1)
     }
     return o = a, sd(e, t), a = (t.flags & 128) !== 0, o || a ? (o = t.stateNode, r = a && typeof r.getDerivedStateFromError != "function" ? null : o.render(), t.flags |= 1, e !== null && a ? (t.child = ni(t, e.child, null, n), t.child = ni(t, null, r, n)) : ls(e, t, r, n), t.memoizedState = o.state, e = t.child) : e = fa(e, t, n), e
 }
@@ -4881,11 +4881,11 @@ function Gy(e, t, r) {
                         } : null,
                         retryLane: 536870912,
                         hydrationErrors: null
-                    }, c = qs(18, null, null, 0), c.stateNode = l, c.return = t, t.child = c, Ss = t, zt = null, c = !0) : c = !1
+                    }, c = Fs(18, null, null, 0), c.stateNode = l, c.return = t, t.child = c, Ss = t, zt = null, c = !0) : c = !1
                 }
                 c || zn(t)
             }
-            if (l = t.memoizedState, l !== null && (l = l.dehydrated, l !== null)) return $f(l) ? t.lanes = 32 : t.lanes = 536870912, null;
+            if (l = t.memoizedState, l !== null && (l = l.dehydrated, l !== null)) return Pf(l) ? t.lanes = 32 : t.lanes = 536870912, null;
             oa(t)
         }
         return l = a.children, a = a.fallback, n ? (La(), n = t.mode, l = Cd({
@@ -4898,7 +4898,7 @@ function Gy(e, t, r) {
             mode: "visible",
             children: a.children
         }, l), n = Tn(n, l, r, null), n.flags |= 2, a.return = t, n.return = t, a.sibling = n, t.child = a, ni(t, e.child, null, r), a = t.child, a.memoizedState = im(r), a.childLanes = lm(e, i, r), t.memoizedState = om, t = n);
-        else if (za(t), $f(l)) {
+        else if (za(t), Pf(l)) {
             if (i = l.nextSibling && l.nextSibling.dataset, i) var d = i.dgst;
             i = d, a = Error(oe(419)), a.stack = "", a.digest = i, Cl({
                 value: a,
@@ -4906,7 +4906,7 @@ function Gy(e, t, r) {
                 stack: null
             }), t = cm(e, t, r)
         } else if (os || Kl(e, t, r, !1), i = (r & e.childLanes) !== 0, os || i) {
-            if (i = Ct, i !== null && (a = r & -r, a = a & 42 ? 1 : Eh(a), a = a & (i.suspendedLanes | r) ? 0 : a, a !== 0 && a !== c.retryLane)) throw c.retryLane = a, bi(e, a), Ws(i, e, a), Iy;
+            if (i = Ct, i !== null && (a = r & -r, a = a & 42 ? 1 : Eh(a), a = a & (i.suspendedLanes | r) ? 0 : a, a !== 0 && a !== c.retryLane)) throw c.retryLane = a, bi(e, a), Xs(i, e, a), Iy;
             l.data === "$?" || Af(), t = cm(e, t, r)
         } else l.data === "$?" ? (t.flags |= 192, t.child = e.child, t = null) : (e = c.treeContext, zt = wr(l.nextSibling), Ss = t, at = !0, Rn = null, Dr = !1, e !== null && (nr[or++] = ra, nr[or++] = aa, nr[or++] = On, ra = e.id, aa = e.overflow, On = t), t = Nf(t, a.children), t.flags |= 4096);
         return t
@@ -4934,7 +4934,7 @@ function Nf(e, t) {
 }
 
 function Cd(e, t) {
-    return e = qs(22, e, null, t), e.lanes = 0, e.stateNode = {
+    return e = Fs(22, e, null, t), e.lanes = 0, e.stateNode = {
         _visibility: 1,
         _pendingMarkers: null,
         _retryCache: null,
@@ -5030,7 +5030,7 @@ function ax(e, t) {
 function Nk(e, t, r) {
     switch (t.tag) {
         case 3:
-            dd(t, t.stateNode.containerInfo), $a(t, Zt, e.memoizedState.cache), Yl();
+            dd(t, t.stateNode.containerInfo), Pa(t, Zt, e.memoizedState.cache), Yl();
             break;
         case 27:
         case 5:
@@ -5040,7 +5040,7 @@ function Nk(e, t, r) {
             dd(t, t.stateNode.containerInfo);
             break;
         case 10:
-            $a(t, t.type, t.memoizedProps.value);
+            Pa(t, t.type, t.memoizedProps.value);
             break;
         case 13:
             var a = t.memoizedState;
@@ -5059,7 +5059,7 @@ function Nk(e, t, r) {
         case 23:
             return t.lanes = 0, Hy(e, t, r);
         case 24:
-            $a(t, Zt, e.memoizedState.cache)
+            Pa(t, Zt, e.memoizedState.cache)
     }
     return fa(e, t, r)
 }
@@ -5104,7 +5104,7 @@ function Fy(e, t, r) {
                 hf(e, t),
                 ll(t, a, null, r);
                 var i = t.memoizedState;
-                if (a = i.cache, $a(t, Zt, a), a !== o.cache && uf(t, [Zt], r, !0), il(), a = i.element, o.isDehydrated)
+                if (a = i.cache, Pa(t, Zt, a), a !== o.cache && uf(t, [Zt], r, !0), il(), a = i.element, o.isDehydrated)
                     if (o = {
                             element: a,
                             isDehydrated: !1,
@@ -5135,7 +5135,7 @@ function Fy(e, t, r) {
             }
             return t;
         case 26:
-            return sd(e, t), e === null ? (r = j0(t.type, null, t.pendingProps, null)) ? t.memoizedState = r : at || (r = t.type, e = t.pendingProps, a = Md(Va.current).createElement(r), a[gs] = t, a[Ds] = e, ds(a, r, e), ns(a), t.stateNode = a) : t.memoizedState = j0(t.type, e.memoizedProps, t.pendingProps, e.memoizedState), null;
+            return sd(e, t), e === null ? (r = j0(t.type, null, t.pendingProps, null)) ? t.memoizedState = r : at || (r = t.type, e = t.pendingProps, a = Md(Va.current).createElement(r), a[gs] = t, a[$s] = e, ds(a, r, e), ns(a), t.stateNode = a) : t.memoizedState = j0(t.type, e.memoizedProps, t.pendingProps, e.memoizedState), null;
         case 27:
             return Qm(t), e === null && at && (a = t.stateNode = Ov(t.type, t.pendingProps, Va.current), Ss = t, Dr = !0, n = zt, ln(t.type) ? (zf = n, zt = wr(a.firstChild)) : zt = n), ls(e, t, t.pendingProps.children, r), sd(e, t), e === null && (t.flags |= 4194304), t.child;
         case 5:
@@ -5155,7 +5155,7 @@ function Fy(e, t, r) {
         case 12:
             return ls(e, t, t.pendingProps.children, r), t.child;
         case 10:
-            return a = t.pendingProps, $a(t, t.type, a.value), ls(e, t, a.children, r), t.child;
+            return a = t.pendingProps, Pa(t, t.type, a.value), ls(e, t, a.children, r), t.child;
         case 9:
             return n = t.type._context, a = t.pendingProps.children, Ln(t), n = ps(n), a = a(n), t.flags |= 1, ls(e, t, a, r), t.child;
         case 14:
@@ -5175,10 +5175,10 @@ function Fy(e, t, r) {
             return Ln(t), a = ps(Zt), e === null ? (n = Gh(), n === null && (n = Ct, o = Hh(), n.pooledCache = o, o.refCount++, o !== null && (n.pooledCacheLanes |= r), n = o), t.memoizedState = {
                 parent: a,
                 cache: n
-            }, qh(t), $a(t, Zt, n)) : (e.lanes & r && (hf(e, t), ll(t, null, null, r), il()), n = e.memoizedState, o = t.memoizedState, n.parent !== a ? (n = {
+            }, qh(t), Pa(t, Zt, n)) : (e.lanes & r && (hf(e, t), ll(t, null, null, r), il()), n = e.memoizedState, o = t.memoizedState, n.parent !== a ? (n = {
                 parent: a,
                 cache: a
-            }, t.memoizedState = n, t.lanes === 0 && (t.memoizedState = t.updateQueue.baseState = n), $a(t, Zt, a)) : (a = o.cache, $a(t, Zt, a), a !== n.cache && uf(t, [Zt], r, !0))), ls(e, t, t.pendingProps.children, r), t.child;
+            }, t.memoizedState = n, t.lanes === 0 && (t.memoizedState = t.updateQueue.baseState = n), Pa(t, Zt, a)) : (a = o.cache, Pa(t, Zt, a), a !== n.cache && uf(t, [Zt], r, !0))), ls(e, t, t.pendingProps.children, r), t.child;
         case 29:
             throw t.pendingProps
     }
@@ -5192,7 +5192,7 @@ function Wr(e) {
 function o0(e, t) {
     if (t.type !== "stylesheet" || t.state.loading & 4) e.flags &= -16777217;
     else if (e.flags |= 16777216, !Dv(t)) {
-        if (t = hr.current, t !== null && ((Ze & 4194048) === Ze ? Ir !== null : (Ze & 62914560) !== Ze && !(Ze & 536870912) || t !== Ir)) throw nl = ff, Xb;
+        if (t = hr.current, t !== null && ((Je & 4194048) === Je ? Ir !== null : (Je & 62914560) !== Je && !(Je & 536870912) || t !== Ir)) throw nl = ff, Xb;
         e.flags |= 8192
     }
 }
@@ -5215,7 +5215,7 @@ function Ii(e, t) {
     }
 }
 
-function Pt(e) {
+function $t(e) {
     var t = e.alternate !== null && e.alternate.child === e.child,
         r = 0,
         a = 0;
@@ -5239,13 +5239,13 @@ function kk(e, t, r) {
         case 12:
         case 9:
         case 14:
-            return Pt(t), null;
+            return $t(t), null;
         case 1:
-            return Pt(t), null;
+            return $t(t), null;
         case 3:
-            return r = t.stateNode, a = null, e !== null && (a = e.memoizedState.cache), t.memoizedState.cache !== a && (t.flags |= 2048), la(Zt), Jo(), r.pendingContext && (r.context = r.pendingContext, r.pendingContext = null), (e === null || e.child === null) && (Li(t) ? Wr(t) : e === null || e.memoizedState.isDehydrated && !(t.flags & 256) || (t.flags |= 1024, $g())), Pt(t), null;
+            return r = t.stateNode, a = null, e !== null && (a = e.memoizedState.cache), t.memoizedState.cache !== a && (t.flags |= 2048), la(Zt), Jo(), r.pendingContext && (r.context = r.pendingContext, r.pendingContext = null), (e === null || e.child === null) && (Li(t) ? Wr(t) : e === null || e.memoizedState.isDehydrated && !(t.flags & 256) || (t.flags |= 1024, Pg())), $t(t), null;
         case 26:
-            return r = t.memoizedState, e === null ? (Wr(t), r !== null ? (Pt(t), o0(t, r)) : (Pt(t), t.flags &= -16777217)) : r ? r !== e.memoizedState ? (Wr(t), Pt(t), o0(t, r)) : (Pt(t), t.flags &= -16777217) : (e.memoizedProps !== a && Wr(t), Pt(t), t.flags &= -16777217), null;
+            return r = t.memoizedState, e === null ? (Wr(t), r !== null ? ($t(t), o0(t, r)) : ($t(t), t.flags &= -16777217)) : r ? r !== e.memoizedState ? (Wr(t), $t(t), o0(t, r)) : ($t(t), t.flags &= -16777217) : (e.memoizedProps !== a && Wr(t), $t(t), t.flags &= -16777217), null;
         case 27:
             ud(t), r = Va.current;
             var n = t.type;
@@ -5253,17 +5253,17 @@ function kk(e, t, r) {
             else {
                 if (!a) {
                     if (t.stateNode === null) throw Error(oe(166));
-                    return Pt(t), null
+                    return $t(t), null
                 }
                 e = Lr.current, Li(t) ? Dg(t) : (e = Ov(n, a, r), t.stateNode = e, Wr(t))
             }
-            return Pt(t), null;
+            return $t(t), null;
         case 5:
             if (ud(t), r = t.type, e !== null && t.stateNode != null) e.memoizedProps !== a && Wr(t);
             else {
                 if (!a) {
                     if (t.stateNode === null) throw Error(oe(166));
-                    return Pt(t), null
+                    return $t(t), null
                 }
                 if (e = Lr.current, Li(t)) Dg(t);
                 else {
@@ -5296,7 +5296,7 @@ function kk(e, t, r) {
                                     }) : n.createElement(r)
                             }
                     }
-                    e[gs] = t, e[Ds] = a;
+                    e[gs] = t, e[$s] = a;
                     e: for (n = t.child; n !== null;) {
                         if (n.tag === 5 || n.tag === 6) e.appendChild(n.stateNode);
                         else if (n.tag !== 4 && n.tag !== 27 && n.child !== null) {
@@ -5327,7 +5327,7 @@ function kk(e, t, r) {
                     e && Wr(t)
                 }
             }
-            return Pt(t), t.flags &= -16777217, null;
+            return $t(t), t.flags &= -16777217, null;
         case 6:
             if (e && t.stateNode != null) e.memoizedProps !== a && Wr(t);
             else {
@@ -5341,7 +5341,7 @@ function kk(e, t, r) {
                     e[gs] = t, e = !!(e.nodeValue === r || a !== null && a.suppressHydrationWarning === !0 || Ev(e.nodeValue, r)), e || zn(t)
                 } else e = Md(e).createTextNode(a), e[gs] = t, t.stateNode = e
             }
-            return Pt(t), null;
+            return $t(t), null;
         case 13:
             if (a = t.memoizedState, e === null || e.memoizedState !== null && e.memoizedState.dehydrated !== null) {
                 if (n = Li(t), a !== null && a.dehydrated !== null) {
@@ -5350,8 +5350,8 @@ function kk(e, t, r) {
                         if (n = t.memoizedState, n = n !== null ? n.dehydrated : null, !n) throw Error(oe(317));
                         n[gs] = t
                     } else Yl(), !(t.flags & 128) && (t.memoizedState = null), t.flags |= 4;
-                    Pt(t), n = !1
-                } else n = $g(), e !== null && e.memoizedState !== null && (e.memoizedState.hydrationErrors = n), n = !0;
+                    $t(t), n = !1
+                } else n = Pg(), e !== null && e.memoizedState !== null && (e.memoizedState.hydrationErrors = n), n = !0;
                 if (!n) return t.flags & 256 ? (oa(t), t) : (oa(t), null)
             }
             if (oa(t), t.flags & 128) return t.lanes = r, t;
@@ -5360,13 +5360,13 @@ function kk(e, t, r) {
                 var o = null;
                 a.memoizedState !== null && a.memoizedState.cachePool !== null && (o = a.memoizedState.cachePool.pool), o !== n && (a.flags |= 2048)
             }
-            return r !== e && r && (t.child.flags |= 8192), Cc(t, t.updateQueue), Pt(t), null;
+            return r !== e && r && (t.child.flags |= 8192), Cc(t, t.updateQueue), $t(t), null;
         case 4:
-            return Jo(), e === null && mx(t.stateNode.containerInfo), Pt(t), null;
+            return Jo(), e === null && mx(t.stateNode.containerInfo), $t(t), null;
         case 10:
-            return la(t.type), Pt(t), null;
+            return la(t.type), $t(t), null;
         case 19:
-            if (is(Jt), n = t.memoizedState, n === null) return Pt(t), null;
+            if (is(Jt), n = t.memoizedState, n === null) return $t(t), null;
             if (a = (t.flags & 128) !== 0, o = n.rendering, o === null)
                 if (a) Ii(n, !1);
                 else {
@@ -5383,16 +5383,16 @@ function kk(e, t, r) {
             else {
                 if (!a)
                     if (e = Nd(o), e !== null) {
-                        if (t.flags |= 128, a = !0, e = e.updateQueue, t.updateQueue = e, Cc(t, e), Ii(n, !0), n.tail === null && n.tailMode === "hidden" && !o.alternate && !at) return Pt(t), null
+                        if (t.flags |= 128, a = !0, e = e.updateQueue, t.updateQueue = e, Cc(t, e), Ii(n, !0), n.tail === null && n.tailMode === "hidden" && !o.alternate && !at) return $t(t), null
                     } else 2 * Ur() - n.renderingStartTime > Ed && r !== 536870912 && (t.flags |= 128, a = !0, Ii(n, !1), t.lanes = 4194304);
                 n.isBackwards ? (o.sibling = t.child, t.child = o) : (e = n.last, e !== null ? e.sibling = o : t.child = o, n.last = o)
             }
-            return n.tail !== null ? (t = n.tail, n.rendering = t, n.tail = t.sibling, n.renderingStartTime = Ur(), t.sibling = null, e = Jt.current, Dt(Jt, a ? e & 1 | 2 : e & 1), t) : (Pt(t), null);
+            return n.tail !== null ? (t = n.tail, n.rendering = t, n.tail = t.sibling, n.renderingStartTime = Ur(), t.sibling = null, e = Jt.current, Dt(Jt, a ? e & 1 | 2 : e & 1), t) : ($t(t), null);
         case 22:
         case 23:
-            return oa(t), Fh(), a = t.memoizedState !== null, e !== null ? e.memoizedState !== null !== a && (t.flags |= 8192) : a && (t.flags |= 8192), a ? r & 536870912 && !(t.flags & 128) && (Pt(t), t.subtreeFlags & 6 && (t.flags |= 8192)) : Pt(t), r = t.updateQueue, r !== null && Cc(t, r.retryQueue), r = null, e !== null && e.memoizedState !== null && e.memoizedState.cachePool !== null && (r = e.memoizedState.cachePool.pool), a = null, t.memoizedState !== null && t.memoizedState.cachePool !== null && (a = t.memoizedState.cachePool.pool), a !== r && (t.flags |= 2048), e !== null && is(Mn), null;
+            return oa(t), Fh(), a = t.memoizedState !== null, e !== null ? e.memoizedState !== null !== a && (t.flags |= 8192) : a && (t.flags |= 8192), a ? r & 536870912 && !(t.flags & 128) && ($t(t), t.subtreeFlags & 6 && (t.flags |= 8192)) : $t(t), r = t.updateQueue, r !== null && Cc(t, r.retryQueue), r = null, e !== null && e.memoizedState !== null && e.memoizedState.cachePool !== null && (r = e.memoizedState.cachePool.pool), a = null, t.memoizedState !== null && t.memoizedState.cachePool !== null && (a = t.memoizedState.cachePool.pool), a !== r && (t.flags |= 2048), e !== null && is(Mn), null;
         case 24:
-            return r = null, e !== null && (r = e.memoizedState.cache), t.memoizedState.cache !== r && (t.flags |= 2048), la(Zt), Pt(t), null;
+            return r = null, e !== null && (r = e.memoizedState.cache), t.memoizedState.cache !== r && (t.flags |= 2048), la(Zt), $t(t), null;
         case 25:
             return null;
         case 30:
@@ -5562,7 +5562,7 @@ function dl(e, t) {
     }
 }
 
-function $r(e, t) {
+function Pr(e, t) {
     var r = e.ref,
         a = e.refCleanup;
     if (r !== null)
@@ -5603,7 +5603,7 @@ function Wy(e) {
 function um(e, t, r) {
     try {
         var a = e.stateNode;
-        Vk(a, e.type, r, t), a[Ds] = t
+        Vk(a, e.type, r, t), a[$s] = t
     } catch (n) {
         yt(e, e.return, n)
     }
@@ -5646,7 +5646,7 @@ function Qy(e) {
         r = e.memoizedProps;
     try {
         for (var a = e.type, n = t.attributes; n.length;) t.removeAttributeNode(n[0]);
-        ds(t, a, r), t[gs] = e, t[Ds] = r
+        ds(t, a, r), t[gs] = e, t[$s] = r
     } catch (o) {
         yt(e, e.return, o)
     }
@@ -5658,7 +5658,7 @@ var ta = !1,
     as = null;
 
 function Ck(e, t) {
-    if (e = e.containerInfo, Rf = zd, e = Lb(e), $h(e)) {
+    if (e = e.containerInfo, Rf = zd, e = Lb(e), Ph(e)) {
         if ("selectionStart" in e) var r = {
             start: e.selectionStart,
             end: e.selectionEnd
@@ -5730,12 +5730,12 @@ function Ck(e, t) {
                         break;
                     case 3:
                         if (e & 1024) {
-                            if (e = t.stateNode.containerInfo, r = e.nodeType, r === 9) Pf(e);
+                            if (e = t.stateNode.containerInfo, r = e.nodeType, r === 9) $f(e);
                             else if (r === 1) switch (e.nodeName) {
                                 case "HEAD":
                                 case "HTML":
                                 case "BODY":
-                                    Pf(e);
+                                    $f(e);
                                     break;
                                 default:
                                     e.textContent = ""
@@ -5812,7 +5812,7 @@ function Zy(e, t, r) {
             _a(e, r);
             break;
         case 13:
-            _a(e, r), a & 4 && tv(e, r), a & 64 && (e = r.memoizedState, e !== null && (e = e.dehydrated, e !== null && (r = Pk.bind(null, r), Jk(e, r))));
+            _a(e, r), a & 4 && tv(e, r), a & 64 && (e = r.memoizedState, e !== null && (e = e.dehydrated, e !== null && (r = $k.bind(null, r), Jk(e, r))));
             break;
         case 22:
             if (a = r.memoizedState !== null || ta, !a) {
@@ -5833,31 +5833,31 @@ function Jy(e) {
     t !== null && (e.alternate = null, Jy(t)), e.child = null, e.deletions = null, e.sibling = null, e.tag === 5 && (t = e.stateNode, t !== null && Th(t)), e.stateNode = null, e.return = null, e.dependencies = null, e.memoizedProps = null, e.memoizedState = null, e.pendingProps = null, e.stateNode = null, e.updateQueue = null
 }
 var Rt = null,
-    Os = !1;
+    Rs = !1;
 
 function Xr(e, t, r) {
     for (r = r.child; r !== null;) ev(e, t, r), r = r.sibling
 }
 
 function ev(e, t, r) {
-    if (Vs && typeof Vs.onCommitFiberUnmount == "function") try {
-        Vs.onCommitFiberUnmount(Hl, r)
+    if (Ys && typeof Ys.onCommitFiberUnmount == "function") try {
+        Ys.onCommitFiberUnmount(Hl, r)
     } catch {}
     switch (r.tag) {
         case 26:
-            Bt || $r(r, t), Xr(e, t, r), r.memoizedState ? r.memoizedState.count-- : r.stateNode && (r = r.stateNode, r.parentNode.removeChild(r));
+            Bt || Pr(r, t), Xr(e, t, r), r.memoizedState ? r.memoizedState.count-- : r.stateNode && (r = r.stateNode, r.parentNode.removeChild(r));
             break;
         case 27:
-            Bt || $r(r, t);
+            Bt || Pr(r, t);
             var a = Rt,
-                n = Os;
-            ln(r.type) && (Rt = r.stateNode, Os = !1), Xr(e, t, r), hl(r.stateNode), Rt = a, Os = n;
+                n = Rs;
+            ln(r.type) && (Rt = r.stateNode, Rs = !1), Xr(e, t, r), hl(r.stateNode), Rt = a, Rs = n;
             break;
         case 5:
-            Bt || $r(r, t);
+            Bt || Pr(r, t);
         case 6:
-            if (a = Rt, n = Os, Rt = null, Xr(e, t, r), Rt = a, Os = n, Rt !== null)
-                if (Os) try {
+            if (a = Rt, n = Rs, Rt = null, Xr(e, t, r), Rt = a, Rs = n, Rt !== null)
+                if (Rs) try {
                     (Rt.nodeType === 9 ? Rt.body : Rt.nodeName === "HTML" ? Rt.ownerDocument.body : Rt).removeChild(r.stateNode)
                 } catch (o) {
                     yt(r, t, o)
@@ -5868,10 +5868,10 @@ function ev(e, t, r) {
                 }
             break;
         case 18:
-            Rt !== null && (Os ? (e = Rt, y0(e.nodeType === 9 ? e.body : e.nodeName === "HTML" ? e.ownerDocument.body : e, r.stateNode), Pl(e)) : y0(Rt, r.stateNode));
+            Rt !== null && (Rs ? (e = Rt, y0(e.nodeType === 9 ? e.body : e.nodeName === "HTML" ? e.ownerDocument.body : e, r.stateNode), $l(e)) : y0(Rt, r.stateNode));
             break;
         case 4:
-            a = Rt, n = Os, Rt = r.stateNode.containerInfo, Os = !0, Xr(e, t, r), Rt = a, Os = n;
+            a = Rt, n = Rs, Rt = r.stateNode.containerInfo, Rs = !0, Xr(e, t, r), Rt = a, Rs = n;
             break;
         case 0:
         case 11:
@@ -5880,7 +5880,7 @@ function ev(e, t, r) {
             Bt || tn(2, r, t), Bt || tn(4, r, t), Xr(e, t, r);
             break;
         case 1:
-            Bt || ($r(r, t), a = r.stateNode, typeof a.componentWillUnmount == "function" && Ky(r, t, a)), Xr(e, t, r);
+            Bt || (Pr(r, t), a = r.stateNode, typeof a.componentWillUnmount == "function" && Ky(r, t, a)), Xr(e, t, r);
             break;
         case 21:
             Xr(e, t, r);
@@ -5895,7 +5895,7 @@ function ev(e, t, r) {
 
 function tv(e, t) {
     if (t.memoizedState === null && (e = t.alternate, e !== null && (e = e.memoizedState, e !== null && (e = e.dehydrated, e !== null)))) try {
-        Pl(e)
+        $l(e)
     } catch (r) {
         yt(t, t.return, r)
     }
@@ -5917,12 +5917,12 @@ function _k(e) {
 function hm(e, t) {
     var r = _k(e);
     t.forEach(function(a) {
-        var n = $k.bind(null, e, a);
+        var n = Pk.bind(null, e, a);
         r.has(a) || (r.add(a), a.then(n, n))
     })
 }
 
-function Us(e, t) {
+function Is(e, t) {
     var r = t.deletions;
     if (r !== null)
         for (var a = 0; a < r.length; a++) {
@@ -5934,22 +5934,22 @@ function Us(e, t) {
                 switch (l.tag) {
                     case 27:
                         if (ln(l.type)) {
-                            Rt = l.stateNode, Os = !1;
+                            Rt = l.stateNode, Rs = !1;
                             break e
                         }
                         break;
                     case 5:
-                        Rt = l.stateNode, Os = !1;
+                        Rt = l.stateNode, Rs = !1;
                         break e;
                     case 3:
                     case 4:
-                        Rt = l.stateNode.containerInfo, Os = !0;
+                        Rt = l.stateNode.containerInfo, Rs = !0;
                         break e
                 }
                 l = l.return
             }
             if (Rt === null) throw Error(oe(160));
-            ev(o, i, n), Rt = null, Os = !1, o = n.alternate, o !== null && (o.return = null), n.return = null
+            ev(o, i, n), Rt = null, Rs = !1, o = n.alternate, o !== null && (o.return = null), n.return = null
         }
     if (t.subtreeFlags & 13878)
         for (t = t.child; t !== null;) sv(t, e), t = t.sibling
@@ -5964,14 +5964,14 @@ function sv(e, t) {
         case 11:
         case 14:
         case 15:
-            Us(t, e), Is(e), a & 4 && (tn(3, e, e.return), Jl(3, e), tn(5, e, e.return));
+            Is(t, e), Bs(e), a & 4 && (tn(3, e, e.return), Jl(3, e), tn(5, e, e.return));
             break;
         case 1:
-            Us(t, e), Is(e), a & 512 && (Bt || r === null || $r(r, r.return)), a & 64 && ta && (e = e.updateQueue, e !== null && (a = e.callbacks, a !== null && (r = e.shared.hiddenCallbacks, e.shared.hiddenCallbacks = r === null ? a : r.concat(a))));
+            Is(t, e), Bs(e), a & 512 && (Bt || r === null || Pr(r, r.return)), a & 64 && ta && (e = e.updateQueue, e !== null && (a = e.callbacks, a !== null && (r = e.shared.hiddenCallbacks, e.shared.hiddenCallbacks = r === null ? a : r.concat(a))));
             break;
         case 26:
             var n = br;
-            if (Us(t, e), Is(e), a & 512 && (Bt || r === null || $r(r, r.return)), a & 4) {
+            if (Is(t, e), Bs(e), a & 512 && (Bt || r === null || Pr(r, r.return)), a & 4) {
                 var o = r !== null ? r.memoizedState : null;
                 if (a = e.memoizedState, r === null)
                     if (a === null)
@@ -6019,10 +6019,10 @@ function sv(e, t) {
             }
             break;
         case 27:
-            Us(t, e), Is(e), a & 512 && (Bt || r === null || $r(r, r.return)), r !== null && a & 4 && um(e, e.memoizedProps, r.memoizedProps);
+            Is(t, e), Bs(e), a & 512 && (Bt || r === null || Pr(r, r.return)), r !== null && a & 4 && um(e, e.memoizedProps, r.memoizedProps);
             break;
         case 5:
-            if (Us(t, e), Is(e), a & 512 && (Bt || r === null || $r(r, r.return)), e.flags & 32) {
+            if (Is(t, e), Bs(e), a & 512 && (Bt || r === null || Pr(r, r.return)), e.flags & 32) {
                 n = e.stateNode;
                 try {
                     ti(n, "")
@@ -6033,7 +6033,7 @@ function sv(e, t) {
             a & 4 && e.stateNode != null && (n = e.memoizedProps, um(e, n, r !== null ? r.memoizedProps : n)), a & 1024 && (fm = !0);
             break;
         case 6:
-            if (Us(t, e), Is(e), a & 4) {
+            if (Is(t, e), Bs(e), a & 4) {
                 if (e.stateNode === null) throw Error(oe(162));
                 a = e.memoizedProps, r = e.stateNode;
                 try {
@@ -6044,28 +6044,28 @@ function sv(e, t) {
             }
             break;
         case 3:
-            if (nd = null, n = br, br = Dd(t.containerInfo), Us(t, e), br = n, Is(e), a & 4 && r !== null && r.memoizedState.isDehydrated) try {
-                Pl(t.containerInfo)
+            if (nd = null, n = br, br = Dd(t.containerInfo), Is(t, e), br = n, Bs(e), a & 4 && r !== null && r.memoizedState.isDehydrated) try {
+                $l(t.containerInfo)
             } catch (x) {
                 yt(e, e.return, x)
             }
             fm && (fm = !1, rv(e));
             break;
         case 4:
-            a = br, br = Dd(e.stateNode.containerInfo), Us(t, e), Is(e), br = a;
+            a = br, br = Dd(e.stateNode.containerInfo), Is(t, e), Bs(e), br = a;
             break;
         case 12:
-            Us(t, e), Is(e);
+            Is(t, e), Bs(e);
             break;
         case 13:
-            Us(t, e), Is(e), e.child.flags & 8192 && e.memoizedState !== null != (r !== null && r.memoizedState !== null) && (cx = Ur()), a & 4 && (a = e.updateQueue, a !== null && (e.updateQueue = null, hm(e, a)));
+            Is(t, e), Bs(e), e.child.flags & 8192 && e.memoizedState !== null != (r !== null && r.memoizedState !== null) && (cx = Ur()), a & 4 && (a = e.updateQueue, a !== null && (e.updateQueue = null, hm(e, a)));
             break;
         case 22:
             n = e.memoizedState !== null;
             var c = r !== null && r.memoizedState !== null,
                 d = ta,
                 m = Bt;
-            if (ta = d || n, Bt = m || c, Us(t, e), Bt = m, ta = d, Is(e), a & 8192) e: for (t = e.stateNode, t._visibility = n ? t._visibility & -2 : t._visibility | 1, n && (r === null || c || ta || Bt || Sn(e)), r = null, t = e;;) {
+            if (ta = d || n, Bt = m || c, Is(t, e), Bt = m, ta = d, Bs(e), a & 8192) e: for (t = e.stateNode, t._visibility = n ? t._visibility & -2 : t._visibility | 1, n && (r === null || c || ta || Bt || Sn(e)), r = null, t = e;;) {
                 if (t.tag === 5 || t.tag === 26) {
                     if (r === null) {
                         c = r = t;
@@ -6104,18 +6104,18 @@ function sv(e, t) {
             a & 4 && (a = e.updateQueue, a !== null && (r = a.retryQueue, r !== null && (a.retryQueue = null, hm(e, r))));
             break;
         case 19:
-            Us(t, e), Is(e), a & 4 && (a = e.updateQueue, a !== null && (e.updateQueue = null, hm(e, a)));
+            Is(t, e), Bs(e), a & 4 && (a = e.updateQueue, a !== null && (e.updateQueue = null, hm(e, a)));
             break;
         case 30:
             break;
         case 21:
             break;
         default:
-            Us(t, e), Is(e)
+            Is(t, e), Bs(e)
     }
 }
 
-function Is(e) {
+function Bs(e) {
     var t = e.flags;
     if (t & 2) {
         try {
@@ -6180,7 +6180,7 @@ function Sn(e) {
                 tn(4, t, t.return), Sn(t);
                 break;
             case 1:
-                $r(t, t.return);
+                Pr(t, t.return);
                 var r = t.stateNode;
                 typeof r.componentWillUnmount == "function" && Ky(t, t.return, r), Sn(t);
                 break;
@@ -6188,7 +6188,7 @@ function Sn(e) {
                 hl(t.stateNode);
             case 26:
             case 5:
-                $r(t, t.return), Sn(t);
+                Pr(t, t.return), Sn(t);
                 break;
             case 22:
                 t.memoizedState === null && Sn(t);
@@ -6507,10 +6507,10 @@ var Ek = {
     Ak = typeof WeakMap == "function" ? WeakMap : Map,
     mt = 0,
     Ct = null,
-    Fe = null,
-    Ze = 0,
+    Ve = null,
+    Je = 0,
     dt = 0,
-    Hs = null,
+    Gs = null,
     Ga = !1,
     yi = !1,
     ix = !1,
@@ -6522,7 +6522,7 @@ var Ek = {
     dr = 0,
     oi = 0,
     ml = null,
-    Rs = null,
+    Ms = null,
     Sf = !1,
     cx = 0,
     Ed = 1 / 0,
@@ -6538,8 +6538,8 @@ var Ek = {
     fl = 0,
     Ef = null;
 
-function Ks() {
-    if (mt & 2 && Ze !== 0) return Ze & -Ze;
+function Ws() {
+    if (mt & 2 && Je !== 0) return Je & -Je;
     if (Oe.T !== null) {
         var e = si;
         return e !== 0 ? e : ux()
@@ -6548,13 +6548,13 @@ function Ks() {
 }
 
 function dv() {
-    dr === 0 && (dr = !(Ze & 536870912) || at ? gb() : 536870912);
+    dr === 0 && (dr = !(Je & 536870912) || at ? gb() : 536870912);
     var e = hr.current;
     return e !== null && (e.flags |= 32), dr
 }
 
-function Ws(e, t, r) {
-    (e === Ct && (dt === 2 || dt === 9) || e.cancelPendingCommit !== null) && (li(e, 0), qa(e, Ze, dr, !1)), ql(e, r), (!(mt & 2) || e !== Ct) && (e === Ct && (!(mt & 2) && (Dn |= r), Lt === 4 && qa(e, Ze, dr, !1)), Fr(e))
+function Xs(e, t, r) {
+    (e === Ct && (dt === 2 || dt === 9) || e.cancelPendingCommit !== null) && (li(e, 0), qa(e, Je, dr, !1)), ql(e, r), (!(mt & 2) || e !== Ct) && (e === Ct && (!(mt & 2) && (Dn |= r), Lt === 4 && qa(e, Je, dr, !1)), Fr(e))
 }
 
 function uv(e, t, r) {
@@ -6584,7 +6584,7 @@ function uv(e, t, r) {
                                 l.errorRecoveryDisabledLanes |= o, Dn |= o, n = 4;
                                 break e
                             }
-                            o = Rs, Rs = n, o !== null && (Rs === null ? Rs = o : Rs.push.apply(Rs, o))
+                            o = Ms, Ms = n, o !== null && (Ms === null ? Ms = o : Ms.push.apply(Ms, o))
                         }
                         n = i
                     }
@@ -6606,7 +6606,7 @@ function uv(e, t, r) {
                         qa(a, t, dr, !Ga);
                         break e;
                     case 2:
-                        Rs = null;
+                        Ms = null;
                         break;
                     case 3:
                     case 5:
@@ -6616,10 +6616,10 @@ function uv(e, t, r) {
                 }
                 if ((t & 62914560) === t && (n = cx + 300 - Ur(), 10 < n)) {
                     if (qa(a, t, dr, !Ga), tu(a, 0, !0) !== 0) break e;
-                    a.timeoutHandle = Tv(l0.bind(null, a, r, Rs, Ad, Sf, t, dr, Dn, oi, Ga, o, 2, -0, 0), n);
+                    a.timeoutHandle = Tv(l0.bind(null, a, r, Ms, Ad, Sf, t, dr, Dn, oi, Ga, o, 2, -0, 0), n);
                     break e
                 }
-                l0(a, r, Rs, Ad, Sf, t, dr, Dn, oi, Ga, o, 0, -0, 0)
+                l0(a, r, Ms, Ad, Sf, t, dr, Dn, oi, Ga, o, 0, -0, 0)
             }
         }
         break
@@ -6648,7 +6648,7 @@ function Tk(e) {
                     o = n.getSnapshot;
                 n = n.value;
                 try {
-                    if (!Qs(o(), n)) return !1
+                    if (!Zs(o(), n)) return !1
                 } catch {
                     return !1
                 }
@@ -6669,7 +6669,7 @@ function Tk(e) {
 function qa(e, t, r, a) {
     t &= ~lx, t &= ~Dn, e.suspendedLanes |= t, e.pingedLanes &= ~t, a && (e.warmLanes |= t), a = e.expirationTimes;
     for (var n = t; 0 < n;) {
-        var o = 31 - Ys(n),
+        var o = 31 - Ks(n),
             i = 1 << o;
         a[o] = -1, n &= ~i
     }
@@ -6681,21 +6681,21 @@ function uu() {
 }
 
 function dx() {
-    if (Fe !== null) {
-        if (dt === 0) var e = Fe.return;
-        else e = Fe, na = Kn = null, Xh(e), Yo = null, El = 0, e = Fe;
+    if (Ve !== null) {
+        if (dt === 0) var e = Ve.return;
+        else e = Ve, na = Kn = null, Xh(e), Yo = null, El = 0, e = Ve;
         for (; e !== null;) Vy(e.alternate, e), e = e.return;
-        Fe = null
+        Ve = null
     }
 }
 
 function li(e, t) {
     var r = e.timeoutHandle;
-    r !== -1 && (e.timeoutHandle = -1, Kk(r)), r = e.cancelPendingCommit, r !== null && (e.cancelPendingCommit = null, r()), dx(), Ct = e, Fe = r = ia(e.current, null), Ze = t, dt = 0, Hs = null, Ga = !1, yi = Gl(e, t), ix = !1, oi = dr = lx = Dn = sn = Lt = 0, Rs = ml = null, Sf = !1, t & 8 && (t |= t & 32);
+    r !== -1 && (e.timeoutHandle = -1, Kk(r)), r = e.cancelPendingCommit, r !== null && (e.cancelPendingCommit = null, r()), dx(), Ct = e, Ve = r = ia(e.current, null), Je = t, dt = 0, Gs = null, Ga = !1, yi = Gl(e, t), ix = !1, oi = dr = lx = Dn = sn = Lt = 0, Ms = ml = null, Sf = !1, t & 8 && (t |= t & 32);
     var a = e.entangledLanes;
     if (a !== 0)
         for (e = e.entanglements, a &= t; 0 < a;) {
-            var n = 31 - Ys(a),
+            var n = 31 - Ks(a),
                 o = 1 << n;
             t |= e[n], a &= ~o
         }
@@ -6703,7 +6703,7 @@ function li(e, t) {
 }
 
 function mv(e, t) {
-    Ie = null, Oe.H = jd, t === Xl || t === iu ? (t = Ig(), dt = 3) : t === Xb ? (t = Ig(), dt = 4) : dt = t === Iy ? 8 : t !== null && typeof t == "object" && typeof t.then == "function" ? 6 : 1, Hs = t, Fe === null && (Lt = 1, Sd(e, cr(t, e.current)))
+    He = null, Oe.H = jd, t === Xl || t === iu ? (t = Ig(), dt = 3) : t === Xb ? (t = Ig(), dt = 4) : dt = t === Iy ? 8 : t !== null && typeof t == "object" && typeof t.then == "function" ? 6 : 1, Gs = t, Ve === null && (Lt = 1, Sd(e, cr(t, e.current)))
 }
 
 function fv() {
@@ -6717,7 +6717,7 @@ function hv() {
 }
 
 function Af() {
-    Lt = 4, Ga || (Ze & 4194048) !== Ze && hr.current !== null || (yi = !0), !(sn & 134217727) && !(Dn & 134217727) || Ct === null || qa(Ct, Ze, dr, !1)
+    Lt = 4, Ga || (Je & 4194048) !== Je && hr.current !== null || (yi = !0), !(sn & 134217727) && !(Dn & 134217727) || Ct === null || qa(Ct, Je, dr, !1)
 }
 
 function xm(e, t, r) {
@@ -6725,12 +6725,12 @@ function xm(e, t, r) {
     mt |= 2;
     var n = fv(),
         o = hv();
-    (Ct !== e || Ze !== t) && (Ad = null, li(e, t)), t = !1;
+    (Ct !== e || Je !== t) && (Ad = null, li(e, t)), t = !1;
     var i = Lt;
     e: do try {
-            if (dt !== 0 && Fe !== null) {
-                var l = Fe,
-                    c = Hs;
+            if (dt !== 0 && Ve !== null) {
+                var l = Ve,
+                    c = Gs;
                 switch (dt) {
                     case 8:
                         dx(), i = 6;
@@ -6741,13 +6741,13 @@ function xm(e, t, r) {
                     case 6:
                         hr.current === null && (t = !0);
                         var d = dt;
-                        if (dt = 0, Hs = null, Io(e, l, c, d), r && yi) {
+                        if (dt = 0, Gs = null, Io(e, l, c, d), r && yi) {
                             i = 0;
                             break e
                         }
                         break;
                     default:
-                        d = dt, dt = 0, Hs = null, Io(e, l, c, d)
+                        d = dt, dt = 0, Gs = null, Io(e, l, c, d)
                 }
             }
             Ok(), i = Lt;
@@ -6756,11 +6756,11 @@ function xm(e, t, r) {
             mv(e, m)
         }
         while (1);
-        return t && e.shellSuspendCounter++, na = Kn = null, mt = a, Oe.H = n, Oe.A = o, Fe === null && (Ct = null, Ze = 0, nu()), i
+        return t && e.shellSuspendCounter++, na = Kn = null, mt = a, Oe.H = n, Oe.A = o, Ve === null && (Ct = null, Je = 0, nu()), i
 }
 
 function Ok() {
-    for (; Fe !== null;) xv(Fe)
+    for (; Ve !== null;) xv(Ve)
 }
 
 function Rk(e, t) {
@@ -6768,19 +6768,19 @@ function Rk(e, t) {
     mt |= 2;
     var a = fv(),
         n = hv();
-    Ct !== e || Ze !== t ? (Ad = null, Ed = Ur() + 500, li(e, t)) : yi = Gl(e, t);
+    Ct !== e || Je !== t ? (Ad = null, Ed = Ur() + 500, li(e, t)) : yi = Gl(e, t);
     e: do try {
-            if (dt !== 0 && Fe !== null) {
-                t = Fe;
-                var o = Hs;
+            if (dt !== 0 && Ve !== null) {
+                t = Ve;
+                var o = Gs;
                 t: switch (dt) {
                     case 1:
-                        dt = 0, Hs = null, Io(e, t, o, 1);
+                        dt = 0, Gs = null, Io(e, t, o, 1);
                         break;
                     case 2:
                     case 9:
                         if (Ug(o)) {
-                            dt = 0, Hs = null, c0(t);
+                            dt = 0, Gs = null, c0(t);
                             break
                         }
                         t = function() {
@@ -6794,31 +6794,31 @@ function Rk(e, t) {
                         dt = 5;
                         break e;
                     case 7:
-                        Ug(o) ? (dt = 0, Hs = null, c0(t)) : (dt = 0, Hs = null, Io(e, t, o, 7));
+                        Ug(o) ? (dt = 0, Gs = null, c0(t)) : (dt = 0, Gs = null, Io(e, t, o, 7));
                         break;
                     case 5:
                         var i = null;
-                        switch (Fe.tag) {
+                        switch (Ve.tag) {
                             case 26:
-                                i = Fe.memoizedState;
+                                i = Ve.memoizedState;
                             case 5:
                             case 27:
-                                var l = Fe;
+                                var l = Ve;
                                 if (!i || Dv(i)) {
-                                    dt = 0, Hs = null;
+                                    dt = 0, Gs = null;
                                     var c = l.sibling;
-                                    if (c !== null) Fe = c;
+                                    if (c !== null) Ve = c;
                                     else {
                                         var d = l.return;
-                                        d !== null ? (Fe = d, mu(d)) : Fe = null
+                                        d !== null ? (Ve = d, mu(d)) : Ve = null
                                     }
                                     break t
                                 }
                         }
-                        dt = 0, Hs = null, Io(e, t, o, 5);
+                        dt = 0, Gs = null, Io(e, t, o, 5);
                         break;
                     case 6:
-                        dt = 0, Hs = null, Io(e, t, o, 6);
+                        dt = 0, Gs = null, Io(e, t, o, 6);
                         break;
                     case 8:
                         dx(), Lt = 6;
@@ -6833,16 +6833,16 @@ function Rk(e, t) {
             mv(e, m)
         }
         while (1);
-        return na = Kn = null, Oe.H = a, Oe.A = n, mt = r, Fe !== null ? 0 : (Ct = null, Ze = 0, nu(), Lt)
+        return na = Kn = null, Oe.H = a, Oe.A = n, mt = r, Ve !== null ? 0 : (Ct = null, Je = 0, nu(), Lt)
 }
 
 function Mk() {
-    for (; Fe !== null && !tN();) xv(Fe)
+    for (; Ve !== null && !tN();) xv(Ve)
 }
 
 function xv(e) {
     var t = Fy(e.alternate, e, ha);
-    e.memoizedProps = e.pendingProps, t === null ? mu(e) : Fe = t
+    e.memoizedProps = e.pendingProps, t === null ? mu(e) : Ve = t
 }
 
 function c0(e) {
@@ -6851,33 +6851,33 @@ function c0(e) {
     switch (t.tag) {
         case 15:
         case 0:
-            t = s0(r, t, t.pendingProps, t.type, void 0, Ze);
+            t = s0(r, t, t.pendingProps, t.type, void 0, Je);
             break;
         case 11:
-            t = s0(r, t, t.pendingProps, t.type.render, t.ref, Ze);
+            t = s0(r, t, t.pendingProps, t.type.render, t.ref, Je);
             break;
         case 5:
             Xh(t);
         default:
-            Vy(r, t), t = Fe = Vb(t, ha), t = Fy(r, t, ha)
+            Vy(r, t), t = Ve = Vb(t, ha), t = Fy(r, t, ha)
     }
-    e.memoizedProps = e.pendingProps, t === null ? mu(e) : Fe = t
+    e.memoizedProps = e.pendingProps, t === null ? mu(e) : Ve = t
 }
 
 function Io(e, t, r, a) {
     na = Kn = null, Xh(t), Yo = null, El = 0;
     var n = t.return;
     try {
-        if (jk(e, n, t, r, Ze)) {
-            Lt = 1, Sd(e, cr(r, e.current)), Fe = null;
+        if (jk(e, n, t, r, Je)) {
+            Lt = 1, Sd(e, cr(r, e.current)), Ve = null;
             return
         }
     } catch (o) {
-        if (n !== null) throw Fe = n, o;
-        Lt = 1, Sd(e, cr(r, e.current)), Fe = null;
+        if (n !== null) throw Ve = n, o;
+        Lt = 1, Sd(e, cr(r, e.current)), Ve = null;
         return
     }
-    t.flags & 32768 ? (at || a === 1 ? e = !0 : yi || Ze & 536870912 ? e = !1 : (Ga = e = !0, (a === 2 || a === 9 || a === 3 || a === 6) && (a = hr.current, a !== null && a.tag === 13 && (a.flags |= 16384))), gv(t, e)) : mu(t)
+    t.flags & 32768 ? (at || a === 1 ? e = !0 : yi || Je & 536870912 ? e = !1 : (Ga = e = !0, (a === 2 || a === 9 || a === 3 || a === 6) && (a = hr.current, a !== null && a.tag === 13 && (a.flags |= 16384))), gv(t, e)) : mu(t)
 }
 
 function mu(e) {
@@ -6890,14 +6890,14 @@ function mu(e) {
         e = t.return;
         var r = kk(t.alternate, t, ha);
         if (r !== null) {
-            Fe = r;
+            Ve = r;
             return
         }
         if (t = t.sibling, t !== null) {
-            Fe = t;
+            Ve = t;
             return
         }
-        Fe = t = e
+        Ve = t = e
     } while (t !== null);
     Lt === 0 && (Lt = 5)
 }
@@ -6906,16 +6906,16 @@ function gv(e, t) {
     do {
         var r = Sk(e.alternate, e);
         if (r !== null) {
-            r.flags &= 32767, Fe = r;
+            r.flags &= 32767, Ve = r;
             return
         }
         if (r = e.return, r !== null && (r.flags |= 32768, r.subtreeFlags = 0, r.deletions = null), !t && (e = e.sibling, e !== null)) {
-            Fe = e;
+            Ve = e;
             return
         }
-        Fe = e = r
+        Ve = e = r
     } while (e !== null);
-    Lt = 6, Fe = null
+    Lt = 6, Ve = null
 }
 
 function d0(e, t, r, a, n, o, i, l, c) {
@@ -6924,7 +6924,7 @@ function d0(e, t, r, a, n, o, i, l, c) {
     if (mt & 6) throw Error(oe(327));
     if (t !== null) {
         if (t === e.current) throw Error(oe(177));
-        if (o = t.lanes | t.childLanes, o |= zh, uN(e, r, o, i, l, c), e === Ct && (Fe = Ct = null, Ze = 0), ii = t, Xa = e, Ko = r, Cf = o, _f = n, cv = a, t.subtreeFlags & 10256 || t.flags & 10256 ? (e.callbackNode = null, e.callbackPriority = 0, zk(md, function() {
+        if (o = t.lanes | t.childLanes, o |= zh, uN(e, r, o, i, l, c), e === Ct && (Ve = Ct = null, Je = 0), ii = t, Xa = e, Ko = r, Cf = o, _f = n, cv = a, t.subtreeFlags & 10256 || t.flags & 10256 ? (e.callbackNode = null, e.callbackPriority = 0, zk(md, function() {
                 return wv(), null
             })) : (e.callbackNode = null, e.callbackPriority = 0), a = (t.flags & 13878) !== 0, t.subtreeFlags & 13878 || a) {
             a = Oe.T, Oe.T = null, n = nt.p, nt.p = 2, i = mt, mt |= 4;
@@ -6957,7 +6957,7 @@ function pv() {
                     l = o.focusedElem,
                     c = o.selectionRange;
                 if (i !== l && l && l.ownerDocument && zb(l.ownerDocument.documentElement, l)) {
-                    if (c !== null && $h(l)) {
+                    if (c !== null && Ph(l)) {
                         var d = c.start,
                             m = c.end;
                         if (m === void 0 && (m = d), "selectionStart" in l) l.selectionStart = d, l.selectionEnd = Math.min(m, l.value.length);
@@ -7029,8 +7029,8 @@ function yv() {
             a = cv;
         t.subtreeFlags & 10256 || t.flags & 10256 ? cs = 5 : (cs = 0, ii = Xa = null, vv(e, e.pendingLanes));
         var n = e.pendingLanes;
-        if (n === 0 && (Wa = null), Ah(r), t = t.stateNode, Vs && typeof Vs.onCommitFiberRoot == "function") try {
-            Vs.onCommitFiberRoot(Hl, t, void 0, (t.current.flags & 128) === 128)
+        if (n === 0 && (Wa = null), Ah(r), t = t.stateNode, Ys && typeof Ys.onCommitFiberRoot == "function") try {
+            Ys.onCommitFiberRoot(Hl, t, void 0, (t.current.flags & 128) === 128)
         } catch {}
         if (a !== null) {
             t = Oe.T, n = nt.p, nt.p = 2, Oe.T = null;
@@ -7071,8 +7071,8 @@ function wv() {
             i = Ko;
         if (cs = 0, ii = Xa = null, Ko = 0, mt & 6) throw Error(oe(331));
         var l = mt;
-        if (mt |= 4, iv(o.current), av(o, o.current, i, r), mt = l, ec(0, !1), Vs && typeof Vs.onPostCommitFiberRoot == "function") try {
-            Vs.onPostCommitFiberRoot(Hl, o)
+        if (mt |= 4, iv(o.current), av(o, o.current, i, r), mt = l, ec(0, !1), Ys && typeof Ys.onPostCommitFiberRoot == "function") try {
+            Ys.onPostCommitFiberRoot(Hl, o)
         } catch {}
         return !0
     } finally {
@@ -7114,20 +7114,20 @@ function gm(e, t, r) {
 
 function Dk(e, t, r) {
     var a = e.pingCache;
-    a !== null && a.delete(t), e.pingedLanes |= e.suspendedLanes & r, e.warmLanes &= ~r, Ct === e && (Ze & r) === r && (Lt === 4 || Lt === 3 && (Ze & 62914560) === Ze && 300 > Ur() - cx ? !(mt & 2) && li(e, 0) : lx |= r, oi === Ze && (oi = 0)), Fr(e)
+    a !== null && a.delete(t), e.pingedLanes |= e.suspendedLanes & r, e.warmLanes &= ~r, Ct === e && (Je & r) === r && (Lt === 4 || Lt === 3 && (Je & 62914560) === Je && 300 > Ur() - cx ? !(mt & 2) && li(e, 0) : lx |= r, oi === Je && (oi = 0)), Fr(e)
 }
 
 function jv(e, t) {
     t === 0 && (t = pb()), e = bi(e, t), e !== null && (ql(e, t), Fr(e))
 }
 
-function Pk(e) {
+function $k(e) {
     var t = e.memoizedState,
         r = 0;
     t !== null && (r = t.retryLane), jv(e, r)
 }
 
-function $k(e, t) {
+function Pk(e, t) {
     var r = 0;
     switch (e.tag) {
         case 13:
@@ -7155,7 +7155,7 @@ var Td = null,
     Tf = !1,
     Od = !1,
     pm = !1,
-    Pn = 0;
+    $n = 0;
 
 function Fr(e) {
     e !== jo && e.next === null && (jo === null ? Td = jo = e : jo = jo.next = e), Od = !0, Tf || (Tf = !0, Uk())
@@ -7173,10 +7173,10 @@ function ec(e, t) {
                         else {
                             var i = a.suspendedLanes,
                                 l = a.pingedLanes;
-                            o = (1 << 31 - Ys(42 | e) + 1) - 1, o &= n & ~(i & ~l), o = o & 201326741 ? o & 201326741 | 1 : o ? o | 2 : 0
+                            o = (1 << 31 - Ks(42 | e) + 1) - 1, o &= n & ~(i & ~l), o = o & 201326741 ? o & 201326741 | 1 : o ? o | 2 : 0
                         }
                         o !== 0 && (r = !0, m0(a, o))
-                    } else o = Ze, o = tu(a, a === Ct ? o : 0, a.cancelPendingCommit !== null || a.timeoutHandle !== -1), !(o & 3) || Gl(a, o) || (r = !0, m0(a, o));
+                    } else o = Je, o = tu(a, a === Ct ? o : 0, a.cancelPendingCommit !== null || a.timeoutHandle !== -1), !(o & 3) || Gl(a, o) || (r = !0, m0(a, o));
                 a = a.next
             }
         while (r);
@@ -7191,7 +7191,7 @@ function Lk() {
 function Nv() {
     Od = Tf = !1;
     var e = 0;
-    Pn !== 0 && (Yk() && (e = Pn), Pn = 0);
+    $n !== 0 && (Yk() && (e = $n), $n = 0);
     for (var t = Ur(), r = null, a = Td; a !== null;) {
         var n = a.next,
             o = kv(a, t);
@@ -7202,12 +7202,12 @@ function Nv() {
 
 function kv(e, t) {
     for (var r = e.suspendedLanes, a = e.pingedLanes, n = e.expirationTimes, o = e.pendingLanes & -62914561; 0 < o;) {
-        var i = 31 - Ys(o),
+        var i = 31 - Ks(o),
             l = 1 << i,
             c = n[i];
         c === -1 ? (!(l & r) || l & a) && (n[i] = dN(l, t)) : c <= t && (e.expiredLanes |= l), o &= ~l
     }
-    if (t = Ct, r = Ze, r = tu(e, e === t ? r : 0, e.cancelPendingCommit !== null || e.timeoutHandle !== -1), a = e.callbackNode, r === 0 || e === t && (dt === 2 || dt === 9) || e.cancelPendingCommit !== null) return a !== null && a !== null && Gu(a), e.callbackNode = null, e.callbackPriority = 0;
+    if (t = Ct, r = Je, r = tu(e, e === t ? r : 0, e.cancelPendingCommit !== null || e.timeoutHandle !== -1), a = e.callbackNode, r === 0 || e === t && (dt === 2 || dt === 9) || e.cancelPendingCommit !== null) return a !== null && a !== null && Gu(a), e.callbackNode = null, e.callbackPriority = 0;
     if (!(r & 3) || Gl(e, r)) {
         if (t = r & -r, t === e.callbackPriority) return t;
         switch (a !== null && Gu(a), Ah(r)) {
@@ -7233,7 +7233,7 @@ function Sv(e, t) {
     if (cs !== 0 && cs !== 5) return e.callbackNode = null, e.callbackPriority = 0, null;
     var r = e.callbackNode;
     if (fu() && e.callbackNode !== r) return null;
-    var a = Ze;
+    var a = Je;
     return a = tu(e, e === Ct ? a : 0, e.cancelPendingCommit !== null || e.timeoutHandle !== -1), a === 0 ? null : (uv(e, a, t), kv(e, Ur()), e.callbackNode != null && e.callbackNode === r ? Sv.bind(null, e) : null)
 }
 
@@ -7249,7 +7249,7 @@ function Uk() {
 }
 
 function ux() {
-    return Pn === 0 && (Pn = gb()), Pn
+    return $n === 0 && ($n = gb()), $n
 }
 
 function f0(e) {
@@ -7263,9 +7263,9 @@ function h0(e, t) {
 
 function Ik(e, t, r, a, n) {
     if (t === "submit" && r && r.stateNode === n) {
-        var o = f0((n[Ds] || null).action),
+        var o = f0((n[$s] || null).action),
             i = a.submitter;
-        i && (t = (t = i[Ds] || null) ? f0(t.formAction) : i.getAttribute("formAction"), t !== null && (o = t, i = null));
+        i && (t = (t = i[$s] || null) ? f0(t.formAction) : i.getAttribute("formAction"), t !== null && (o = t, i = null));
         var l = new su("action", "action", null, a, n);
         e.push({
             event: l,
@@ -7273,7 +7273,7 @@ function Ik(e, t, r, a, n) {
                 instance: null,
                 listener: function() {
                     if (a.defaultPrevented) {
-                        if (Pn !== 0) {
+                        if ($n !== 0) {
                             var c = i ? h0(n, i) : new FormData(n);
                             yf(r, {
                                 pending: !0,
@@ -7359,7 +7359,7 @@ function Cv(e, t) {
     }
 }
 
-function qe(e, t) {
+function Fe(e, t) {
     var r = t[Jm];
     r === void 0 && (r = t[Jm] = new Set);
     var a = e + "__bubble";
@@ -7553,7 +7553,7 @@ function wm(e, t, r, a, n) {
             e: {
                 if (h = d ? Qi(d) : window, x = h.nodeName && h.nodeName.toLowerCase(), x === "select" || x === "input" && h.type === "file") var _ = _g;
                 else if (Cg(h))
-                    if (Pb) _ = sk;
+                    if ($b) _ = sk;
                     else {
                         _ = ek;
                         var k = JN
@@ -7589,7 +7589,7 @@ function wm(e, t, r, a, n) {
                     Rg(f, r, m)
             }
             var j;
-            if (Ph) e: {
+            if ($h) e: {
                 switch (e) {
                     case "compositionstart":
                         var S = "onCompositionStart";
@@ -7722,10 +7722,10 @@ function ft(e, t, r, a, n, o) {
             a != null && (e.onclick = hu);
             break;
         case "onScroll":
-            a != null && qe("scroll", e);
+            a != null && Fe("scroll", e);
             break;
         case "onScrollEnd":
-            a != null && qe("scrollend", e);
+            a != null && Fe("scrollend", e);
             break;
         case "dangerouslySetInnerHTML":
             if (a != null) {
@@ -7808,7 +7808,7 @@ function ft(e, t, r, a, n, o) {
             a == null || typeof a == "function" || typeof a == "symbol" || isNaN(a) ? e.removeAttribute(r) : e.setAttribute(r, a);
             break;
         case "popover":
-            qe("beforetoggle", e), qe("toggle", e), Kc(e, "popover", a);
+            Fe("beforetoggle", e), Fe("toggle", e), Kc(e, "popover", a);
             break;
         case "xlinkActuate":
             Kr(e, "http://www.w3.org/1999/xlink", "xlink:actuate", a);
@@ -7866,10 +7866,10 @@ function Of(e, t, r, a, n, o) {
             typeof a == "string" ? ti(e, a) : (typeof a == "number" || typeof a == "bigint") && ti(e, "" + a);
             break;
         case "onScroll":
-            a != null && qe("scroll", e);
+            a != null && Fe("scroll", e);
             break;
         case "onScrollEnd":
-            a != null && qe("scrollend", e);
+            a != null && Fe("scrollend", e);
             break;
         case "onClick":
             a != null && (e.onclick = hu);
@@ -7884,7 +7884,7 @@ function Of(e, t, r, a, n, o) {
             break;
         default:
             if (!jb.hasOwnProperty(r)) e: {
-                if (r[0] === "o" && r[1] === "n" && (n = r.endsWith("Capture"), t = r.slice(2, n ? r.length - 7 : void 0), o = e[Ds] || null, o = o != null ? o[r] : null, typeof o == "function" && e.removeEventListener(t, o, n), typeof a == "function")) {
+                if (r[0] === "o" && r[1] === "n" && (n = r.endsWith("Capture"), t = r.slice(2, n ? r.length - 7 : void 0), o = e[$s] || null, o = o != null ? o[r] : null, typeof o == "function" && e.removeEventListener(t, o, n), typeof a == "function")) {
                     typeof o != "function" && o !== null && (r in e ? e[r] = null : e.hasAttribute(r) && e.removeAttribute(r)), e.addEventListener(t, a, n);
                     break e
                 }
@@ -7905,7 +7905,7 @@ function ds(e, t, r) {
         case "li":
             break;
         case "img":
-            qe("error", e), qe("load", e);
+            Fe("error", e), Fe("load", e);
             var a = !1,
                 n = !1,
                 o;
@@ -7928,7 +7928,7 @@ function ds(e, t, r) {
                 } n && ft(e, t, "srcSet", r.srcSet, r, null), a && ft(e, t, "src", r.src, r, null);
             return;
         case "input":
-            qe("invalid", e);
+            Fe("invalid", e);
             var l = o = i = n = null,
                 c = null,
                 d = null;
@@ -7964,7 +7964,7 @@ function ds(e, t, r) {
                 } Sb(e, o, l, c, d, i, n, !1), fd(e);
             return;
         case "select":
-            qe("invalid", e), a = i = o = null;
+            Fe("invalid", e), a = i = o = null;
             for (n in r)
                 if (r.hasOwnProperty(n) && (l = r[n], l != null)) switch (n) {
                     case "value":
@@ -7981,7 +7981,7 @@ function ds(e, t, r) {
             t = o, r = i, e.multiple = !!a, t != null ? Ho(e, !!a, t, !1) : r != null && Ho(e, !!a, r, !0);
             return;
         case "textarea":
-            qe("invalid", e), o = n = a = null;
+            Fe("invalid", e), o = n = a = null;
             for (i in r)
                 if (r.hasOwnProperty(i) && (l = r[i], l != null)) switch (i) {
                     case "value":
@@ -8012,26 +8012,26 @@ function ds(e, t, r) {
                 }
             return;
         case "dialog":
-            qe("beforetoggle", e), qe("toggle", e), qe("cancel", e), qe("close", e);
+            Fe("beforetoggle", e), Fe("toggle", e), Fe("cancel", e), Fe("close", e);
             break;
         case "iframe":
         case "object":
-            qe("load", e);
+            Fe("load", e);
             break;
         case "video":
         case "audio":
-            for (a = 0; a < Al.length; a++) qe(Al[a], e);
+            for (a = 0; a < Al.length; a++) Fe(Al[a], e);
             break;
         case "image":
-            qe("error", e), qe("load", e);
+            Fe("error", e), Fe("load", e);
             break;
         case "details":
-            qe("toggle", e);
+            Fe("toggle", e);
             break;
         case "embed":
         case "source":
         case "link":
-            qe("error", e), qe("load", e);
+            Fe("error", e), Fe("load", e);
         case "area":
         case "base":
         case "br":
@@ -8308,7 +8308,7 @@ function y0(e, t) {
                         }
                 }
                 if (n === 0) {
-                    e.removeChild(o), Pl(t);
+                    e.removeChild(o), $l(t);
                     return
                 }
                 n--
@@ -8316,10 +8316,10 @@ function y0(e, t) {
         else a = 0;
         r = o
     } while (r);
-    Pl(t)
+    $l(t)
 }
 
-function Pf(e) {
+function $f(e) {
     var t = e.firstChild;
     for (t && t.nodeType === 10 && (t = t.nextSibling); t;) {
         var r = t;
@@ -8327,7 +8327,7 @@ function Pf(e) {
             case "HTML":
             case "HEAD":
             case "BODY":
-                Pf(r), Th(r);
+                $f(r), Th(r);
                 continue;
             case "SCRIPT":
             case "STYLE":
@@ -8378,7 +8378,7 @@ function Zk(e, t, r) {
     return e
 }
 
-function $f(e) {
+function Pf(e) {
     return e.data === "$!" || e.data === "$?" && e.ownerDocument.readyState === "complete"
 }
 
@@ -8830,7 +8830,7 @@ function m2(e, t, r) {
             var n = ci(r.href),
                 o = e.querySelector(tc(n));
             if (o) {
-                e = o._p, e !== null && typeof e == "object" && typeof e.then == "function" && (a.count++, a = Pd.bind(a), e.then(a, a)), t.state.loading |= 4, t.instance = o, ns(o);
+                e = o._p, e !== null && typeof e == "object" && typeof e.then == "function" && (a.count++, a = $d.bind(a), e.then(a, a)), t.state.loading |= 4, t.instance = o, ns(o);
                 return
             }
             o = e.ownerDocument || e, r = Mv(r), (n = xr.get(n)) && fx(r, n), o = o.createElement("link"), ns(o);
@@ -8839,7 +8839,7 @@ function m2(e, t, r) {
                 i.onload = l, i.onerror = c
             }), ds(o, "link", r), t.instance = o
         }
-        a.stylesheets === null && (a.stylesheets = new Map), a.stylesheets.set(t, e), (e = t.state.preload) && !(t.state.loading & 3) && (a.count++, t = Pd.bind(a), e.addEventListener("load", t), e.addEventListener("error", t))
+        a.stylesheets === null && (a.stylesheets = new Map), a.stylesheets.set(t, e), (e = t.state.preload) && !(t.state.loading & 3) && (a.count++, t = $d.bind(a), e.addEventListener("load", t), e.addEventListener("error", t))
     }
 }
 
@@ -8860,7 +8860,7 @@ function f2() {
     } : null
 }
 
-function Pd() {
+function $d() {
     if (this.count--, this.count === 0) {
         if (this.stylesheets) Lf(this, this.stylesheets);
         else if (this.unsuspend) {
@@ -8869,25 +8869,25 @@ function Pd() {
         }
     }
 }
-var $d = null;
+var Pd = null;
 
 function Lf(e, t) {
-    e.stylesheets = null, e.unsuspend !== null && (e.count++, $d = new Map, t.forEach(h2, e), $d = null, Pd.call(e))
+    e.stylesheets = null, e.unsuspend !== null && (e.count++, Pd = new Map, t.forEach(h2, e), Pd = null, $d.call(e))
 }
 
 function h2(e, t) {
     if (!(t.state.loading & 4)) {
-        var r = $d.get(e);
+        var r = Pd.get(e);
         if (r) var a = r.get(null);
         else {
-            r = new Map, $d.set(e, r);
+            r = new Map, Pd.set(e, r);
             for (var n = e.querySelectorAll("link[data-precedence],style[data-precedence]"), o = 0; o < n.length; o++) {
                 var i = n[o];
                 (i.nodeName === "LINK" || i.getAttribute("media") !== "not all") && (r.set(i.dataset.precedence, i), a = i)
             }
             a && r.set(null, a)
         }
-        n = t.instance, i = n.getAttribute("data-precedence"), o = r.get(i) || a, o === a && r.set(null, n), r.set(i, n), this.count++, a = Pd.bind(this), n.addEventListener("load", a), n.addEventListener("error", a), o ? o.parentNode.insertBefore(n, o.nextSibling) : (e = e.nodeType === 9 ? e.head : e, e.insertBefore(n, e.firstChild)), t.state.loading |= 4
+        n = t.instance, i = n.getAttribute("data-precedence"), o = r.get(i) || a, o === a && r.set(null, n), r.set(i, n), this.count++, a = $d.bind(this), n.addEventListener("load", a), n.addEventListener("error", a), o ? o.parentNode.insertBefore(n, o.nextSibling) : (e = e.nodeType === 9 ? e.head : e, e.insertBefore(n, e.firstChild)), t.state.loading |= 4
     }
 }
 var Rl = {
@@ -8903,22 +8903,22 @@ function x2(e, t, r, a, n, o, i, l) {
     this.tag = 1, this.containerInfo = e, this.pingCache = this.current = this.pendingChildren = null, this.timeoutHandle = -1, this.callbackNode = this.next = this.pendingContext = this.context = this.cancelPendingCommit = null, this.callbackPriority = 0, this.expirationTimes = qu(-1), this.entangledLanes = this.shellSuspendCounter = this.errorRecoveryDisabledLanes = this.expiredLanes = this.warmLanes = this.pingedLanes = this.suspendedLanes = this.pendingLanes = 0, this.entanglements = qu(0), this.hiddenUpdates = qu(null), this.identifierPrefix = a, this.onUncaughtError = n, this.onCaughtError = o, this.onRecoverableError = i, this.pooledCache = null, this.pooledCacheLanes = 0, this.formState = l, this.incompleteTransitions = new Map
 }
 
-function Pv(e, t, r, a, n, o, i, l, c, d, m, f) {
-    return e = new x2(e, t, r, i, l, c, d, f), t = 1, o === !0 && (t |= 24), o = qs(3, null, null, t), e.current = o, o.stateNode = e, t = Hh(), t.refCount++, e.pooledCache = t, t.refCount++, o.memoizedState = {
+function $v(e, t, r, a, n, o, i, l, c, d, m, f) {
+    return e = new x2(e, t, r, i, l, c, d, f), t = 1, o === !0 && (t |= 24), o = Fs(3, null, null, t), e.current = o, o.stateNode = e, t = Hh(), t.refCount++, e.pooledCache = t, t.refCount++, o.memoizedState = {
         element: a,
         isDehydrated: r,
         cache: t
     }, qh(o), e
 }
 
-function $v(e) {
+function Pv(e) {
     return e ? (e = zo, e) : zo
 }
 
 function zv(e, t, r, a, n, o) {
-    n = $v(n), a.context === null ? a.context = n : a.pendingContext = n, a = Ya(t), a.payload = {
+    n = Pv(n), a.context === null ? a.context = n : a.pendingContext = n, a = Ya(t), a.payload = {
         element: r
-    }, o = o === void 0 ? null : o, o !== null && (a.callback = o), r = Ka(e, a, t), r !== null && (Ws(r, e, t), ol(r, e, t))
+    }, o = o === void 0 ? null : o, o !== null && (a.callback = o), r = Ka(e, a, t), r !== null && (Xs(r, e, t), ol(r, e, t))
 }
 
 function C0(e, t) {
@@ -8935,7 +8935,7 @@ function xx(e, t) {
 function Lv(e) {
     if (e.tag === 13) {
         var t = bi(e, 67108864);
-        t !== null && Ws(t, e, 67108864), xx(e, 67108864)
+        t !== null && Xs(t, e, 67108864), xx(e, 67108864)
     }
 }
 var zd = !0;
@@ -8977,7 +8977,7 @@ function gx(e, t, r, a) {
                             if (i !== 0) {
                                 var l = o;
                                 for (l.pendingLanes |= 2, l.entangledLanes |= 2; i;) {
-                                    var c = 1 << 31 - Ys(i);
+                                    var c = 1 << 31 - Ks(i);
                                     l.entanglements[1] |= c, i &= ~c
                                 }
                                 Fr(o), !(mt & 6) && (Ed = Ur() + 500, ec(0, !1))
@@ -8985,7 +8985,7 @@ function gx(e, t, r, a) {
                         }
                         break;
                     case 13:
-                        l = bi(o, 2), l !== null && Ws(l, o, 2), uu(), xx(o, 2)
+                        l = bi(o, 2), l !== null && Xs(l, o, 2), uu(), xx(o, 2)
                 }
                 if (o = Uf(a), o === null && wm(e, t, a, Ld, r), o === n) break;
                 n = o
@@ -9180,10 +9180,10 @@ function Iv(e) {
                 if (t = cb(r), t !== null) {
                     e.blockedOn = t, mN(e.priority, function() {
                         if (r.tag === 13) {
-                            var a = Ks();
+                            var a = Ws();
                             a = Eh(a);
                             var n = bi(r, a);
-                            n !== null && Ws(n, r, a), xx(r, a)
+                            n !== null && Xs(n, r, a), xx(r, a)
                         }
                     });
                     return
@@ -9246,7 +9246,7 @@ function A0(e) {
     }))
 }
 
-function Pl(e) {
+function $l(e) {
     function t(c) {
         return Ec(c, e)
     }
@@ -9260,12 +9260,12 @@ function Pl(e) {
         for (a = 0; a < r.length; a += 3) {
             var n = r[a],
                 o = r[a + 1],
-                i = n[Ds] || null;
+                i = n[$s] || null;
             if (typeof o == "function") i || A0(r);
             else if (i) {
                 var l = null;
                 if (o && o.hasAttribute("formAction")) {
-                    if (n = o, i = o[Ds] || null) l = i.formAction;
+                    if (n = o, i = o[$s] || null) l = i.formAction;
                     else if (px(n) !== null) continue
                 } else l = i.action;
                 typeof l == "function" ? r[a + 1] = l : (r.splice(a, 3), a -= 3), A0(r)
@@ -9280,7 +9280,7 @@ xu.prototype.render = bx.prototype.render = function(e) {
     var t = this._internalRoot;
     if (t === null) throw Error(oe(409));
     var r = t.current,
-        a = Ks();
+        a = Ws();
     zv(r, a, e, t, null, null)
 };
 xu.prototype.unmount = bx.prototype.unmount = function() {
@@ -9324,29 +9324,29 @@ var w2 = {
 if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ < "u") {
     var Tc = __REACT_DEVTOOLS_GLOBAL_HOOK__;
     if (!Tc.isDisabled && Tc.supportsFiber) try {
-        Hl = Tc.inject(w2), Vs = Tc
+        Hl = Tc.inject(w2), Ys = Tc
     } catch {}
 }
 Jd.createRoot = function(e, t) {
     if (!lb(e)) throw Error(oe(299));
     var r = !1,
         a = "",
-        n = Py,
-        o = $y,
+        n = $y,
+        o = Py,
         i = zy,
         l = null;
-    return t != null && (t.unstable_strictMode === !0 && (r = !0), t.identifierPrefix !== void 0 && (a = t.identifierPrefix), t.onUncaughtError !== void 0 && (n = t.onUncaughtError), t.onCaughtError !== void 0 && (o = t.onCaughtError), t.onRecoverableError !== void 0 && (i = t.onRecoverableError), t.unstable_transitionCallbacks !== void 0 && (l = t.unstable_transitionCallbacks)), t = Pv(e, 1, !1, null, null, r, a, n, o, i, l, null), e[gi] = t.current, mx(e), new bx(t)
+    return t != null && (t.unstable_strictMode === !0 && (r = !0), t.identifierPrefix !== void 0 && (a = t.identifierPrefix), t.onUncaughtError !== void 0 && (n = t.onUncaughtError), t.onCaughtError !== void 0 && (o = t.onCaughtError), t.onRecoverableError !== void 0 && (i = t.onRecoverableError), t.unstable_transitionCallbacks !== void 0 && (l = t.unstable_transitionCallbacks)), t = $v(e, 1, !1, null, null, r, a, n, o, i, l, null), e[gi] = t.current, mx(e), new bx(t)
 };
 Jd.hydrateRoot = function(e, t, r) {
     if (!lb(e)) throw Error(oe(299));
     var a = !1,
         n = "",
-        o = Py,
-        i = $y,
+        o = $y,
+        i = Py,
         l = zy,
         c = null,
         d = null;
-    return r != null && (r.unstable_strictMode === !0 && (a = !0), r.identifierPrefix !== void 0 && (n = r.identifierPrefix), r.onUncaughtError !== void 0 && (o = r.onUncaughtError), r.onCaughtError !== void 0 && (i = r.onCaughtError), r.onRecoverableError !== void 0 && (l = r.onRecoverableError), r.unstable_transitionCallbacks !== void 0 && (c = r.unstable_transitionCallbacks), r.formState !== void 0 && (d = r.formState)), t = Pv(e, 1, !0, t, r ?? null, a, n, o, i, l, c, d), t.context = $v(null), r = t.current, a = Ks(), a = Eh(a), n = Ya(a), n.callback = null, Ka(r, n, a), r = a, t.current.lanes = r, ql(t, r), Fr(t), e[gi] = t.current, mx(e), new xu(t)
+    return r != null && (r.unstable_strictMode === !0 && (a = !0), r.identifierPrefix !== void 0 && (n = r.identifierPrefix), r.onUncaughtError !== void 0 && (o = r.onUncaughtError), r.onCaughtError !== void 0 && (i = r.onCaughtError), r.onRecoverableError !== void 0 && (l = r.onRecoverableError), r.unstable_transitionCallbacks !== void 0 && (c = r.unstable_transitionCallbacks), r.formState !== void 0 && (d = r.formState)), t = $v(e, 1, !0, t, r ?? null, a, n, o, i, l, c, d), t.context = Pv(null), r = t.current, a = Ws(), a = Eh(a), n = Ya(a), n.callback = null, Ka(r, n, a), r = a, t.current.lanes = r, ql(t, r), Fr(t), e[gi] = t.current, mx(e), new xu(t)
 };
 Jd.version = "19.1.1";
 
@@ -9575,7 +9575,7 @@ const R0 = e => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e,
     Bf = (e, t, r, a) => {
         e.forEach(n => {
             if (typeof n == "string") {
-                const o = n === "" ? t : P0(t, n);
+                const o = n === "" ? t : $0(t, n);
                 o.classGroupId = r;
                 return
             }
@@ -9591,11 +9591,11 @@ const R0 = e => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e,
                 return
             }
             Object.entries(n).forEach(([o, i]) => {
-                Bf(i, P0(t, o), r, a)
+                Bf(i, $0(t, o), r, a)
             })
         })
     },
-    P0 = (e, t) => {
+    $0 = (e, t) => {
         let r = e;
         return t.split(yx).forEach(a => {
             r.nextPart.has(a) || r.nextPart.set(a, {
@@ -9605,7 +9605,7 @@ const R0 = e => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e,
         }), r
     },
     D2 = e => e.isThemeGetter,
-    P2 = e => {
+    $2 = e => {
         if (e < 1) return {
             get: () => {},
             set: () => {}
@@ -9629,7 +9629,7 @@ const R0 = e => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e,
     },
     Hf = "!",
     Gf = ":",
-    $2 = Gf.length,
+    P2 = Gf.length,
     z2 = e => {
         const {
             prefix: t,
@@ -9645,7 +9645,7 @@ const R0 = e => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e,
                 let w = n[p];
                 if (i === 0 && l === 0) {
                     if (w === Gf) {
-                        o.push(n.slice(c, p)), c = p + $2;
+                        o.push(n.slice(c, p)), c = p + P2;
                         continue
                     }
                     if (w === "/") {
@@ -9699,7 +9699,7 @@ const R0 = e => typeof e == "boolean" ? `${e}` : e === 0 ? "0" : e,
         }
     },
     I2 = e => ({
-        cache: P2(e.cacheSize),
+        cache: $2(e.cacheSize),
         parseClassName: z2(e),
         sortModifiers: U2(e),
         ...O2(e)
@@ -9798,9 +9798,9 @@ const Kt = e => {
     W2 = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/,
     X2 = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/,
     lo = e => F2.test(e),
-    Ue = e => !!e && !Number.isNaN(Number(e)),
+    Be = e => !!e && !Number.isNaN(Number(e)),
     Ea = e => !!e && Number.isInteger(Number(e)),
-    Nm = e => e.endsWith("%") && Ue(e.slice(0, -1)),
+    Nm = e => e.endsWith("%") && Be(e.slice(0, -1)),
     Qr = e => V2.test(e),
     Q2 = () => !0,
     Z2 = e => Y2.test(e) && !K2.test(e),
@@ -9811,8 +9811,8 @@ const Kt = e => {
     sS = e => ji(e, ew, Qv),
     ve = e => Wv.test(e),
     yn = e => ji(e, tw, Z2),
-    km = e => ji(e, iS, Ue),
-    $0 = e => ji(e, Zv, Qv),
+    km = e => ji(e, iS, Be),
+    P0 = e => ji(e, Zv, Qv),
     rS = e => ji(e, Jv, eS),
     Oc = e => ji(e, sw, J2),
     we = e => Xv.test(e),
@@ -9865,17 +9865,17 @@ const Kt = e => {
             S = () => [we, ve, c],
             D = () => [lo, "full", "auto", ...S()],
             A = () => [Ea, "none", "subgrid", we, ve],
-            $ = () => ["auto", {
+            P = () => ["auto", {
                 span: ["full", Ea, we, ve]
             }, Ea, we, ve],
             F = () => [Ea, "auto", we, ve],
             ee = () => ["auto", "min", "max", "fr", we, ve],
             J = () => ["start", "end", "center", "between", "around", "evenly", "stretch", "baseline", "center-safe", "end-safe"],
             ie = () => ["start", "end", "center", "stretch", "center-safe", "end-safe"],
-            L = () => ["auto", ...S()],
-            W = () => [lo, "auto", "full", "dvw", "dvh", "lvw", "lvh", "svw", "svh", "min", "max", "fit", ...S()],
+            U = () => ["auto", ...S()],
+            X = () => [lo, "auto", "full", "dvw", "dvh", "lvw", "lvh", "svw", "svh", "min", "max", "fit", ...S()],
             R = () => [e, we, ve],
-            V = () => [...v(), z0, $0, {
+            V = () => [...v(), z0, P0, {
                 position: [we, ve]
             }],
             I = () => ["no-repeat", {
@@ -9884,17 +9884,17 @@ const Kt = e => {
             ce = () => ["auto", "cover", "contain", nS, sS, {
                 size: [we, ve]
             }],
-            P = () => [Nm, Gi, yn],
+            $ = () => [Nm, Gi, yn],
             M = () => ["", "none", "full", d, we, ve],
-            O = () => ["", Ue, Gi, yn],
+            O = () => ["", Be, Gi, yn],
             B = () => ["solid", "dashed", "dotted", "double"],
             Q = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"],
-            q = () => [Ue, Nm, z0, $0],
+            G = () => [Be, Nm, z0, P0],
             C = () => ["", "none", p, we, ve],
-            z = () => ["none", Ue, we, ve],
-            ue = () => ["none", Ue, we, ve],
-            K = () => [Ue, we, ve],
-            de = () => [lo, "full", ...S()];
+            z = () => ["none", Be, we, ve],
+            me = () => ["none", Be, we, ve],
+            K = () => [Be, we, ve],
+            ue = () => [lo, "full", ...S()];
         return {
             cacheSize: 500,
             theme: {
@@ -9913,7 +9913,7 @@ const Kt = e => {
                 perspective: ["dramatic", "near", "normal", "midrange", "distant", "none"],
                 radius: [Qr],
                 shadow: [Qr],
-                spacing: ["px", Ue],
+                spacing: ["px", Be],
                 text: [Qr],
                 "text-shadow": [Qr],
                 tracking: ["tighter", "tight", "normal", "wide", "wider", "widest"]
@@ -9924,7 +9924,7 @@ const Kt = e => {
                 }],
                 container: ["container"],
                 columns: [{
-                    columns: [Ue, ve, we, l]
+                    columns: [Be, ve, we, l]
                 }],
                 "break-after": [{
                     "break-after": b()
@@ -10016,13 +10016,13 @@ const Kt = e => {
                     flex: ["nowrap", "wrap", "wrap-reverse"]
                 }],
                 flex: [{
-                    flex: [Ue, lo, "auto", "initial", "none", ve]
+                    flex: [Be, lo, "auto", "initial", "none", ve]
                 }],
                 grow: [{
-                    grow: ["", Ue, we, ve]
+                    grow: ["", Be, we, ve]
                 }],
                 shrink: [{
-                    shrink: ["", Ue, we, ve]
+                    shrink: ["", Be, we, ve]
                 }],
                 order: [{
                     order: [Ea, "first", "last", "none", we, ve]
@@ -10031,7 +10031,7 @@ const Kt = e => {
                     "grid-cols": A()
                 }],
                 "col-start-end": [{
-                    col: $()
+                    col: P()
                 }],
                 "col-start": [{
                     "col-start": F()
@@ -10043,7 +10043,7 @@ const Kt = e => {
                     "grid-rows": A()
                 }],
                 "row-start-end": [{
-                    row: $()
+                    row: P()
                 }],
                 "row-start": [{
                     "row-start": F()
@@ -10128,31 +10128,31 @@ const Kt = e => {
                     pl: S()
                 }],
                 m: [{
-                    m: L()
+                    m: U()
                 }],
                 mx: [{
-                    mx: L()
+                    mx: U()
                 }],
                 my: [{
-                    my: L()
+                    my: U()
                 }],
                 ms: [{
-                    ms: L()
+                    ms: U()
                 }],
                 me: [{
-                    me: L()
+                    me: U()
                 }],
                 mt: [{
-                    mt: L()
+                    mt: U()
                 }],
                 mr: [{
-                    mr: L()
+                    mr: U()
                 }],
                 mb: [{
-                    mb: L()
+                    mb: U()
                 }],
                 ml: [{
-                    ml: L()
+                    ml: U()
                 }],
                 "space-x": [{
                     "space-x": S()
@@ -10163,27 +10163,27 @@ const Kt = e => {
                 }],
                 "space-y-reverse": ["space-y-reverse"],
                 size: [{
-                    size: W()
+                    size: X()
                 }],
                 w: [{
-                    w: [l, "screen", ...W()]
+                    w: [l, "screen", ...X()]
                 }],
                 "min-w": [{
-                    "min-w": [l, "screen", "none", ...W()]
+                    "min-w": [l, "screen", "none", ...X()]
                 }],
                 "max-w": [{
                     "max-w": [l, "screen", "none", "prose", {
                         screen: [i]
-                    }, ...W()]
+                    }, ...X()]
                 }],
                 h: [{
-                    h: ["screen", "lh", ...W()]
+                    h: ["screen", "lh", ...X()]
                 }],
                 "min-h": [{
-                    "min-h": ["screen", "lh", "none", ...W()]
+                    "min-h": ["screen", "lh", "none", ...X()]
                 }],
                 "max-h": [{
-                    "max-h": ["screen", "lh", ...W()]
+                    "max-h": ["screen", "lh", ...X()]
                 }],
                 "font-size": [{
                     text: ["base", r, Gi, yn]
@@ -10209,7 +10209,7 @@ const Kt = e => {
                     tracking: [n, we, ve]
                 }],
                 "line-clamp": [{
-                    "line-clamp": [Ue, "none", we, km]
+                    "line-clamp": [Be, "none", we, km]
                 }],
                 leading: [{
                     leading: [o, ...S()]
@@ -10237,13 +10237,13 @@ const Kt = e => {
                     decoration: [...B(), "wavy"]
                 }],
                 "text-decoration-thickness": [{
-                    decoration: [Ue, "from-font", "auto", we, yn]
+                    decoration: [Be, "from-font", "auto", we, yn]
                 }],
                 "text-decoration-color": [{
                     decoration: R()
                 }],
                 "underline-offset": [{
-                    "underline-offset": [Ue, "auto", we, ve]
+                    "underline-offset": [Be, "auto", we, ve]
                 }],
                 "text-transform": ["uppercase", "lowercase", "capitalize", "normal-case"],
                 "text-overflow": ["truncate", "text-ellipsis", "text-clip"],
@@ -10302,13 +10302,13 @@ const Kt = e => {
                     bg: R()
                 }],
                 "gradient-from-pos": [{
-                    from: P()
+                    from: $()
                 }],
                 "gradient-via-pos": [{
-                    via: P()
+                    via: $()
                 }],
                 "gradient-to-pos": [{
-                    to: P()
+                    to: $()
                 }],
                 "gradient-from": [{
                     from: R()
@@ -10439,10 +10439,10 @@ const Kt = e => {
                     outline: [...B(), "none", "hidden"]
                 }],
                 "outline-offset": [{
-                    "outline-offset": [Ue, we, ve]
+                    "outline-offset": [Be, we, ve]
                 }],
                 "outline-w": [{
-                    outline: ["", Ue, Gi, yn]
+                    outline: ["", Be, Gi, yn]
                 }],
                 "outline-color": [{
                     outline: R()
@@ -10467,7 +10467,7 @@ const Kt = e => {
                     ring: R()
                 }],
                 "ring-offset-w": [{
-                    "ring-offset": [Ue, yn]
+                    "ring-offset": [Be, yn]
                 }],
                 "ring-offset-color": [{
                     "ring-offset": R()
@@ -10485,7 +10485,7 @@ const Kt = e => {
                     "text-shadow": R()
                 }],
                 opacity: [{
-                    opacity: [Ue, we, ve]
+                    opacity: [Be, we, ve]
                 }],
                 "mix-blend": [{
                     "mix-blend": [...Q(), "plus-darker", "plus-lighter"]
@@ -10500,13 +10500,13 @@ const Kt = e => {
                     mask: ["add", "subtract", "intersect", "exclude"]
                 }],
                 "mask-image-linear-pos": [{
-                    "mask-linear": [Ue]
+                    "mask-linear": [Be]
                 }],
                 "mask-image-linear-from-pos": [{
-                    "mask-linear-from": q()
+                    "mask-linear-from": G()
                 }],
                 "mask-image-linear-to-pos": [{
-                    "mask-linear-to": q()
+                    "mask-linear-to": G()
                 }],
                 "mask-image-linear-from-color": [{
                     "mask-linear-from": R()
@@ -10515,10 +10515,10 @@ const Kt = e => {
                     "mask-linear-to": R()
                 }],
                 "mask-image-t-from-pos": [{
-                    "mask-t-from": q()
+                    "mask-t-from": G()
                 }],
                 "mask-image-t-to-pos": [{
-                    "mask-t-to": q()
+                    "mask-t-to": G()
                 }],
                 "mask-image-t-from-color": [{
                     "mask-t-from": R()
@@ -10527,10 +10527,10 @@ const Kt = e => {
                     "mask-t-to": R()
                 }],
                 "mask-image-r-from-pos": [{
-                    "mask-r-from": q()
+                    "mask-r-from": G()
                 }],
                 "mask-image-r-to-pos": [{
-                    "mask-r-to": q()
+                    "mask-r-to": G()
                 }],
                 "mask-image-r-from-color": [{
                     "mask-r-from": R()
@@ -10539,10 +10539,10 @@ const Kt = e => {
                     "mask-r-to": R()
                 }],
                 "mask-image-b-from-pos": [{
-                    "mask-b-from": q()
+                    "mask-b-from": G()
                 }],
                 "mask-image-b-to-pos": [{
-                    "mask-b-to": q()
+                    "mask-b-to": G()
                 }],
                 "mask-image-b-from-color": [{
                     "mask-b-from": R()
@@ -10551,10 +10551,10 @@ const Kt = e => {
                     "mask-b-to": R()
                 }],
                 "mask-image-l-from-pos": [{
-                    "mask-l-from": q()
+                    "mask-l-from": G()
                 }],
                 "mask-image-l-to-pos": [{
-                    "mask-l-to": q()
+                    "mask-l-to": G()
                 }],
                 "mask-image-l-from-color": [{
                     "mask-l-from": R()
@@ -10563,10 +10563,10 @@ const Kt = e => {
                     "mask-l-to": R()
                 }],
                 "mask-image-x-from-pos": [{
-                    "mask-x-from": q()
+                    "mask-x-from": G()
                 }],
                 "mask-image-x-to-pos": [{
-                    "mask-x-to": q()
+                    "mask-x-to": G()
                 }],
                 "mask-image-x-from-color": [{
                     "mask-x-from": R()
@@ -10575,10 +10575,10 @@ const Kt = e => {
                     "mask-x-to": R()
                 }],
                 "mask-image-y-from-pos": [{
-                    "mask-y-from": q()
+                    "mask-y-from": G()
                 }],
                 "mask-image-y-to-pos": [{
-                    "mask-y-to": q()
+                    "mask-y-to": G()
                 }],
                 "mask-image-y-from-color": [{
                     "mask-y-from": R()
@@ -10590,10 +10590,10 @@ const Kt = e => {
                     "mask-radial": [we, ve]
                 }],
                 "mask-image-radial-from-pos": [{
-                    "mask-radial-from": q()
+                    "mask-radial-from": G()
                 }],
                 "mask-image-radial-to-pos": [{
-                    "mask-radial-to": q()
+                    "mask-radial-to": G()
                 }],
                 "mask-image-radial-from-color": [{
                     "mask-radial-from": R()
@@ -10614,13 +10614,13 @@ const Kt = e => {
                     "mask-radial-at": v()
                 }],
                 "mask-image-conic-pos": [{
-                    "mask-conic": [Ue]
+                    "mask-conic": [Be]
                 }],
                 "mask-image-conic-from-pos": [{
-                    "mask-conic-from": q()
+                    "mask-conic-from": G()
                 }],
                 "mask-image-conic-to-pos": [{
-                    "mask-conic-to": q()
+                    "mask-conic-to": G()
                 }],
                 "mask-image-conic-from-color": [{
                     "mask-conic-from": R()
@@ -10656,10 +10656,10 @@ const Kt = e => {
                     blur: C()
                 }],
                 brightness: [{
-                    brightness: [Ue, we, ve]
+                    brightness: [Be, we, ve]
                 }],
                 contrast: [{
-                    contrast: [Ue, we, ve]
+                    contrast: [Be, we, ve]
                 }],
                 "drop-shadow": [{
                     "drop-shadow": ["", "none", x, Rc, Oc]
@@ -10668,19 +10668,19 @@ const Kt = e => {
                     "drop-shadow": R()
                 }],
                 grayscale: [{
-                    grayscale: ["", Ue, we, ve]
+                    grayscale: ["", Be, we, ve]
                 }],
                 "hue-rotate": [{
-                    "hue-rotate": [Ue, we, ve]
+                    "hue-rotate": [Be, we, ve]
                 }],
                 invert: [{
-                    invert: ["", Ue, we, ve]
+                    invert: ["", Be, we, ve]
                 }],
                 saturate: [{
-                    saturate: [Ue, we, ve]
+                    saturate: [Be, we, ve]
                 }],
                 sepia: [{
-                    sepia: ["", Ue, we, ve]
+                    sepia: ["", Be, we, ve]
                 }],
                 "backdrop-filter": [{
                     "backdrop-filter": ["", "none", we, ve]
@@ -10689,28 +10689,28 @@ const Kt = e => {
                     "backdrop-blur": C()
                 }],
                 "backdrop-brightness": [{
-                    "backdrop-brightness": [Ue, we, ve]
+                    "backdrop-brightness": [Be, we, ve]
                 }],
                 "backdrop-contrast": [{
-                    "backdrop-contrast": [Ue, we, ve]
+                    "backdrop-contrast": [Be, we, ve]
                 }],
                 "backdrop-grayscale": [{
-                    "backdrop-grayscale": ["", Ue, we, ve]
+                    "backdrop-grayscale": ["", Be, we, ve]
                 }],
                 "backdrop-hue-rotate": [{
-                    "backdrop-hue-rotate": [Ue, we, ve]
+                    "backdrop-hue-rotate": [Be, we, ve]
                 }],
                 "backdrop-invert": [{
-                    "backdrop-invert": ["", Ue, we, ve]
+                    "backdrop-invert": ["", Be, we, ve]
                 }],
                 "backdrop-opacity": [{
-                    "backdrop-opacity": [Ue, we, ve]
+                    "backdrop-opacity": [Be, we, ve]
                 }],
                 "backdrop-saturate": [{
-                    "backdrop-saturate": [Ue, we, ve]
+                    "backdrop-saturate": [Be, we, ve]
                 }],
                 "backdrop-sepia": [{
-                    "backdrop-sepia": ["", Ue, we, ve]
+                    "backdrop-sepia": ["", Be, we, ve]
                 }],
                 "border-collapse": [{
                     border: ["collapse", "separate"]
@@ -10737,13 +10737,13 @@ const Kt = e => {
                     transition: ["normal", "discrete"]
                 }],
                 duration: [{
-                    duration: [Ue, "initial", we, ve]
+                    duration: [Be, "initial", we, ve]
                 }],
                 ease: [{
                     ease: ["linear", "initial", y, we, ve]
                 }],
                 delay: [{
-                    delay: [Ue, we, ve]
+                    delay: [Be, we, ve]
                 }],
                 animate: [{
                     animate: ["none", g, we, ve]
@@ -10770,16 +10770,16 @@ const Kt = e => {
                     "rotate-z": z()
                 }],
                 scale: [{
-                    scale: ue()
+                    scale: me()
                 }],
                 "scale-x": [{
-                    "scale-x": ue()
+                    "scale-x": me()
                 }],
                 "scale-y": [{
-                    "scale-y": ue()
+                    "scale-y": me()
                 }],
                 "scale-z": [{
-                    "scale-z": ue()
+                    "scale-z": me()
                 }],
                 "scale-3d": ["scale-3d"],
                 skew: [{
@@ -10801,16 +10801,16 @@ const Kt = e => {
                     transform: ["3d", "flat"]
                 }],
                 translate: [{
-                    translate: de()
+                    translate: ue()
                 }],
                 "translate-x": [{
-                    "translate-x": de()
+                    "translate-x": ue()
                 }],
                 "translate-y": [{
-                    "translate-y": de()
+                    "translate-y": ue()
                 }],
                 "translate-z": [{
-                    "translate-z": de()
+                    "translate-z": ue()
                 }],
                 "translate-none": ["translate-none"],
                 accent: [{
@@ -10926,7 +10926,7 @@ const Kt = e => {
                     fill: ["none", ...R()]
                 }],
                 "stroke-w": [{
-                    stroke: [Ue, Gi, yn, km]
+                    stroke: [Be, Gi, yn, km]
                 }],
                 stroke: [{
                     stroke: ["none", ...R()]
@@ -11371,7 +11371,7 @@ const DS = [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const PS = [
+const $S = [
         ["circle", {
             cx: "12",
             cy: "12",
@@ -11393,14 +11393,14 @@ const PS = [
             key: "4dfq90"
         }]
     ],
-    gu = he("circle-alert", PS);
+    gu = he("circle-alert", $S);
 /**
  * @license lucide-react v0.542.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const $S = [
+const PS = [
         ["path", {
             d: "M21.801 10A10 10 0 1 1 17 3.335",
             key: "yps3ct"
@@ -11410,7 +11410,7 @@ const $S = [
             key: "1pflzl"
         }]
     ],
-    Ud = he("circle-check-big", $S);
+    Ud = he("circle-check-big", PS);
 /**
  * @license lucide-react v0.542.0 - ISC
  *
@@ -11616,7 +11616,7 @@ const YS = [
             key: "1b0p4s"
         }]
     ],
-    $l = he("dollar-sign", YS);
+    Pl = he("dollar-sign", YS);
 /**
  * @license lucide-react v0.542.0 - ISC
  *
@@ -12280,13 +12280,13 @@ const D4 = [
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const P4 = [
+const $4 = [
         ["path", {
             d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z",
             key: "10ikf1"
         }]
     ],
-    $4 = he("play", P4);
+    P4 = he("play", $4);
 /**
  * @license lucide-react v0.542.0 - ISC
  *
@@ -12328,7 +12328,7 @@ const L4 = [
             key: "1cv678"
         }]
     ],
-    Zs = he("refresh-cw", L4);
+    Js = he("refresh-cw", L4);
 /**
  * @license lucide-react v0.542.0 - ISC
  *
@@ -12715,7 +12715,7 @@ const i3 = [
             key: "e791ji"
         }]
     ],
-    Fs = he("trash-2", i3);
+    Vs = he("trash-2", i3);
 /**
  * @license lucide-react v0.542.0 - ISC
  *
@@ -14261,7 +14261,7 @@ function _3({}) {
     } = Sx(Ht.BUYING_GROUP), [a, n] = u.useState({
         username: "",
         password: ""
-    }), [o, i] = u.useState(""), [l, c] = u.useState("password"), [d, m] = u.useState(!1), [f, h] = u.useState(!0), [x, p] = u.useState(!1), [w, N] = u.useState(!1), [y, g] = u.useState(""), [b, v] = u.useState(""), [_, k] = u.useState(!1), [j, S] = u.useState(!1), [D, A] = u.useState(!1), [$, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, L] = u.useState(!1), [W, R] = u.useState(""), [V, I] = u.useState(""), [ce, P] = u.useState(!1);
+    }), [o, i] = u.useState(""), [l, c] = u.useState("password"), [d, m] = u.useState(!1), [f, h] = u.useState(!0), [x, p] = u.useState(!1), [w, N] = u.useState(!1), [y, g] = u.useState(""), [b, v] = u.useState(""), [_, k] = u.useState(!1), [j, S] = u.useState(!1), [D, A] = u.useState(!1), [P, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, U] = u.useState(!1), [X, R] = u.useState(""), [V, I] = u.useState(""), [ce, $] = u.useState(!1);
     u.useEffect(() => {
         M()
     }, []);
@@ -14271,11 +14271,11 @@ function _3({}) {
                 setting: "buyingGroupCredentials"
             });
             if (K.success) {
-                const de = K.data.hasCredentials;
-                m(de), K.data.credentials && (K.data.credentials.useGoogleAuth ? (c("google"), K.data.authStatus && (h(K.data.authStatus.success), !K.data.authStatus.success && K.data.authStatus.error && g(K.data.authStatus.error))) : (c("password"), n({
+                const ue = K.data.hasCredentials;
+                m(ue), K.data.credentials && (K.data.credentials.useGoogleAuth ? (c("google"), K.data.authStatus && (h(K.data.authStatus.success), !K.data.authStatus.success && K.data.authStatus.error && g(K.data.authStatus.error))) : (c("password"), n({
                     username: K.data.credentials.username || "",
                     password: ""
-                }), i(K.data.credentials.username || ""), K.data.authStatus && !K.data.authStatus.success && K.data.authStatus.error && g(K.data.authStatus.error))), await t(de)
+                }), i(K.data.credentials.username || ""), K.data.authStatus && !K.data.authStatus.success && K.data.authStatus.error && g(K.data.authStatus.error))), await t(ue)
             }
         } catch (K) {
             console.error("Error loading settings:", K), g("Failed to load authentication settings")
@@ -14307,10 +14307,10 @@ function _3({}) {
                     useGoogleAuth: !1
                 }
             });
-            K.success ? (m(!0), J(!0), setTimeout(() => J(!1), 2e3), l === "password" && (n(de => ({
-                ...de,
+            K.success ? (m(!0), J(!0), setTimeout(() => J(!1), 2e3), l === "password" && (n(ue => ({
+                ...ue,
                 password: ""
-            })), i(a.username)), await t(!0).catch(de => console.error("Failed to reload integration state:", de))) : C(`Failed to save: ${K.error}`)
+            })), i(a.username)), await t(!0).catch(ue => console.error("Failed to reload integration state:", ue))) : C(`Failed to save: ${K.error}`)
         } catch (K) {
             C("Error saving credentials"), console.error("Error saving credentials:", K)
         } finally {
@@ -14325,8 +14325,8 @@ function _3({}) {
             K.success ? (m(!0), c("google"), h(!0), J(!0), setTimeout(() => J(!1), 2e3), await M()) : (h(!1), C(`Google login failed: ${K.error}`))
         } catch (K) {
             h(!1);
-            const de = K instanceof Error ? K.message : "Unknown error";
-            C(`Error during Google login: ${de}`), console.error("Error during Google login:", K)
+            const ue = K instanceof Error ? K.message : "Unknown error";
+            C(`Error during Google login: ${ue}`), console.error("Error during Google login:", K)
         } finally {
             p(!1)
         }
@@ -14337,18 +14337,18 @@ function _3({}) {
                 action: "testCredentials"
             });
             if (F(!1), N(!1), K.success) {
-                const de = btoa(a.username || "google-auth");
-                localStorage.setItem("buyinggroup-credentials-hash", de), localStorage.setItem("buyinggroup-credentials-validated", "true"), S(!0), setTimeout(() => S(!1), 2e3), l === "google" && h(!0), M()
+                const ue = btoa(a.username || "google-auth");
+                localStorage.setItem("buyinggroup-credentials-hash", ue), localStorage.setItem("buyinggroup-credentials-validated", "true"), S(!0), setTimeout(() => S(!1), 2e3), l === "google" && h(!0), M()
             } else {
-                const de = btoa(a.username || "google-auth");
-                localStorage.setItem("buyinggroup-credentials-hash", de), localStorage.setItem("buyinggroup-credentials-validated", "false"), A(!0), setTimeout(() => A(!1), 2e3), l === "google" && h(!1), K.error && (g(K.error), setTimeout(() => g(""), 5e3)), M()
+                const ue = btoa(a.username || "google-auth");
+                localStorage.setItem("buyinggroup-credentials-hash", ue), localStorage.setItem("buyinggroup-credentials-validated", "false"), A(!0), setTimeout(() => A(!1), 2e3), l === "google" && h(!1), K.error && (g(K.error), setTimeout(() => g(""), 5e3)), M()
             }
         } catch (K) {
             F(!1), N(!1), localStorage.setItem("buyinggroup-credentials-validated", "false"), A(!0), setTimeout(() => A(!1), 2e3), console.error("Error testing credentials:", K), l === "google" && h(!1);
-            const de = K instanceof Error ? K.message : "Unknown error testing credentials";
-            g(de), setTimeout(() => g(""), 5e3)
+            const ue = K instanceof Error ? K.message : "Unknown error testing credentials";
+            g(ue), setTimeout(() => g(""), 5e3)
         }
-    }, q = async () => {
+    }, G = async () => {
         p(!0);
         try {
             const K = await window.electronAPI.apiCall("/settings", "DELETE", {
@@ -14357,18 +14357,18 @@ function _3({}) {
             K.success ? (m(!1), n({
                 username: "",
                 password: ""
-            }), i(""), h(!1), g(""), L(!0), setTimeout(() => L(!1), 2e3), localStorage.removeItem("buyinggroup-credentials-hash"), localStorage.removeItem("buyinggroup-credentials-validated")) : z(`Failed to clear: ${K.error}`)
+            }), i(""), h(!1), g(""), U(!0), setTimeout(() => U(!1), 2e3), localStorage.removeItem("buyinggroup-credentials-hash"), localStorage.removeItem("buyinggroup-credentials-validated")) : z(`Failed to clear: ${K.error}`)
         } catch (K) {
-            const de = K instanceof Error ? K.message : "Unknown error";
-            z(`Error clearing credentials: ${de}`), console.error("Error clearing credentials:", K)
+            const ue = K instanceof Error ? K.message : "Unknown error";
+            z(`Error clearing credentials: ${ue}`), console.error("Error clearing credentials:", K)
         } finally {
-            p(!1), P(!1)
+            p(!1), $(!1)
         }
     }, C = K => {
         g(K), setTimeout(() => g(""), 5e3)
     }, z = K => {
         v(K), setTimeout(() => v(""), 5e3)
-    }, ue = async K => {
+    }, me = async K => {
         !d && K || await r(K)
     };
     return s.jsxs(s.Fragment, {
@@ -14383,7 +14383,7 @@ function _3({}) {
                         integrationName: Qo[Ht.BUYING_GROUP].name,
                         isEnabled: e,
                         hasCredentials: d,
-                        onToggle: ue
+                        onToggle: me
                     }), s.jsxs("div", {
                         className: "bg-card p-6 rounded-xl shadow-sm border",
                         children: [s.jsx("div", {
@@ -14491,14 +14491,14 @@ function _3({}) {
                                         type: "text",
                                         value: a.username,
                                         onChange: K => {
-                                            const de = K.target.value;
+                                            const ue = K.target.value;
                                             n({
                                                 ...a,
-                                                username: de
-                                            }), R(de.trim() ? "" : "Username is required"), g("")
+                                                username: ue
+                                            }), R(ue.trim() ? "" : "Username is required"), g("")
                                         },
                                         placeholder: d ? "Username" : "Enter username",
-                                        className: `w-full px-3 py-2 border bg-background text-foreground rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${W?"border-red-500 focus:ring-red-500":"border-input"}`,
+                                        className: `w-full px-3 py-2 border bg-background text-foreground rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${X?"border-red-500 focus:ring-red-500":"border-input"}`,
                                         disabled: x
                                     })]
                                 }), s.jsxs("div", {
@@ -14511,11 +14511,11 @@ function _3({}) {
                                             type: _ ? "text" : "password",
                                             value: a.password,
                                             onChange: K => {
-                                                const de = K.target.value;
+                                                const ue = K.target.value;
                                                 n({
                                                     ...a,
-                                                    password: de
-                                                }), I(de.trim() ? "" : "Password is required"), g("")
+                                                    password: ue
+                                                }), I(ue.trim() ? "" : "Password is required"), g("")
                                             },
                                             placeholder: d ? "Password" : "Enter password",
                                             className: `w-full px-3 py-2 border bg-background text-foreground rounded-lg pr-10 focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${V?"border-red-500 focus:ring-red-500":"border-input"}`,
@@ -14682,10 +14682,10 @@ function _3({}) {
                                         disabled: w,
                                         variant: "outline",
                                         className: `transition-all duration-500 ease-in-out ${j?"bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700 scale-105":D?"bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-300 dark:border-red-700 scale-105":""}`,
-                                        children: w && !$ && !j && !D ? s.jsx("span", {
+                                        children: w && !P && !j && !D ? s.jsx("span", {
                                             className: "transition-opacity duration-300",
                                             children: "Testing..."
-                                        }) : $ ? s.jsxs("span", {
+                                        }) : P ? s.jsxs("span", {
                                             className: "flex items-center gap-2 animate-fade-in",
                                             children: [s.jsx("div", {
                                                 className: "h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin"
@@ -14725,7 +14725,7 @@ function _3({}) {
                                             })]
                                         }) : "Test"
                                     }), s.jsx(H, {
-                                        onClick: () => P(!0),
+                                        onClick: () => $(!0),
                                         disabled: x || w,
                                         variant: "outline",
                                         className: `transition-all duration-500 ease-in-out ${ie?"bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-300 dark:border-green-700 scale-105":"text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"}`,
@@ -14761,8 +14761,8 @@ function _3({}) {
             integrationName: "Buying Group",
             isLoading: x,
             clearsCookies: !0,
-            onConfirm: q,
-            onCancel: () => P(!1)
+            onConfirm: G,
+            onCancel: () => $(!1)
         })]
     })
 }
@@ -14775,7 +14775,7 @@ function E3({}) {
     } = Sx(Ht.BFMR), [a, n] = u.useState({
         apiKey: "",
         apiSecret: ""
-    }), [o, i] = u.useState(""), [l, c] = u.useState(!1), [d, m] = u.useState(!1), [f, h] = u.useState(!1), [x, p] = u.useState(!1), [w, N] = u.useState(""), [y, g] = u.useState(""), [b, v] = u.useState(!1), [_, k] = u.useState(!1), [j, S] = u.useState(!1), [D, A] = u.useState(!1), [$, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, L] = u.useState(""), [W, R] = u.useState(""), [V, I] = u.useState(!1);
+    }), [o, i] = u.useState(""), [l, c] = u.useState(!1), [d, m] = u.useState(!1), [f, h] = u.useState(!1), [x, p] = u.useState(!1), [w, N] = u.useState(""), [y, g] = u.useState(""), [b, v] = u.useState(!1), [_, k] = u.useState(!1), [j, S] = u.useState(!1), [D, A] = u.useState(!1), [P, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, U] = u.useState(""), [X, R] = u.useState(""), [V, I] = u.useState(!1);
     u.useEffect(() => {
         ce()
     }, []);
@@ -14787,9 +14787,9 @@ function E3({}) {
             if (C.success) {
                 const z = C.data.hasBFMRCredentials;
                 if (m(z), C.data.credentials) {
-                    const ue = C.data.credentials.apiKey || "";
-                    i(ue), n({
-                        apiKey: ue,
+                    const me = C.data.credentials.apiKey || "";
+                    i(me), n({
+                        apiKey: me,
                         apiSecret: ""
                     }), c(!1)
                 }
@@ -14798,7 +14798,7 @@ function E3({}) {
         } catch (C) {
             console.error("Error loading BFMR settings:", C), N("Failed to load BFMR authentication settings")
         }
-    }, P = async () => {
+    }, $ = async () => {
         const C = a.apiKey.trim() || o;
         if (!C) {
             B("API Key is required");
@@ -14821,8 +14821,8 @@ function E3({}) {
                     apiSecret: a.apiSecret
                 }
             });
-            z.success ? (m(!0), F(!0), setTimeout(() => F(!1), 2e3), l && i(C), c(!1), n(ue => ({
-                ...ue,
+            z.success ? (m(!0), F(!0), setTimeout(() => F(!1), 2e3), l && i(C), c(!1), n(me => ({
+                ...me,
                 apiSecret: ""
             })), ce()) : B(`Failed to save: ${z.error}`)
         } catch (z) {
@@ -14872,7 +14872,7 @@ function E3({}) {
         N(C), setTimeout(() => N(""), 5e3)
     }, Q = C => {
         g(C), setTimeout(() => g(""), 5e3)
-    }, q = async C => {
+    }, G = async C => {
         !d && C || await r(C)
     };
     return s.jsxs(s.Fragment, {
@@ -14887,7 +14887,7 @@ function E3({}) {
                         integrationName: Qo[Ht.BFMR].name,
                         isEnabled: e,
                         hasCredentials: d,
-                        onToggle: q
+                        onToggle: G
                     }), s.jsxs("div", {
                         className: "bg-card p-6 rounded-xl shadow-sm border",
                         children: [s.jsx("div", {
@@ -14919,8 +14919,8 @@ function E3({}) {
                                             ...a,
                                             apiKey: z
                                         });
-                                        const ue = d && z !== o && z.trim() !== "" || !d && z.trim() !== "";
-                                        c(ue), L(z.trim() ? "" : "API Key is required"), N("")
+                                        const me = d && z !== o && z.trim() !== "" || !d && z.trim() !== "";
+                                        c(me), U(z.trim() ? "" : "API Key is required"), N("")
                                     },
                                     placeholder: d ? "API Key" : "Enter API Key",
                                     className: `w-full px-3 py-2 border bg-background text-foreground rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${ie?"border-red-500 focus:ring-red-500":"border-input"}`,
@@ -14943,7 +14943,7 @@ function E3({}) {
                                             }), z.trim() !== "" && d && c(!0), R(z.trim() ? "" : "API Secret is required"), N("")
                                         },
                                         placeholder: d ? "API Secret" : "Enter API Secret",
-                                        className: `w-full px-3 py-2 border bg-background text-foreground rounded-lg pr-10 focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${W?"border-red-500 focus:ring-red-500":"border-input"}`,
+                                        className: `w-full px-3 py-2 border bg-background text-foreground rounded-lg pr-10 focus:ring-2 focus:ring-ring focus:border-transparent placeholder:text-muted-foreground disabled:opacity-50 disabled:cursor-not-allowed ${X?"border-red-500 focus:ring-red-500":"border-input"}`,
                                         disabled: f
                                     }), s.jsx("button", {
                                         type: "button",
@@ -14956,11 +14956,11 @@ function E3({}) {
                             }), s.jsxs("div", {
                                 className: "flex gap-3 pt-4",
                                 children: [s.jsx(H, {
-                                    onClick: P,
+                                    onClick: $,
                                     disabled: f || !a.apiKey.trim() || !a.apiSecret.trim() && !d || d && !l && a.apiSecret.trim() === "" && a.apiKey.trim() === o,
                                     variant: "default",
-                                    className: `transition-all duration-500 ease-in-out ${$?"bg-green-600 hover:bg-green-700 scale-105":""}`,
-                                    children: f ? "Saving..." : $ ? s.jsxs("span", {
+                                    className: `transition-all duration-500 ease-in-out ${P?"bg-green-600 hover:bg-green-700 scale-105":""}`,
+                                    children: f ? "Saving..." : P ? s.jsxs("span", {
                                         className: "flex items-center gap-1 animate-fade-in",
                                         children: [s.jsx("svg", {
                                             className: "h-4 w-4 animate-bounce",
@@ -15263,20 +15263,20 @@ class D3 {
         })
     }
 }
-var Ms = {},
+var Ds = {},
     _x = {},
     vu = {},
     ac = {},
     wu = {},
     ju = {},
-    P3 = function() {
+    $3 = function() {
         if (typeof self < "u") return self;
         if (typeof window < "u") return window;
         if (typeof global < "u") return global;
         throw new Error("unable to locate global object")
     },
-    ui = P3();
-const $3 = ui.fetch,
+    ui = $3();
+const P3 = ui.fetch,
     jw = ui.fetch.bind(ui),
     Nw = ui.Headers,
     z3 = ui.Request,
@@ -15287,7 +15287,7 @@ const $3 = ui.fetch,
         Request: z3,
         Response: L3,
         default: jw,
-        fetch: $3
+        fetch: P3
     }, Symbol.toStringTag, {
         value: "Module"
     })),
@@ -15748,23 +15748,23 @@ var Si = fr && fr.__importDefault || function(e) {
         default: e
     }
 };
-Object.defineProperty(Ms, "__esModule", {
+Object.defineProperty(Ds, "__esModule", {
     value: !0
 });
-Ms.PostgrestError = Ms.PostgrestBuilder = Ms.PostgrestTransformBuilder = Ms.PostgrestFilterBuilder = Ms.PostgrestQueryBuilder = Ms.PostgrestClient = void 0;
+Ds.PostgrestError = Ds.PostgrestBuilder = Ds.PostgrestTransformBuilder = Ds.PostgrestFilterBuilder = Ds.PostgrestQueryBuilder = Ds.PostgrestClient = void 0;
 const _w = Si(_x);
-Ms.PostgrestClient = _w.default;
+Ds.PostgrestClient = _w.default;
 const Ew = Si(vu);
-Ms.PostgrestQueryBuilder = Ew.default;
+Ds.PostgrestQueryBuilder = Ew.default;
 const Aw = Si(ac);
-Ms.PostgrestFilterBuilder = Aw.default;
+Ds.PostgrestFilterBuilder = Aw.default;
 const Tw = Si(wu);
-Ms.PostgrestTransformBuilder = Tw.default;
+Ds.PostgrestTransformBuilder = Tw.default;
 const Ow = Si(ju);
-Ms.PostgrestBuilder = Ow.default;
+Ds.PostgrestBuilder = Ow.default;
 const Rw = Si(Nu);
-Ms.PostgrestError = Rw.default;
-var t5 = Ms.default = {
+Ds.PostgrestError = Rw.default;
+var t5 = Ds.default = {
     PostgrestClient: _w.default,
     PostgrestQueryBuilder: Ew.default,
     PostgrestFilterBuilder: Aw.default,
@@ -16018,7 +16018,7 @@ const Z0 = (e, t, r = {}) => {
         return e
     },
     x5 = e => typeof e == "string" ? e.replace(" ", "T") : e,
-    Pw = e => {
+    $w = e => {
         let t = e;
         return t = t.replace(/^ws/i, "http"), t = t.replace(/(\/socket\/websocket|\/socket|\/websocket)\/?$/i, ""), t.replace(/\/+$/, "") + "/api/broadcast"
     };
@@ -16242,7 +16242,7 @@ class Ex {
             this._isLeaving() || this._isClosed() || (this.socket.log("channel", `error ${this.topic}`, n), this.state = Xt.errored, this.rejoinTimer.scheduleTimeout())
         }), this._on(yr.reply, {}, (n, o) => {
             this._trigger(this._replyEventName(o), n)
-        }), this.presence = new yl(this), this.broadcastEndpointURL = Pw(this.socket.endPoint), this.private = this.params.config.private || !1
+        }), this.presence = new yl(this), this.broadcastEndpointURL = $w(this.socket.endPoint), this.private = this.params.config.private || !1
     }
     subscribe(t, r = this.timeout) {
         var a, n, o;
@@ -16550,7 +16550,7 @@ class y5 {
                     throw new Error(`Failed to load @supabase/node-fetch: ${l.message}. This is required for HTTP requests in Node.js environments without native fetch.`)
                 }) : o = fetch, (...i) => o(...i)
             }, !(!((a = r == null ? void 0 : r.params) === null || a === void 0) && a.apikey)) throw new Error("API key is required to connect to Realtime");
-        this.apiKey = r.params.apikey, this.endPoint = `${t}/${Qf.websocket}`, this.httpEndpoint = Pw(t), this._initializeOptions(r), this._setupReconnectionTimer(), this.fetch = this._resolveFetch(r == null ? void 0 : r.fetch)
+        this.apiKey = r.params.apikey, this.endPoint = `${t}/${Qf.websocket}`, this.httpEndpoint = $w(t), this._initializeOptions(r), this._setupReconnectionTimer(), this.fetch = this._resolveFetch(r == null ? void 0 : r.fetch)
     }
     connect() {
         if (!(this.isConnecting() || this.isDisconnecting() || this.conn !== null && this.isConnected())) {
@@ -16899,7 +16899,7 @@ var w5 = globalThis && globalThis.__awaiter || function(e, t, r, a) {
         d((a = a.apply(e, t || [])).next())
     })
 };
-const $w = e => {
+const Pw = e => {
         let t;
         return e ? t = e : typeof fetch > "u" ? t = (...r) => rc(() => Promise.resolve().then(() => ki), void 0, import.meta.url).then(({
             default: a
@@ -17058,7 +17058,7 @@ const _5 = {
     };
 class E5 {
     constructor(t, r = {}, a, n) {
-        this.shouldThrowOnError = !1, this.url = t, this.headers = r, this.bucketId = a, this.fetch = $w(n)
+        this.shouldThrowOnError = !1, this.url = t, this.headers = r, this.bucketId = a, this.fetch = Pw(n)
     }
     throwOnError() {
         return this.shouldThrowOnError = !0, this
@@ -17474,7 +17474,7 @@ class O5 {
     constructor(t, r = {}, a, n) {
         this.shouldThrowOnError = !1;
         const o = new URL(t);
-        n != null && n.useNewHostname && /supabase\.(co|in|red)$/.test(o.hostname) && !o.hostname.includes("storage.supabase.") && (o.hostname = o.hostname.replace("supabase.", "storage.supabase.")), this.url = o.href, this.headers = Object.assign(Object.assign({}, T5), r), this.fetch = $w(a)
+        n != null && n.useNewHostname && /supabase\.(co|in|red)$/.test(o.hostname) && !o.hostname.includes("storage.supabase.") && (o.hostname = o.hostname.replace("supabase.", "storage.supabase.")), this.url = o.href, this.headers = Object.assign(Object.assign({}, T5), r), this.fetch = Pw(a)
     }
     throwOnError() {
         return this.shouldThrowOnError = !0, this
@@ -17623,10 +17623,10 @@ typeof Deno < "u" ? Ji = "deno" : typeof document < "u" ? Ji = "web" : typeof na
 const D5 = {
         "X-Client-Info": `supabase-js-${Ji}/${M5}`
     },
-    P5 = {
+    $5 = {
         headers: D5
     },
-    $5 = {
+    P5 = {
         schema: "public"
     },
     z5 = {
@@ -17777,7 +17777,7 @@ class Tx extends Error {
     }
 }
 
-function Pe(e) {
+function $e(e) {
     return typeof e == "object" && e !== null && "__isAuthError" in e
 }
 class Z5 extends Tx {
@@ -17787,7 +17787,7 @@ class Z5 extends Tx {
 }
 
 function J5(e) {
-    return Pe(e) && e.name === "AuthApiError"
+    return $e(e) && e.name === "AuthApiError"
 }
 class Iw extends Tx {
     constructor(t, r) {
@@ -17806,14 +17806,14 @@ class Ra extends cn {
 }
 
 function eC(e) {
-    return Pe(e) && e.name === "AuthSessionMissingError"
+    return $e(e) && e.name === "AuthSessionMissingError"
 }
-class Pc extends cn {
+class $c extends cn {
     constructor() {
         super("Auth session or user missing", "AuthInvalidTokenResponseError", 500, void 0)
     }
 }
-class $c extends cn {
+class Pc extends cn {
     constructor(t) {
         super(t, "AuthInvalidCredentialsError", 400, void 0)
     }
@@ -17833,7 +17833,7 @@ class zc extends cn {
 }
 
 function tC(e) {
-    return Pe(e) && e.name === "AuthImplicitGrantRedirectError"
+    return $e(e) && e.name === "AuthImplicitGrantRedirectError"
 }
 class sp extends cn {
     constructor(t, r = null) {
@@ -17855,7 +17855,7 @@ class ah extends cn {
 }
 
 function Tm(e) {
-    return Pe(e) && e.name === "AuthRetryableFetchError"
+    return $e(e) && e.name === "AuthRetryableFetchError"
 }
 class rp extends cn {
     constructor(t, r, a) {
@@ -18246,7 +18246,7 @@ const CC = (e, t, r, a) => {
         "Content-Type": "application/json;charset=UTF-8"
     }, t == null ? void 0 : t.headers), n.body = JSON.stringify(a), Object.assign(Object.assign({}, n), r))
 };
-async function Ge(e, t, r, a) {
+async function qe(e, t, r, a) {
     var n;
     const o = Object.assign({}, a == null ? void 0 : a.headers);
     o[rh] || (o[rh] = Uw["2024-01-01"].name), a != null && a.jwt && (o.Authorization = `Bearer ${a.jwt}`);
@@ -18366,7 +18366,7 @@ class MC {
     async signOut(t, r = Mm[0]) {
         if (Mm.indexOf(r) < 0) throw new Error(`@supabase/auth-js: Parameter scope must be one of ${Mm.join(", ")}`);
         try {
-            return await Ge(this.fetch, "POST", `${this.url}/logout?scope=${r}`, {
+            return await qe(this.fetch, "POST", `${this.url}/logout?scope=${r}`, {
                 headers: this.headers,
                 jwt: t,
                 noResolveJson: !0
@@ -18375,7 +18375,7 @@ class MC {
                 error: null
             }
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: null,
                 error: a
             };
@@ -18384,7 +18384,7 @@ class MC {
     }
     async inviteUserByEmail(t, r = {}) {
         try {
-            return await Ge(this.fetch, "POST", `${this.url}/invite`, {
+            return await qe(this.fetch, "POST", `${this.url}/invite`, {
                 body: {
                     email: t,
                     data: r.data
@@ -18394,7 +18394,7 @@ class MC {
                 xform: Ia
             })
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: {
                     user: null
                 },
@@ -18408,14 +18408,14 @@ class MC {
             const {
                 options: r
             } = t, a = RC(t, ["options"]), n = Object.assign(Object.assign({}, a), r);
-            return "newEmail" in a && (n.new_email = a == null ? void 0 : a.newEmail, delete n.newEmail), await Ge(this.fetch, "POST", `${this.url}/admin/generate_link`, {
+            return "newEmail" in a && (n.new_email = a == null ? void 0 : a.newEmail, delete n.newEmail), await qe(this.fetch, "POST", `${this.url}/admin/generate_link`, {
                 body: n,
                 headers: this.headers,
                 xform: AC,
                 redirectTo: r == null ? void 0 : r.redirectTo
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     properties: null,
                     user: null
@@ -18427,13 +18427,13 @@ class MC {
     }
     async createUser(t) {
         try {
-            return await Ge(this.fetch, "POST", `${this.url}/admin/users`, {
+            return await qe(this.fetch, "POST", `${this.url}/admin/users`, {
                 body: t,
                 headers: this.headers,
                 xform: Ia
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     user: null
                 },
@@ -18450,7 +18450,7 @@ class MC {
                     lastPage: 0,
                     total: 0
                 },
-                m = await Ge(this.fetch, "GET", `${this.url}/admin/users`, {
+                m = await qe(this.fetch, "GET", `${this.url}/admin/users`, {
                     headers: this.headers,
                     noResolveJson: !0,
                     query: {
@@ -18472,7 +18472,7 @@ class MC {
                 error: null
             }
         } catch (d) {
-            if (Pe(d)) return {
+            if ($e(d)) return {
                 data: {
                     users: []
                 },
@@ -18484,12 +18484,12 @@ class MC {
     async getUserById(t) {
         mo(t);
         try {
-            return await Ge(this.fetch, "GET", `${this.url}/admin/users/${t}`, {
+            return await qe(this.fetch, "GET", `${this.url}/admin/users/${t}`, {
                 headers: this.headers,
                 xform: Ia
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     user: null
                 },
@@ -18501,13 +18501,13 @@ class MC {
     async updateUserById(t, r) {
         mo(t);
         try {
-            return await Ge(this.fetch, "PUT", `${this.url}/admin/users/${t}`, {
+            return await qe(this.fetch, "PUT", `${this.url}/admin/users/${t}`, {
                 body: r,
                 headers: this.headers,
                 xform: Ia
             })
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: {
                     user: null
                 },
@@ -18519,7 +18519,7 @@ class MC {
     async deleteUser(t, r = !1) {
         mo(t);
         try {
-            return await Ge(this.fetch, "DELETE", `${this.url}/admin/users/${t}`, {
+            return await qe(this.fetch, "DELETE", `${this.url}/admin/users/${t}`, {
                 headers: this.headers,
                 body: {
                     should_soft_delete: r
@@ -18527,7 +18527,7 @@ class MC {
                 xform: Ia
             })
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: {
                     user: null
                 },
@@ -18542,7 +18542,7 @@ class MC {
             const {
                 data: r,
                 error: a
-            } = await Ge(this.fetch, "GET", `${this.url}/admin/users/${t.userId}/factors`, {
+            } = await qe(this.fetch, "GET", `${this.url}/admin/users/${t.userId}/factors`, {
                 headers: this.headers,
                 xform: n => ({
                     data: {
@@ -18556,7 +18556,7 @@ class MC {
                 error: a
             }
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: null,
                 error: r
             };
@@ -18567,13 +18567,13 @@ class MC {
         mo(t.userId), mo(t.id);
         try {
             return {
-                data: await Ge(this.fetch, "DELETE", `${this.url}/admin/users/${t.userId}/factors/${t.id}`, {
+                data: await qe(this.fetch, "DELETE", `${this.url}/admin/users/${t.userId}/factors/${t.id}`, {
                     headers: this.headers
                 }),
                 error: null
             }
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: null,
                 error: r
             };
@@ -18614,8 +18614,8 @@ class qw extends Error {
         super(t), this.isAcquireTimeout = !0
     }
 }
-class PC extends qw {}
-async function $C(e, t, r) {
+class $C extends qw {}
+async function PC(e, t, r) {
     fo.debug && console.log("@supabase/gotrue-js: navigatorLock: acquire lock", e, t);
     const a = new globalThis.AbortController;
     return t > 0 && setTimeout(() => {
@@ -18635,7 +18635,7 @@ async function $C(e, t, r) {
                 fo.debug && console.log("@supabase/gotrue-js: navigatorLock: released", e, n.name)
             }
         } else {
-            if (t === 0) throw fo.debug && console.log("@supabase/gotrue-js: navigatorLock: not immediately available", e), new PC(`Acquiring an exclusive Navigator LockManager lock "${e}" immediately failed`);
+            if (t === 0) throw fo.debug && console.log("@supabase/gotrue-js: navigatorLock: not immediately available", e), new $C(`Acquiring an exclusive Navigator LockManager lock "${e}" immediately failed`);
             if (fo.debug) try {
                 const o = await globalThis.navigator.locks.query();
                 console.log("@supabase/gotrue-js: Navigator LockManager state", JSON.stringify(o, null, "  "))
@@ -18671,7 +18671,7 @@ class zl {
                 url: n.url,
                 headers: n.headers,
                 fetch: n.fetch
-            }), this.url = n.url, this.headers = n.headers, this.fetch = Gw(n.fetch), this.lock = n.lock || up, this.detectSessionInUrl = n.detectSessionInUrl, this.flowType = n.flowType, this.hasCustomAuthorizationHeader = n.hasCustomAuthorizationHeader, n.lock ? this.lock = n.lock : pr() && (!((r = globalThis == null ? void 0 : globalThis.navigator) === null || r === void 0) && r.locks) ? this.lock = $C : this.lock = up, this.jwks || (this.jwks = {
+            }), this.url = n.url, this.headers = n.headers, this.fetch = Gw(n.fetch), this.lock = n.lock || up, this.detectSessionInUrl = n.detectSessionInUrl, this.flowType = n.flowType, this.hasCustomAuthorizationHeader = n.hasCustomAuthorizationHeader, n.lock ? this.lock = n.lock : pr() && (!((r = globalThis == null ? void 0 : globalThis.navigator) === null || r === void 0) && r.locks) ? this.lock = PC : this.lock = up, this.jwks || (this.jwks = {
                 keys: []
             }, this.jwks_cached_at = Number.MIN_SAFE_INTEGER), this.mfa = {
                 verify: this._verify.bind(this),
@@ -18753,7 +18753,7 @@ class zl {
                 error: null
             }
         } catch (r) {
-            return Pe(r) ? {
+            return $e(r) ? {
                 error: r
             } : {
                 error: new Iw("Unexpected error during initialization", r)
@@ -18765,7 +18765,7 @@ class zl {
     async signInAnonymously(t) {
         var r, a, n;
         try {
-            const o = await Ge(this.fetch, "POST", `${this.url}/signup`, {
+            const o = await qe(this.fetch, "POST", `${this.url}/signup`, {
                     headers: this.headers,
                     body: {
                         data: (a = (r = t == null ? void 0 : t.options) === null || r === void 0 ? void 0 : r.data) !== null && a !== void 0 ? a : {},
@@ -18796,7 +18796,7 @@ class zl {
                 error: null
             }
         } catch (o) {
-            if (Pe(o)) return {
+            if ($e(o)) return {
                 data: {
                     user: null,
                     session: null
@@ -18818,7 +18818,7 @@ class zl {
                 } = t;
                 let x = null,
                     p = null;
-                this.flowType === "pkce" && ([x, p] = await uo(this.storage, this.storageKey)), o = await Ge(this.fetch, "POST", `${this.url}/signup`, {
+                this.flowType === "pkce" && ([x, p] = await uo(this.storage, this.storageKey)), o = await qe(this.fetch, "POST", `${this.url}/signup`, {
                     headers: this.headers,
                     redirectTo: h == null ? void 0 : h.emailRedirectTo,
                     body: {
@@ -18839,7 +18839,7 @@ class zl {
                     password: f,
                     options: h
                 } = t;
-                o = await Ge(this.fetch, "POST", `${this.url}/signup`, {
+                o = await qe(this.fetch, "POST", `${this.url}/signup`, {
                     headers: this.headers,
                     body: {
                         phone: m,
@@ -18852,7 +18852,7 @@ class zl {
                     },
                     xform: Zr
                 })
-            } else throw new $c("You must provide either an email or phone number and a password");
+            } else throw new Pc("You must provide either an email or phone number and a password");
             const {
                 data: i,
                 error: l
@@ -18874,7 +18874,7 @@ class zl {
                 error: null
             }
         } catch (o) {
-            if (Pe(o)) return {
+            if ($e(o)) return {
                 data: {
                     user: null,
                     session: null
@@ -18893,7 +18893,7 @@ class zl {
                     password: i,
                     options: l
                 } = t;
-                r = await Ge(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
+                r = await qe(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
                     headers: this.headers,
                     body: {
                         email: o,
@@ -18910,7 +18910,7 @@ class zl {
                     password: i,
                     options: l
                 } = t;
-                r = await Ge(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
+                r = await qe(this.fetch, "POST", `${this.url}/token?grant_type=password`, {
                     headers: this.headers,
                     body: {
                         phone: o,
@@ -18921,7 +18921,7 @@ class zl {
                     },
                     xform: cp
                 })
-            } else throw new $c("You must provide either an email or phone number and a password");
+            } else throw new Pc("You must provide either an email or phone number and a password");
             const {
                 data: a,
                 error: n
@@ -18937,7 +18937,7 @@ class zl {
                     user: null,
                     session: null
                 },
-                error: new Pc
+                error: new $c
             } : (a.session && (await this._saveSession(a.session), await this._notifyAllSubscribers("SIGNED_IN", a.session)), {
                 data: Object.assign({
                     user: a.user,
@@ -18948,7 +18948,7 @@ class zl {
                 error: n
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     user: null,
                     session: null
@@ -19030,7 +19030,7 @@ class zl {
             const {
                 data: N,
                 error: y
-            } = await Ge(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
+            } = await qe(this.fetch, "POST", `${this.url}/token?grant_type=web3`, {
                 headers: this.headers,
                 body: Object.assign({
                     chain: "solana",
@@ -19049,13 +19049,13 @@ class zl {
                     user: null,
                     session: null
                 },
-                error: new Pc
+                error: new $c
             } : (N.session && (await this._saveSession(N.session), await this._notifyAllSubscribers("SIGNED_IN", N.session)), {
                 data: Object.assign({}, N),
                 error: y
             })
         } catch (N) {
-            if (Pe(N)) return {
+            if ($e(N)) return {
                 data: {
                     user: null,
                     session: null
@@ -19072,7 +19072,7 @@ class zl {
             const {
                 data: o,
                 error: i
-            } = await Ge(this.fetch, "POST", `${this.url}/token?grant_type=pkce`, {
+            } = await qe(this.fetch, "POST", `${this.url}/token?grant_type=pkce`, {
                 headers: this.headers,
                 body: {
                     auth_code: t,
@@ -19087,7 +19087,7 @@ class zl {
                     session: null,
                     redirectType: null
                 },
-                error: new Pc
+                error: new $c
             } : (o.session && (await this._saveSession(o.session), await this._notifyAllSubscribers("SIGNED_IN", o.session)), {
                 data: Object.assign(Object.assign({}, o), {
                     redirectType: n ?? null
@@ -19095,7 +19095,7 @@ class zl {
                 error: i
             })
         } catch (o) {
-            if (Pe(o)) return {
+            if ($e(o)) return {
                 data: {
                     user: null,
                     session: null,
@@ -19114,7 +19114,7 @@ class zl {
                 token: n,
                 access_token: o,
                 nonce: i
-            } = t, l = await Ge(this.fetch, "POST", `${this.url}/token?grant_type=id_token`, {
+            } = t, l = await qe(this.fetch, "POST", `${this.url}/token?grant_type=id_token`, {
                 headers: this.headers,
                 body: {
                     provider: a,
@@ -19141,13 +19141,13 @@ class zl {
                     user: null,
                     session: null
                 },
-                error: new Pc
+                error: new $c
             } : (c.session && (await this._saveSession(c.session), await this._notifyAllSubscribers("SIGNED_IN", c.session)), {
                 data: c,
                 error: d
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     user: null,
                     session: null
@@ -19170,7 +19170,7 @@ class zl {
                 this.flowType === "pkce" && ([d, m] = await uo(this.storage, this.storageKey));
                 const {
                     error: f
-                } = await Ge(this.fetch, "POST", `${this.url}/otp`, {
+                } = await qe(this.fetch, "POST", `${this.url}/otp`, {
                     headers: this.headers,
                     body: {
                         email: l,
@@ -19199,7 +19199,7 @@ class zl {
                 } = t, {
                     data: d,
                     error: m
-                } = await Ge(this.fetch, "POST", `${this.url}/otp`, {
+                } = await qe(this.fetch, "POST", `${this.url}/otp`, {
                     headers: this.headers,
                     body: {
                         phone: l,
@@ -19220,9 +19220,9 @@ class zl {
                     error: m
                 }
             }
-            throw new $c("You must provide either an email or phone number.")
+            throw new Pc("You must provide either an email or phone number.")
         } catch (l) {
-            if (Pe(l)) return {
+            if ($e(l)) return {
                 data: {
                     user: null,
                     session: null
@@ -19240,7 +19240,7 @@ class zl {
             const {
                 data: i,
                 error: l
-            } = await Ge(this.fetch, "POST", `${this.url}/verify`, {
+            } = await qe(this.fetch, "POST", `${this.url}/verify`, {
                 headers: this.headers,
                 body: Object.assign(Object.assign({}, t), {
                     gotrue_meta_security: {
@@ -19262,7 +19262,7 @@ class zl {
                 error: null
             }
         } catch (n) {
-            if (Pe(n)) return {
+            if ($e(n)) return {
                 data: {
                     user: null,
                     session: null
@@ -19277,7 +19277,7 @@ class zl {
         try {
             let o = null,
                 i = null;
-            return this.flowType === "pkce" && ([o, i] = await uo(this.storage, this.storageKey)), await Ge(this.fetch, "POST", `${this.url}/sso`, {
+            return this.flowType === "pkce" && ([o, i] = await uo(this.storage, this.storageKey)), await qe(this.fetch, "POST", `${this.url}/sso`, {
                 body: Object.assign(Object.assign(Object.assign(Object.assign(Object.assign({}, "providerId" in t ? {
                     provider_id: t.providerId
                 } : null), "domain" in t ? {
@@ -19297,7 +19297,7 @@ class zl {
                 xform: EC
             })
         } catch (o) {
-            if (Pe(o)) return {
+            if ($e(o)) return {
                 data: null,
                 error: o
             };
@@ -19320,7 +19320,7 @@ class zl {
                 if (!r) throw new Ra;
                 const {
                     error: n
-                } = await Ge(this.fetch, "GET", `${this.url}/reauthenticate`, {
+                } = await qe(this.fetch, "GET", `${this.url}/reauthenticate`, {
                     headers: this.headers,
                     jwt: r.access_token
                 });
@@ -19333,7 +19333,7 @@ class zl {
                 }
             })
         } catch (t) {
-            if (Pe(t)) return {
+            if ($e(t)) return {
                 data: {
                     user: null,
                     session: null
@@ -19353,7 +19353,7 @@ class zl {
                     options: o
                 } = t, {
                     error: i
-                } = await Ge(this.fetch, "POST", r, {
+                } = await qe(this.fetch, "POST", r, {
                     headers: this.headers,
                     body: {
                         email: a,
@@ -19379,7 +19379,7 @@ class zl {
                 } = t, {
                     data: i,
                     error: l
-                } = await Ge(this.fetch, "POST", r, {
+                } = await qe(this.fetch, "POST", r, {
                     headers: this.headers,
                     body: {
                         phone: a,
@@ -19398,9 +19398,9 @@ class zl {
                     error: l
                 }
             }
-            throw new $c("You must provide either an email or phone number and a type")
+            throw new Pc("You must provide either an email or phone number and a type")
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     user: null,
                     session: null
@@ -19510,7 +19510,7 @@ class zl {
     }
     async _getUser(t) {
         try {
-            return t ? await Ge(this.fetch, "GET", `${this.url}/user`, {
+            return t ? await qe(this.fetch, "GET", `${this.url}/user`, {
                 headers: this.headers,
                 jwt: t,
                 xform: Ia
@@ -19526,14 +19526,14 @@ class zl {
                         user: null
                     },
                     error: new Ra
-                } : await Ge(this.fetch, "GET", `${this.url}/user`, {
+                } : await qe(this.fetch, "GET", `${this.url}/user`, {
                     headers: this.headers,
                     jwt: (o = (n = i.session) === null || n === void 0 ? void 0 : n.access_token) !== null && o !== void 0 ? o : void 0,
                     xform: Ia
                 })
             })
         } catch (r) {
-            if (Pe(r)) return eC(r) && (await this._removeSession(), await Aa(this.storage, `${this.storageKey}-code-verifier`)), {
+            if ($e(r)) return eC(r) && (await this._removeSession(), await Aa(this.storage, `${this.storageKey}-code-verifier`)), {
                 data: {
                     user: null
                 },
@@ -19561,7 +19561,7 @@ class zl {
                 const {
                     data: d,
                     error: m
-                } = await Ge(this.fetch, "PUT", `${this.url}/user`, {
+                } = await qe(this.fetch, "PUT", `${this.url}/user`, {
                     headers: this.headers,
                     redirectTo: r == null ? void 0 : r.emailRedirectTo,
                     body: Object.assign(Object.assign({}, t), {
@@ -19580,7 +19580,7 @@ class zl {
                 }
             })
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: {
                     user: null
                 },
@@ -19645,7 +19645,7 @@ class zl {
                 error: null
             }
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     session: null,
                     user: null
@@ -19696,7 +19696,7 @@ class zl {
                 }
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: {
                     user: null,
                     session: null
@@ -19779,7 +19779,7 @@ class zl {
                 error: null
             }
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: {
                     session: null,
                     redirectType: null
@@ -19868,7 +19868,7 @@ class zl {
             n = null;
         this.flowType === "pkce" && ([a, n] = await uo(this.storage, this.storageKey, !0));
         try {
-            return await Ge(this.fetch, "POST", `${this.url}/recover`, {
+            return await qe(this.fetch, "POST", `${this.url}/recover`, {
                 body: {
                     email: t,
                     code_challenge: a,
@@ -19881,7 +19881,7 @@ class zl {
                 redirectTo: r.redirectTo
             })
         } catch (o) {
-            if (Pe(o)) return {
+            if ($e(o)) return {
                 data: null,
                 error: o
             };
@@ -19903,7 +19903,7 @@ class zl {
                 error: null
             }
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: null,
                 error: r
             };
@@ -19929,7 +19929,7 @@ class zl {
                     queryParams: (c = t.options) === null || c === void 0 ? void 0 : c.queryParams,
                     skipBrowserRedirect: !0
                 });
-                return await Ge(this.fetch, "GET", x, {
+                return await qe(this.fetch, "GET", x, {
                     headers: this.headers,
                     jwt: (m = (d = f.session) === null || d === void 0 ? void 0 : d.access_token) !== null && m !== void 0 ? m : void 0
                 })
@@ -19943,7 +19943,7 @@ class zl {
                 error: null
             }
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: {
                     provider: t.provider,
                     url: null
@@ -19962,13 +19962,13 @@ class zl {
                     error: i
                 } = r;
                 if (i) throw i;
-                return await Ge(this.fetch, "DELETE", `${this.url}/user/identities/${t.identity_id}`, {
+                return await qe(this.fetch, "DELETE", `${this.url}/user/identities/${t.identity_id}`, {
                     headers: this.headers,
                     jwt: (n = (a = o.session) === null || a === void 0 ? void 0 : a.access_token) !== null && n !== void 0 ? n : void 0
                 })
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: null,
                 error: r
             };
@@ -19980,7 +19980,7 @@ class zl {
         this._debug(r, "begin");
         try {
             const a = Date.now();
-            return await hC(async n => (n > 0 && await fC(200 * Math.pow(2, n - 1)), this._debug(r, "refreshing attempt", n), await Ge(this.fetch, "POST", `${this.url}/token?grant_type=refresh_token`, {
+            return await hC(async n => (n > 0 && await fC(200 * Math.pow(2, n - 1)), this._debug(r, "refreshing attempt", n), await qe(this.fetch, "POST", `${this.url}/token?grant_type=refresh_token`, {
                 body: {
                     refresh_token: t
                 },
@@ -19991,7 +19991,7 @@ class zl {
                 return o && Tm(o) && Date.now() + i - a < No
             })
         } catch (a) {
-            if (this._debug(r, "error", a), Pe(a)) return {
+            if (this._debug(r, "error", a), $e(a)) return {
                 data: {
                     session: null,
                     user: null
@@ -20084,7 +20084,7 @@ class zl {
             };
             return this.refreshingDeferred.resolve(l), l
         } catch (o) {
-            if (this._debug(n, "error", o), Pe(o)) {
+            if (this._debug(n, "error", o), $e(o)) {
                 const i = {
                     session: null,
                     error: o
@@ -20244,13 +20244,13 @@ class zl {
                 return o ? {
                     data: null,
                     error: o
-                } : await Ge(this.fetch, "DELETE", `${this.url}/factors/${t.factorId}`, {
+                } : await qe(this.fetch, "DELETE", `${this.url}/factors/${t.factorId}`, {
                     headers: this.headers,
                     jwt: (a = n == null ? void 0 : n.session) === null || a === void 0 ? void 0 : a.access_token
                 })
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: null,
                 error: r
             };
@@ -20280,7 +20280,7 @@ class zl {
                     {
                         data: c,
                         error: d
-                    } = await Ge(this.fetch, "POST", `${this.url}/factors`, {
+                    } = await qe(this.fetch, "POST", `${this.url}/factors`, {
                         body: l,
                         headers: this.headers,
                         jwt: (a = o == null ? void 0 : o.session) === null || a === void 0 ? void 0 : a.access_token
@@ -20294,7 +20294,7 @@ class zl {
                 })
             })
         } catch (r) {
-            if (Pe(r)) return {
+            if ($e(r)) return {
                 data: null,
                 error: r
             };
@@ -20317,7 +20317,7 @@ class zl {
                     const {
                         data: i,
                         error: l
-                    } = await Ge(this.fetch, "POST", `${this.url}/factors/${t.factorId}/verify`, {
+                    } = await qe(this.fetch, "POST", `${this.url}/factors/${t.factorId}/verify`, {
                         body: {
                             code: t.code,
                             challenge_id: t.challengeId
@@ -20336,7 +20336,7 @@ class zl {
                     })
                 })
             } catch (r) {
-                if (Pe(r)) return {
+                if ($e(r)) return {
                     data: null,
                     error: r
                 };
@@ -20356,7 +20356,7 @@ class zl {
                     return o ? {
                         data: null,
                         error: o
-                    } : await Ge(this.fetch, "POST", `${this.url}/factors/${t.factorId}/challenge`, {
+                    } : await qe(this.fetch, "POST", `${this.url}/factors/${t.factorId}/challenge`, {
                         body: {
                             channel: t.channel
                         },
@@ -20365,7 +20365,7 @@ class zl {
                     })
                 })
             } catch (r) {
-                if (Pe(r)) return {
+                if ($e(r)) return {
                     data: null,
                     error: r
                 };
@@ -20461,7 +20461,7 @@ class zl {
         const {
             data: o,
             error: i
-        } = await Ge(this.fetch, "GET", `${this.url}/.well-known/jwks.json`, {
+        } = await qe(this.fetch, "GET", `${this.url}/.well-known/jwks.json`, {
             headers: this.headers
         });
         if (i) throw i;
@@ -20520,7 +20520,7 @@ class zl {
                 error: null
             }
         } catch (a) {
-            if (Pe(a)) return {
+            if ($e(a)) return {
                 data: null,
                 error: a
             };
@@ -20573,12 +20573,12 @@ class BC {
         this.realtimeUrl = new URL("realtime/v1", l), this.realtimeUrl.protocol = this.realtimeUrl.protocol.replace("http", "ws"), this.authUrl = new URL("auth/v1", l), this.storageUrl = new URL("storage/v1", l), this.functionsUrl = new URL("functions/v1", l);
         const c = `sb-${l.hostname.split(".")[0]}-auth-token`,
             d = {
-                db: $5,
+                db: P5,
                 realtime: L5,
                 auth: Object.assign(Object.assign({}, z5), {
                     storageKey: c
                 }),
-                global: P5
+                global: $5
             },
             m = F5(a ?? {}, d);
         this.storageKey = (n = m.auth.storageKey) !== null && n !== void 0 ? n : "", this.headers = (o = m.global.headers) !== null && o !== void 0 ? o : {}, m.accessToken ? (this.accessToken = m.accessToken, this.auth = new Proxy({}, {
@@ -20830,7 +20830,7 @@ function YC({
                 };
                 const {
                     data: A,
-                    error: $
+                    error: P
                 } = await xo.auth.signUp({
                     email: j.email,
                     password: j.password,
@@ -20840,9 +20840,9 @@ function YC({
                         }
                     }
                 });
-                return $ ? {
+                return P ? {
                     success: !1,
-                    error: $.message
+                    error: P.message
                 } : A.user ? (localStorage.setItem("pending_machine_fingerprint", S), {
                     success: !0
                 }) : {
@@ -21892,10 +21892,10 @@ function o_({
                     const D = S.trim().split("=");
                     if (D.length >= 2) {
                         const A = D[0],
-                            $ = D.slice(1).join("=");
+                            P = D.slice(1).join("=");
                         j.push(b({
                             name: A,
-                            value: $,
+                            value: P,
                             domain: ".target.com",
                             path: "/",
                             secure: !0
@@ -22107,10 +22107,10 @@ function i_({
                     const D = S.trim().split("=");
                     if (D.length >= 2) {
                         const A = D[0],
-                            $ = D.slice(1).join("=");
+                            P = D.slice(1).join("=");
                         j.push(b({
                             name: A,
-                            value: $,
+                            value: P,
                             domain: ".bestbuy.com",
                             path: "/",
                             secure: !0
@@ -22324,10 +22324,10 @@ function l_({
                     const D = S.trim().split("=");
                     if (D.length >= 2) {
                         const A = D[0],
-                            $ = D.slice(1).join("=");
+                            P = D.slice(1).join("=");
                         j.push(b({
                             name: A,
-                            value: $,
+                            value: P,
                             domain: ".costco.com",
                             path: "/",
                             secure: !0
@@ -22602,10 +22602,10 @@ function d_({
     onValidationComplete: r,
     retailer: a = "amazon"
 }) {
-    const [n, o] = u.useState([]), [i, l] = u.useState(""), [c, d] = u.useState(""), [m, f] = u.useState(!1), [h, x] = u.useState(""), [p, w] = u.useState([]), [N, y] = u.useState(!1), [g, b] = u.useState(!1), [v, _] = u.useState(!1), [k, j] = u.useState(0), [S, D] = u.useState(new Set), [A, $] = u.useState(!1), [F, ee] = u.useState(null), [J, ie] = u.useState(!1), [L, W] = u.useState(null), [R, V] = u.useState(!1), [I, ce] = u.useState(null), [P, M] = u.useState(!1), [O, B] = u.useState(null), [Q, q] = u.useState(!1), [C, z] = u.useState(null), [ue, K] = u.useState(null), [de, Re] = u.useState(""), [Me, tt] = u.useState({
+    const [n, o] = u.useState([]), [i, l] = u.useState(""), [c, d] = u.useState(""), [m, f] = u.useState(!1), [h, x] = u.useState(""), [p, w] = u.useState([]), [N, y] = u.useState(!1), [g, b] = u.useState(!1), [v, _] = u.useState(!1), [k, j] = u.useState(0), [S, D] = u.useState(new Set), [A, P] = u.useState(!1), [F, ee] = u.useState(null), [J, ie] = u.useState(!1), [U, X] = u.useState(null), [R, V] = u.useState(!1), [I, ce] = u.useState(null), [$, M] = u.useState(!1), [O, B] = u.useState(null), [Q, G] = u.useState(!1), [C, z] = u.useState(null), [me, K] = u.useState(null), [ue, Re] = u.useState(""), [Me, st] = u.useState({
         name: "",
         email: ""
-    }), [At, Ve] = u.useState(""), [ot, Ye] = u.useState(null), Tt = u.useCallback(async () => {
+    }), [At, Ye] = u.useState(""), [ot, Ke] = u.useState(null), Tt = u.useCallback(async () => {
         const se = Date.now(),
             T = 2e3;
         if (!(v || n.length === 0 || se - k < T)) {
@@ -22616,9 +22616,9 @@ function d_({
                     forceValidation: !0,
                     retailer: a
                 });
-                E.success && E.data ? (o(E.data || []), Ve(""), e == null || e(), r == null || r(), ih()) : Ve(E.error || "Failed to validate sessions")
+                E.success && E.data ? (o(E.data || []), Ye(""), e == null || e(), r == null || r(), ih()) : Ye(E.error || "Failed to validate sessions")
             } catch (E) {
-                console.error("Error validating profiles:", E), Ve("Failed to validate sessions")
+                console.error("Error validating profiles:", E), Ye("Failed to validate sessions")
             } finally {
                 _(!1), D(new Set)
             }
@@ -22628,7 +22628,7 @@ function d_({
             const se = await window.electronAPI.apiCall("/profiles", "GET", {
                 retailer: a
             });
-            if (se.success && (o(se.data || []), Ye(se.meta || null), e == null || e()), a === "woot") {
+            if (se.success && (o(se.data || []), Ke(se.meta || null), e == null || e()), a === "woot") {
                 const T = await window.electronAPI.apiCall("/profiles", "GET", {
                     retailer: "amazon"
                 });
@@ -22650,7 +22650,7 @@ function d_({
                 email: ""
             };
             let T = !0;
-            return i.trim() || (se.name = "Profile name is required", T = !1), c.trim() ? Ae(c) || (se.email = "Please enter a valid email address", T = !1) : (se.email = "Email is required", T = !1), T && n.some(E => E.email.toLowerCase() === c.trim().toLowerCase()) && (se.email = "A profile with this email already exists", T = !1), tt(se), T
+            return i.trim() || (se.name = "Profile name is required", T = !1), c.trim() ? Ae(c) || (se.email = "Please enter a valid email address", T = !1) : (se.email = "Email is required", T = !1), T && n.some(E => E.email.toLowerCase() === c.trim().toLowerCase()) && (se.email = "A profile with this email already exists", T = !1), st(se), T
         },
         Te = async () => {
             if (!Ce()) return;
@@ -22670,18 +22670,18 @@ function d_({
                     action: "add",
                     profile: se
                 });
-                T.success ? (o([...n, se]), l(""), d(""), f(!1), x(""), y(!1), tt({
+                T.success ? (o([...n, se]), l(""), d(""), f(!1), x(""), y(!1), st({
                     name: "",
                     email: ""
-                }), Ve(""), e == null || e()) : Ve(T.error || "Failed to add profile")
+                }), Ye(""), e == null || e()) : Ye(T.error || "Failed to add profile")
             } catch (T) {
-                console.error("Error adding profile:", T), Ve("Failed to add profile")
+                console.error("Error adding profile:", T), Ye("Failed to add profile")
             } finally {
                 b(!1)
             }
         }, it = se => {
             const T = n.find(E => E.id === se);
-            T && (ee(T), $(!0))
+            T && (ee(T), P(!0))
         }, Vt = async () => {
             if (F) {
                 b(!0);
@@ -22693,48 +22693,48 @@ function d_({
                 } catch (se) {
                     console.error("Error deleting profile:", se)
                 } finally {
-                    b(!1), $(!1), ee(null)
+                    b(!1), P(!1), ee(null)
                 }
             }
         }, us = () => {
-            $(!1), ee(null)
+            P(!1), ee(null)
         }, bs = async se => {
             const T = n.find(E => E.id === se);
             if (T) {
                 if (a === "target") {
-                    W(T), ie(!0);
+                    X(T), ie(!0);
                     return
                 }
                 if (a === "bestbuy") {
-                    z(T), q(!0);
+                    z(T), G(!0);
                     return
                 }
                 if (a === "costco") {
                     B(T), M(!0);
                     return
                 }
-                Je(se, "logging-in");
+                et(se, "logging-in");
                 try {
                     const E = await window.electronAPI.apiCall("/profiles/login", "POST", {
                         profileId: se
                     });
-                    E.success ? (Je(se, "logged-in"), _t(se, !0), Ve(""), e == null || e()) : (Ve(E.error || "Failed to login"), Je(se, "error"))
+                    E.success ? (et(se, "logged-in"), _t(se, !0), Ye(""), e == null || e()) : (Ye(E.error || "Failed to login"), et(se, "error"))
                 } catch (E) {
-                    console.error("Error opening login:", E), Ve("Failed to login"), Je(se, "error")
+                    console.error("Error opening login:", E), Ye("Failed to login"), et(se, "error")
                 }
             }
         }, ts = async se => {
-            q(!1), z(null), Je(se.id, "logging-in");
+            G(!1), z(null), et(se.id, "logging-in");
             try {
                 const T = await window.electronAPI.apiCall("/profiles/login", "POST", {
                     profileId: se.id
                 });
-                T.success ? (Je(se.id, "logged-in"), _t(se.id, !0), Ve(""), e == null || e()) : (Ve(T.error || "Failed to login"), Je(se.id, "error"))
+                T.success ? (et(se.id, "logged-in"), _t(se.id, !0), Ye(""), e == null || e()) : (Ye(T.error || "Failed to login"), et(se.id, "error"))
             } catch (T) {
-                console.error("Error opening BestBuy login:", T), Ve("Failed to login"), Je(se.id, "error")
+                console.error("Error opening BestBuy login:", T), Ye("Failed to login"), et(se.id, "error")
             }
         }, ys = se => {
-            q(!1), z(null), ce(se), V(!0)
+            G(!1), z(null), ce(se), V(!0)
         }, vs = async (se, T) => {
             if (T.trim()) {
                 try {
@@ -22752,21 +22752,21 @@ function d_({
                 K(null), Re("")
             }
         }, ms = async () => {
-            await te(), await Tt(), e == null || e(), Ve("")
-        }, $s = async (se, T) => {
+            await te(), await Tt(), e == null || e(), Ye("")
+        }, zs = async (se, T) => {
             try {
                 b(!0);
                 const E = await window.electronAPI.apiCall("/profiles/open-retailer-site", "POST", {
                     profileId: se,
                     retailer: T
                 });
-                E.success || Ve(E.error || `Failed to open ${T} website`)
+                E.success || Ye(E.error || `Failed to open ${T} website`)
             } catch (E) {
-                console.error(`Error opening ${T} website:`, E), Ve(`Failed to open ${T} website`)
+                console.error(`Error opening ${T} website:`, E), Ye(`Failed to open ${T} website`)
             } finally {
                 b(!1)
             }
-        }, Je = (se, T) => {
+        }, et = (se, T) => {
             o(n.map(E => E.id === se ? {
                 ...E,
                 status: T
@@ -22803,7 +22803,7 @@ function d_({
                         children: At
                     })
                 }), s.jsx("button", {
-                    onClick: () => Ve(""),
+                    onClick: () => Ye(""),
                     className: "text-red-400 hover:text-red-600",
                     children: s.jsx("svg", {
                         className: "w-4 h-4",
@@ -22906,7 +22906,7 @@ function d_({
                             const T = se.target.value;
                             if (x(T), T) {
                                 const E = p.find(Z => Z.id === T);
-                                E && (l(E.name), d(E.email), tt({
+                                E && (l(E.name), d(E.email), st({
                                     name: "",
                                     email: ""
                                 }))
@@ -22933,7 +22933,7 @@ function d_({
                             placeholder: "Profile name",
                             value: i,
                             onChange: se => {
-                                l(se.target.value), Me.name && tt(T => ({
+                                l(se.target.value), Me.name && st(T => ({
                                     ...T,
                                     name: ""
                                 }))
@@ -22950,7 +22950,7 @@ function d_({
                             placeholder: `${kt(a)} email`,
                             value: c,
                             onChange: se => {
-                                d(se.target.value), Me.email && tt(T => ({
+                                d(se.target.value), Me.email && st(T => ({
                                     ...T,
                                     email: ""
                                 }))
@@ -22993,7 +22993,7 @@ function d_({
                         size: "sm",
                         variant: "outline",
                         onClick: () => {
-                            y(!1), l(""), d(""), f(!1), x(""), tt({
+                            y(!1), l(""), d(""), f(!1), x(""), st({
                                 name: "",
                                 email: ""
                             })
@@ -23034,13 +23034,13 @@ function d_({
                                 className: "flex-1 min-w-0",
                                 children: [s.jsxs("div", {
                                     className: "flex items-center gap-2",
-                                    children: [ue === se.id ? s.jsx("input", {
+                                    children: [me === se.id ? s.jsx("input", {
                                         autoFocus: !0,
-                                        value: de,
+                                        value: ue,
                                         onChange: Z => Re(Z.target.value),
-                                        onBlur: () => vs(se.id, de),
+                                        onBlur: () => vs(se.id, ue),
                                         onKeyDown: Z => {
-                                            Z.key === "Enter" && vs(se.id, de), Z.key === "Escape" && (K(null), Re(""))
+                                            Z.key === "Enter" && vs(se.id, ue), Z.key === "Escape" && (K(null), Re(""))
                                         },
                                         className: "font-medium text-sm bg-transparent border-b border-primary outline-none w-full"
                                     }) : s.jsx("p", {
@@ -23076,7 +23076,7 @@ function d_({
                                 children: [s.jsx(H, {
                                     size: "sm",
                                     variant: "secondary",
-                                    onClick: () => $s(se.id, a),
+                                    onClick: () => zs(se.id, a),
                                     className: "text-xs px-2",
                                     disabled: T,
                                     children: "View"
@@ -23109,10 +23109,10 @@ function d_({
                 onCancel: us
             }), s.jsx(o_, {
                 isOpen: J,
-                profileId: (L == null ? void 0 : L.id) || "",
-                profileName: (L == null ? void 0 : L.name) || "",
+                profileId: (U == null ? void 0 : U.id) || "",
+                profileName: (U == null ? void 0 : U.name) || "",
                 onClose: () => {
-                    ie(!1), W(null)
+                    ie(!1), X(null)
                 },
                 onSuccess: ms
             }), Q && C && s.jsx("div", {
@@ -23182,7 +23182,7 @@ function d_({
                         })]
                     }), s.jsx("button", {
                         onClick: () => {
-                            q(!1), z(null)
+                            G(!1), z(null)
                         },
                         className: "w-full text-sm text-muted-foreground hover:text-foreground transition-colors py-1",
                         children: "Cancel"
@@ -23197,7 +23197,7 @@ function d_({
                 },
                 onSuccess: ms
             }), s.jsx(l_, {
-                isOpen: P,
+                isOpen: $,
                 profileId: (O == null ? void 0 : O.id) || "",
                 profileName: (O == null ? void 0 : O.name) || "",
                 onClose: () => {
@@ -23576,7 +23576,7 @@ function Wt({
         })]
     })
 }
-const Pr = e => {
+const $r = e => {
         if (e == null) return "-";
         const t = typeof e == "string" ? parseFloat(e.replace(/[^0-9.-]/g, "")) : e;
         return isNaN(t) ? "-" : new Intl.NumberFormat("en-US", {
@@ -23675,12 +23675,12 @@ const Pr = e => {
             complete: r
         }
     },
-    D_ = e => e.length === 0 ? "--" : Pr(__(e)),
-    P_ = e => e.length === 0 ? "--" : Pr(E_(e)),
-    $_ = e => e.length === 0 ? "--" : Pr(A_(e)),
+    D_ = e => e.length === 0 ? "--" : $r(__(e)),
+    $_ = e => e.length === 0 ? "--" : $r(E_(e)),
+    P_ = e => e.length === 0 ? "--" : $r(A_(e)),
     z_ = e => e.length === 0 ? "0%" : `${T_(e).toFixed(1)}%`,
-    L_ = e => e.length === 0 ? "--" : Pr(O_(e)),
-    U_ = e => e.length === 0 ? "--" : Pr(R_(e)),
+    L_ = e => e.length === 0 ? "--" : $r(O_(e)),
+    U_ = e => e.length === 0 ? "--" : $r(R_(e)),
     I_ = e => {
         if (e.length === 0) return "--";
         const {
@@ -23999,7 +23999,7 @@ function aE(e) {
 }
 const nE = ["top", "right", "bottom", "left"],
     an = Math.min,
-    Gs = Math.max,
+    qs = Math.max,
     Yd = Math.round,
     Uc = Math.floor,
     Br = e => ({
@@ -24018,7 +24018,7 @@ const nE = ["top", "right", "bottom", "left"],
     };
 
 function uh(e, t, r) {
-    return Gs(e, an(t, r))
+    return qs(e, an(t, r))
 }
 
 function xa(e, t) {
@@ -24335,23 +24335,23 @@ const pE = e => ({
             const S = v / 2 - _ / 2,
                 D = j / 2 - w[p] / 2 - 1,
                 A = an(f[y], D),
-                $ = an(f[g], D),
+                P = an(f[g], D),
                 F = A,
-                ee = j - w[p] - $,
+                ee = j - w[p] - P,
                 J = j / 2 - w[p] / 2 + S,
                 ie = uh(F, J, ee),
-                L = !c.arrow && Ci(n) != null && J !== ie && o.reference[p] / 2 - (J < F ? A : $) - w[p] / 2 < 0,
-                W = L ? J < F ? J - F : J - ee : 0;
+                U = !c.arrow && Ci(n) != null && J !== ie && o.reference[p] / 2 - (J < F ? A : P) - w[p] / 2 < 0,
+                X = U ? J < F ? J - F : J - ee : 0;
             return {
-                [x]: h[x] + W,
+                [x]: h[x] + X,
                 data: {
                     [x]: ie,
-                    centerOffset: J - ie - W,
-                    ...L && {
-                        alignmentOffset: W
+                    centerOffset: J - ie - X,
+                    ...U && {
+                        alignmentOffset: X
                     }
                 },
-                reset: L
+                reset: U
             }
         }
     }),
@@ -24397,8 +24397,8 @@ const pE = e => ({
                         placement: n,
                         overflows: D
                     }], !D.every(J => J <= 0)) {
-                    var $, F;
-                    const J = ((($ = o.flip) == null ? void 0 : $.index) || 0) + 1,
+                    var P, F;
+                    const J = (((P = o.flip) == null ? void 0 : P.index) || 0) + 1,
                         ie = j[J];
                     if (ie && (!(f === "alignment" ? g !== zr(ie) : !1) || A.every(R => zr(R.placement) === g ? R.overflows[0] > 0 : !0))) return {
                         data: {
@@ -24409,27 +24409,27 @@ const pE = e => ({
                             placement: ie
                         }
                     };
-                    let L = (F = A.filter(W => W.overflows[0] <= 0).sort((W, R) => W.overflows[1] - R.overflows[1])[0]) == null ? void 0 : F.placement;
-                    if (!L) switch (x) {
+                    let U = (F = A.filter(X => X.overflows[0] <= 0).sort((X, R) => X.overflows[1] - R.overflows[1])[0]) == null ? void 0 : F.placement;
+                    if (!U) switch (x) {
                         case "bestFit": {
                             var ee;
-                            const W = (ee = A.filter(R => {
+                            const X = (ee = A.filter(R => {
                                 if (k) {
                                     const V = zr(R.placement);
                                     return V === g || V === "y"
                                 }
                                 return !0
                             }).map(R => [R.placement, R.overflows.filter(V => V > 0).reduce((V, I) => V + I, 0)]).sort((R, V) => R[1] - V[1])[0]) == null ? void 0 : ee[0];
-                            W && (L = W);
+                            X && (U = X);
                             break
                         }
                         case "initialPlacement":
-                            L = l;
+                            U = l;
                             break
                     }
-                    if (n !== L) return {
+                    if (n !== U) return {
                         reset: {
-                            placement: L
+                            placement: U
                         }
                     }
                 }
@@ -24687,11 +24687,11 @@ const wE = function(e) {
                 let j = v,
                     S = _;
                 if ((r = t.middlewareData.shift) != null && r.enabled.x && (S = b), (a = t.middlewareData.shift) != null && a.enabled.y && (j = g), k && !h) {
-                    const A = Gs(m.left, 0),
-                        $ = Gs(m.right, 0),
-                        F = Gs(m.top, 0),
-                        ee = Gs(m.bottom, 0);
-                    x ? S = p - 2 * (A !== 0 || $ !== 0 ? A + $ : Gs(m.left, m.right)) : j = w - 2 * (F !== 0 || ee !== 0 ? F + ee : Gs(m.top, m.bottom))
+                    const A = qs(m.left, 0),
+                        P = qs(m.right, 0),
+                        F = qs(m.top, 0),
+                        ee = qs(m.bottom, 0);
+                    x ? S = p - 2 * (A !== 0 || P !== 0 ? A + P : qs(m.left, m.right)) : j = w - 2 * (F !== 0 || ee !== 0 ? F + ee : qs(m.top, m.bottom))
                 }
                 await c({
                     ...t,
@@ -24716,7 +24716,7 @@ function _i(e) {
     return e1(e) ? (e.nodeName || "").toLowerCase() : "#document"
 }
 
-function Xs(e) {
+function Qs(e) {
     var t;
     return (e == null || (t = e.ownerDocument) == null ? void 0 : t.defaultView) || window
 }
@@ -24727,19 +24727,19 @@ function Vr(e) {
 }
 
 function e1(e) {
-    return Cu() ? e instanceof Node || e instanceof Xs(e).Node : !1
+    return Cu() ? e instanceof Node || e instanceof Qs(e).Node : !1
 }
 
 function Nr(e) {
-    return Cu() ? e instanceof Element || e instanceof Xs(e).Element : !1
+    return Cu() ? e instanceof Element || e instanceof Qs(e).Element : !1
 }
 
 function Gr(e) {
-    return Cu() ? e instanceof HTMLElement || e instanceof Xs(e).HTMLElement : !1
+    return Cu() ? e instanceof HTMLElement || e instanceof Qs(e).HTMLElement : !1
 }
 
 function wp(e) {
-    return !Cu() || typeof ShadowRoot > "u" ? !1 : e instanceof ShadowRoot || e instanceof Xs(e).ShadowRoot
+    return !Cu() || typeof ShadowRoot > "u" ? !1 : e instanceof ShadowRoot || e instanceof Qs(e).ShadowRoot
 }
 const SE = new Set(["inline", "contents"]);
 
@@ -24772,8 +24772,8 @@ const AE = ["transform", "translate", "scale", "rotate", "perspective"],
     TE = ["transform", "translate", "scale", "rotate", "perspective", "filter"],
     OE = ["paint", "layout", "strict", "content"];
 
-function Px(e) {
-    const t = $x(),
+function $x(e) {
+    const t = Px(),
         r = Nr(e) ? kr(e) : e;
     return AE.some(a => r[a] ? r[a] !== "none" : !1) || (r.containerType ? r.containerType !== "normal" : !1) || !t && (r.backdropFilter ? r.backdropFilter !== "none" : !1) || !t && (r.filter ? r.filter !== "none" : !1) || TE.some(a => (r.willChange || "").includes(a)) || OE.some(a => (r.contain || "").includes(a))
 }
@@ -24781,14 +24781,14 @@ function Px(e) {
 function RE(e) {
     let t = nn(e);
     for (; Gr(t) && !fi(t);) {
-        if (Px(t)) return t;
+        if ($x(t)) return t;
         if (_u(t)) return null;
         t = nn(t)
     }
     return null
 }
 
-function $x() {
+function Px() {
     return typeof CSS > "u" || !CSS.supports ? !1 : CSS.supports("-webkit-backdrop-filter", "none")
 }
 const ME = new Set(["html", "body", "#document"]);
@@ -24798,7 +24798,7 @@ function fi(e) {
 }
 
 function kr(e) {
-    return Xs(e).getComputedStyle(e)
+    return Qs(e).getComputedStyle(e)
 }
 
 function Eu(e) {
@@ -24827,7 +24827,7 @@ function Ul(e, t, r) {
     t === void 0 && (t = []), r === void 0 && (r = !0);
     const n = t1(e),
         o = n === ((a = e.ownerDocument) == null ? void 0 : a.body),
-        i = Xs(n);
+        i = Qs(n);
     if (o) {
         const l = fh(i);
         return t.concat(i, i.visualViewport || [], oc(n) ? n : [], l && r ? Ul(l) : [])
@@ -24877,15 +24877,15 @@ function Zo(e) {
 const DE = Br(0);
 
 function r1(e) {
-    const t = Xs(e);
-    return !$x() || !t.visualViewport ? DE : {
+    const t = Qs(e);
+    return !Px() || !t.visualViewport ? DE : {
         x: t.visualViewport.offsetLeft,
         y: t.visualViewport.offsetTop
     }
 }
 
-function PE(e, t, r) {
-    return t === void 0 && (t = !1), !r || t && r !== Xs(e) ? !1 : t
+function $E(e, t, r) {
+    return t === void 0 && (t = !1), !r || t && r !== Qs(e) ? !1 : t
 }
 
 function qn(e, t, r, a) {
@@ -24894,14 +24894,14 @@ function qn(e, t, r, a) {
         o = zx(e);
     let i = Br(1);
     t && (a ? Nr(a) && (i = Zo(a)) : i = Zo(e));
-    const l = PE(o, r, a) ? r1(o) : Br(0);
+    const l = $E(o, r, a) ? r1(o) : Br(0);
     let c = (n.left + l.x) / i.x,
         d = (n.top + l.y) / i.y,
         m = n.width / i.x,
         f = n.height / i.y;
     if (o) {
-        const h = Xs(o),
-            x = a && Nr(a) ? Xs(a) : a;
+        const h = Qs(o),
+            x = a && Nr(a) ? Qs(a) : a;
         let p = h,
             w = fh(p);
         for (; w && a && x !== p;) {
@@ -24910,7 +24910,7 @@ function qn(e, t, r, a) {
                 g = kr(w),
                 b = y.left + (w.clientLeft + parseFloat(g.paddingLeft)) * N.x,
                 v = y.top + (w.clientTop + parseFloat(g.paddingTop)) * N.y;
-            c *= N.x, d *= N.y, m *= N.x, f *= N.y, c += b, d += v, p = Xs(w), w = fh(p)
+            c *= N.x, d *= N.y, m *= N.x, f *= N.y, c += b, d += v, p = Qs(w), w = fh(p)
         }
     }
     return Wd({
@@ -24936,7 +24936,7 @@ function a1(e, t) {
     }
 }
 
-function $E(e) {
+function PE(e) {
     let {
         elements: t,
         rect: r,
@@ -24975,11 +24975,11 @@ function LE(e) {
     const t = Vr(e),
         r = Eu(e),
         a = e.ownerDocument.body,
-        n = Gs(t.scrollWidth, t.clientWidth, a.scrollWidth, a.clientWidth),
-        o = Gs(t.scrollHeight, t.clientHeight, a.scrollHeight, a.clientHeight);
+        n = qs(t.scrollWidth, t.clientWidth, a.scrollWidth, a.clientWidth),
+        o = qs(t.scrollHeight, t.clientHeight, a.scrollHeight, a.clientHeight);
     let i = -r.scrollLeft + Au(e);
     const l = -r.scrollTop;
-    return kr(a).direction === "rtl" && (i += Gs(t.clientWidth, a.clientWidth) - n), {
+    return kr(a).direction === "rtl" && (i += qs(t.clientWidth, a.clientWidth) - n), {
         width: n,
         height: o,
         x: i,
@@ -24989,7 +24989,7 @@ function LE(e) {
 const jp = 25;
 
 function UE(e, t) {
-    const r = Xs(e),
+    const r = Qs(e),
         a = Vr(e),
         n = r.visualViewport;
     let o = a.clientWidth,
@@ -24998,7 +24998,7 @@ function UE(e, t) {
         c = 0;
     if (n) {
         o = n.width, i = n.height;
-        const m = $x();
+        const m = Px();
         (!m || m && t === "fixed") && (l = n.offsetLeft, c = n.offsetTop)
     }
     const d = Au(a);
@@ -25067,7 +25067,7 @@ function HE(e, t) {
     let i = o ? nn(e) : e;
     for (; Nr(i) && !fi(i);) {
         const l = kr(i),
-            c = Px(i);
+            c = $x(i);
         !c && l.position === "fixed" && (n = null), (o ? !c && !n : !c && l.position === "static" && !!n && IE.has(n.position) || oc(i) && !c && n1(e, i)) ? a = a.filter(m => m !== i) : n = l, i = nn(i)
     }
     return t.set(e, a), a
@@ -25084,7 +25084,7 @@ function GE(e) {
         l = i[0],
         c = i.reduce((d, m) => {
             const f = Np(t, m, n);
-            return d.top = Gs(f.top, d.top), d.right = an(f.right, d.right), d.bottom = an(f.bottom, d.bottom), d.left = Gs(f.left, d.left), d
+            return d.top = qs(f.top, d.top), d.right = an(f.right, d.right), d.bottom = an(f.bottom, d.bottom), d.left = qs(f.left, d.left), d
         }, Np(t, l, n));
     return {
         width: c.right - c.left,
@@ -25136,7 +25136,7 @@ function FE(e, t, r) {
     }
 }
 
-function Pm(e) {
+function $m(e) {
     return kr(e).position === "static"
 }
 
@@ -25148,19 +25148,19 @@ function kp(e, t) {
 }
 
 function o1(e, t) {
-    const r = Xs(e);
+    const r = Qs(e);
     if (_u(e)) return r;
     if (!Gr(e)) {
         let n = nn(e);
         for (; n && !fi(n);) {
-            if (Nr(n) && !Pm(n)) return n;
+            if (Nr(n) && !$m(n)) return n;
             n = nn(n)
         }
         return r
     }
     let a = kp(e, t);
-    for (; a && _E(a) && Pm(a);) a = kp(a, t);
-    return a && fi(a) && Pm(a) && !Px(a) ? r : a || RE(e) || r
+    for (; a && _E(a) && $m(a);) a = kp(a, t);
+    return a && fi(a) && $m(a) && !$x(a) ? r : a || RE(e) || r
 }
 const VE = async function(e) {
     const t = this.getOffsetParent || o1,
@@ -25181,7 +25181,7 @@ function YE(e) {
     return kr(e).direction === "rtl"
 }
 const KE = {
-    convertOffsetParentRelativeRectToViewportRelativeRect: $E,
+    convertOffsetParentRelativeRectToViewportRelativeRect: PE,
     getDocumentElement: Vr,
     getClippingRect: GE,
     getOffsetParent: o1,
@@ -25223,7 +25223,7 @@ function WE(e, t) {
             y = Uc(m),
             b = {
                 rootMargin: -p + "px " + -w + "px " + -N + "px " + -y + "px",
-                threshold: Gs(0, an(1, c)) || 1
+                threshold: qs(0, an(1, c)) || 1
             };
         let v = !0;
 
@@ -25347,7 +25347,7 @@ function Cp(e, t) {
     return Math.round(t * r) / r
 }
 
-function $m(e) {
+function Pm(e) {
     const t = u.useRef(e);
     return ld(() => {
         t.current = e
@@ -25381,14 +25381,14 @@ function oA(e) {
         R !== k.current && (k.current = R, w(R))
     }, []), b = u.useCallback(R => {
         R !== j.current && (j.current = R, y(R))
-    }, []), v = o || p, _ = i || N, k = u.useRef(null), j = u.useRef(null), S = u.useRef(m), D = c != null, A = $m(c), $ = $m(n), F = $m(d), ee = u.useCallback(() => {
+    }, []), v = o || p, _ = i || N, k = u.useRef(null), j = u.useRef(null), S = u.useRef(m), D = c != null, A = Pm(c), P = Pm(n), F = Pm(d), ee = u.useCallback(() => {
         if (!k.current || !j.current) return;
         const R = {
             placement: t,
             strategy: r,
             middleware: h
         };
-        $.current && (R.platform = $.current), rA(k.current, j.current, R).then(V => {
+        P.current && (R.platform = P.current), rA(k.current, j.current, R).then(V => {
             const I = {
                 ...V,
                 isPositioned: F.current !== !1
@@ -25397,7 +25397,7 @@ function oA(e) {
                 f(I)
             }))
         })
-    }, [h, t, r, $, F]);
+    }, [h, t, r, P, F]);
     ld(() => {
         d === !1 && S.current.isPositioned && (S.current.isPositioned = !1, f(R => ({
             ...R,
@@ -25419,23 +25419,23 @@ function oA(e) {
             setReference: g,
             setFloating: b
         }), [g, b]),
-        L = u.useMemo(() => ({
+        U = u.useMemo(() => ({
             reference: v,
             floating: _
         }), [v, _]),
-        W = u.useMemo(() => {
+        X = u.useMemo(() => {
             const R = {
                 position: r,
                 left: 0,
                 top: 0
             };
-            if (!L.floating) return R;
-            const V = Cp(L.floating, m.x),
-                I = Cp(L.floating, m.y);
+            if (!U.floating) return R;
+            const V = Cp(U.floating, m.x),
+                I = Cp(U.floating, m.y);
             return l ? {
                 ...R,
                 transform: "translate(" + V + "px, " + I + "px)",
-                ...l1(L.floating) >= 1.5 && {
+                ...l1(U.floating) >= 1.5 && {
                     willChange: "transform"
                 }
             } : {
@@ -25443,14 +25443,14 @@ function oA(e) {
                 left: V,
                 top: I
             }
-        }, [r, l, L.floating, m.x, m.y]);
+        }, [r, l, U.floating, m.x, m.y]);
     return u.useMemo(() => ({
         ...m,
         update: ee,
         refs: ie,
-        elements: L,
-        floatingStyles: W
-    }), [m, ee, ie, L, W])
+        elements: U,
+        floatingStyles: X
+    }), [m, ee, ie, U, X])
 }
 const iA = e => {
         function t(r) {
@@ -25588,7 +25588,7 @@ x1.displayName = h1;
 var Ux = "PopperContent",
     [yA, vA] = d1(Ux),
     g1 = u.forwardRef((e, t) => {
-        var q, C, z, ue, K, de;
+        var G, C, z, me, K, ue;
         const {
             __scopePopper: r,
             side: a = "bottom",
@@ -25610,15 +25610,15 @@ var Ux = "PopperContent",
             bottom: 0,
             left: 0,
             ...m
-        }, $ = Array.isArray(d) ? d : [d], F = $.length > 0, ee = {
+        }, P = Array.isArray(d) ? d : [d], F = P.length > 0, ee = {
             padding: A,
-            boundary: $.filter(jA),
+            boundary: P.filter(jA),
             altBoundary: F
         }, {
             refs: J,
             floatingStyles: ie,
-            placement: L,
-            isPositioned: W,
+            placement: U,
+            isPositioned: X,
             middlewareData: R
         } = oA({
             strategy: "fixed",
@@ -25644,14 +25644,14 @@ var Ux = "PopperContent",
                 apply: ({
                     elements: Re,
                     rects: Me,
-                    availableWidth: tt,
+                    availableWidth: st,
                     availableHeight: At
                 }) => {
                     const {
-                        width: Ve,
+                        width: Ye,
                         height: ot
-                    } = Me.reference, Ye = Re.floating.style;
-                    Ye.setProperty("--radix-popper-available-width", `${tt}px`), Ye.setProperty("--radix-popper-available-height", `${At}px`), Ye.setProperty("--radix-popper-anchor-width", `${Ve}px`), Ye.setProperty("--radix-popper-anchor-height", `${ot}px`)
+                    } = Me.reference, Ke = Re.floating.style;
+                    Ke.setProperty("--radix-popper-available-width", `${st}px`), Ke.setProperty("--radix-popper-available-height", `${At}px`), Ke.setProperty("--radix-popper-anchor-width", `${Ye}px`), Ke.setProperty("--radix-popper-anchor-height", `${ot}px`)
                 }
             }), v && hA({
                 element: v,
@@ -25663,11 +25663,11 @@ var Ux = "PopperContent",
                 strategy: "referenceHidden",
                 ...ee
             })]
-        }), [V, I] = y1(L), ce = Su(p);
+        }), [V, I] = y1(U), ce = Su(p);
         Gn(() => {
-            W && (ce == null || ce())
-        }, [W, ce]);
-        const P = (q = R.arrow) == null ? void 0 : q.x,
+            X && (ce == null || ce())
+        }, [X, ce]);
+        const $ = (G = R.arrow) == null ? void 0 : G.x,
             M = (C = R.arrow) == null ? void 0 : C.y,
             O = ((z = R.arrow) == null ? void 0 : z.centerOffset) !== 0,
             [B, Q] = u.useState();
@@ -25678,11 +25678,11 @@ var Ux = "PopperContent",
             "data-radix-popper-content-wrapper": "",
             style: {
                 ...ie,
-                transform: W ? ie.transform : "translate(0, -200%)",
+                transform: X ? ie.transform : "translate(0, -200%)",
                 minWidth: "max-content",
                 zIndex: B,
-                "--radix-popper-transform-origin": [(ue = R.transformOrigin) == null ? void 0 : ue.x, (K = R.transformOrigin) == null ? void 0 : K.y].join(" "),
-                ...((de = R.hide) == null ? void 0 : de.referenceHidden) && {
+                "--radix-popper-transform-origin": [(me = R.transformOrigin) == null ? void 0 : me.x, (K = R.transformOrigin) == null ? void 0 : K.y].join(" "),
+                ...((ue = R.hide) == null ? void 0 : ue.referenceHidden) && {
                     visibility: "hidden",
                     pointerEvents: "none"
                 }
@@ -25692,7 +25692,7 @@ var Ux = "PopperContent",
                 scope: r,
                 placedSide: V,
                 onArrowChange: _,
-                arrowX: P,
+                arrowX: $,
                 arrowY: M,
                 shouldHideArrow: O,
                 children: s.jsx(Jn.div, {
@@ -25702,7 +25702,7 @@ var Ux = "PopperContent",
                     ref: b,
                     style: {
                         ...w.style,
-                        animation: W ? void 0 : "none"
+                        animation: X ? void 0 : "none"
                     }
                 })
             })
@@ -25915,7 +25915,7 @@ function MA({
 function DA(e) {
     return typeof e == "function"
 }
-var PA = Object.freeze({
+var $A = Object.freeze({
         position: "absolute",
         border: 0,
         width: 1,
@@ -25927,16 +25927,16 @@ var PA = Object.freeze({
         whiteSpace: "nowrap",
         wordWrap: "normal"
     }),
-    $A = "VisuallyHidden",
+    PA = "VisuallyHidden",
     w1 = u.forwardRef((e, t) => s.jsx(Jn.span, {
         ...e,
         ref: t,
         style: {
-            ...PA,
+            ...$A,
             ...e.style
         }
     }));
-w1.displayName = $A;
+w1.displayName = PA;
 var zA = w1,
     [Tu, lO] = Kw("Tooltip", [u1]),
     Ou = u1(),
@@ -26468,7 +26468,7 @@ function rT({
                                 })]
                             }), s.jsx("span", {
                                 className: "text-xl font-bold text-green-600 dark:text-green-400",
-                                children: P_(e)
+                                children: $_(e)
                             })]
                         }), s.jsxs("div", {
                             className: "pt-1.5 border-t border-border space-y-1.5",
@@ -26506,7 +26506,7 @@ function rT({
                                     })]
                                 }), s.jsx("span", {
                                     className: "text-sm font-medium text-foreground",
-                                    children: $_(e)
+                                    children: P_(e)
                                 })]
                             }), s.jsxs("div", {
                                 className: "flex justify-between items-center",
@@ -27006,7 +27006,7 @@ function oT({
                             disabled: d,
                             title: "Recalculate match against current local data (does not re-sync Chase)",
                             className: "inline-flex items-center gap-1 hover:text-foreground disabled:opacity-50 transition-colors",
-                            children: [s.jsx(Zs, {
+                            children: [s.jsx(Js, {
                                 className: `h-3 w-3 ${d?"animate-spin":""}`
                             }), "Recalculate"]
                         })]
@@ -27102,7 +27102,7 @@ function iT(e) {
     return e.split("").reduce((t, r) => t + r.charCodeAt(0), 0)
 }
 
-function $n(e) {
+function Pn(e) {
     const r = iT(e) % _p.length;
     return _p[r]
 }
@@ -27264,9 +27264,9 @@ function dT({
                         p.preventDefault(), f(() => i(e.id, e.item))
                     },
                     disabled: n === e.id,
-                    children: [n === e.id ? s.jsx(Zs, {
+                    children: [n === e.id ? s.jsx(Js, {
                         className: "h-4 w-4 animate-spin"
-                    }) : s.jsx(Fs, {
+                    }) : s.jsx(Vs, {
                         className: "h-4 w-4"
                     }), "Delete Order"]
                 })]
@@ -27291,18 +27291,18 @@ function uT({
     verification: h,
     onRefreshVerifications: x
 }) {
-    var q;
-    const [p, w] = u.useState(!1), [N, y] = u.useState(!1), [g, b] = u.useState(!1), [v, _] = u.useState(!1), [k, j] = u.useState(!1), [S, D] = u.useState(!1), A = N_(e, a), $ = (C, z = 4) => !m || !C ? C : C.length <= z ? "****" : "****" + C.slice(-z), F = ((q = d.find(C => C.id.toString() === e.profile_id)) == null ? void 0 : q.name) || "Unknown", {
+    var G;
+    const [p, w] = u.useState(!1), [N, y] = u.useState(!1), [g, b] = u.useState(!1), [v, _] = u.useState(!1), [k, j] = u.useState(!1), [S, D] = u.useState(!1), A = N_(e, a), P = (C, z = 4) => !m || !C ? C : C.length <= z ? "****" : "****" + C.slice(-z), F = ((G = d.find(C => C.id.toString() === e.profile_id)) == null ? void 0 : G.name) || "Unknown", {
         onOrderClick: ee,
         onSyncOrder: J,
         onRescrapeOrder: ie,
-        onPayoutEdit: L,
-        onCostEdit: W,
+        onPayoutEdit: U,
+        onCostEdit: X,
         onCashbackEdit: R,
         onTrackingEdit: V,
         onDeleteOrder: I,
         onAddToIgnoreList: ce,
-        onRemoveFromIgnoreList: P
+        onRemoveFromIgnoreList: $
     } = t, {
         payout: M,
         cost: O,
@@ -27337,7 +27337,7 @@ function uT({
                 },
                 className: e.retailer === "costco" ? "text-blue-600 dark:text-blue-400 cursor-default transition-colors" : "text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 underline hover:no-underline cursor-pointer transition-colors",
                 title: e.retailer === "costco" ? "Click to copy order number" : `Left click: Open in ${kt(e.retailer)} | Right click: Copy order number`,
-                children: $(e.order_number)
+                children: P(e.order_number)
             }), s.jsx(vr, {
                 visible: p
             })]
@@ -27441,7 +27441,7 @@ function uT({
                     }), F && s.jsxs("div", {
                         className: "relative",
                         children: [s.jsx("span", {
-                            className: `inline-flex items-center ${$n(F).bg} ${$n(F).text} px-2 py-0.5 rounded-md text-xs font-medium border ${$n(F).border} cursor-pointer hover:opacity-90 transition-opacity`,
+                            className: `inline-flex items-center ${Pn(F).bg} ${Pn(F).text} px-2 py-0.5 rounded-md text-xs font-medium border ${Pn(F).border} cursor-pointer hover:opacity-90 transition-opacity`,
                             title: "Right-click to copy profile name",
                             onContextMenu: async C => {
                                 C.preventDefault();
@@ -27499,14 +27499,14 @@ function uT({
                 })]
             }) : s.jsxs("div", {
                 className: "flex flex-col min-w-0 cursor-pointer hover:opacity-80 transition-opacity px-1 py-0.5 rounded",
-                onClick: () => W(e.id, e.cost),
+                onClick: () => X(e.id, e.cost),
                 title: "Click to edit cost",
                 children: [s.jsx("div", {
                     className: "whitespace-nowrap",
-                    children: Pr(e.cost)
+                    children: $r(e.cost)
                 }), s.jsxs("div", {
                     className: "text-xs text-muted-foreground whitespace-nowrap",
-                    children: ["Unit: ", Pr(k_(e))]
+                    children: ["Unit: ", $r(k_(e))]
                 })]
             })
         }), s.jsx("td", {
@@ -27550,16 +27550,16 @@ function uT({
                 })]
             }) : s.jsx("div", {
                 className: "cursor-pointer hover:opacity-80 transition-opacity px-1 py-0.5 rounded",
-                onClick: () => L(e.id, e.payout),
+                onClick: () => U(e.id, e.payout),
                 title: "Click to edit payout",
                 children: e.payout ? s.jsxs("div", {
                     className: "flex flex-col min-w-0",
                     children: [s.jsx("div", {
                         className: "font-medium text-blue-600 dark:text-blue-400 whitespace-nowrap",
-                        children: Pr(e.payout)
+                        children: $r(e.payout)
                     }), s.jsxs("div", {
                         className: "text-xs text-muted-foreground whitespace-nowrap",
-                        children: ["Unit: ", Pr(e.payout / (e.units || 1))]
+                        children: ["Unit: ", $r(e.payout / (e.units || 1))]
                     })]
                 }) : s.jsx("span", {
                     className: "text-muted-foreground",
@@ -27572,7 +27572,7 @@ function uT({
                 const C = mi(e);
                 return C !== null ? s.jsx("span", {
                     className: `font-medium ${C>0?"text-green-600 dark:text-green-400":"text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 px-2 py-1 rounded"}`,
-                    children: Pr(C)
+                    children: $r(C)
                 }) : s.jsx("span", {
                     className: "text-muted-foreground",
                     children: "-"
@@ -27705,7 +27705,7 @@ function uT({
                         onClick: () => Q.onSave(e.id),
                         disabled: Q.saving,
                         className: "h-8 text-xs px-2",
-                        children: Q.saving ? s.jsx(Zs, {
+                        children: Q.saving ? s.jsx(Js, {
                             className: "h-4 w-4 animate-spin"
                         }) : s.jsx(qt, {
                             className: "h-4 w-4"
@@ -27727,7 +27727,7 @@ function uT({
                     status: e.shipment_status,
                     tracking: m && e.tracking ? e.tracking.split(",").map(C => {
                         const z = C.trim();
-                        return /\d/.test(z) ? $(z) : z
+                        return /\d/.test(z) ? P(z) : z
                     }).join(", ") : e.tracking,
                     originalTracking: m ? e.tracking : void 0,
                     clickable: !0,
@@ -27745,7 +27745,7 @@ function uT({
                     onClick: () => J(e),
                     disabled: A.disabled,
                     title: A.tooltip,
-                    children: s.jsx(Zs, {
+                    children: s.jsx(Js, {
                         className: `h-4 w-4 ${a.has(e.id)?"animate-spin":""}`
                     })
                 }), s.jsx(dT, {
@@ -27757,7 +27757,7 @@ function uT({
                     onRefreshAmazon: ie,
                     onDeleteOrder: I,
                     onAddToIgnoreList: ce,
-                    onRemoveFromIgnoreList: P
+                    onRemoveFromIgnoreList: $
                 })]
             })
         })]
@@ -27900,8 +27900,8 @@ function gT({
     onVerificationFilterChange: _,
     availableMonths: k
 }) {
-    var Ye, Tt;
-    const [j, S] = u.useState(e), [D, A] = u.useState(!1), [$, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, L] = u.useState(!1), [W, R] = u.useState(!1), [V, I] = u.useState(!1), [ce, P] = u.useState(""), [M, O] = u.useState(""), B = u.useRef(null);
+    var Ke, Tt;
+    const [j, S] = u.useState(e), [D, A] = u.useState(!1), [P, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, U] = u.useState(!1), [X, R] = u.useState(!1), [V, I] = u.useState(!1), [ce, $] = u.useState(""), [M, O] = u.useState(""), B = u.useRef(null);
     u.useEffect(() => {
         const te = setTimeout(() => t(j), 250);
         return () => clearTimeout(te)
@@ -27909,12 +27909,12 @@ function gT({
         e === "" && j !== "" && S("")
     }, [e]);
     const Q = te => {
-        te !== "profile" && A(!1), te !== "integration" && F(!1), te !== "retailer" && J(!1), te !== "date" && L(!1), te !== "tracking" && R(!1)
+        te !== "profile" && A(!1), te !== "integration" && F(!1), te !== "retailer" && J(!1), te !== "date" && U(!1), te !== "tracking" && R(!1)
     };
     u.useEffect(() => {
         const te = Ce => {
                 const Te = Ce.target;
-                ie && !Te.closest(".date-filter-popover") && L(!1), D && !Te.closest(".profile-filter-popover") && A(!1), $ && !Te.closest(".integration-filter-popover") && F(!1), ee && !Te.closest(".retailer-filter-popover") && J(!1), W && !Te.closest(".tracking-filter-popover") && R(!1)
+                ie && !Te.closest(".date-filter-popover") && U(!1), D && !Te.closest(".profile-filter-popover") && A(!1), P && !Te.closest(".integration-filter-popover") && F(!1), ee && !Te.closest(".retailer-filter-popover") && J(!1), X && !Te.closest(".tracking-filter-popover") && R(!1)
             },
             Ae = Ce => {
                 Ce.key === "Escape" && (Q(), I(!1))
@@ -27922,15 +27922,15 @@ function gT({
         return document.addEventListener("mousedown", te), document.addEventListener("keydown", Ae), () => {
             document.removeEventListener("mousedown", te), document.removeEventListener("keydown", Ae)
         }
-    }, [ie, D, $, ee, W]);
-    const q = () => {
+    }, [ie, D, P, ee, X]);
+    const G = () => {
             if (r === "all") return "All profiles";
             const te = a.find(Ae => Ae.id.toString() === r);
             return te ? te.name : "Unknown profile"
         },
         C = () => o === "all" ? "All integrations" : o === "buyinggroup" ? "BuyingGroup" : o === "bfmr" ? "BFMR" : o.charAt(0).toUpperCase() + o.slice(1),
         z = () => c === "all" ? "All retailers" : kt(c),
-        ue = () => {
+        me = () => {
             if (h !== null) {
                 const te = Fa(h),
                     Ae = x || new Date().getFullYear();
@@ -27966,7 +27966,7 @@ function gT({
         K = te => {
             n(te), A(!1)
         },
-        de = te => {
+        ue = te => {
             l(te), F(!1)
         },
         Re = te => {
@@ -27977,24 +27977,24 @@ function gT({
                 if (I(!0), !ce || !M) {
                     const Ce = new Date,
                         Te = new Date;
-                    Te.setMonth(Ce.getMonth() - 1), P(Te.toISOString().split("T")[0]), O(Ce.toISOString().split("T")[0])
+                    Te.setMonth(Ce.getMonth() - 1), $(Te.toISOString().split("T")[0]), O(Ce.toISOString().split("T")[0])
                 }
-                L(!1);
+                U(!1);
                 return
             }
-            p(te, Ae), L(!1), I(!1)
+            p(te, Ae), U(!1), I(!1)
         },
-        tt = () => {
+        st = () => {
             if (!ce || !M) return;
             const te = ce <= M ? ce : M,
                 Ae = ce <= M ? M : ce;
             p("preset", JSON.stringify({
                 startDate: te,
                 endDate: Ae
-            })), I(!1), L(!1)
+            })), I(!1), U(!1)
         },
         At = te => te.charAt(0).toUpperCase() + te.slice(1),
-        Ve = () => w === "all" ? "All statuses" : w === "has_tracking" ? "Has Tracking" : w === "no_tracking" ? "No Tracking" : At(w),
+        Ye = () => w === "all" ? "All statuses" : w === "has_tracking" ? "Has Tracking" : w === "no_tracking" ? "No Tracking" : At(w),
         ot = te => {
             N(te), R(!1)
         };
@@ -28047,7 +28047,7 @@ function gT({
                             className: "h-4 w-4 text-muted-foreground"
                         }), s.jsx("span", {
                             className: "truncate",
-                            children: q()
+                            children: G()
                         })]
                     }), s.jsx("svg", {
                         className: `h-4 w-4 text-muted-foreground transition-transform ${D?"rotate-180":""}`,
@@ -28100,7 +28100,7 @@ function gT({
                 className: "relative integration-filter-popover",
                 children: [s.jsxs("button", {
                     onClick: () => {
-                        Q("integration"), F(!$)
+                        Q("integration"), F(!P)
                     },
                     className: "flex items-center gap-2 px-3 h-9 bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl hover:bg-muted/60 hover:border-border transition-all duration-200 text-sm font-medium text-foreground min-w-[140px] justify-between",
                     children: [s.jsxs("div", {
@@ -28135,7 +28135,7 @@ function gT({
                             children: C()
                         })]
                     }), s.jsx("svg", {
-                        className: `h-4 w-4 text-muted-foreground transition-transform ${$?"rotate-180":""}`,
+                        className: `h-4 w-4 text-muted-foreground transition-transform ${P?"rotate-180":""}`,
                         fill: "none",
                         viewBox: "0 0 24 24",
                         stroke: "currentColor",
@@ -28146,7 +28146,7 @@ function gT({
                             d: "M19 9l-7 7-7-7"
                         })
                     })]
-                }), $ && s.jsx("div", {
+                }), P && s.jsx("div", {
                     className: "absolute top-full left-0 mt-2 w-48 bg-background/95 backdrop-blur-xl border border-border/50 rounded-2xl shadow-2xl z-[100] overflow-hidden ring-1 ring-border/10",
                     children: s.jsxs("div", {
                         className: "p-3",
@@ -28156,7 +28156,7 @@ function gT({
                         }), s.jsxs("div", {
                             className: `space-y-2 ${i.length>6?"max-h-[280px] overflow-y-auto pr-1 custom-scrollbar":""}`,
                             children: [s.jsxs("button", {
-                                onClick: () => de("all"),
+                                onClick: () => ue("all"),
                                 className: `flex items-center gap-2 w-full px-2 py-2 rounded-lg text-sm transition-all duration-150 ${o==="all"?"bg-primary/10 text-primary border border-primary/20":"hover:bg-muted/60 text-muted-foreground hover:text-foreground"}`,
                                 children: [s.jsx("div", {
                                     className: "w-2 h-2 rounded-full bg-gradient-to-r from-blue-500 to-purple-500"
@@ -28169,7 +28169,7 @@ function gT({
                                     Te = Ce[Ae % Ce.length],
                                     it = te === "buyinggroup" ? "BuyingGroup" : te === "bfmr" ? "BFMR" : te.charAt(0).toUpperCase() + te.slice(1);
                                 return s.jsxs("button", {
-                                    onClick: () => de(te),
+                                    onClick: () => ue(te),
                                     className: `flex items-center gap-2 w-full px-2 py-2 rounded-lg text-sm transition-all duration-150 ${o===te?"bg-primary/10 text-primary border border-primary/20":"hover:bg-muted/60 text-muted-foreground hover:text-foreground"}`,
                                     children: [s.jsx("div", {
                                         className: `w-2 h-2 rounded-full ${Te}`
@@ -28243,7 +28243,7 @@ function gT({
                 className: "relative tracking-filter-popover",
                 children: [s.jsxs("button", {
                     onClick: () => {
-                        Q("tracking"), R(!W)
+                        Q("tracking"), R(!X)
                     },
                     className: "flex items-center gap-2 px-3 h-9 bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl hover:bg-muted/60 hover:border-border transition-all duration-200 text-sm font-medium text-foreground min-w-[140px] justify-between",
                     children: [s.jsxs("div", {
@@ -28252,10 +28252,10 @@ function gT({
                             className: "h-4 w-4 text-muted-foreground"
                         }), s.jsx("span", {
                             className: "truncate",
-                            children: Ve()
+                            children: Ye()
                         })]
                     }), s.jsx("svg", {
-                        className: `h-4 w-4 text-muted-foreground transition-transform ${W?"rotate-180":""}`,
+                        className: `h-4 w-4 text-muted-foreground transition-transform ${X?"rotate-180":""}`,
                         fill: "none",
                         viewBox: "0 0 24 24",
                         stroke: "currentColor",
@@ -28266,7 +28266,7 @@ function gT({
                             d: "M19 9l-7 7-7-7"
                         })
                     })]
-                }), W && s.jsx("div", {
+                }), X && s.jsx("div", {
                     className: "absolute top-full right-0 mt-2 w-48 bg-background/95 backdrop-blur-xl border border-border/50 rounded-2xl shadow-2xl z-[100] overflow-hidden ring-1 ring-border/10",
                     children: s.jsxs("div", {
                         className: "p-3",
@@ -28317,7 +28317,7 @@ function gT({
                 className: "flex items-center bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl h-9 overflow-hidden",
                 children: [s.jsx("div", {
                     className: "flex items-center gap-1.5 px-3 border-r border-border/50",
-                    children: s.jsx($l, {
+                    children: s.jsx(Pl, {
                         className: "h-4 w-4 text-muted-foreground"
                     })
                 }), ["all", "paid", "unpaid"].map(te => s.jsx("button", {
@@ -28356,7 +28356,7 @@ function gT({
                 className: "relative date-filter-popover",
                 children: [s.jsxs("button", {
                     onClick: () => {
-                        Q("date"), L(!ie)
+                        Q("date"), U(!ie)
                     },
                     className: "flex items-center gap-2 px-3 h-9 bg-background/50 backdrop-blur-sm border border-border/50 rounded-xl hover:bg-muted/60 hover:border-border transition-all duration-200 text-sm font-medium text-foreground min-w-[140px] justify-between",
                     children: [s.jsxs("div", {
@@ -28365,7 +28365,7 @@ function gT({
                             className: "h-4 w-4 text-muted-foreground"
                         }), s.jsx("span", {
                             className: "truncate",
-                            children: ue()
+                            children: me()
                         })]
                     }), s.jsx("svg", {
                         className: `h-4 w-4 text-muted-foreground transition-transform ${ie?"rotate-180":""}`,
@@ -28476,7 +28476,7 @@ function gT({
                             type: "date",
                             id: "startDate",
                             value: ce,
-                            onChange: te => P(te.target.value),
+                            onChange: te => $(te.target.value),
                             className: "w-full px-3 py-2 bg-background border border-border rounded-md"
                         })]
                     }), s.jsxs("div", {
@@ -28500,7 +28500,7 @@ function gT({
                         className: "px-4 py-2 text-sm text-foreground bg-muted hover:bg-muted/80 rounded-xl transition-colors",
                         children: "Cancel"
                     }), s.jsx("button", {
-                        onClick: tt,
+                        onClick: st,
                         className: "px-4 py-2 text-sm text-white bg-primary hover:bg-primary/80 rounded-xl transition-colors",
                         disabled: !ce || !M,
                         children: "Apply Filter"
@@ -28524,7 +28524,7 @@ function gT({
                         })]
                     }), r !== "all" && s.jsxs("span", {
                         className: "inline-flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300 text-xs rounded-xl",
-                        children: ["Profile:", " ", ((Tt = (Ye = a == null ? void 0 : a.find) == null ? void 0 : Ye.call(a, te => te.id.toString() === r)) == null ? void 0 : Tt.name) || r, s.jsx("button", {
+                        children: ["Profile:", " ", ((Tt = (Ke = a == null ? void 0 : a.find) == null ? void 0 : Ke.call(a, te => te.id.toString() === r)) == null ? void 0 : Tt.name) || r, s.jsx("button", {
                             onClick: () => n("all"),
                             className: "hover:bg-green-200 dark:hover:bg-green-900/20 rounded-full p-0.5",
                             children: "×"
@@ -28545,7 +28545,7 @@ function gT({
                         })]
                     }), f !== "all" && s.jsxs("span", {
                         className: "inline-flex items-center gap-1 px-2 py-1 bg-purple-100 dark:bg-purple-900/20 text-purple-800 dark:text-purple-300 text-xs rounded-xl",
-                        children: ["Time: ", ue(), s.jsx("button", {
+                        children: ["Time: ", me(), s.jsx("button", {
                             onClick: () => p("preset", "all"),
                             className: "hover:bg-purple-200 dark:hover:bg-purple-900/20 rounded-full p-0.5",
                             children: "×"
@@ -28571,7 +28571,7 @@ function gT({
                         }) : w === "no_tracking" ? s.jsx(s.Fragment, {
                             children: "No Tracking"
                         }) : s.jsxs(s.Fragment, {
-                            children: ["Status: ", Ve()]
+                            children: ["Status: ", Ye()]
                         }), s.jsx("button", {
                             onClick: () => N("all"),
                             className: `rounded-full p-0.5 ${w==="has_tracking"?"hover:bg-emerald-200 dark:hover:bg-emerald-900/20":w==="no_tracking"?"hover:bg-red-200 dark:hover:bg-red-900/20":"hover:bg-cyan-200 dark:hover:bg-cyan-900/20"}`,
@@ -28637,23 +28637,23 @@ function pT({
     trackingStatus: S,
     onTrackingStatusChange: D,
     availableStatuses: A,
-    payoutFilter: $,
+    payoutFilter: P,
     onPayoutFilterChange: F,
     verificationFilter: ee,
     onVerificationFilterChange: J,
     availableMonths: ie,
-    actions: L,
-    editing: W,
+    actions: U,
+    editing: X,
     syncingOrders: R,
     deleteConfirmOrder: V,
     setDeleteConfirmOrder: I,
     deletingOrder: ce,
-    redactMode: P,
+    redactMode: $,
     selection: M,
     verificationMap: O,
     onRefreshVerifications: B
 }) {
-    const [Q, q] = u.useState(null);
+    const [Q, G] = u.useState(null);
     return s.jsxs("div", {
         className: "bg-card rounded-xl border border-border overflow-hidden flex-1 flex flex-col min-h-0",
         children: [s.jsx("div", {
@@ -28677,7 +28677,7 @@ function pT({
                 trackingStatus: S,
                 onTrackingStatusChange: D,
                 availableStatuses: A,
-                payoutFilter: $,
+                payoutFilter: P,
                 onPayoutFilterChange: F,
                 verificationFilter: ee,
                 onVerificationFilterChange: J,
@@ -28765,16 +28765,16 @@ function pT({
                 }), s.jsx("tbody", {
                     children: e.map(C => s.jsx(uT, {
                         order: C,
-                        actions: L,
-                        editing: W,
+                        actions: U,
+                        editing: X,
                         syncingOrders: R,
                         openDropdown: Q,
-                        setOpenDropdown: q,
+                        setOpenDropdown: G,
                         deleteConfirmOrder: V,
                         setDeleteConfirmOrder: I,
                         deletingOrder: ce,
                         profiles: h,
-                        redactMode: P,
+                        redactMode: $,
                         selection: M,
                         verification: O == null ? void 0 : O.get(C.order_number),
                         onRefreshVerifications: B
@@ -28800,31 +28800,31 @@ function bT({
         var w, N, y, g;
         try {
             const b = p.trim().split(`
-`).filter($ => $.trim());
+`).filter(P => P.trim());
             if (b.length < 2) throw new Error("Data must contain at least a header row and one data row");
             let v = -1,
                 _ = [];
-            for (let $ = 0; $ < b.length; $++) {
-                const F = b[$].split("	");
+            for (let P = 0; P < b.length; P++) {
+                const F = b[P].split("	");
                 if (F.length >= 4) {
                     const ee = F.map(J => J.toLowerCase().trim());
                     if (ee.some(J => J.includes("order")) && ee.some(J => J.includes("item")) && ee.some(J => J.includes("price")) && ee.some(J => J.includes("tracking"))) {
-                        v = $, _ = F.map(J => J.toLowerCase().trim());
+                        v = P, _ = F.map(J => J.toLowerCase().trim());
                         break
                     }
                 }
             }
             if (v === -1) throw new Error("Could not find header row with required columns: order, item, price, tracking");
-            const k = _.findIndex($ => $.includes("order")),
-                j = _.findIndex($ => $.includes("item")),
-                S = _.findIndex($ => $.includes("price")),
-                D = _.findIndex($ => $.includes("tracking"));
+            const k = _.findIndex(P => P.includes("order")),
+                j = _.findIndex(P => P.includes("item")),
+                S = _.findIndex(P => P.includes("price")),
+                D = _.findIndex(P => P.includes("tracking"));
             if (k === -1 || j === -1 || S === -1 || D === -1) throw new Error("Missing required columns: order, item, price, tracking");
             const A = [];
-            for (let $ = v + 1; $ < b.length; $++) {
-                const F = b[$].split("	");
+            for (let P = v + 1; P < b.length; P++) {
+                const F = b[P].split("	");
                 if (F.length > Math.max(k, j, S, D)) {
-                    const ee = b[$].match(/^(\d{1,2}\/\d{1,2}\/\d{4})/),
+                    const ee = b[P].match(/^(\d{1,2}\/\d{1,2}\/\d{4})/),
                         J = ee ? ee[1] : "";
                     A.push({
                         date: J,
@@ -29216,7 +29216,7 @@ function vT({
                 className: "flex-1 overflow-y-auto p-4 min-h-0",
                 children: n ? s.jsx("div", {
                     className: "flex items-center justify-center py-8",
-                    children: s.jsx(Zs, {
+                    children: s.jsx(Js, {
                         className: "h-6 w-6 animate-spin text-muted-foreground"
                     })
                 }) : r.length === 0 ? s.jsx("div", {
@@ -29244,9 +29244,9 @@ function vT({
                             onClick: () => d(m.order_number),
                             disabled: i === m.order_number,
                             className: "text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950",
-                            children: i === m.order_number ? s.jsx(Zs, {
+                            children: i === m.order_number ? s.jsx(Js, {
                                 className: "h-4 w-4 animate-spin"
-                            }) : s.jsx(Fs, {
+                            }) : s.jsx(Vs, {
                                 className: "h-4 w-4"
                             })
                         })]
@@ -29294,33 +29294,33 @@ function wT({
             j.forEach(ie => {
                 D.has(ie.payoutPerUnit) || D.set(ie.payoutPerUnit, []), D.get(ie.payoutPerUnit).push(ie)
             });
-            const A = Array.from(D.entries()).map(([ie, L]) => {
-                    const W = L.map(R => R.date).sort();
+            const A = Array.from(D.entries()).map(([ie, U]) => {
+                    const X = U.map(R => R.date).sort();
                     return {
                         amount: ie,
-                        count: L.length,
+                        count: U.length,
                         dateRange: {
-                            earliest: W[0],
-                            latest: W[W.length - 1]
+                            earliest: X[0],
+                            latest: X[X.length - 1]
                         },
-                        orders: L.sort((R, V) => V.date.localeCompare(R.date))
+                        orders: U.sort((R, V) => V.date.localeCompare(R.date))
                     }
                 }),
-                $ = Array.from(D.keys()).sort((ie, L) => L - ie),
-                F = Math.min(...$),
-                ee = Math.max(...$),
-                J = j.reduce((ie, L) => ie + (ee - L.payoutPerUnit) * L.units, 0);
+                P = Array.from(D.keys()).sort((ie, U) => U - ie),
+                F = Math.min(...P),
+                ee = Math.max(...P),
+                J = j.reduce((ie, U) => ie + (ee - U.payoutPerUnit) * U.units, 0);
             return {
                 upc: k,
                 itemName: S,
                 orderCount: j.length,
-                payoutsPerUnit: $,
-                hasVariance: $.length > 1,
+                payoutsPerUnit: P,
+                hasVariance: P.length > 1,
                 minPayoutPerUnit: F,
                 maxPayoutPerUnit: ee,
-                payoutGroups: A.sort((ie, L) => L.amount - ie.amount),
+                payoutGroups: A.sort((ie, U) => U.amount - ie.amount),
                 financialImpact: J,
-                orders: j.sort((ie, L) => L.date.localeCompare(ie.date))
+                orders: j.sort((ie, U) => U.date.localeCompare(ie.date))
             }
         }).sort((k, j) => k.hasVariance && !j.hasVariance ? -1 : !k.hasVariance && j.hasVariance ? 1 : j.financialImpact - k.financialImpact)
     }, [r]), p = u.useMemo(() => x.filter(v => v.hasVariance).length, [x]), w = u.useMemo(() => x.reduce((v, _) => v + _.financialImpact, 0), [x]), N = u.useMemo(() => {
@@ -29398,7 +29398,7 @@ function wT({
                                 }), p, " variance", p !== 1 ? "s" : ""]
                             }), w > 0 && s.jsxs("div", {
                                 className: "px-2.5 py-1 bg-rose-500/10 rounded-full border border-rose-500/20 text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1",
-                                children: [s.jsx($l, {
+                                children: [s.jsx(Pl, {
                                     className: "h-3 w-3"
                                 }), "$", w.toFixed(2), " at risk"]
                             })]
@@ -29945,7 +29945,7 @@ function Hx({
 }
 
 function ST() {
-    const [e, t] = u.useState([]), [r, a] = u.useState(!0), [n, o] = u.useState(""), [i, l] = u.useState("all"), [c, d] = u.useState("all"), [m, f] = u.useState(null), [h, x] = u.useState(null), [p, w] = u.useState("all"), [N, y] = u.useState("all"), [g, b] = u.useState("all"), [v, _] = u.useState("all"), [k, j] = u.useState("all"), [S, D] = u.useState(new Map), [A, $] = u.useState([]), [F, ee] = u.useState([]), [J, ie] = u.useState([]), [L, W] = u.useState(!1), [R, V] = u.useState(!1), [I, ce] = u.useState("created_at"), [P, M] = u.useState("desc"), [O, B] = u.useState([]), [Q, q] = u.useState(1), [C, z] = u.useState(100), [ue, K] = u.useState(null), [de, Re] = u.useState(""), [Me, tt] = u.useState(!1), [At, Ve] = u.useState(null), [ot, Ye] = u.useState(""), [Tt, te] = u.useState(!1), [Ae, Ce] = u.useState(null), [Te, it] = u.useState(""), [Vt, us] = u.useState(!1), [bs, ts] = u.useState(null), [ys, vs] = u.useState(""), [ms, $s] = u.useState(""), [Je, _t] = u.useState(!1), [lt, se] = u.useState(null), [T, E] = u.useState(null), [Z, le] = u.useState(new Set), [ge, $e] = u.useState(!1), [Ot, Ke] = u.useState(!1), [De, ws] = u.useState(!1), [ba, eo] = u.useState(!1), [un, ya] = u.useState(null), [Be, fs] = u.useState(!1), [Xe, Es] = u.useState(null), [As, Cr] = u.useState(!1), [to, _r] = u.useState(null), Ei = async () => {
+    const [e, t] = u.useState([]), [r, a] = u.useState(!0), [n, o] = u.useState(""), [i, l] = u.useState("all"), [c, d] = u.useState("all"), [m, f] = u.useState(null), [h, x] = u.useState(null), [p, w] = u.useState("all"), [N, y] = u.useState("all"), [g, b] = u.useState("all"), [v, _] = u.useState("all"), [k, j] = u.useState("all"), [S, D] = u.useState(new Map), [A, P] = u.useState([]), [F, ee] = u.useState([]), [J, ie] = u.useState([]), [U, X] = u.useState(!1), [R, V] = u.useState(!1), [I, ce] = u.useState("created_at"), [$, M] = u.useState("desc"), [O, B] = u.useState([]), [Q, G] = u.useState(1), [C, z] = u.useState(100), [me, K] = u.useState(null), [ue, Re] = u.useState(""), [Me, st] = u.useState(!1), [At, Ye] = u.useState(null), [ot, Ke] = u.useState(""), [Tt, te] = u.useState(!1), [Ae, Ce] = u.useState(null), [Te, it] = u.useState(""), [Vt, us] = u.useState(!1), [bs, ts] = u.useState(null), [ys, vs] = u.useState(""), [ms, zs] = u.useState(""), [et, _t] = u.useState(!1), [lt, se] = u.useState(null), [T, E] = u.useState(null), [Z, le] = u.useState(new Set), [ge, Pe] = u.useState(!1), [Ot, We] = u.useState(!1), [De, ws] = u.useState(!1), [ba, eo] = u.useState(!1), [un, ya] = u.useState(null), [Ge, fs] = u.useState(!1), [Qe, Es] = u.useState(null), [As, Cr] = u.useState(!1), [to, _r] = u.useState(null), Ei = async () => {
         try {
             const be = await window.electronAPI.apiCall("/profiles", "GET", {});
             be.success && B(be.data)
@@ -29959,8 +29959,8 @@ function ST() {
             });
             if (be.success) {
                 const ye = be.data.states || {},
-                    Ne = Object.keys(ye).filter(Se => ye[Se] !== !1);
-                ee(Ne.sort()), W(!0)
+                    je = Object.keys(ye).filter(Se => ye[Se] !== !1);
+                ee(je.sort()), X(!0)
             }
         } catch (be) {
             console.error("Error fetching integration enabled states:", be)
@@ -29968,18 +29968,18 @@ function ST() {
     }, wa = async () => {
         a(!0);
         try {
-            L || await va();
+            U || await va();
             const be = await window.electronAPI.apiCall("/orders", "GET", {});
             if (be.success) {
                 t(be.data);
                 const ye = new Set,
-                    Ne = new Set;
+                    je = new Set;
                 be.data.forEach(xt => {
-                    xt.integration_id && ye.add(xt.integration_id), xt.retailer && Ne.add(xt.retailer)
+                    xt.integration_id && ye.add(xt.integration_id), xt.retailer && je.add(xt.retailer)
                 });
                 const Se = Array.from(ye).sort(),
-                    _e = Array.from(Ne).sort();
-                JSON.stringify(Se) !== JSON.stringify(J) && ie(Se), JSON.stringify(_e) !== JSON.stringify(A) && $(_e)
+                    _e = Array.from(je).sort();
+                JSON.stringify(Se) !== JSON.stringify(J) && ie(Se), JSON.stringify(_e) !== JSON.stringify(A) && P(_e)
             }
         } catch (be) {
             console.error("Error fetching orders:", be)
@@ -29991,7 +29991,7 @@ function ST() {
             const be = await window.electronAPI.apiCall("/chase/verifications", "GET", {});
             if (be.success && be.data) {
                 const ye = new Map;
-                for (const Ne of be.data) ye.set(Ne.order_number, Ne);
+                for (const je of be.data) ye.set(je.order_number, je);
                 D(ye)
             }
         } catch (be) {
@@ -30001,14 +30001,14 @@ function ST() {
         let be = e;
         if (n) {
             const ye = n.toLowerCase();
-            be = be.filter(Ne => {
+            be = be.filter(je => {
                 var Se, _e, xt, ss;
-                return Ne.item.toLowerCase().includes(ye) || Ne.order_number.toLowerCase().includes(ye) || ((Se = Ne.tracking) == null ? void 0 : Se.toLowerCase().includes(ye)) || ((_e = Ne.upc) == null ? void 0 : _e.toLowerCase().includes(ye)) || ((xt = Ne.asin) == null ? void 0 : xt.toLowerCase().includes(ye)) || ((ss = Ne.shipment_status) == null ? void 0 : ss.toLowerCase().includes(ye))
+                return je.item.toLowerCase().includes(ye) || je.order_number.toLowerCase().includes(ye) || ((Se = je.tracking) == null ? void 0 : Se.toLowerCase().includes(ye)) || ((_e = je.upc) == null ? void 0 : _e.toLowerCase().includes(ye)) || ((xt = je.asin) == null ? void 0 : xt.toLowerCase().includes(ye)) || ((ss = je.shipment_status) == null ? void 0 : ss.toLowerCase().includes(ye))
             })
         }
         if (i !== "all" && (be = be.filter(ye => ye.profile_id.toString() === i)), p !== "all" && (be = be.filter(ye => ye.integration_id === p)), N !== "all" && (be = be.filter(ye => ye.retailer === N)), c !== "all") {
             const ye = Se => [Se.getFullYear(), String(Se.getMonth() + 1).padStart(2, "0"), String(Se.getDate()).padStart(2, "0")].join("-"),
-                Ne = ye(new Date);
+                je = ye(new Date);
             if (c.startsWith("{")) try {
                 const Se = JSON.parse(c);
                 be = be.filter(_e => _e.date ? _e.date >= Se.startDate && _e.date <= Se.endDate : !1)
@@ -30020,7 +30020,7 @@ function ST() {
                 let _e = null;
                 switch (c) {
                     case "today":
-                        _e = Ne;
+                        _e = je;
                         break;
                     case "week":
                         _e = Se(7);
@@ -30032,53 +30032,53 @@ function ST() {
                         _e = Se(90);
                         break
                 }
-                _e && (be = be.filter(xt => xt.date ? xt.date >= _e && xt.date <= Ne : !1))
+                _e && (be = be.filter(xt => xt.date ? xt.date >= _e && xt.date <= je : !1))
             }
         }
         return m !== null ? be = be.filter(ye => {
-            const [Ne, Se] = ye.date.split("-").map(Number);
-            return Se === m && (h ? Ne === h : !0)
+            const [je, Se] = ye.date.split("-").map(Number);
+            return Se === m && (h ? je === h : !0)
         }) : h !== null && (be = be.filter(ye => {
-            const [Ne] = ye.date.split("-").map(Number);
-            return Ne === h
+            const [je] = ye.date.split("-").map(Number);
+            return je === h
         })), be
     }, [e, n, i, p, N, c, m, h]), Yr = u.useMemo(() => {
         const be = new Set;
         return ja.forEach(ye => {
             var Se;
-            const Ne = (Se = ye.shipment_status) == null ? void 0 : Se.toLowerCase();
-            Ne && be.add(Ne)
+            const je = (Se = ye.shipment_status) == null ? void 0 : Se.toLowerCase();
+            je && be.add(je)
         }), Array.from(be).sort()
-    }, [ja]), Js = u.useMemo(() => {
+    }, [ja]), er = u.useMemo(() => {
         let be = ja;
         return g === "has_tracking" ? be = be.filter(ye => ye.tracking && En(ye.tracking)) : g === "no_tracking" ? be = be.filter(ye => !ye.tracking || !En(ye.tracking)) : g !== "all" && (be = be.filter(ye => {
-            var Ne;
-            return (((Ne = ye.shipment_status) == null ? void 0 : Ne.toLowerCase()) || "") === g.toLowerCase()
+            var je;
+            return (((je = ye.shipment_status) == null ? void 0 : je.toLowerCase()) || "") === g.toLowerCase()
         })), v === "paid" ? be = be.filter(ye => ye.payout && ye.payout > 0) : v === "unpaid" && (be = be.filter(ye => {
             var Se;
-            const Ne = ((Se = ye.shipment_status) == null ? void 0 : Se.toLowerCase()) || "";
-            return (!ye.payout || ye.payout === 0) && Ne !== "refunded" && Ne !== "replaced"
+            const je = ((Se = ye.shipment_status) == null ? void 0 : Se.toLowerCase()) || "";
+            return (!ye.payout || ye.payout === 0) && je !== "refunded" && je !== "replaced"
         })), k !== "all" && (be = be.filter(ye => {
-            const Ne = S.get(ye.order_number);
-            return k === "verified" ? (Ne == null ? void 0 : Ne.status) === "matched" : k === "mismatch" ? (Ne == null ? void 0 : Ne.status) === "mismatch" : k === "refund" ? !!Ne && Ne.chase_refunds > 0 : k === "unverified" ? !Ne : !0
-        })), [...be].sort((ye, Ne) => {
+            const je = S.get(ye.order_number);
+            return k === "verified" ? (je == null ? void 0 : je.status) === "matched" : k === "mismatch" ? (je == null ? void 0 : je.status) === "mismatch" : k === "refund" ? !!je && je.chase_refunds > 0 : k === "unverified" ? !je : !0
+        })), [...be].sort((ye, je) => {
             let Se, _e;
-            if (I === "profit" ? (Se = mi(ye), _e = mi(Ne)) : I === "payout_percent" ? (Se = ch(ye), _e = ch(Ne)) : I === "shipment_status" ? (Se = (ye.shipment_status || "").toLowerCase() || "zzz", _e = (Ne.shipment_status || "").toLowerCase() || "zzz") : (Se = ye[I], _e = Ne[I]), Se == null && (Se = 0), _e == null && (_e = 0), typeof Se == "string" && typeof _e == "string") {
-                if (I === "date" || I === "created_at" || I === "updated_at") return P === "asc" ? Se.localeCompare(_e) : _e.localeCompare(Se);
+            if (I === "profit" ? (Se = mi(ye), _e = mi(je)) : I === "payout_percent" ? (Se = ch(ye), _e = ch(je)) : I === "shipment_status" ? (Se = (ye.shipment_status || "").toLowerCase() || "zzz", _e = (je.shipment_status || "").toLowerCase() || "zzz") : (Se = ye[I], _e = je[I]), Se == null && (Se = 0), _e == null && (_e = 0), typeof Se == "string" && typeof _e == "string") {
+                if (I === "date" || I === "created_at" || I === "updated_at") return $ === "asc" ? Se.localeCompare(_e) : _e.localeCompare(Se);
                 if (I === "cost" || I === "unit_price" || I === "payout") {
                     const xt = parseFloat(Se.replace(/[$,]/g, "") || "0"),
                         ss = parseFloat(_e.replace(/[$,]/g, "") || "0");
-                    return P === "asc" ? xt - ss : ss - xt
+                    return $ === "asc" ? xt - ss : ss - xt
                 }
-                return P === "asc" ? Se.localeCompare(_e) : _e.localeCompare(Se)
+                return $ === "asc" ? Se.localeCompare(_e) : _e.localeCompare(Se)
             }
-            return P === "asc" ? Number(Se) - Number(_e) : Number(_e) - Number(Se)
+            return $ === "asc" ? Number(Se) - Number(_e) : Number(_e) - Number(Se)
         })
-    }, [ja, g, v, k, S, I, P]), gr = u.useMemo(() => {
+    }, [ja, g, v, k, S, I, $]), gr = u.useMemo(() => {
         const be = (Q - 1) * C;
-        return Js.slice(be, be + C)
-    }, [Js, Q, C]), Ai = be => {
-        I === be ? M(P === "asc" ? "desc" : "asc") : (ce(be), M("desc"))
+        return er.slice(be, be + C)
+    }, [er, Q, C]), Ai = be => {
+        I === be ? M($ === "asc" ? "desc" : "asc") : (ce(be), M("desc"))
     };
     return u.useEffect(() => {
         va(), Ei(), wa(), mn();
@@ -30113,10 +30113,10 @@ function ST() {
             V(!0)
         }
     }, [e, R]), u.useEffect(() => {
-        q(1)
+        G(1)
     }, [n, i, c, m, h, g, v, k, p, N]), {
         orders: e,
-        filteredOrders: Js,
+        filteredOrders: er,
         paginatedOrders: gr,
         profiles: O,
         loading: r,
@@ -30147,21 +30147,21 @@ function ST() {
         verificationMap: S,
         fetchVerifications: mn,
         sortField: I,
-        sortDirection: P,
+        sortDirection: $,
         currentPage: Q,
-        setCurrentPage: q,
+        setCurrentPage: G,
         recordsPerPage: C,
         setRecordsPerPage: z,
-        editingPayout: ue,
+        editingPayout: me,
         setEditingPayout: K,
-        editPayoutValue: de,
+        editPayoutValue: ue,
         setEditPayoutValue: Re,
         savingPayout: Me,
-        setSavingPayout: tt,
+        setSavingPayout: st,
         editingCost: At,
-        setEditingCost: Ve,
+        setEditingCost: Ye,
         editCostValue: ot,
-        setEditCostValue: Ye,
+        setEditCostValue: Ke,
         savingCost: Tt,
         setSavingCost: te,
         editingCashback: Ae,
@@ -30175,8 +30175,8 @@ function ST() {
         editTrackingValue: ys,
         setEditTrackingValue: vs,
         editShipmentStatusValue: ms,
-        setEditShipmentStatusValue: $s,
-        savingTracking: Je,
+        setEditShipmentStatusValue: zs,
+        savingTracking: et,
         setSavingTracking: _t,
         deletingOrder: lt,
         setDeletingOrder: se,
@@ -30185,18 +30185,18 @@ function ST() {
         syncingOrders: Z,
         setSyncingOrders: le,
         syncingAll: ge,
-        setSyncingAll: $e,
+        setSyncingAll: Pe,
         syncingAmazon: Ot,
-        setSyncingAmazon: Ke,
+        setSyncingAmazon: We,
         pullingNewOrders: De,
         setPullingNewOrders: ws,
         showAmazonOrderResults: ba,
         setShowAmazonOrderResults: eo,
         amazonOrderResults: un,
         setAmazonOrderResults: ya,
-        showBGPayoutResults: Be,
+        showBGPayoutResults: Ge,
         setShowBGPayoutResults: fs,
-        bgPayoutResults: Xe,
+        bgPayoutResults: Qe,
         setBGPayoutResults: Es,
         showErrorModal: As,
         setShowErrorModal: Cr,
@@ -30309,35 +30309,35 @@ function _T({
         selectedMonth: S,
         setSelectedMonth: D,
         selectedYear: A,
-        setSelectedYear: $,
+        setSelectedYear: P,
         trackingStatus: F,
         setTrackingStatus: ee,
         availableStatuses: J,
         payoutFilter: ie,
-        setPayoutFilter: L,
-        verificationFilter: W,
+        setPayoutFilter: U,
+        verificationFilter: X,
         verificationMap: R,
         fetchVerifications: V,
         sortField: I,
         sortDirection: ce,
-        currentPage: P,
+        currentPage: $,
         setCurrentPage: M,
         recordsPerPage: O,
         setRecordsPerPage: B,
         editingPayout: Q,
-        setEditingPayout: q,
+        setEditingPayout: G,
         editPayoutValue: C,
         setEditPayoutValue: z,
-        savingPayout: ue,
+        savingPayout: me,
         setSavingPayout: K,
-        editingCost: de,
+        editingCost: ue,
         setEditingCost: Re,
         editCostValue: Me,
-        setEditCostValue: tt,
+        setEditCostValue: st,
         savingCost: At,
-        setSavingCost: Ve,
+        setSavingCost: Ye,
         editingTracking: ot,
-        setEditingTracking: Ye,
+        setEditingTracking: Ke,
         editTrackingValue: Tt,
         setEditTrackingValue: te,
         editShipmentStatusValue: Ae,
@@ -30351,8 +30351,8 @@ function _T({
         savingCashback: ys,
         setSavingCashback: vs,
         deletingOrder: ms,
-        setDeletingOrder: $s,
-        deleteConfirmOrder: Je,
+        setDeletingOrder: zs,
+        deleteConfirmOrder: et,
         setDeleteConfirmOrder: _t,
         syncingOrders: lt,
         setSyncingOrders: se,
@@ -30361,28 +30361,28 @@ function _T({
         setSyncingAmazon: Z,
         pullingNewOrders: le,
         setPullingNewOrders: ge,
-        showAmazonOrderResults: $e,
+        showAmazonOrderResults: Pe,
         setShowAmazonOrderResults: Ot,
-        amazonOrderResults: Ke,
+        amazonOrderResults: We,
         setAmazonOrderResults: De,
         showBGPayoutResults: ws,
         setShowBGPayoutResults: ba,
         bgPayoutResults: eo,
         setBGPayoutResults: un,
         showErrorModal: ya,
-        setShowErrorModal: Be,
+        setShowErrorModal: Ge,
         errorModalContent: fs,
-        setErrorModalContent: Xe,
+        setErrorModalContent: Qe,
         setOrders: Es,
         fetchAllOrders: As,
         handleSort: Cr
-    } = ST(), [to, _r] = u.useState(!1), [Ei, va] = u.useState(!1), [wa, mn] = u.useState(!1), [ja, Yr] = u.useState(!1), [Js, gr] = u.useState(""), [Ai, be] = u.useState(!1), [ye, Ne] = u.useState(null), [Se, _e] = u.useState("ban"), [xt, ss] = u.useState(null), [Mu, Y] = u.useState(!1);
+    } = ST(), [to, _r] = u.useState(!1), [Ei, va] = u.useState(!1), [wa, mn] = u.useState(!1), [ja, Yr] = u.useState(!1), [er, gr] = u.useState(""), [Ai, be] = u.useState(!1), [ye, je] = u.useState(null), [Se, _e] = u.useState("ban"), [xt, ss] = u.useState(null), [Mu, Y] = u.useState(!1);
     u.useEffect(() => {
         if (ye) {
-            const U = setTimeout(() => {
-                Ne(null)
+            const L = setTimeout(() => {
+                je(null)
             }, 3e3);
-            return () => clearTimeout(U)
+            return () => clearTimeout(L)
         }
     }, [ye]);
     const ae = u.useRef(!1);
@@ -30398,40 +30398,40 @@ function _T({
             V()
         })())
     }, [t]);
-    const [ne, fe] = u.useState(!1), [je, ke] = u.useState(!1), [Qe, vt] = u.useState(!1), [er, Ut] = u.useState(!1), [rs, Yt] = u.useState(null), [zs, Ls] = u.useState(!1), [Er, Na] = u.useState(!1), [st, js] = u.useState(null), [fn, ka] = u.useState(!1), [X6, hn] = u.useState(null), [ic, L1] = u.useState(!1), [U1, qx] = u.useState(!1), [Ti, I1] = u.useState(!1), [lc, Oi] = u.useState(!1), [xn, Fx] = u.useState(!1), [B1, Ri] = u.useState(!1), [Sa, Mi] = u.useState(null), [Du, Pu] = u.useState(""), [H1, $u] = u.useState(!1), [so, Vx] = u.useState(""), [cc, Yx] = u.useState(""), [Ar, dc] = u.useState(new Set), [G1, uc] = u.useState(!1), [zu, mc] = u.useState(""), [Tr, ro] = u.useState(!1), [q1, Lu] = u.useState(!1), hs = CT(async U => {
-        const G = ["amazon", "target", "walmart", "bestbuy", "costco", "woot"],
-            re = pe => typeof pe == "string" && G.includes(pe),
-            X = Array.from(new Set((d ?? []).map(pe => pe.retailer).filter(pe => re(pe)))),
-            me = b !== "all" && re(b) ? X.filter(pe => pe === b) : X;
+    const [ne, fe] = u.useState(!1), [Ne, ke] = u.useState(!1), [Ze, vt] = u.useState(!1), [tr, Ut] = u.useState(!1), [rs, Yt] = u.useState(null), [Ls, Us] = u.useState(!1), [Er, Na] = u.useState(!1), [rt, js] = u.useState(null), [fn, ka] = u.useState(!1), [X6, hn] = u.useState(null), [ic, L1] = u.useState(!1), [U1, qx] = u.useState(!1), [Ti, I1] = u.useState(!1), [lc, Oi] = u.useState(!1), [xn, Fx] = u.useState(!1), [B1, Ri] = u.useState(!1), [Sa, Mi] = u.useState(null), [Du, $u] = u.useState(""), [H1, Pu] = u.useState(!1), [so, Vx] = u.useState(""), [cc, Yx] = u.useState(""), [Ar, dc] = u.useState(new Set), [G1, uc] = u.useState(!1), [zu, mc] = u.useState(""), [Tr, ro] = u.useState(!1), [q1, Lu] = u.useState(!1), hs = CT(async L => {
+        const q = ["amazon", "target", "walmart", "bestbuy", "costco", "woot"],
+            re = pe => typeof pe == "string" && q.includes(pe),
+            W = Array.from(new Set((d ?? []).map(pe => pe.retailer).filter(pe => re(pe)))),
+            de = b !== "all" && re(b) ? W.filter(pe => pe === b) : W;
         if (g.length === 0) {
             const pe = "You must set up and enable at least one integration before importing orders. Go to Settings → Integrations.";
-            U ? (Xe({
+            L ? (Qe({
                 title: "No Integrations Enabled",
                 message: pe
-            }), Be(!0)) : console.warn("[AutoSync] skipped:", pe);
+            }), Ge(!0)) : console.warn("[AutoSync] skipped:", pe);
             return
         }
-        if (me.length === 0) {
+        if (de.length === 0) {
             const pe = b !== "all" ? `No ${kt(b)} profile found. Create one in Profile Manager or change the retailer filter to "All".` : "No retailer profiles found. Create one in Profile Manager.";
-            U ? (Xe({
+            L ? (Qe({
                 title: "No Retailers to Run",
                 message: pe
-            }), Be(!0)) : console.warn("[AutoSync] skipped:", pe);
+            }), Ge(!0)) : console.warn("[AutoSync] skipped:", pe);
             return
         }
-        U && (Yr(!0), gr(me.map(pe => kt(pe)).join(", ")));
-        const xe = await Promise.all(me.map(async pe => {
+        L && (Yr(!0), gr(de.map(pe => kt(pe)).join(", ")));
+        const xe = await Promise.all(de.map(async pe => {
             try {
-                const et = await window.electronAPI.apiCall("/profiles/validate", "POST", {
+                const tt = await window.electronAPI.apiCall("/profiles/validate", "POST", {
                     forceValidation: !0,
                     retailer: pe
                 });
-                if (!et.success) return {
+                if (!tt.success) return {
                     retailer: pe,
                     valid: !1,
                     reason: "validation failed"
                 };
-                const gt = et.data || [];
+                const gt = tt.data || [];
                 return gt.length === 0 ? {
                     retailer: pe,
                     valid: !1,
@@ -30445,28 +30445,28 @@ function _T({
                     valid: !0,
                     reason: ""
                 }
-            } catch (et) {
+            } catch (tt) {
                 return {
                     retailer: pe,
                     valid: !1,
-                    reason: et instanceof Error ? et.message : "error"
+                    reason: tt instanceof Error ? tt.message : "error"
                 }
             }
         }));
-        U && Yr(!1);
-        const rt = xe.filter(pe => pe.valid).map(pe => pe.retailer),
-            He = xe.filter(pe => !pe.valid);
-        if (rt.length === 0) {
-            const et = `Validation failed for: ${He.map(gt=>`${kt(gt.retailer)} (${gt.reason})`).join(", ")}. Log in via Profile Manager.`;
-            U ? (Xe({
+        L && Yr(!1);
+        const Ie = xe.filter(pe => pe.valid).map(pe => pe.retailer),
+            ze = xe.filter(pe => !pe.valid);
+        if (Ie.length === 0) {
+            const tt = `Validation failed for: ${ze.map(gt=>`${kt(gt.retailer)} (${gt.reason})`).join(", ")}. Log in via Profile Manager.`;
+            L ? (Qe({
                 title: "No Logged-in Profiles",
-                message: et
-            }), Be(!0)) : (console.warn("[AutoSync] skipped:", et), _e("ban"), Ne("Auto-sync skipped: no logged-in profiles"));
+                message: tt
+            }), Ge(!0)) : (console.warn("[AutoSync] skipped:", tt), _e("ban"), je("Auto-sync skipped: no logged-in profiles"));
             return
         }
-        const tr = new Date,
-            pn = S !== null ? S - 1 : tr.getMonth(),
-            Ee = A !== null ? A : tr.getFullYear(),
+        const Ts = new Date,
+            pn = S !== null ? S - 1 : Ts.getMonth(),
+            Ee = A !== null ? A : Ts.getFullYear(),
             ct = {
                 importsByRetailer: {},
                 refreshedByRetailer: {},
@@ -30486,21 +30486,21 @@ function _T({
                 }
             }, rg = pe => {
                 if (S === null && A === null) return !0;
-                const [et, gt] = pe.date.split("-").map(Number);
-                return !(S !== null && gt !== S || A !== null && et !== A)
+                const [tt, gt] = pe.date.split("-").map(Number);
+                return !(S !== null && gt !== S || A !== null && tt !== A)
             };
         ge(!0);
         try {
-            for (const pe of rt) try {
-                const et = await window.electronAPI.apiCall("/orders/import", "POST", {
+            for (const pe of Ie) try {
+                const tt = await window.electronAPI.apiCall("/orders/import", "POST", {
                     targetMonth: pn,
                     targetYear: Ee,
                     profileId: x,
                     retailer: pe
                 });
-                et.success ? ct.importsByRetailer[pe] = et.totalNew ?? 0 : ct.errors.push(`Import ${kt(pe)}: ${et.error}`)
-            } catch (et) {
-                ct.errors.push(`Import ${kt(pe)}: ${et instanceof Error?et.message:"error"}`)
+                tt.success ? ct.importsByRetailer[pe] = tt.totalNew ?? 0 : ct.errors.push(`Import ${kt(pe)}: ${tt.error}`)
+            } catch (tt) {
+                ct.errors.push(`Import ${kt(pe)}: ${tt instanceof Error?tt.message:"error"}`)
             }
         } finally {
             ge(!1)
@@ -30509,11 +30509,11 @@ function _T({
             kj = ["Delivered", "Stolen", "Returned", "Refunded"];
         Z(!0);
         try {
-            for (const pe of rt) {
-                const et = Nj.filter(gt => gt.retailer === pe).filter(rg).filter(gt => !kj.includes(gt.shipment_status ?? "")).map(gt => gt.id);
-                if (et.length !== 0) try {
+            for (const pe of Ie) {
+                const tt = Nj.filter(gt => gt.retailer === pe).filter(rg).filter(gt => !kj.includes(gt.shipment_status ?? "")).map(gt => gt.id);
+                if (tt.length !== 0) try {
                     const gt = await window.electronAPI.apiCall("/orders/refresh", "POST", {
-                        recordIds: et,
+                        recordIds: tt,
                         retailer: pe
                     });
                     gt.success ? ct.refreshedByRetailer[pe] = gt.totalUpdated ?? 0 : ct.errors.push(`Refresh ${kt(pe)}: ${gt.error}`)
@@ -30531,10 +30531,10 @@ function _T({
             hc = [];
         ag.length > 0 && g.includes("buyinggroup") && (fe(!0), hc.push((async () => {
             try {
-                const et = await window.electronAPI.apiCall("/buyinggroup/sync-orders", "POST", {
+                const tt = await window.electronAPI.apiCall("/buyinggroup/sync-orders", "POST", {
                     recordIds: ag.map(gt => gt.id)
                 });
-                et.success ? ct.syncedBG = Number(et.updated) || 0 : ct.errors.push(`BG sync: ${et.error||"failed"}`)
+                tt.success ? ct.syncedBG = Number(tt.updated) || 0 : ct.errors.push(`BG sync: ${tt.error||"failed"}`)
             } catch (pe) {
                 ct.errors.push(`BG sync: ${pe instanceof Error?pe.message:"error"}`)
             } finally {
@@ -30542,10 +30542,10 @@ function _T({
             }
         })())), ng.length > 0 && g.includes("bfmr") && (ke(!0), hc.push((async () => {
             try {
-                const et = await window.electronAPI.apiCall("/bfmr/sync-processed-shipments", "POST", {
+                const tt = await window.electronAPI.apiCall("/bfmr/sync-processed-shipments", "POST", {
                     recordIds: ng.map(gt => gt.id)
                 });
-                et.success ? ct.syncedBFMR = Number(et.updated) || 0 : ct.errors.push(`BFMR sync: ${et.error||"failed"}`)
+                tt.success ? ct.syncedBFMR = Number(tt.updated) || 0 : ct.errors.push(`BFMR sync: ${tt.error||"failed"}`)
             } catch (pe) {
                 ct.errors.push(`BFMR sync: ${pe instanceof Error?pe.message:"error"}`)
             } finally {
@@ -30554,7 +30554,7 @@ function _T({
         })())), Bu.length > 0 && g.includes("bg-dropoff") && (vt(!0), hc.push((async () => {
             try {
                 const pe = await window.electronAPI.apiCall("/bg-dropoff/sync-orders", "POST", {
-                    recordIds: Bu.map(et => et.id)
+                    recordIds: Bu.map(tt => tt.id)
                 });
                 pe.success ? ct.syncedDropOff = Bu.length : ct.errors.push(`Drop-off sync: ${pe.error||"failed"}`)
             } catch (pe) {
@@ -30566,251 +30566,253 @@ function _T({
         try {
             await window.electronAPI.apiCall("/chase/verify", "POST"), V()
         } catch {}
-        if (ct.errors.length > 0 && console.error("[RunAll] errors:", ct.errors), U || ct.errors.length > 0) ss(ct), Y(!0);
+        if (ct.errors.length > 0 && console.error("[RunAll] errors:", ct.errors), L || ct.errors.length > 0) ss(ct), Y(!0);
         else {
             const pe = Object.values(ct.importsByRetailer).reduce((xc, no) => xc + no, 0),
-                et = Object.values(ct.refreshedByRetailer).reduce((xc, no) => xc + no, 0),
+                tt = Object.values(ct.refreshedByRetailer).reduce((xc, no) => xc + no, 0),
                 gt = ct.syncedBG + ct.syncedBFMR + ct.syncedDropOff;
-            _e("check"), Ne(`Auto-sync · ${pe} imported · ${et} refreshed${gt>0?` · ${gt} synced`:""}`)
+            _e("check"), je(`Auto-sync · ${pe} imported · ${tt} refreshed${gt>0?` · ${gt} synced`:""}`)
         }
     });
     u.useEffect(() => {
-        const U = G => {
-            Er && (G.target.closest(".amazon-manage-dropdown") || (Na(!1), js(null))), fn && (G.target.closest(".refresh-orders-dropdown") || (ka(!1), hn(null))), lc && (G.target.closest(".bulk-delete-dropdown") || Oi(!1)), zs && (G.target.closest(".manual-sync-dropdown") || Ls(!1))
+        const L = q => {
+            Er && (q.target.closest(".amazon-manage-dropdown") || (Na(!1), js(null))), fn && (q.target.closest(".refresh-orders-dropdown") || (ka(!1), hn(null))), lc && (q.target.closest(".bulk-delete-dropdown") || Oi(!1)), Ls && (q.target.closest(".manual-sync-dropdown") || Us(!1))
         };
-        return document.addEventListener("mousedown", U), () => document.removeEventListener("mousedown", U)
-    }, [Er, fn, lc, zs]);
+        return document.addEventListener("mousedown", L), () => document.removeEventListener("mousedown", L)
+    }, [Er, fn, lc, Ls]);
     const Uu = u.useMemo(() => {
-            const U = new Set;
-            return i.forEach(G => {
-                const [re, X] = G.date.split("-").map(Number);
-                U.add(`${re}-${X}`)
-            }), Array.from(U).map(G => {
-                const [re, X] = G.split("-").map(Number);
+            const L = new Set;
+            i.forEach(re => {
+                const [W, de] = re.date.split("-").map(Number);
+                L.add(`${W}-${de}`)
+            });
+            const q = new Date;
+            return L.add(`${q.getFullYear()}-${q.getMonth()+1}`), Array.from(L).map(re => {
+                const [W, de] = re.split("-").map(Number);
                 return {
-                    month: X,
-                    year: re
+                    month: de,
+                    year: W
                 }
-            }).sort((G, re) => G.year !== re.year ? re.year - G.year : re.month - G.month)
+            }).sort((re, W) => re.year !== W.year ? W.year - re.year : W.month - re.month)
         }, [i]),
-        F1 = async U => {
-            if (U.retailer === "costco") {
-                await navigator.clipboard.writeText(U.order_number);
+        F1 = async L => {
+            if (L.retailer === "costco") {
+                await navigator.clipboard.writeText(L.order_number);
                 return
             }
             try {
-                const G = await window.electronAPI.apiCall("/orders/view", "POST", {
-                    profileId: U.profile_id,
-                    orderNumber: U.order_number,
-                    retailer: U.retailer
+                const q = await window.electronAPI.apiCall("/orders/view", "POST", {
+                    profileId: L.profile_id,
+                    orderNumber: L.order_number,
+                    retailer: L.retailer
                 });
-                G.success || console.error("Failed to open order:", G.error)
-            } catch (G) {
-                console.error("Error opening order:", G)
+                q.success || console.error("Failed to open order:", q.error)
+            } catch (q) {
+                console.error("Error opening order:", q)
             }
-        }, V1 = async U => {
-            if (!(!U.tracking || !U.id)) {
-                se(G => new Set(G).add(U.id));
+        }, V1 = async L => {
+            if (!(!L.tracking || !L.id)) {
+                se(q => new Set(q).add(L.id));
                 try {
-                    const G = U.integration_id === "bfmr" ? "/bfmr/sync-order" : U.integration_id === "bg-dropoff" ? "/bg-dropoff/sync-orders" : "/buyinggroup/sync-orders",
-                        re = await window.electronAPI.apiCall(G, "POST", {
-                            recordId: U.id
+                    const q = L.integration_id === "bfmr" ? "/bfmr/sync-order" : L.integration_id === "bg-dropoff" ? "/bg-dropoff/sync-orders" : "/buyinggroup/sync-orders",
+                        re = await window.electronAPI.apiCall(q, "POST", {
+                            recordId: L.id
                         });
                     re.success ? re.updated ? (console.log(re.message), await As()) : console.log(re.message) : console.error("Sync failed:", re.error)
-                } catch (G) {
-                    console.error("Error syncing order:", G)
+                } catch (q) {
+                    console.error("Error syncing order:", q)
                 } finally {
-                    se(G => {
-                        const re = new Set(G);
-                        return re.delete(U.id), re
+                    se(q => {
+                        const re = new Set(q);
+                        return re.delete(L.id), re
                     })
                 }
             }
-        }, Y1 = async U => {
-            if (!U) return;
-            const G = i.find(re => re.id === U);
-            if (!G) {
-                console.error("Order not found:", U);
+        }, Y1 = async L => {
+            if (!L) return;
+            const q = i.find(re => re.id === L);
+            if (!q) {
+                console.error("Order not found:", L);
                 return
             }
-            se(re => new Set(re).add(U));
+            se(re => new Set(re).add(L));
             try {
                 const re = await window.electronAPI.apiCall("/orders/refresh", "POST", {
-                    recordId: U,
-                    retailer: G.retailer
+                    recordId: L,
+                    retailer: q.retailer
                 });
                 re.success ? (re.splitDetected ? (console.log(re.message), console.log("Split detection:", re.newRecords)) : console.log(re.message), await As()) : console.error("Rescrape failed:", re.error)
             } catch (re) {
                 console.error("Error rescaping order:", re)
             } finally {
                 se(re => {
-                    const X = new Set(re);
-                    return X.delete(U), X
+                    const W = new Set(re);
+                    return W.delete(L), W
                 })
             }
-        }, K1 = (U, G) => {
-            q(U), z((G == null ? void 0 : G.toString()) || "")
+        }, K1 = (L, q) => {
+            G(L), z((q == null ? void 0 : q.toString()) || "")
         }, W1 = () => {
-            q(null), z("")
-        }, X1 = async U => {
+            G(null), z("")
+        }, X1 = async L => {
             K(!0);
             try {
-                const G = parseFloat(C) || null,
+                const q = parseFloat(C) || null,
                     re = await window.electronAPI.apiCall("/orders/financials", "PUT", {
-                        orderId: U,
-                        payout: G
+                        orderId: L,
+                        payout: q
                     });
-                re.success ? (Es(X => X.map(me => me.id === U ? {
-                    ...me,
-                    payout: G
-                } : me)), q(null), z("")) : console.error("Failed to update payout:", re.message || re.error || re)
-            } catch (G) {
-                console.error("Error updating payout:", G)
+                re.success ? (Es(W => W.map(de => de.id === L ? {
+                    ...de,
+                    payout: q
+                } : de)), G(null), z("")) : console.error("Failed to update payout:", re.message || re.error || re)
+            } catch (q) {
+                console.error("Error updating payout:", q)
             } finally {
                 K(!1)
             }
-        }, Q1 = (U, G) => {
-            Re(U);
-            const re = G ? G.replace(/[^0-9.-]/g, "") : "";
-            tt(re)
+        }, Q1 = (L, q) => {
+            Re(L);
+            const re = q ? q.replace(/[^0-9.-]/g, "") : "";
+            st(re)
         }, Z1 = () => {
-            Re(null), tt("")
-        }, J1 = async U => {
-            Ve(!0);
+            Re(null), st("")
+        }, J1 = async L => {
+            Ye(!0);
             try {
-                const G = Me,
+                const q = Me,
                     re = await window.electronAPI.apiCall("/orders/financials", "PUT", {
-                        orderId: U,
-                        cost: G
+                        orderId: L,
+                        cost: q
                     });
-                re.success ? (Es(X => X.map(me => me.id === U ? {
-                    ...me,
-                    cost: G
-                } : me)), Re(null), tt("")) : console.error("Failed to update cost:", re.message)
-            } catch (G) {
-                console.error("Error updating cost:", G)
+                re.success ? (Es(W => W.map(de => de.id === L ? {
+                    ...de,
+                    cost: q
+                } : de)), Re(null), st("")) : console.error("Failed to update cost:", re.message)
+            } catch (q) {
+                console.error("Error updating cost:", q)
             } finally {
-                Ve(!1)
+                Ye(!1)
             }
-        }, ej = (U, G) => {
-            us(U), ts(G.toString())
+        }, ej = (L, q) => {
+            us(L), ts(q.toString())
         }, tj = () => {
             us(null), ts("")
-        }, sj = async U => {
+        }, sj = async L => {
             vs(!0);
             try {
-                const G = parseFloat(bs) || 0,
+                const q = parseFloat(bs) || 0,
                     re = await window.electronAPI.apiCall("/orders/financials", "PUT", {
-                        orderId: U,
-                        cashback: G
+                        orderId: L,
+                        cashback: q
                     });
-                re.success ? (Es(X => X.map(me => me.id === U ? {
-                    ...me,
-                    cashback: G
-                } : me)), us(null), ts("")) : console.error("Failed to update cashback:", re.message)
-            } catch (G) {
-                console.error("Error updating cashback:", G)
+                re.success ? (Es(W => W.map(de => de.id === L ? {
+                    ...de,
+                    cashback: q
+                } : de)), us(null), ts("")) : console.error("Failed to update cashback:", re.message)
+            } catch (q) {
+                console.error("Error updating cashback:", q)
             } finally {
                 vs(!1)
             }
-        }, rj = (U, G, re) => {
-            Ye(U), te(G || ""), Ce(re || "")
+        }, rj = (L, q, re) => {
+            Ke(L), te(q || ""), Ce(re || "")
         }, aj = () => {
-            Ye(null), te(""), Ce("")
-        }, nj = async U => {
+            Ke(null), te(""), Ce("")
+        }, nj = async L => {
             it(!0);
             try {
-                const G = await window.electronAPI.apiCall("/orders/tracking", "PUT", {
-                    orderId: U,
+                const q = await window.electronAPI.apiCall("/orders/tracking", "PUT", {
+                    orderId: L,
                     tracking: Tt.trim(),
                     shipmentStatus: Ae
                 });
-                G.success ? (Es(re => re.map(X => X.id === U ? {
-                    ...X,
+                q.success ? (Es(re => re.map(W => W.id === L ? {
+                    ...W,
                     tracking: Tt.trim(),
                     shipment_status: Ae
-                } : X)), Ye(null), te(""), Ce("")) : console.error("Failed to update tracking:", G.message)
-            } catch (G) {
-                console.error("Error updating tracking:", G)
+                } : W)), Ke(null), te(""), Ce("")) : console.error("Failed to update tracking:", q.message)
+            } catch (q) {
+                console.error("Error updating tracking:", q)
             } finally {
                 it(!1)
             }
-        }, oj = (U, G) => {
-            const re = i.find(X => X.id === U);
+        }, oj = (L, q) => {
+            const re = i.find(W => W.id === L);
             if (re) {
-                const X = i.filter(me => me.order_number === re.order_number);
+                const W = i.filter(de => de.order_number === re.order_number);
                 _t({
-                    id: U,
-                    item: G,
+                    id: L,
+                    item: q,
                     orderNumber: re.order_number,
-                    relatedCount: X.length
+                    relatedCount: W.length
                 })
             } else _t({
-                id: U,
-                item: G
+                id: L,
+                item: q
             })
         }, ij = async () => {
-            if (!Je) return;
-            const U = Je.id,
-                G = Je.orderNumber;
-            $s(U), _t(null);
+            if (!et) return;
+            const L = et.id,
+                q = et.orderNumber;
+            zs(L), _t(null);
             try {
-                const re = await window.electronAPI.apiCall("/orders/delete", "DELETE", G ? {
-                    orderNumber: G
+                const re = await window.electronAPI.apiCall("/orders/delete", "DELETE", q ? {
+                    orderNumber: q
                 } : {
-                    orderId: U
+                    orderId: L
                 });
-                re.success ? Es(X => G ? X.filter(me => me.order_number !== G) : X.filter(me => me.id !== U)) : console.error("Failed to delete order:", re.error)
+                re.success ? Es(W => q ? W.filter(de => de.order_number !== q) : W.filter(de => de.id !== L)) : console.error("Failed to delete order:", re.error)
             } catch (re) {
                 console.error("Error deleting order:", re)
             } finally {
-                $s(null)
+                zs(null)
             }
-        }, lj = async (U, G) => {
+        }, lj = async (L, q) => {
             try {
                 const re = await window.electronAPI.apiCall("/orders/ignore/add", "POST", {
-                    orderNumber: U,
-                    retailer: G
+                    orderNumber: L,
+                    retailer: q
                 });
-                re.success ? (console.log(`Order ${U} added to ignore list`), Ne(`Order ${U} added to ignore list`)) : (console.error("Failed to add order to ignore list:", re.message), Xe({
+                re.success ? (console.log(`Order ${L} added to ignore list`), je(`Order ${L} added to ignore list`)) : (console.error("Failed to add order to ignore list:", re.message), Qe({
                     title: "Failed to Add to Ignore List",
                     message: re.message || "Unknown error occurred"
-                }), Be(!0))
+                }), Ge(!0))
             } catch (re) {
-                console.error("Error adding order to ignore list:", re), Xe({
+                console.error("Error adding order to ignore list:", re), Qe({
                     title: "Error",
                     message: "Failed to add order to ignore list"
-                }), Be(!0)
+                }), Ge(!0)
             }
-        }, cj = async U => {
+        }, cj = async L => {
             try {
-                const G = await window.electronAPI.apiCall("/orders/ignore/remove", "POST", {
-                    orderNumber: U
+                const q = await window.electronAPI.apiCall("/orders/ignore/remove", "POST", {
+                    orderNumber: L
                 });
-                G.success ? Ne(`Order ${U} removed from ignore list`) : (Xe({
+                q.success ? je(`Order ${L} removed from ignore list`) : (Qe({
                     title: "Failed to Remove from Ignore List",
-                    message: G.message || "Unknown error occurred"
-                }), Be(!0))
+                    message: q.message || "Unknown error occurred"
+                }), Ge(!0))
             } catch {
-                Xe({
+                Qe({
                     title: "Error",
                     message: "Failed to remove order from ignore list"
-                }), Be(!0)
+                }), Ge(!0)
             }
-        }, dj = u.useCallback(U => {
-            dc(G => {
-                const re = new Set(G);
-                return re.has(U) ? re.delete(U) : re.add(U), re
+        }, dj = u.useCallback(L => {
+            dc(q => {
+                const re = new Set(q);
+                return re.has(L) ? re.delete(L) : re.add(L), re
             })
         }, []), uj = u.useCallback(() => {
-            dc(U => {
-                const G = c.map(X => X.id);
-                if (G.every(X => U.has(X))) {
-                    const X = new Set(U);
-                    return G.forEach(me => X.delete(me)), X
+            dc(L => {
+                const q = c.map(W => W.id);
+                if (q.every(W => L.has(W))) {
+                    const W = new Set(L);
+                    return q.forEach(de => W.delete(de)), W
                 } else {
-                    const X = new Set(U);
-                    return G.forEach(me => X.add(me)), X
+                    const W = new Set(L);
+                    return q.forEach(de => W.add(de)), W
                 }
             })
         }, [c]), fc = u.useCallback(() => {
@@ -30818,23 +30820,23 @@ function _T({
         }, []);
     u.useEffect(() => {
         dc(new Set)
-    }, [P, x, f, k, S, A, b, F, ie, W, w]);
+    }, [$, x, f, k, S, A, b, F, ie, X, w]);
     const Kx = async () => {
-        const U = parseFloat(zu);
-        if (!isNaN(U)) {
+        const L = parseFloat(zu);
+        if (!isNaN(L)) {
             ro(!0);
             try {
-                const G = Array.from(Ar),
+                const q = Array.from(Ar),
                     re = await window.electronAPI.apiCall("/orders/bulk-cashback", "PUT", {
-                        orderIds: G,
-                        cashback: U
+                        orderIds: q,
+                        cashback: L
                     });
-                re.success ? (Es(X => X.map(me => Ar.has(me.id) ? {
-                    ...me,
-                    cashback: U
-                } : me)), Ne(`Updated cashback for ${G.length} orders`), fc()) : console.error("Failed to bulk update cashback:", re.error)
-            } catch (G) {
-                console.error("Error bulk updating cashback:", G)
+                re.success ? (Es(W => W.map(de => Ar.has(de.id) ? {
+                    ...de,
+                    cashback: L
+                } : de)), je(`Updated cashback for ${q.length} orders`), fc()) : console.error("Failed to bulk update cashback:", re.error)
+            } catch (q) {
+                console.error("Error bulk updating cashback:", q)
             } finally {
                 ro(!1), uc(!1), mc("")
             }
@@ -30842,150 +30844,157 @@ function _T({
     }, mj = async () => {
         ro(!0);
         try {
-            const U = i.filter(re => Ar.has(re.id));
-            let G = 0;
-            for (const re of U) try {
+            const L = i.filter(re => Ar.has(re.id));
+            let q = 0;
+            for (const re of L) try {
                 (await window.electronAPI.apiCall("/orders/ignore/add", "POST", {
                     orderNumber: re.order_number,
                     retailer: re.retailer
-                })).success && G++
+                })).success && q++
             } catch {}
-            Ne(`Added ${G} orders to ignore list`), fc()
-        } catch (U) {
-            console.error("Error bulk ignoring orders:", U)
+            je(`Added ${q} orders to ignore list`), fc()
+        } catch (L) {
+            console.error("Error bulk ignoring orders:", L)
         } finally {
             ro(!1)
         }
     }, fj = async () => {
-        var U;
+        var L;
         ro(!0);
         try {
-            const G = i.filter(me => Ar.has(me.id)),
-                re = [...new Set(G.map(me => me.order_number))],
-                X = await window.electronAPI.apiCall("/orders/bulk-delete", "DELETE", {
+            const q = i.filter(de => Ar.has(de.id)),
+                re = [...new Set(q.map(de => de.order_number))],
+                W = await window.electronAPI.apiCall("/orders/bulk-delete", "DELETE", {
                     orderNumbers: re
                 });
-            if (X.success) {
-                const me = new Set(re);
-                Es(xe => xe.filter(rt => !me.has(rt.order_number))), Ne(`Deleted ${((U=X.data)==null?void 0:U.deleted)||0} orders`), fc()
-            } else console.error("Failed to bulk delete:", X.error)
-        } catch (G) {
-            console.error("Error bulk deleting orders:", G)
+            if (W.success) {
+                const de = new Set(re);
+                Es(xe => xe.filter(Ie => !de.has(Ie.order_number))), je(`Deleted ${((L=W.data)==null?void 0:L.deleted)||0} orders`), fc()
+            } else console.error("Failed to bulk delete:", W.error)
+        } catch (q) {
+            console.error("Error bulk deleting orders:", q)
         } finally {
             ro(!1), Lu(!1)
         }
-    }, Wx = async U => {
-        const G = kt(U);
-        Yr(!0), gr(G);
+    }, Wx = async L => {
+        const q = kt(L);
+        Yr(!0), gr(q);
         try {
             const re = await window.electronAPI.apiCall("/profiles/validate", "POST", {
                 forceValidation: !0,
-                retailer: U
+                retailer: L
             });
-            if (Yr(!1), !re.success) return Xe({
+            if (Yr(!1), !re.success) return Qe({
                 title: "Error Validating Profiles",
                 message: re.error || "Could not verify profile login status. Please try again."
-            }), Be(!0), !1;
-            const X = re.data || [],
-                me = X.filter(xe => xe.status === "logged-in" || xe.sessionActive);
-            if (X.length === 0) return Xe({
-                title: `No ${G} Profiles Found`,
-                message: `No ${G} profiles have been created. Please create at least one ${G} profile in the Profile Manager first.`
-            }), Be(!0), !1;
-            if (me.length === 0) {
-                const xe = X.map(rt => rt.name).join(", ");
-                return Xe({
-                    title: `No ${G} Accounts Logged In`,
-                    message: `You have ${G} profile(s) (${xe}) but none are currently logged in. Please log in to at least one profile in the Profile Manager.`
-                }), Be(!0), !1
+            }), Ge(!0), !1;
+            const W = re.data || [],
+                de = W.filter(Ie => Ie.status === "logged-in" || Ie.sessionActive);
+            if (W.length === 0) return Qe({
+                title: `No ${q} Profiles Found`,
+                message: `No ${q} profiles have been created. Please create at least one ${q} profile in the Profile Manager first.`
+            }), Ge(!0), !1;
+            if (de.length === 0) {
+                const Ie = W.map(ze => ze.name).join(", ");
+                return Qe({
+                    title: `No ${q} Accounts Logged In`,
+                    message: `You have ${q} profile(s) (${Ie}) but none are currently logged in. Please log in to at least one profile in the Profile Manager.`
+                }), Ge(!0), !1
+            }
+            const xe = W.filter(Ie => !(Ie.status === "logged-in" || Ie.sessionActive));
+            if (xe.length > 0) {
+                const Ie = xe.map(Ts => Ts.name).filter(Boolean).join(", ");
+                _e("ban");
+                const ze = xe.length > 1;
+                je(`${q} ${ze?"profiles need":"profile needs"} re-login: ${Ie}`)
             }
             return !0
         } catch (re) {
-            return Yr(!1), console.error("Error validating profiles:", re), Xe({
+            return Yr(!1), console.error("Error validating profiles:", re), Qe({
                 title: "Error Validating Profiles",
                 message: "Could not verify profile login status. Please try again."
-            }), Be(!0), !1
+            }), Ge(!0), !1
         }
-    }, ao = async U => {
-        await Wx(U) && await gj(U)
-    }, hj = async (U, G) => {
-        await Wx(G) && await pj(U, G)
+    }, ao = async L => {
+        await Wx(L) && await gj(L)
+    }, hj = async (L, q) => {
+        await Wx(q) && await pj(L, q)
     }, Xx = async () => {
         fe(!0), T(!0);
-        const U = l.filter(X => X.shipment_status && X.tracking && En(X.tracking) && X.integration_id === "buyinggroup");
-        if (U.length === 0) {
-            Xe({
+        const L = l.filter(W => W.shipment_status && W.tracking && En(W.tracking) && W.integration_id === "buyinggroup");
+        if (L.length === 0) {
+            Qe({
                 title: "No Orders Available for Sync",
                 message: "No BG orders with tracking numbers found in current view. Orders must be delivered, and have valid tracking numbers to sync."
-            }), Be(!0), fe(!1), T(!1);
+            }), Ge(!0), fe(!1), T(!1);
             return
         }
-        const G = new Set(U.map(X => X.id));
-        se(X => {
-            const me = new Set(X);
-            return G.forEach(xe => me.add(xe)), me
+        const q = new Set(L.map(W => W.id));
+        se(W => {
+            const de = new Set(W);
+            return q.forEach(xe => de.add(xe)), de
         });
-        const re = U.map(X => X.id);
+        const re = L.map(W => W.id);
         try {
-            const X = await window.electronAPI.apiCall("/buyinggroup/sync-orders", "POST", {
+            const W = await window.electronAPI.apiCall("/buyinggroup/sync-orders", "POST", {
                     recordIds: re
                 }),
-                me = X;
+                de = W;
             un({
-                success: !!me.success,
-                updated: Number(me.updated) || 0,
-                totalProcessed: Number(me.totalProcessed) || 0,
-                message: typeof me.message == "string" ? me.message : void 0,
-                error: typeof me.error == "string" ? me.error : void 0,
-                trackingAnalysis: me.trackingAnalysis
-            }), ba(!0), X.success ? (console.log(X.message), X.results && X.results.length > 0 && Es(xe => xe.map(rt => {
-                const He = X.results.find(tr => tr.orderId === rt.id);
-                return He && He.updated ? {
-                    ...rt,
-                    payout: He.newPayout
-                } : rt
-            })), X.updated > 0 ? console.log(`Successfully updated ${X.updated} out of ${X.totalProcessed} delivered orders`) : console.log("No orders needed updating - all payouts are current")) : console.error("Bulk sync failed:", X.error)
-        } catch (X) {
-            console.error("Error syncing all delivered orders:", X), un({
+                success: !!de.success,
+                updated: Number(de.updated) || 0,
+                totalProcessed: Number(de.totalProcessed) || 0,
+                message: typeof de.message == "string" ? de.message : void 0,
+                error: typeof de.error == "string" ? de.error : void 0,
+                trackingAnalysis: de.trackingAnalysis
+            }), ba(!0), W.success ? (console.log(W.message), W.results && W.results.length > 0 && Es(xe => xe.map(Ie => {
+                const ze = W.results.find(Ts => Ts.orderId === Ie.id);
+                return ze && ze.updated ? {
+                    ...Ie,
+                    payout: ze.newPayout
+                } : Ie
+            })), W.updated > 0 ? console.log(`Successfully updated ${W.updated} out of ${W.totalProcessed} delivered orders`) : console.log("No orders needed updating - all payouts are current")) : console.error("Bulk sync failed:", W.error)
+        } catch (W) {
+            console.error("Error syncing all delivered orders:", W), un({
                 success: !1,
                 updated: 0,
                 totalProcessed: 0,
-                error: X instanceof Error ? X.message : "An unexpected error occurred"
+                error: W instanceof Error ? W.message : "An unexpected error occurred"
             }), ba(!0)
         } finally {
-            fe(!1), T(!1), se(X => {
-                const me = new Set(X);
-                return G.forEach(xe => me.delete(xe)), me
+            fe(!1), T(!1), se(W => {
+                const de = new Set(W);
+                return q.forEach(xe => de.delete(xe)), de
             })
         }
     }, Qx = async () => {
         ke(!0);
-        const U = l.filter(X => X.shipment_status && X.tracking && En(X.tracking) && X.integration_id === "bfmr" && X.retailer === "amazon");
-        if (U.length === 0) {
-            Xe({
+        const L = l.filter(W => W.shipment_status && W.tracking && En(W.tracking) && W.integration_id === "bfmr" && W.retailer === "amazon");
+        if (L.length === 0) {
+            Qe({
                 title: "No Orders Available for BFMR Sync",
                 message: "No BFMR orders with tracking numbers found in current view. Orders must be delivered, and have valid tracking numbers to sync."
-            }), Be(!0), ke(!1);
+            }), Ge(!0), ke(!1);
             return
         }
-        const G = new Set(U.map(X => X.id));
-        se(X => {
-            const me = new Set(X);
-            return G.forEach(xe => me.add(xe)), me
+        const q = new Set(L.map(W => W.id));
+        se(W => {
+            const de = new Set(W);
+            return q.forEach(xe => de.add(xe)), de
         });
-        const re = U.map(X => X.id);
+        const re = L.map(W => W.id);
         try {
             console.log("BFMR Sync would process these order IDs:", re);
-            const me = await window.electronAPI.apiCall("/bfmr/sync-processed-shipments", "POST", {
+            const de = await window.electronAPI.apiCall("/bfmr/sync-processed-shipments", "POST", {
                     recordIds: re
                 }),
                 xe = {
-                    success: !!me.success,
-                    updated: Number(me.updated) || 0,
-                    totalProcessed: Number(me.totalProcessed) || 0,
-                    message: typeof me.message == "string" ? me.message : `Updated ${me.updated||0} out of ${me.totalProcessed||0} orders`,
-                    error: typeof me.error == "string" ? me.error : void 0,
-                    results: Array.isArray(me.results) ? me.results : []
+                    success: !!de.success,
+                    updated: Number(de.updated) || 0,
+                    totalProcessed: Number(de.totalProcessed) || 0,
+                    message: typeof de.message == "string" ? de.message : `Updated ${de.updated||0} out of ${de.totalProcessed||0} orders`,
+                    error: typeof de.error == "string" ? de.error : void 0,
+                    results: Array.isArray(de.results) ? de.results : []
                 };
             Yt({
                 success: xe.success,
@@ -30993,226 +31002,226 @@ function _T({
                 totalProcessed: xe.totalProcessed || 0,
                 message: xe.message,
                 error: xe.error
-            }), Ut(!0), xe.success ? (console.log(`Updated ${xe.updated} out of ${xe.totalProcessed} orders`), xe.results && Array.isArray(xe.results) && xe.results.length > 0 && Es(rt => rt.map(He => {
-                const tr = xe.results.find(pn => pn.orderId === He.id && pn.updated);
-                return tr ? {
-                    ...He,
-                    payout: tr.newPayout
-                } : He
+            }), Ut(!0), xe.success ? (console.log(`Updated ${xe.updated} out of ${xe.totalProcessed} orders`), xe.results && Array.isArray(xe.results) && xe.results.length > 0 && Es(Ie => Ie.map(ze => {
+                const Ts = xe.results.find(pn => pn.orderId === ze.id && pn.updated);
+                return Ts ? {
+                    ...ze,
+                    payout: Ts.newPayout
+                } : ze
             }))) : console.error("BFMR sync failed:", xe.error)
-        } catch (X) {
-            console.error("Error syncing BFMR payouts:", X), Yt({
+        } catch (W) {
+            console.error("Error syncing BFMR payouts:", W), Yt({
                 success: !1,
                 updated: 0,
                 totalProcessed: 0,
-                error: X instanceof Error ? X.message : "An unexpected error occurred"
+                error: W instanceof Error ? W.message : "An unexpected error occurred"
             }), Ut(!0)
         } finally {
-            ke(!1), se(X => {
-                const me = new Set(X);
-                return G.forEach(xe => me.delete(xe)), me
+            ke(!1), se(W => {
+                const de = new Set(W);
+                return q.forEach(xe => de.delete(xe)), de
             })
         }
     }, Zx = async () => {
         vt(!0);
-        const U = l.filter(X => X.shipment_status && X.tracking && X.integration_id === "bg-dropoff");
-        if (U.length === 0) {
-            Xe({
+        const L = l.filter(W => W.shipment_status && W.tracking && W.integration_id === "bg-dropoff");
+        if (L.length === 0) {
+            Qe({
                 title: "No Orders Available for Drop-Off Sync",
                 message: "No drop-off orders with tracking numbers found in current view. Orders must be delivered, and have valid tracking numbers to sync."
-            }), Be(!0), vt(!1);
+            }), Ge(!0), vt(!1);
             return
         }
-        const G = new Set(U.map(X => X.id));
-        se(X => {
-            const me = new Set(X);
-            return G.forEach(xe => me.add(xe)), me
+        const q = new Set(L.map(W => W.id));
+        se(W => {
+            const de = new Set(W);
+            return q.forEach(xe => de.add(xe)), de
         });
-        const re = U.map(X => X.id);
+        const re = L.map(W => W.id);
         try {
-            const X = await window.electronAPI.apiCall("/bg-dropoff/sync-orders", "POST", {
+            const W = await window.electronAPI.apiCall("/bg-dropoff/sync-orders", "POST", {
                 recordIds: re
             });
-            console.log("Drop-off sync result:", X), X.success ? (console.log("Drop-off sync completed:", X.message), await As()) : (console.error("Drop-off sync failed:", X.error), Xe({
+            console.log("Drop-off sync result:", W), W.success ? (console.log("Drop-off sync completed:", W.message), await As()) : (console.error("Drop-off sync failed:", W.error), Qe({
                 title: "Drop-Off Sync Failed",
-                message: X.error || "An error occurred during drop-off sync"
-            }), Be(!0))
-        } catch (X) {
-            console.error("Error syncing drop-off orders:", X), Xe({
+                message: W.error || "An error occurred during drop-off sync"
+            }), Ge(!0))
+        } catch (W) {
+            console.error("Error syncing drop-off orders:", W), Qe({
                 title: "Drop-Off Sync Error",
-                message: X instanceof Error ? X.message : "An unexpected error occurred"
-            }), Be(!0)
+                message: W instanceof Error ? W.message : "An unexpected error occurred"
+            }), Ge(!0)
         } finally {
-            vt(!1), se(X => {
-                const me = new Set(X);
-                return G.forEach(xe => me.delete(xe)), me
+            vt(!1), se(W => {
+                const de = new Set(W);
+                return q.forEach(xe => de.delete(xe)), de
             })
         }
     }, xj = async () => {
-        const U = l.filter(xe => xe.shipment_status && xe.tracking),
-            G = U.some(xe => xe.integration_id === "buyinggroup"),
-            re = U.some(xe => xe.integration_id === "bfmr"),
-            X = U.some(xe => xe.integration_id === "bg-dropoff"),
-            me = [];
-        if (G && g.includes("buyinggroup") && me.push(Xx()), re && g.includes("bfmr") && me.push(Qx()), X && g.includes("bg-dropoff") && me.push(Zx()), me.length === 0) {
-            if (U.length === 0) Xe({
+        const L = l.filter(xe => xe.shipment_status && xe.tracking),
+            q = L.some(xe => xe.integration_id === "buyinggroup"),
+            re = L.some(xe => xe.integration_id === "bfmr"),
+            W = L.some(xe => xe.integration_id === "bg-dropoff"),
+            de = [];
+        if (q && g.includes("buyinggroup") && de.push(Xx()), re && g.includes("bfmr") && de.push(Qx()), W && g.includes("bg-dropoff") && de.push(Zx()), de.length === 0) {
+            if (L.length === 0) Qe({
                 title: "No Orders to Sync",
                 message: "No delivered orders with tracking numbers found in current view."
             });
             else {
-                const xe = Array.from(new Set(U.map(rt => rt.integration_id).filter(Boolean)));
-                Xe({
+                const xe = Array.from(new Set(L.map(Ie => Ie.integration_id).filter(Boolean)));
+                Qe({
                     title: "Integration Not Enabled",
                     message: `Found orders for ${xe.join(", ")}, but the integration(s) are not enabled. Go to Settings → Integrations to enable them.`
                 })
             }
-            Be(!0);
+            Ge(!0);
             return
         }
-        await Promise.all(me)
-    }, gj = async (U = "amazon") => {
+        await Promise.all(de)
+    }, gj = async (L = "amazon") => {
         if (E) {
-            _e("ban"), Ne(`${kt(U)} refresh already running`);
+            _e("ban"), je(`${kt(L)} refresh already running`);
             return
         }
-        const G = kt(U),
+        const q = kt(L),
             re = ["Delivered", "Stolen", "Returned", "Refunded"],
-            X = l.filter(xe => !re.includes(xe.shipment_status ?? "") && xe.retailer === U);
-        if (X.length === 0) {
-            Xe({
+            W = l.filter(xe => !re.includes(xe.shipment_status ?? "") && xe.retailer === L);
+        if (W.length === 0) {
+            Qe({
                 title: "No Orders Available for Refresh",
-                message: `No arriving ${U} orders found in the current filter. Only orders that are not marked as Delivered, Stolen, Returned, or Refunded can be refreshed.`
-            }), Be(!0);
+                message: `No arriving ${L} orders found in the current filter. Only orders that are not marked as Delivered, Stolen, Returned, or Refunded can be refreshed.`
+            }), Ge(!0);
             return
         }
         Z(!0);
-        const me = new Set(X.map(xe => xe.id));
+        const de = new Set(W.map(xe => xe.id));
         se(xe => {
-            const rt = new Set(xe);
-            return me.forEach(He => rt.add(He)), rt
+            const Ie = new Set(xe);
+            return de.forEach(ze => Ie.add(ze)), Ie
         });
         try {
-            console.log(`Syncing ${X.length} arriving ${U} orders...`);
+            console.log(`Syncing ${W.length} arriving ${L} orders...`);
             const xe = await window.electronAPI.apiCall("/orders/refresh", "POST", {
-                recordIds: X.map(rt => rt.id),
-                retailer: U
+                recordIds: W.map(Ie => Ie.id),
+                retailer: L
             });
             if (!xe.success && xe.error && xe.error.includes("No logged-in profiles found")) {
-                Xe({
+                Qe({
                     title: "No Amazon Accounts Available",
                     message: "No logged-in profiles found. Please log into at least one Amazon account first."
-                }), Be(!0);
+                }), Ge(!0);
                 return
             }
             De({
                 success: xe.success,
                 operationType: "sync",
-                retailer: U,
+                retailer: L,
                 totalUpdated: xe.totalUpdated || 0,
                 totalProcessed: xe.totalProcessed || 0,
                 message: xe.message ? String(xe.message) : void 0,
                 error: xe.error ? String(xe.error) : void 0
-            }), Ot(!0), xe.success ? (console.log(`${G} sync completed: ${xe.totalUpdated} out of ${xe.totalProcessed} orders updated`), await As()) : console.error(`${G} sync failed:`, xe.error)
+            }), Ot(!0), xe.success ? (console.log(`${q} sync completed: ${xe.totalUpdated} out of ${xe.totalProcessed} orders updated`), await As()) : console.error(`${q} sync failed:`, xe.error)
         } catch (xe) {
-            console.error(`Error syncing ${U} orders:`, xe);
-            const rt = xe instanceof Error ? xe.message : "An unexpected error occurred";
-            if (rt.includes("No logged-in profiles found")) {
-                Xe({
-                    title: `No ${G} Accounts Available`,
-                    message: `No logged-in profiles found. Please log into at least one ${G} account first.`
-                }), Be(!0);
+            console.error(`Error syncing ${L} orders:`, xe);
+            const Ie = xe instanceof Error ? xe.message : "An unexpected error occurred";
+            if (Ie.includes("No logged-in profiles found")) {
+                Qe({
+                    title: `No ${q} Accounts Available`,
+                    message: `No logged-in profiles found. Please log into at least one ${q} account first.`
+                }), Ge(!0);
                 return
             }
             De({
                 success: !1,
                 operationType: "sync",
-                retailer: U,
+                retailer: L,
                 totalUpdated: 0,
                 totalProcessed: 0,
-                error: rt
+                error: Ie
             }), Ot(!0)
         } finally {
             Z(!1), se(xe => {
-                const rt = new Set(xe);
-                return me.forEach(He => rt.delete(He)), rt
+                const Ie = new Set(xe);
+                return de.forEach(ze => Ie.delete(ze)), Ie
             })
         }
-    }, pj = async (U = 0, G = "amazon") => {
+    }, pj = async (L = 0, q = "amazon") => {
         if (le) {
-            _e("ban"), Ne(`${kt(G)} import already running`);
+            _e("ban"), je(`${kt(q)} import already running`);
             return
         }
-        const re = kt(G);
+        const re = kt(q);
         if (g.length === 0) {
-            Xe({
+            Qe({
                 title: "No Integrations Enabled",
                 message: `You must set up and enable at least one integration before you can import ${re} orders. Go to Settings → Integrations to configure an integration.`
-            }), Be(!0);
+            }), Ge(!0);
             return
         }
         ge(!0);
-        const X = new Date,
-            me = new Date(X.getFullYear(), X.getMonth() - U, 1),
-            xe = me.getMonth(),
-            rt = me.getFullYear();
+        const W = new Date,
+            de = new Date(W.getFullYear(), W.getMonth() - L, 1),
+            xe = de.getMonth(),
+            Ie = de.getFullYear();
         try {
-            console.log(`Importing ${re} orders from ${Fa(xe+1)} ${rt}...`);
-            const He = await window.electronAPI.apiCall("/orders/import", "POST", {
+            console.log(`Importing ${re} orders from ${Fa(xe+1)} ${Ie}...`);
+            const ze = await window.electronAPI.apiCall("/orders/import", "POST", {
                 targetMonth: xe,
-                targetYear: rt,
+                targetYear: Ie,
                 profileId: x,
-                retailer: G
+                retailer: q
             });
-            if (!He.success && He.error && He.error.includes("No logged-in profiles found")) {
-                Xe({
+            if (!ze.success && ze.error && ze.error.includes("No logged-in profiles found")) {
+                Qe({
                     title: "No Amazon Accounts Available",
                     message: "No logged-in profiles found. Please log into at least one Amazon account first."
-                }), Be(!0);
+                }), Ge(!0);
                 return
             }
             De({
-                success: He.success,
+                success: ze.success,
                 operationType: "import",
-                retailer: G,
-                totalNew: He.totalNew || 0,
-                message: He.message ? String(He.message) : void 0,
-                error: He.error ? String(He.error) : void 0
-            }), Ot(!0), He.success ? (console.log(`Import completed: ${He.totalNew} new orders imported`), await As()) : console.error("Import orders failed:", He.error)
-        } catch (He) {
-            console.error("Error importing orders:", He);
-            const tr = He instanceof Error ? He.message : "An unexpected error occurred";
-            if (tr.includes("No logged-in profiles found")) {
-                Xe({
+                retailer: q,
+                totalNew: ze.totalNew || 0,
+                message: ze.message ? String(ze.message) : void 0,
+                error: ze.error ? String(ze.error) : void 0
+            }), Ot(!0), ze.success ? (console.log(`Import completed: ${ze.totalNew} new orders imported`), await As()) : console.error("Import orders failed:", ze.error)
+        } catch (ze) {
+            console.error("Error importing orders:", ze);
+            const Ts = ze instanceof Error ? ze.message : "An unexpected error occurred";
+            if (Ts.includes("No logged-in profiles found")) {
+                Qe({
                     title: "No Amazon Accounts Available",
                     message: "No logged-in profiles found. Please log into at least one Amazon account first."
-                }), Be(!0);
+                }), Ge(!0);
                 return
             }
             De({
                 success: !1,
                 operationType: "import",
-                retailer: G,
+                retailer: q,
                 totalNew: 0,
-                error: tr
+                error: Ts
             }), Ot(!0)
         } finally {
             ge(!1)
         }
-    }, bj = async U => {
+    }, bj = async L => {
         try {
-            const G = await window.electronAPI.apiCall("/orders/import-tracking", "POST", {
-                trackingData: U
+            const q = await window.electronAPI.apiCall("/orders/import-tracking", "POST", {
+                trackingData: L
             });
-            if (G.success) console.log("Tracking import completed:", G.data), G.data.updated > 0 && (console.log(`Successfully updated ${G.data.updated} orders with tracking numbers`), await As()), G.data.errors && G.data.errors.length > 0 && console.warn("Some records had issues:", G.data.errors);
-            else throw console.error("Manual tracking import failed:", G.error), new Error(G.error)
-        } catch (G) {
-            throw console.error("Error importing tracking data:", G), G
+            if (q.success) console.log("Tracking import completed:", q.data), q.data.updated > 0 && (console.log(`Successfully updated ${q.data.updated} orders with tracking numbers`), await As()), q.data.errors && q.data.errors.length > 0 && console.warn("Some records had issues:", q.data.errors);
+            else throw console.error("Manual tracking import failed:", q.error), new Error(q.error)
+        } catch (q) {
+            throw console.error("Error importing tracking data:", q), q
         }
     }, yj = async () => {
         if (!(!Sa || Du !== "DELETE")) {
-            Fx(!0), Ri(!1), Pu("");
+            Fx(!0), Ri(!1), $u("");
             try {
-                const U = {
+                const L = {
                         range: Sa,
                         profileId: x !== "all" ? x : void 0,
                         ...Sa === "custom" ? {
@@ -31220,30 +31229,30 @@ function _T({
                             endDate: cc
                         } : {}
                     },
-                    G = await window.electronAPI.apiCall("/orders/delete-by-range", "DELETE", U);
-                G.success ? (console.log(`Successfully deleted ${G.data.deletedCount} orders from the ${G.data.range} range`), G.data.deletedCount > 0 ? (console.log(`Deleted ${G.data.deletedCount} orders`), await As()) : console.log("No orders found in the selected time range")) : console.error("Failed to delete orders:", G.error)
-            } catch (U) {
-                console.error("Error deleting orders:", U)
+                    q = await window.electronAPI.apiCall("/orders/delete-by-range", "DELETE", L);
+                q.success ? (console.log(`Successfully deleted ${q.data.deletedCount} orders from the ${q.data.range} range`), q.data.deletedCount > 0 ? (console.log(`Deleted ${q.data.deletedCount} orders`), await As()) : console.log("No orders found in the selected time range")) : console.error("Failed to delete orders:", q.error)
+            } catch (L) {
+                console.error("Error deleting orders:", L)
             } finally {
                 Fx(!1), Oi(!1), Mi(null)
             }
         }
-    }, gn = U => {
-        if (Mi(U), Oi(!1), U === "custom") {
+    }, gn = L => {
+        if (Mi(L), Oi(!1), L === "custom") {
             if (!so) {
-                const G = new Date,
-                    re = new Date(G);
-                re.setMonth(G.getMonth() - 1), Vx(re.toISOString().split("T")[0]), Yx(G.toISOString().split("T")[0])
+                const q = new Date,
+                    re = new Date(q);
+                re.setMonth(q.getMonth() - 1), Vx(re.toISOString().split("T")[0]), Yx(q.toISOString().split("T")[0])
             }
-            $u(!0)
+            Pu(!0)
         } else Ri(!0)
-    }, vj = U => {
-        Mi(`month:${U}`), Oi(!1), Ri(!0)
+    }, vj = L => {
+        Mi(`month:${L}`), Oi(!1), Ri(!0)
     }, wj = () => {
-        $u(!1), Ri(!0)
-    }, jj = U => {
-        const re = So.filter(Ee => U.includes(Ee.key)).map(Ee => Ee.label),
-            X = {
+        Pu(!1), Ri(!0)
+    }, jj = L => {
+        const re = So.filter(Ee => L.includes(Ee.key)).map(Ee => Ee.label),
+            W = {
                 date: Ee => Ee.date || "",
                 order_number: Ee => Ee.order_number || "",
                 retailer: Ee => Ee.retailer ? kt(Ee.retailer) : "",
@@ -31264,19 +31273,19 @@ function _T({
                 shipment_date: Ee => Ee.shipment_date || "",
                 address: Ee => Ee.address ? `"${Ee.address.replace(/"/g,'""')}"` : ""
             },
-            me = l.map(Ee => U.map(ct => {
-                const Di = X[ct];
+            de = l.map(Ee => L.map(ct => {
+                const Di = W[ct];
                 return Di ? Di(Ee) : ""
             })),
-            xe = [re.join(","), ...me.map(Ee => Ee.join(","))].join(`
+            xe = [re.join(","), ...de.map(Ee => Ee.join(","))].join(`
 `),
-            rt = new Blob([xe], {
+            Ie = new Blob([xe], {
                 type: "text/csv;charset=utf-8;"
             }),
-            He = document.createElement("a"),
-            tr = URL.createObjectURL(rt),
+            ze = document.createElement("a"),
+            Ts = URL.createObjectURL(Ie),
             pn = new Date().toISOString().split("T")[0];
-        He.setAttribute("href", tr), He.setAttribute("download", `orders_export_${pn}.csv`), He.style.visibility = "hidden", document.body.appendChild(He), He.click(), document.body.removeChild(He)
+        ze.setAttribute("href", Ts), ze.setAttribute("download", `orders_export_${pn}.csv`), ze.style.visibility = "hidden", document.body.appendChild(ze), ze.click(), document.body.removeChild(ze)
     };
     return m ? s.jsx(Hx, {
         title: "Loading orders",
@@ -31302,10 +31311,10 @@ function _T({
                                             children: s.jsxs(H, {
                                                 className: "h-9 px-4 text-sm font-medium bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 border-0 rounded-xl transition-all duration-200 hover:shadow-xl hover:shadow-blue-500/30",
                                                 onClick: () => {
-                                                    g.length === 0 ? (Xe({
+                                                    g.length === 0 ? (Qe({
                                                         title: "No Integrations Enabled",
                                                         message: "You must set up and enable at least one integration before you can import Amazon orders. Go to Settings → Integrations to configure an integration."
-                                                    }), Be(!0)) : Na(!Er)
+                                                    }), Ge(!0)) : Na(!Er)
                                                 },
                                                 disabled: le,
                                                 "data-onboarding": "import-orders-button",
@@ -31324,14 +31333,14 @@ function _T({
                                             className: "p-4 border-b border-gray-100 dark:border-gray-800",
                                             children: [s.jsx("h3", {
                                                 className: "text-sm font-semibold text-gray-900 dark:text-gray-100",
-                                                children: st ? `Import ${st.charAt(0).toUpperCase()+st.slice(1)} Orders` : "Import Orders"
+                                                children: rt ? `Import ${rt.charAt(0).toUpperCase()+rt.slice(1)} Orders` : "Import Orders"
                                             }), s.jsxs("p", {
                                                 className: "text-xs text-gray-500 dark:text-gray-400 mt-1",
-                                                children: [st && s.jsxs(s.Fragment, {
-                                                    children: ["Profile:", " ", x === "all" ? "All Profiles" : ((Jx = d.find(U => U.id.toString() === x)) == null ? void 0 : Jx.name) || "Unknown"]
-                                                }), !st && "Select a retailer to import orders from"]
+                                                children: [rt && s.jsxs(s.Fragment, {
+                                                    children: ["Profile:", " ", x === "all" ? "All Profiles" : ((Jx = d.find(L => L.id.toString() === x)) == null ? void 0 : Jx.name) || "Unknown"]
+                                                }), !rt && "Select a retailer to import orders from"]
                                             })]
-                                        }), st ? st === "amazon" && g.length === 0 ? s.jsxs("div", {
+                                        }), rt ? rt === "amazon" && g.length === 0 ? s.jsxs("div", {
                                             className: "p-4",
                                             children: [s.jsxs("div", {
                                                 className: "flex items-start mb-3",
@@ -31359,10 +31368,10 @@ function _T({
                                                     size: "sm",
                                                     className: "flex-1",
                                                     onClick: () => {
-                                                        Na(!1), js(null), Xe({
+                                                        Na(!1), js(null), Qe({
                                                             title: "No Integrations Enabled",
                                                             message: "You must set up and enable at least one integration before you can import Amazon orders. Go to Settings → Integrations to configure an integration."
-                                                        }), Be(!0)
+                                                        }), Ge(!0)
                                                     },
                                                     children: "Learn More"
                                                 })]
@@ -31381,16 +31390,16 @@ function _T({
                                                 })]
                                             }), s.jsx("div", {
                                                 className: "space-y-1",
-                                                children: q_().map(U => s.jsxs("button", {
+                                                children: q_().map(L => s.jsxs("button", {
                                                     className: "flex items-center w-full px-3 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-colors",
                                                     onClick: () => {
-                                                        hj(U.monthsBack, st), Na(!1), js(null)
+                                                        hj(L.monthsBack, rt), Na(!1), js(null)
                                                     },
                                                     "data-onboarding": "import-dropdown-option",
                                                     children: [s.jsx("div", {
-                                                        className: `w-2 h-2 ${st==="amazon"?"bg-orange-500":st==="target"?"bg-red-500":"bg-blue-500"} rounded-full mr-3`
-                                                    }), U.label]
-                                                }, U.monthsBack))
+                                                        className: `w-2 h-2 ${rt==="amazon"?"bg-orange-500":rt==="target"?"bg-red-500":"bg-blue-500"} rounded-full mr-3`
+                                                    }), L.label]
+                                                }, L.monthsBack))
                                             })]
                                         }) : s.jsxs("div", {
                                             className: "p-2",
@@ -31450,7 +31459,7 @@ function _T({
                                                 onClick: () => ka(!fn),
                                                 disabled: E,
                                                 "data-onboarding": "refresh-orders-button",
-                                                children: [s.jsx(Zs, {
+                                                children: [s.jsx(Js, {
                                                     className: `h-4 w-4 mr-2 ${E?"animate-spin":""}`
                                                 }), E ? "Refreshing Orders..." : "Refresh Orders"]
                                             })
@@ -31538,8 +31547,8 @@ function _T({
                                                 variant: "outline",
                                                 className: "h-9 px-4 text-sm font-medium rounded-xl transition-all duration-200 border-blue-200/60 dark:border-blue-700/60 text-blue-600 dark:text-blue-400 hover:bg-blue-50/80 dark:hover:bg-blue-950/80 hover:border-blue-300 hover:shadow-md",
                                                 onClick: xj,
-                                                disabled: ne || je || Qe,
-                                                children: ne || je || Qe ? s.jsxs(s.Fragment, {
+                                                disabled: ne || Ne || Ze,
+                                                children: ne || Ne || Ze ? s.jsxs(s.Fragment, {
                                                     children: [s.jsx(ut, {
                                                         className: "h-4 w-4 mr-2 animate-spin"
                                                     }), s.jsx("span", {
@@ -31564,11 +31573,11 @@ function _T({
                                             variant: "outline",
                                             size: "icon",
                                             className: "h-9 w-9 rounded-xl border-blue-200/60 dark:border-blue-700/60 text-blue-600 dark:text-blue-400 hover:bg-blue-50/80 dark:hover:bg-blue-950/80",
-                                            onClick: () => Ls(!zs),
+                                            onClick: () => Us(!Ls),
                                             children: s.jsx(iw, {
                                                 className: "h-4 w-4"
                                             })
-                                        }), zs && s.jsxs("div", {
+                                        }), Ls && s.jsxs("div", {
                                             className: "absolute right-0 mt-2 w-64 bg-background/95 backdrop-blur-xl border border-border/50 rounded-2xl shadow-2xl z-[9999] overflow-hidden ring-1 ring-border/10",
                                             children: [s.jsxs("div", {
                                                 className: "p-4 border-b border-gray-100 dark:border-gray-800",
@@ -31587,13 +31596,13 @@ function _T({
                                                         className: `flex items-center justify-between w-full px-3 py-2.5 text-sm rounded-lg transition-colors ${g.includes("buyinggroup")?"text-green-600 hover:bg-green-50 dark:hover:bg-green-900/30":"text-gray-400 dark:text-gray-600 cursor-not-allowed"}`,
                                                         onClick: () => {
                                                             if (!g.includes("buyinggroup")) {
-                                                                Xe({
+                                                                Qe({
                                                                     title: "Integration Not Configured",
                                                                     message: "The Buying Group integration needs to be set up before you can use this feature. Go to Settings → Integrations to configure it."
-                                                                }), Be(!0), Ls(!1);
+                                                                }), Ge(!0), Us(!1);
                                                                 return
                                                             }
-                                                            Ls(!1), Xx()
+                                                            Us(!1), Xx()
                                                         },
                                                         disabled: !g.includes("buyinggroup") || ne,
                                                         children: [s.jsxs("div", {
@@ -31612,15 +31621,15 @@ function _T({
                                                         className: `flex items-center justify-between w-full px-3 py-2.5 text-sm rounded-lg transition-colors ${g.includes("bfmr")?"text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/30":"text-gray-400 dark:text-gray-600 cursor-not-allowed"}`,
                                                         onClick: () => {
                                                             if (!g.includes("bfmr")) {
-                                                                Xe({
+                                                                Qe({
                                                                     title: "Integration Not Configured",
                                                                     message: "The BFMR integration needs to be set up before you can use this feature. Go to Settings → Integrations to configure it."
-                                                                }), Be(!0), Ls(!1);
+                                                                }), Ge(!0), Us(!1);
                                                                 return
                                                             }
-                                                            Ls(!1), Qx()
+                                                            Us(!1), Qx()
                                                         },
-                                                        disabled: !g.includes("bfmr") || je,
+                                                        disabled: !g.includes("bfmr") || Ne,
                                                         children: [s.jsxs("div", {
                                                             className: "flex items-center",
                                                             children: [s.jsx("div", {
@@ -31628,7 +31637,7 @@ function _T({
                                                             }), s.jsx("span", {
                                                                 children: "BFMR"
                                                             })]
-                                                        }), je ? s.jsx(ut, {
+                                                        }), Ne ? s.jsx(ut, {
                                                             className: "h-3 w-3 animate-spin"
                                                         }) : s.jsx(Sm, {
                                                             className: "h-3 w-3"
@@ -31637,15 +31646,15 @@ function _T({
                                                         className: `flex items-center justify-between w-full px-3 py-2.5 text-sm rounded-lg transition-colors ${g.includes("bg-dropoff")?"text-orange-600 hover:bg-orange-50 dark:hover:bg-orange-900/30":"text-gray-400 dark:text-gray-600 cursor-not-allowed"}`,
                                                         onClick: () => {
                                                             if (!g.includes("bg-dropoff")) {
-                                                                Xe({
+                                                                Qe({
                                                                     title: "Integration Not Configured",
                                                                     message: "The Drop-Off integration needs to be set up before you can use this feature. Go to Settings → Integrations to configure it."
-                                                                }), Be(!0), Ls(!1);
+                                                                }), Ge(!0), Us(!1);
                                                                 return
                                                             }
-                                                            Ls(!1), Zx()
+                                                            Us(!1), Zx()
                                                         },
-                                                        disabled: !g.includes("bg-dropoff") || Qe,
+                                                        disabled: !g.includes("bg-dropoff") || Ze,
                                                         children: [s.jsxs("div", {
                                                             className: "flex items-center",
                                                             children: [s.jsx("div", {
@@ -31653,7 +31662,7 @@ function _T({
                                                             }), s.jsx("span", {
                                                                 children: "Drop-Off"
                                                             })]
-                                                        }), Qe ? s.jsx(ut, {
+                                                        }), Ze ? s.jsx(ut, {
                                                             className: "h-3 w-3 animate-spin"
                                                         }) : s.jsx(Sm, {
                                                             className: "h-3 w-3"
@@ -31673,11 +31682,11 @@ function _T({
                                             disabled: !n,
                                             onClick: () => {
                                                 if (n)
-                                                    if (hs.toggleEnabled(), hs.enabled) _e("ban"), Ne("Auto-sync disabled");
+                                                    if (hs.toggleEnabled(), hs.enabled) _e("ban"), je("Auto-sync disabled");
                                                     else {
-                                                        const U = hs.config.intervalMinutes >= 60 ? `${hs.config.intervalMinutes/60}h` : `${hs.config.intervalMinutes}m`,
-                                                            G = S && A ? `${Fa(Number(S))} ${A}` : "all months";
-                                                        _e("check"), Ne(`Auto-sync enabled — every ${U} for ${G}`)
+                                                        const L = hs.config.intervalMinutes >= 60 ? `${hs.config.intervalMinutes/60}h` : `${hs.config.intervalMinutes}m`,
+                                                            q = S && A ? `${Fa(Number(S))} ${A}` : "all months";
+                                                        _e("check"), je(`Auto-sync enabled — every ${L} for ${q}`)
                                                     }
                                             },
                                             className: `h-9 px-4 text-sm font-medium rounded-xl transition-all duration-200 ${n?hs.enabled?"border-green-300 dark:border-green-700 text-green-600 dark:text-green-400 hover:bg-green-50/80 dark:hover:bg-green-950/80 hover:border-green-400 hover:shadow-md":"border-border text-muted-foreground hover:bg-accent/50 hover:shadow-md":"text-muted-foreground/50 cursor-not-allowed"}`,
@@ -31716,7 +31725,7 @@ function _T({
                                                     children: "Running..."
                                                 })]
                                             }) : s.jsxs(s.Fragment, {
-                                                children: [s.jsx($4, {
+                                                children: [s.jsx(P4, {
                                                     className: "h-4 w-4 mr-2"
                                                 }), s.jsx("span", {
                                                     children: "Run All"
@@ -31802,7 +31811,7 @@ function _T({
                                             onClick: () => Oi(!lc),
                                             disabled: xn,
                                             className: `h-9 px-3 text-sm rounded-xl transition-all duration-200 ${xn?"text-red-500 animate-pulse":"text-muted-foreground hover:text-red-500 hover:bg-red-500/10"}`,
-                                            children: s.jsx(Fs, {
+                                            children: s.jsx(Vs, {
                                                 className: "h-4 w-4"
                                             })
                                         })
@@ -31820,7 +31829,7 @@ function _T({
                                             children: "Bulk Delete Options"
                                         }), s.jsxs("p", {
                                             className: "text-xs text-gray-500 dark:text-gray-400 mt-1",
-                                            children: ["Profile:", " ", x === "all" ? "All Profiles" : ((eg = d.find(U => U.id.toString() === x)) == null ? void 0 : eg.name) || "Unknown"]
+                                            children: ["Profile:", " ", x === "all" ? "All Profiles" : ((eg = d.find(L => L.id.toString() === x)) == null ? void 0 : eg.name) || "Unknown"]
                                         })]
                                     }), s.jsxs("div", {
                                         className: "p-2",
@@ -31882,13 +31891,13 @@ function _T({
                                                 children: "By Month"
                                             }), s.jsx("div", {
                                                 className: "space-y-1 max-h-60 overflow-y-auto",
-                                                children: Uu.slice().reverse().map(U => s.jsxs("button", {
+                                                children: Uu.slice().reverse().map(L => s.jsxs("button", {
                                                     className: "flex items-center w-full px-3 py-2.5 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg transition-colors",
-                                                    onClick: () => vj(U.month),
+                                                    onClick: () => vj(L.month),
                                                     children: [s.jsx("div", {
                                                         className: "w-2 h-2 bg-red-500 rounded-full mr-3"
-                                                    }), Fa(U.month), " ", U.year]
-                                                }, `delete-month-${U.month}-${U.year}`))
+                                                    }), Fa(L.month), " ", L.year]
+                                                }, `delete-month-${L.month}-${L.year}`))
                                             })]
                                         })]
                                     })]
@@ -31965,27 +31974,27 @@ function _T({
                         children: "The cards at the top summarize your orders for the selected time period."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(ze, {
+                        children: [s.jsx(Le, {
                             badge: "Orders",
                             badgeClass: "bg-muted text-foreground",
                             title: "Total Orders",
                             desc: "How many orders match your current filters. This updates as you change the month, profile, or search."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "$",
                             badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                             title: "Total Cost / Spent",
                             desc: "The combined cost of all filtered orders. This is what you paid for the items."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "$",
                             badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                             title: "Total Payout",
                             desc: "The combined payout from buying groups. This is what you got back."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "+/-",
                             badgeClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
                             title: "Profit / Margin",
                             desc: "Payout minus cost, plus cashback earned. Green means you made money, red means a loss. Margin shows this as a percentage."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Units",
                             badgeClass: "bg-muted text-foreground",
                             title: "Total Units",
@@ -32003,42 +32012,42 @@ function _T({
                         children: "What each column means. Click any column header to sort by it."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(ze, {
+                        children: [s.jsx(Le, {
                             badge: "Item",
                             badgeClass: "bg-muted text-foreground",
                             title: "Item",
                             desc: "The product name, along with badges for retailer, quantity, product ID (ASIN/UPC), integration, and profile. Click the name to open the product page. Right-click any badge to copy its value."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Order #",
                             badgeClass: "bg-muted text-foreground",
                             title: "Order Number",
                             desc: "The retailer order number. Click to copy it to your clipboard."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Date",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Order Date",
                             desc: "When the order was placed."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Cost",
                             badgeClass: "bg-muted text-foreground",
                             title: "Cost",
                             desc: "What you paid for the item. Click to edit if the amount is wrong."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Payout",
                             badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                             title: "Payout",
                             desc: "What the buying group paid you. Click to edit. Empty until a payout is recorded or synced."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "CB %",
                             badgeClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
                             title: "Cashback",
                             desc: "The cashback percentage for this order. Click to edit. Factors into your profit calculation."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Profit",
                             badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                             title: "Profit",
                             desc: "Payout minus cost, plus cashback earned. Green is profit, red is a loss."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Track",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Tracking / Status",
@@ -32056,17 +32065,17 @@ function _T({
                         children: "Things you can do with individual orders. These appear on each row."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(ze, {
+                        children: [s.jsx(Le, {
                             badge: "Sync",
                             badgeClass: "bg-muted text-foreground",
                             title: "Sync Order",
                             desc: "Re-fetch this specific order from Amazon to update tracking, status, or pricing. The icon shows when it was last synced."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Delete",
                             badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
                             title: "Delete Order",
                             desc: "Remove this order from the app. You'll be asked to confirm first."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Ignore",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Add to Ignore List",
@@ -32084,17 +32093,17 @@ function _T({
                         children: "Select multiple orders using the checkboxes, then use these actions."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(ze, {
+                        children: [s.jsx(Le, {
                             badge: "CB %",
                             badgeClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
                             title: "Set Cashback",
                             desc: "Apply the same cashback percentage to all selected orders at once."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Ignore",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Bulk Ignore",
                             desc: "Add all selected orders to the ignore list so they won't be imported again."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Delete",
                             badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
                             title: "Bulk Delete",
@@ -32112,37 +32121,37 @@ function _T({
                         children: "Ways to narrow down which orders you see."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(ze, {
+                        children: [s.jsx(Le, {
                             badge: "Month",
                             badgeClass: "bg-muted text-foreground",
                             title: "Date Filter",
                             desc: "Filter orders by the month and year they were placed. You can also view all time."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Profile",
                             badgeClass: "bg-muted text-foreground",
                             title: "Profile",
                             desc: "Filter by which Amazon account the order came from, if you have multiple profiles set up."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Retailer",
                             badgeClass: "bg-muted text-foreground",
                             title: "Retailer",
                             desc: "Filter by where the order was placed, like Amazon, Target, Walmart, or BestBuy."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "BG",
                             badgeClass: "bg-muted text-foreground",
                             title: "Integration",
                             desc: "Filter by which buying group the order is linked to. Useful if you work with multiple groups."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Status",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Tracking Status",
                             desc: "Filter by shipment status like Delivered, In Transit, or orders with no tracking yet."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Paid",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Payout Filter",
                             desc: "Show only orders that have been paid out, or only unpaid ones."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Search",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Search",
@@ -32160,42 +32169,42 @@ function _T({
                         children: "Buttons in the header bar."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(ze, {
+                        children: [s.jsx(Le, {
                             badge: "Import",
                             badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                             title: "Import Orders",
                             desc: "Pull new orders from Amazon or other retailers for a specific month. Pick the retailer and time period, then the app logs in and scrapes the data."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Refresh",
                             badgeClass: "bg-muted text-foreground",
                             title: "Refresh Orders",
                             desc: "Re-scrapes existing orders to pick up changes like updated tracking, delivery status, or price adjustments."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Sync",
                             badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                             title: "Sync BG Payouts",
                             desc: "Fetch payout data from your buying groups and match it to your orders. Updates the payout and profit columns."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Auto",
                             badgeClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
                             title: "Auto Sync",
                             desc: "Automatically run import, refresh, and sync on a timer. Requires the Shark plan."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Export",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Export CSV",
                             desc: "Download your filtered orders as a spreadsheet. You can choose which columns to include. Requires a paid plan."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Redact",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Redact Mode",
                             desc: "Hide sensitive info like order numbers, profile names, and dollar amounts. Useful when taking screenshots to share."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Delete",
                             badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
                             title: "Bulk Delete",
                             desc: "Delete orders by time range (today, last 7 days, by month, etc.) or a custom date range."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Ignore",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Ignore List",
@@ -32213,37 +32222,37 @@ function _T({
                         children: "Handy things to know."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(ze, {
+                        children: [s.jsx(Le, {
                             badge: "Click",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Inline Editing",
                             desc: "Click any Cost, Payout, Cashback, or Tracking value to edit it directly in the table. Press Enter to save, Escape to cancel."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Copy",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Right-click to Copy",
                             desc: "Right-click on order numbers, item names, product IDs, UPCs, or profile names to copy them to your clipboard."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Sort",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Column Sorting",
                             desc: "Click any column header to sort the table by that column. Click again to reverse the order."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Zoom",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Zoom Out to Fit More",
                             desc: "Use Cmd/Ctrl + minus (-) to zoom out the app so more columns and rows fit on screen. Cmd/Ctrl + 0 resets to default."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Select",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Select Orders",
                             desc: "Use the checkboxes on the left to select orders. A floating action bar appears at the bottom with bulk actions like Set Cashback, Ignore, and Delete."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Link",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Open Product Page",
                             desc: "Click the item name to open the product page on the retailer's website in your browser."
-                        }), s.jsx(ze, {
+                        }), s.jsx(Le, {
                             badge: "Order",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Open Order on Website",
@@ -32262,12 +32271,12 @@ function _T({
                     selectedYear: A,
                     selectedProfile: x,
                     totalOrders: i.length,
-                    profileName: x ? (tg = d.find(U => U.id.toString() === x)) == null ? void 0 : tg.name : void 0
+                    profileName: x ? (tg = d.find(L => L.id.toString() === x)) == null ? void 0 : tg.name : void 0
                 },
                 collapsed: ic
             }), s.jsx(pT, {
                 paginatedOrders: c,
-                currentPage: P,
+                currentPage: $,
                 recordsPerPage: O,
                 totalOrders: l.length,
                 setCurrentPage: M,
@@ -32289,23 +32298,23 @@ function _T({
                 dateFilter: k,
                 selectedMonth: S,
                 selectedYear: A,
-                onDateFilterChange: (U, G) => {
-                    if (U === "preset") j(G), D(null), $(null);
-                    else if (U === "year") j("all"), D(null), $(G);
+                onDateFilterChange: (L, q) => {
+                    if (L === "preset") j(q), D(null), P(null);
+                    else if (L === "year") j("all"), D(null), P(q);
                     else {
                         j("all");
                         const {
                             month: re,
-                            year: X
-                        } = G;
-                        D(re), $(X)
+                            year: W
+                        } = q;
+                        D(re), P(W)
                     }
                 },
                 trackingStatus: F,
                 onTrackingStatusChange: ee,
                 availableStatuses: J,
                 payoutFilter: ie,
-                onPayoutFilterChange: L,
+                onPayoutFilterChange: U,
                 availableMonths: Uu,
                 verificationMap: R,
                 onRefreshVerifications: async () => {
@@ -32330,16 +32339,16 @@ function _T({
                     payout: {
                         editing: Q,
                         value: C,
-                        saving: ue,
+                        saving: me,
                         setValue: z,
                         onSave: X1,
                         onCancel: W1
                     },
                     cost: {
-                        editing: de,
+                        editing: ue,
                         value: Me,
                         saving: At,
-                        setValue: tt,
+                        setValue: st,
                         onSave: J1,
                         onCancel: Z1
                     },
@@ -32363,7 +32372,7 @@ function _T({
                     }
                 },
                 syncingOrders: lt,
-                deleteConfirmOrder: Je,
+                deleteConfirmOrder: et,
                 setDeleteConfirmOrder: _t,
                 deletingOrder: ms,
                 redactMode: Ti,
@@ -32385,7 +32394,7 @@ function _T({
                     className: "gap-1.5",
                     onClick: () => uc(!0),
                     disabled: Tr,
-                    children: [s.jsx($l, {
+                    children: [s.jsx(Pl, {
                         className: "h-3.5 w-3.5"
                     }), "Set Cashback"]
                 }), s.jsxs(H, {
@@ -32403,7 +32412,7 @@ function _T({
                     className: "gap-1.5",
                     onClick: () => Lu(!0),
                     disabled: Tr,
-                    children: [s.jsx(Fs, {
+                    children: [s.jsx(Vs, {
                         className: "h-3.5 w-3.5"
                     }), "Delete"]
                 }), s.jsx("div", {
@@ -32437,15 +32446,15 @@ function _T({
                         type: "number",
                         step: "0.1",
                         value: zu,
-                        onChange: U => mc(U.target.value),
+                        onChange: L => mc(L.target.value),
                         placeholder: "e.g. 5",
                         autoFocus: !0,
                         className: "[&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
                         style: {
                             MozAppearance: "textfield"
                         },
-                        onKeyDown: U => {
-                            U.key === "Enter" && Kx(), U.key === "Escape" && (uc(!1), mc(""))
+                        onKeyDown: L => {
+                            L.key === "Enter" && Kx(), L.key === "Escape" && (uc(!1), mc(""))
                         }
                     })]
                 }), s.jsxs("div", {
@@ -32472,7 +32481,7 @@ function _T({
                 className: "bg-background/95 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-border/50 max-w-sm w-full mx-4 animate-in zoom-in-95 duration-200",
                 children: [s.jsxs("h3", {
                     className: "text-lg font-semibold text-foreground mb-2 flex items-center gap-2",
-                    children: [s.jsx(Fs, {
+                    children: [s.jsx(Vs, {
                         className: "h-5 w-5 text-destructive"
                     }), "Delete ", Ar.size, " Orders?"]
                 }), s.jsx("p", {
@@ -32495,7 +32504,7 @@ function _T({
                     })]
                 })]
             })
-        }), Je && s.jsx("div", {
+        }), et && s.jsx("div", {
             className: "fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 animate-in fade-in duration-200",
             children: s.jsxs("div", {
                 className: "bg-background/95 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-border/50 max-w-lg w-full mx-4 animate-in zoom-in-95 duration-200",
@@ -32513,17 +32522,17 @@ function _T({
                             d: "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                         })
                     }), "Delete Order"]
-                }), Je.relatedCount && Je.relatedCount > 1 ? s.jsxs("div", {
+                }), et.relatedCount && et.relatedCount > 1 ? s.jsxs("div", {
                     className: "mb-4 p-4 bg-destructive/10 border border-destructive/20 rounded-xl",
                     children: [s.jsxs("p", {
                         className: "text-sm text-foreground mb-2",
                         children: ["This will delete", " ", s.jsxs("span", {
                             className: "font-bold text-destructive",
-                            children: [Je.relatedCount, " items"]
+                            children: [et.relatedCount, " items"]
                         }), " ", "with order number:"]
                     }), s.jsx("p", {
                         className: "text-xs font-mono bg-background/50 px-2 py-1 rounded border border-border/30 inline-block mb-3",
-                        children: Je.orderNumber
+                        children: et.orderNumber
                     }), s.jsx("p", {
                         className: "text-xs text-muted-foreground italic",
                         children: "All items must be deleted to allow re-scraping if this order splits into multiple shipments later."
@@ -32538,22 +32547,22 @@ function _T({
                         children: "Item:"
                     }), s.jsx("p", {
                         className: "text-sm text-foreground leading-relaxed break-words",
-                        children: Je.item
+                        children: et.item
                     })]
                 }), s.jsxs("div", {
                     className: "flex gap-3 justify-end",
                     children: [s.jsx(H, {
                         variant: "outline",
                         onClick: () => _t(null),
-                        disabled: ms === Je.id,
+                        disabled: ms === et.id,
                         className: "rounded-xl",
                         children: "Cancel"
                     }), s.jsx(H, {
                         variant: "destructive",
                         onClick: ij,
-                        disabled: ms === Je.id,
+                        disabled: ms === et.id,
                         className: "rounded-xl",
-                        children: ms === Je.id ? "Deleting..." : Je.relatedCount && Je.relatedCount > 1 ? `Delete ${Je.relatedCount} Items` : "Delete"
+                        children: ms === et.id ? "Deleting..." : et.relatedCount && et.relatedCount > 1 ? `Delete ${et.relatedCount} Items` : "Delete"
                     })]
                 })]
             })
@@ -32566,22 +32575,22 @@ function _T({
             onClose: () => ba(!1),
             results: eo
         }), s.jsx(Ep, {
-            isOpen: er,
+            isOpen: tr,
             onClose: () => Ut(!1),
             results: rs
         }), s.jsx(yT, {
-            isOpen: $e,
+            isOpen: Pe,
             onClose: () => Ot(!1),
-            retailer: Ke == null ? void 0 : Ke.retailer,
-            results: Ke
+            retailer: We == null ? void 0 : We.retailer,
+            results: We
         }), s.jsx(T1, {
             isOpen: ya,
-            onClose: () => Be(!1),
+            onClose: () => Ge(!1),
             title: (fs == null ? void 0 : fs.title) || "",
             message: (fs == null ? void 0 : fs.message) || ""
         }), s.jsx(jT, {
             isOpen: ja,
-            retailer: Js
+            retailer: er
         }), s.jsx(NT, {
             isOpen: Mu,
             onClose: () => Y(!1),
@@ -32612,7 +32621,7 @@ function _T({
                 className: "bg-background/95 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-border/50 max-w-md w-full mx-4 animate-in zoom-in-95 duration-200",
                 children: [s.jsxs("h3", {
                     className: "text-xl font-semibold text-foreground mb-4 flex items-center gap-2",
-                    children: [s.jsx(Fs, {
+                    children: [s.jsx(Vs, {
                         className: "h-5 w-5 text-destructive"
                     }), "Select Date Range"]
                 }), s.jsxs("div", {
@@ -32626,7 +32635,7 @@ function _T({
                             type: "date",
                             id: "startDate",
                             value: so,
-                            onChange: U => Vx(U.target.value),
+                            onChange: L => Vx(L.target.value),
                             className: "w-full px-3 py-2 bg-background border border-border rounded-md"
                         })]
                     }), s.jsxs("div", {
@@ -32638,7 +32647,7 @@ function _T({
                             type: "date",
                             id: "endDate",
                             value: cc,
-                            onChange: U => Yx(U.target.value),
+                            onChange: L => Yx(L.target.value),
                             className: "w-full px-3 py-2 bg-background border border-border rounded-md",
                             min: so
                         })]
@@ -32651,7 +32660,7 @@ function _T({
                     children: [s.jsx(H, {
                         variant: "outline",
                         onClick: () => {
-                            $u(!1), Mi(null)
+                            Pu(!1), Mi(null)
                         },
                         className: "rounded-xl",
                         children: "Cancel"
@@ -32670,7 +32679,7 @@ function _T({
                 className: "bg-background/95 backdrop-blur-xl p-6 rounded-2xl shadow-2xl border border-border/50 max-w-lg w-full mx-4 animate-in zoom-in-95 duration-200",
                 children: [s.jsxs("h3", {
                     className: "text-xl font-semibold text-foreground mb-4 flex items-center gap-2",
-                    children: [s.jsx(Fs, {
+                    children: [s.jsx(Vs, {
                         className: "h-5 w-5 text-destructive"
                     }), "Confirm Bulk Delete"]
                 }), s.jsxs("div", {
@@ -32681,8 +32690,8 @@ function _T({
                             className: "font-bold text-destructive ml-2",
                             children: (() => {
                                 if (Sa != null && Sa.startsWith("month:")) {
-                                    const U = parseInt(Sa.split(":")[1]);
-                                    return `All orders from ${Fa(U)}`
+                                    const L = parseInt(Sa.split(":")[1]);
+                                    return `All orders from ${Fa(L)}`
                                 }
                                 switch (Sa) {
                                     case "today":
@@ -32708,7 +32717,7 @@ function _T({
                         className: "text-sm text-foreground mb-3",
                         children: ["Profile:", s.jsx("span", {
                             className: "font-medium ml-2",
-                            children: x === "all" ? "All Profiles" : ((sg = d.find(U => U.id.toString() === x)) == null ? void 0 : sg.name) || "Unknown"
+                            children: x === "all" ? "All Profiles" : ((sg = d.find(L => L.id.toString() === x)) == null ? void 0 : sg.name) || "Unknown"
                         })]
                     }), s.jsx("p", {
                         className: "text-xs text-muted-foreground italic",
@@ -32722,7 +32731,7 @@ function _T({
                     }), s.jsx("input", {
                         type: "text",
                         value: Du,
-                        onChange: U => Pu(U.target.value),
+                        onChange: L => $u(L.target.value),
                         className: "w-full px-3 py-2 bg-background border border-border rounded-md",
                         placeholder: "Type DELETE to confirm"
                     })]
@@ -32731,7 +32740,7 @@ function _T({
                     children: [s.jsx(H, {
                         variant: "outline",
                         onClick: () => {
-                            Ri(!1), Pu(""), Mi(null)
+                            Ri(!1), $u(""), Mi(null)
                         },
                         className: "rounded-xl",
                         disabled: xn,
@@ -32754,7 +32763,7 @@ function _T({
     })
 }
 
-function ze({
+function Le({
     badge: e,
     badgeClass: t,
     title: r,
@@ -32781,12 +32790,12 @@ function ze({
 function ET({
     onNavigateHome: e
 }) {
-    var Q, q;
-    const [t, r] = u.useState(null), [a, n] = u.useState(!1), [o, i] = u.useState(null), [l, c] = u.useState("select"), [d, m] = u.useState(null), [f, h] = u.useState([]), [x, p] = u.useState(""), [w, N] = u.useState("buyinggroup"), [y, g] = u.useState([]), b = !0, [v, _] = u.useState(""), [k, j] = u.useState(""), [S, D] = u.useState("1"), [A, $] = u.useState("0"), [F, ee] = u.useState([]), [J, ie] = u.useState(!1);
+    var Q, G;
+    const [t, r] = u.useState(null), [a, n] = u.useState(!1), [o, i] = u.useState(null), [l, c] = u.useState("select"), [d, m] = u.useState(null), [f, h] = u.useState([]), [x, p] = u.useState(""), [w, N] = u.useState("buyinggroup"), [y, g] = u.useState([]), b = !0, [v, _] = u.useState(""), [k, j] = u.useState(""), [S, D] = u.useState("1"), [A, P] = u.useState("0"), [F, ee] = u.useState([]), [J, ie] = u.useState(!1);
     u.useEffect(() => {
-        L(), W()
+        U(), X()
     }, []);
-    const L = async () => {
+    const U = async () => {
         try {
             const C = await window.electronAPI.apiCall("/profiles", "GET", {
                 retailer: "amazon"
@@ -32795,32 +32804,32 @@ function ET({
         } catch (C) {
             console.error("Error loading profiles:", C)
         }
-    }, W = async () => {
-        var C, z, ue, K;
+    }, X = async () => {
+        var C, z, me, K;
         try {
-            const de = await window.electronAPI.apiCall("/settings", "GET", {
+            const ue = await window.electronAPI.apiCall("/settings", "GET", {
                 setting: "allIntegrations"
             });
-            if (de.success && ((C = de.data) != null && C.integrations)) {
+            if (ue.success && ((C = ue.data) != null && C.integrations)) {
                 const Re = [{
                     id: "buyinggroup",
                     name: "Buying Group",
-                    enabled: ((z = de.data.integrations.buyinggroup) == null ? void 0 : z.enabled) ?? !0
+                    enabled: ((z = ue.data.integrations.buyinggroup) == null ? void 0 : z.enabled) ?? !0
                 }, {
                     id: "bfmr",
                     name: "BFMR",
-                    enabled: ((ue = de.data.integrations.bfmr) == null ? void 0 : ue.enabled) ?? !0
+                    enabled: ((me = ue.data.integrations.bfmr) == null ? void 0 : me.enabled) ?? !0
                 }, {
                     id: "bg-dropoff",
                     name: "BG Drop-off",
-                    enabled: ((K = de.data.integrations["bg-dropoff"]) == null ? void 0 : K.enabled) ?? !0
+                    enabled: ((K = ue.data.integrations["bg-dropoff"]) == null ? void 0 : K.enabled) ?? !0
                 }];
                 g(Re);
-                const Me = Re.find(tt => tt.enabled);
+                const Me = Re.find(st => st.enabled);
                 Me && N(Me.id)
             }
-        } catch (de) {
-            console.error("Error loading integrations:", de), g([{
+        } catch (ue) {
+            console.error("Error loading integrations:", ue), g([{
                 id: "buyinggroup",
                 name: "Buying Group",
                 enabled: !0
@@ -32860,18 +32869,18 @@ function ET({
             });
             if (z.success && z.data) {
                 if (i(z.data), z.data.dateRange.earliest && _(z.data.dateRange.earliest), z.data.dateRange.latest && j(z.data.dateRange.latest), z.data.paymentMethods) {
-                    const ue = new Map;
+                    const me = new Map;
                     z.data.paymentMethods.forEach(K => {
-                        const de = V(K);
-                        if (!de) return;
+                        const ue = V(K);
+                        if (!ue) return;
                         const Re = I(K),
-                            Me = ue.get(de);
-                        (!Me || Re.length < Me.cardName.length) && ue.set(de, {
-                            last4: de,
+                            Me = me.get(ue);
+                        (!Me || Re.length < Me.cardName.length) && me.set(ue, {
+                            last4: ue,
                             cardName: Re,
                             cashbackPercent: "1"
                         })
-                    }), ee(Array.from(ue.values()))
+                    }), ee(Array.from(me.values()))
                 }
                 c("configure")
             } else console.error("Analysis failed:", z.error), c("select")
@@ -32880,8 +32889,8 @@ function ET({
         } finally {
             n(!1)
         }
-    }, P = () => {
-        r(null), i(null), c("select"), _(""), j(""), D("1"), $("0"), ee([]), m(null)
+    }, $ = () => {
+        r(null), i(null), c("select"), _(""), j(""), D("1"), P("0"), ee([]), m(null)
     }, M = async () => {
         if (!t || !x) {
             console.error("Missing file or profile");
@@ -32913,20 +32922,20 @@ function ET({
             n(!1)
         }
     }, O = (C, z) => {
-        ee(ue => ue.map(K => K.last4 === C ? {
+        ee(me => me.map(K => K.last4 === C ? {
             ...K,
             cashbackPercent: z
         } : K))
     }, B = () => o ? o.preview.filter(z => {
         if (z["Order Status"] !== "Closed" || z.Quantity === "0") return !1;
-        const ue = new Date(z["Order Date"]);
+        const me = new Date(z["Order Date"]);
         if (v) {
             const K = new Date(v);
-            if (ue < K) return !1
+            if (me < K) return !1
         }
         if (k) {
             const K = new Date(k);
-            if (K.setHours(23, 59, 59, 999), ue > K) return !1
+            if (K.setHours(23, 59, 59, 999), me > K) return !1
         }
         return !0
     }).length : 0;
@@ -33286,7 +33295,7 @@ function ET({
                                     }), s.jsx("input", {
                                         type: "number",
                                         value: A,
-                                        onChange: C => $(C.target.value),
+                                        onChange: C => P(C.target.value),
                                         min: "0",
                                         max: "100",
                                         step: "0.5",
@@ -33350,7 +33359,7 @@ function ET({
                                             children: ((Q = f.find(C => C.id === x)) == null ? void 0 : Q.name) || "selected profile"
                                         }), " ", "(Amazon) via", " ", s.jsx("span", {
                                             className: "font-medium text-foreground",
-                                            children: ((q = y.find(C => C.id === w)) == null ? void 0 : q.name) || "selected integration"
+                                            children: ((G = y.find(C => C.id === w)) == null ? void 0 : G.name) || "selected integration"
                                         })]
                                     })]
                                 })
@@ -33431,7 +33440,7 @@ function ET({
                         className: "flex items-center justify-between",
                         children: [s.jsx(H, {
                             variant: "outline",
-                            onClick: P,
+                            onClick: $,
                             children: "Select Different File"
                         }), s.jsx(H, {
                             disabled: !x || a,
@@ -33521,7 +33530,7 @@ function ET({
                             className: "flex items-center justify-center gap-4",
                             children: [s.jsx(H, {
                                 variant: "outline",
-                                onClick: P,
+                                onClick: $,
                                 children: "Import Another File"
                             }), s.jsx(H, {
                                 onClick: e,
@@ -34002,7 +34011,7 @@ function TT({
                     onClick: r,
                     className: "h-8 w-8 p-0 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 rounded-lg transition-all",
                     title: "Delete shipment",
-                    children: s.jsx(Fs, {
+                    children: s.jsx(Vs, {
                         className: "h-3.5 w-3.5"
                     })
                 })]
@@ -34026,7 +34035,7 @@ function TT({
                             const S = k.items.length,
                                 D = k.items.filter(J => J.serial).length,
                                 A = S - D,
-                                $ = h.has(k.upc);
+                                P = h.has(k.upc);
                             return s.jsxs("div", {
                                 className: "bg-muted/40 rounded-lg border border-border overflow-hidden",
                                 children: [s.jsxs("button", {
@@ -34070,18 +34079,18 @@ function TT({
                                         className: "flex items-center gap-2",
                                         children: s.jsx("div", {
                                             className: "w-5 h-5 bg-muted rounded flex items-center justify-center",
-                                            children: $ ? s.jsx(mr, {
+                                            children: P ? s.jsx(mr, {
                                                 className: "h-3.5 w-3.5 text-muted-foreground"
                                             }) : s.jsx(ir, {
                                                 className: "h-3.5 w-3.5 text-muted-foreground"
                                             })
                                         })
                                     })]
-                                }), $ && s.jsx("div", {
+                                }), P && s.jsx("div", {
                                     className: "px-3 pb-3 space-y-1.5 border-t border-border pt-2",
                                     children: k.items.map((J, ie) => {
-                                        const L = k.indices[ie],
-                                            W = c === L;
+                                        const U = k.indices[ie],
+                                            X = c === U;
                                         return s.jsx("div", {
                                             className: "p-2 bg-card rounded border border-border",
                                             children: s.jsxs("div", {
@@ -34092,21 +34101,21 @@ function TT({
                                                         className: "text-xs font-bold text-muted-foreground",
                                                         children: ie + 1
                                                     })
-                                                }), W ? s.jsxs(s.Fragment, {
+                                                }), X ? s.jsxs(s.Fragment, {
                                                     children: [s.jsx("input", {
                                                         ref: N,
                                                         type: "text",
                                                         value: m,
                                                         onChange: R => f(R.target.value),
                                                         onKeyDown: R => {
-                                                            R.key === "Enter" ? b(L) : R.key === "Escape" && g()
+                                                            R.key === "Enter" ? b(U) : R.key === "Escape" && g()
                                                         },
                                                         placeholder: "Enter serial number",
                                                         className: "flex-1 px-2 py-1 text-xs bg-card border border-blue-500 rounded font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                     }), s.jsx(H, {
                                                         variant: "ghost",
                                                         size: "sm",
-                                                        onClick: () => b(L),
+                                                        onClick: () => b(U),
                                                         className: "h-6 px-2 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded",
                                                         children: s.jsx(B4, {
                                                             className: "h-3 w-3"
@@ -34131,7 +34140,7 @@ function TT({
                                                             children: "No serial"
                                                         })
                                                     }), s.jsxs("button", {
-                                                        onClick: () => y(L, J.serial),
+                                                        onClick: () => y(U, J.serial),
                                                         className: "text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium px-2 py-1 rounded hover:bg-blue-50 dark:hover:bg-blue-950 transition-colors",
                                                         children: [s.jsx(O4, {
                                                             className: "h-3 w-3 inline"
@@ -34139,10 +34148,10 @@ function TT({
                                                     }), s.jsx(H, {
                                                         variant: "ghost",
                                                         size: "sm",
-                                                        onClick: () => a(L),
+                                                        onClick: () => a(U),
                                                         className: "h-6 w-6 p-0 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 rounded",
                                                         title: "Delete item",
-                                                        children: s.jsx(Fs, {
+                                                        children: s.jsx(Vs, {
                                                             className: "h-3 w-3"
                                                         })
                                                     })]
@@ -34588,7 +34597,7 @@ function O1({
 }
 const gh = e => /^\d{8}$|^\d{12}$|^\d{13}$/.test(e),
     Lm = e => !!(/^TBA\d{12}$/i.test(e) || /^1Z[A-Z0-9]{16}$/i.test(e) || /^1LS[A-Z0-9]{9,15}$/i.test(e) || /^[CD]\d{14}$/i.test(e) || /^1rf[0-9a-f]{13}$/i.test(e) || /^1r[0-9a-f]{14}$/i.test(e) || /^\d{15}$/.test(e) || /^\d{12}$/.test(e) || /^\d{34,}$/.test(e) || /^\d{20,33}$/.test(e)),
-    PT = (e, t) => {
+    $T = (e, t) => {
         if (t !== "tracking" && gh(e)) return {
             isTracking: !1
         };
@@ -34660,7 +34669,7 @@ const gh = e => /^\d{8}$|^\d{12}$|^\d{13}$/.test(e),
             isTracking: !1
         }
     },
-    $T = e => {
+    PT = e => {
         if (/^\d{28,33}$/.test(e) && e.startsWith("420")) {
             const t = e.match(/^420\d{5}(9[0-9]\d{18,})/);
             if (t) return t[1]
@@ -34730,7 +34739,7 @@ function zT({
         const O = M.trim();
         if (O) {
             if (w(null), r === "tracking") {
-                const B = $T(O);
+                const B = PT(O);
                 if (/^X\d{5}$/i.test(B)) {
                     Ta(), w("Walmart same-day delivery detected! Please enter the ORDER NUMBER instead of the tracking number."), f("");
                     return
@@ -34740,8 +34749,8 @@ function zT({
                     return
                 }
                 const Q = n.find(C => C.tracking === B),
-                    q = (i == null ? void 0 : i.tracking) === B;
-                if (Q || q) {
+                    G = (i == null ? void 0 : i.tracking) === B;
+                if (Q || G) {
                     Hc(), w(`Tracking ${B} already scanned in this session!`), f("");
                     return
                 }
@@ -34787,20 +34796,20 @@ function zT({
                     Ta(), w(`⚠️ This looks like a tracking number (${O}), not a serial number! Scan the serial barcode on the product itself.`), f("");
                     return
                 }
-                if ([...n.flatMap(q => q.items.map(C => C.serial)), ...(i == null ? void 0 : i.items.map(q => q.serial)) || []].includes(O)) {
+                if ([...n.flatMap(G => G.items.map(C => C.serial)), ...(i == null ? void 0 : i.items.map(G => G.serial)) || []].includes(O)) {
                     Hc(), w(`Serial ${O} already scanned in this session!`), f("");
                     return
                 }
                 try {
-                    const q = await window.electronAPI.apiCall("/dropoff/check-serial", "POST", {
+                    const G = await window.electronAPI.apiCall("/dropoff/check-serial", "POST", {
                         serial: O
                     });
-                    if (q.success && q.data.exists) {
-                        Hc(), w(`Serial ${O} already exists in database - tracking ${q.data.tracking} (UPC: ${q.data.upc})`), f("");
+                    if (G.success && G.data.exists) {
+                        Hc(), w(`Serial ${O} already exists in database - tracking ${G.data.tracking} (UPC: ${G.data.upc})`), f("");
                         return
                     }
-                } catch (q) {
-                    console.error("Error checking serial:", q)
+                } catch (G) {
+                    console.error("Error checking serial:", G)
                 }
                 const Q = {
                     upc: c.upc,
@@ -34808,11 +34817,11 @@ function zT({
                     productName: c.productName
                 };
                 if (i) {
-                    const q = {
+                    const G = {
                         ...i,
                         items: [...i.items, Q]
                     };
-                    l(q), w(null), Gc(), b(O), setTimeout(() => b(null), 3e3)
+                    l(G), w(null), Gc(), b(O), setTimeout(() => b(null), 3e3)
                 }
                 d({}), a("upc"), f("")
             }
@@ -34820,7 +34829,7 @@ function zT({
     }, S = () => {
         if (m.trim()) {
             const M = m.trim(),
-                O = PT(M, r);
+                O = $T(M, r);
             if (O.isTracking) {
                 const B = O.tracking;
                 if (!Lm(B)) {
@@ -34831,8 +34840,8 @@ function zT({
                     return
                 }
                 const Q = n.find(C => C.tracking === B),
-                    q = (i == null ? void 0 : i.tracking) === B;
-                if (Q || q) {
+                    G = (i == null ? void 0 : i.tracking) === B;
+                if (Q || G) {
                     Hc(), w(`Tracking ${B} already scanned in this session!`), f(""), setTimeout(() => {
                         var C;
                         return (C = k.current) == null ? void 0 : C.focus()
@@ -34859,8 +34868,8 @@ function zT({
         }
     }, D = () => {
         const B = `NO-TRACKING-${new Date().toISOString().split("T")[0].replace(/-/g,"")}-`,
-            q = n.map(ue => ue.tracking).filter(ue => ue.startsWith(B)).map(ue => parseInt(ue.split("-").pop() || "0")).filter(ue => !isNaN(ue)),
-            C = q.length > 0 ? Math.max(...q) + 1 : 1,
+            G = n.map(me => me.tracking).filter(me => me.startsWith(B)).map(me => parseInt(me.split("-").pop() || "0")).filter(me => !isNaN(me)),
+            C = G.length > 0 ? Math.max(...G) + 1 : 1,
             z = String(C).padStart(3, "0");
         return `${B}${z}`
     }, A = () => {
@@ -34872,7 +34881,7 @@ function zT({
             var O;
             return (O = k.current) == null ? void 0 : O.focus()
         }, 50)
-    }, $ = () => {
+    }, P = () => {
         const M = {
             upc: c.upc,
             serial: void 0,
@@ -34922,24 +34931,24 @@ function zT({
         l(null), d({}), a("tracking"), f(""), w(null)
     }, ie = () => {
         window.confirm("Are you sure you want to clear all scanned data? This cannot be undone.") && (localStorage.removeItem(bo), o([]), l(null), d({}), a("tracking"), f(""), w(null), _(!1))
-    }, L = M => {
+    }, U = M => {
         o(O => O.filter((B, Q) => Q !== M))
-    }, W = (M, O) => {
-        o(B => B.map((Q, q) => q === M ? {
+    }, X = (M, O) => {
+        o(B => B.map((Q, G) => G === M ? {
             ...Q,
             items: Q.items.filter((C, z) => z !== O)
         } : Q))
     }, R = (M, O, B) => {
-        o(Q => Q.map((q, C) => C === M ? {
-            ...q,
-            items: q.items.map((z, ue) => ue === O ? {
+        o(Q => Q.map((G, C) => C === M ? {
+            ...G,
+            items: G.items.map((z, me) => me === O ? {
                 ...z,
                 serial: B || void 0
             } : z)
-        } : q))
+        } : G))
     }, V = M => {
         const O = n[M];
-        i && i.items.length > 0 ? o(B => [...B.filter((Q, q) => q !== M), i]) : o(B => B.filter((Q, q) => q !== M)), l(O), d({}), a("upc"), f(""), w(null), Vi(), setTimeout(() => {
+        i && i.items.length > 0 ? o(B => [...B.filter((Q, G) => G !== M), i]) : o(B => B.filter((Q, G) => G !== M)), l(O), d({}), a("upc"), f(""), w(null), Vi(), setTimeout(() => {
             var B;
             return (B = k.current) == null ? void 0 : B.focus()
         }, 100)
@@ -34954,9 +34963,9 @@ function zT({
             for (const O of M) {
                 const B = {
                         tracking: O.tracking,
-                        serials: O.items.map(q => ({
-                            upc: q.upc,
-                            serial: q.serial || null
+                        serials: O.items.map(G => ({
+                            upc: G.upc,
+                            serial: G.serial || null
                         }))
                     },
                     Q = await window.electronAPI.apiCall("/dropoff/shipment/create", "POST", B);
@@ -34971,7 +34980,7 @@ function zT({
     };
     if (!e) return null;
     const ce = i && i.items.length > 0 ? [...n, i] : n,
-        P = ce.reduce((M, O) => M + O.items.length, 0);
+        $ = ce.reduce((M, O) => M + O.items.length, 0);
     return N ? s.jsx(AT, {
         shipments: ce,
         onBack: () => y(!1),
@@ -34980,7 +34989,7 @@ function zT({
             M < n.length && o(O => O.filter((B, Q) => Q !== M))
         },
         onDeleteItem: (M, O) => {
-            M < n.length && o(B => B.map((Q, q) => q === M ? {
+            M < n.length && o(B => B.map((Q, G) => G === M ? {
                 ...Q,
                 items: Q.items.filter((C, z) => z !== O)
             } : Q))
@@ -35016,7 +35025,7 @@ function zT({
                             onCancelShipment: J,
                             currentShipmentTracking: i == null ? void 0 : i.tracking,
                             onNoTracking: A,
-                            onSkipSerial: $,
+                            onSkipSerial: P,
                             currentItemsCount: (i == null ? void 0 : i.items.length) || 0,
                             onFinishPackage: ee
                         }), p && s.jsx("div", {
@@ -35024,7 +35033,7 @@ function zT({
                             children: p
                         })]
                     }), s.jsx(OT, {
-                        totalItems: P,
+                        totalItems: $,
                         totalPackages: ce.length,
                         onReviewSave: () => y(!0),
                         sessionRestored: v,
@@ -35056,9 +35065,9 @@ function zT({
                             return s.jsx(TT, {
                                 tracking: M.tracking,
                                 items: M.items,
-                                onDeleteShipment: () => L(B),
-                                onDeleteItem: Q => W(B, Q),
-                                onEditSerial: (Q, q) => R(B, Q, q),
+                                onDeleteShipment: () => U(B),
+                                onDeleteItem: Q => X(B, Q),
+                                onEditSerial: (Q, G) => R(B, Q, G),
                                 onReopenShipment: () => V(B)
                             }, B)
                         })
@@ -35091,14 +35100,14 @@ function LT({
         r && A()
     }, [r]), u.useEffect(() => {
         if (a.length === 0) return;
-        const P = new Set;
+        const $ = new Set;
         for (const O of a)
-            for (const B of O.serials) B.item_name || P.add(B.upc);
-        if (P.size === 0) return;
+            for (const B of O.serials) B.item_name || $.add(B.upc);
+        if ($.size === 0) return;
         (async () => {
             try {
                 const O = await window.electronAPI.apiCall("/product/lookup-batch", "POST", {
-                    upcs: Array.from(P)
+                    upcs: Array.from($)
                 });
                 O.success && O.data && h(O.data)
             } catch (O) {
@@ -35109,59 +35118,59 @@ function LT({
     const A = async () => {
         try {
             i(!0), console.log("[DropOffs] Loading shipments...");
-            const P = await window.electronAPI.apiCall("/dropoff/shipments", "GET", {});
-            console.log("[DropOffs] API Response:", P), P.success ? n(P.data || []) : console.error("[DropOffs] API Error:", P.error)
-        } catch (P) {
-            console.error("[DropOffs] Failed to load drop-off shipments:", P)
+            const $ = await window.electronAPI.apiCall("/dropoff/shipments", "GET", {});
+            console.log("[DropOffs] API Response:", $), $.success ? n($.data || []) : console.error("[DropOffs] API Error:", $.error)
+        } catch ($) {
+            console.error("[DropOffs] Failed to load drop-off shipments:", $)
         } finally {
             i(!1)
         }
-    }, $ = async (P, M) => {
+    }, P = async ($, M) => {
         if (window.confirm(`Are you sure you want to delete shipment ${M}? This will also delete all associated items.`)) try {
             const O = await window.electronAPI.apiCall("/dropoff/shipment/delete", "DELETE", {
-                shipmentId: P
+                shipmentId: $
             });
-            O.success ? n(B => B.filter(Q => Q.id !== P)) : alert("Failed to delete shipment: " + O.error)
+            O.success ? n(B => B.filter(Q => Q.id !== $)) : alert("Failed to delete shipment: " + O.error)
         } catch (O) {
             console.error("Error deleting shipment:", O), alert("Failed to delete shipment")
         }
     }, F = () => {
-        const P = new Date;
+        const $ = new Date;
         return a.filter(M => {
             const O = new Date(M.scanned_at);
-            if (l === "today") return O.toDateString() === P.toDateString();
+            if (l === "today") return O.toDateString() === $.toDateString();
             if (l === "week") {
-                const B = new Date(P.getTime() - 6048e5);
+                const B = new Date($.getTime() - 6048e5);
                 return O >= B
             }
             if (l === "month") {
-                const B = new Date(P.getTime() - 2592e6);
+                const B = new Date($.getTime() - 2592e6);
                 return O >= B
             }
             return !0
         })
     }, ee = () => {
-        const P = F(),
+        const $ = F(),
             M = new Map;
-        for (const O of P) {
+        for (const O of $) {
             const B = new Date(O.scanned_at),
                 Q = B.getFullYear(),
-                q = String(B.getMonth() + 1).padStart(2, "0"),
+                G = String(B.getMonth() + 1).padStart(2, "0"),
                 C = String(B.getDate()).padStart(2, "0"),
-                z = `${Q}-${q}-${C}`;
+                z = `${Q}-${G}-${C}`;
             M.has(z) || M.set(z, []), M.get(z).push(O)
         }
         return Array.from(M.entries()).map(([O, B]) => {
-            const [Q, q, C] = O.split("-").map(Number), z = new Date(Q, q - 1, C);
+            const [Q, G, C] = O.split("-").map(Number), z = new Date(Q, G - 1, C);
             return {
                 dateKey: O,
                 date: z,
-                shipments: B.sort((ue, K) => new Date(K.scanned_at).getTime() - new Date(ue.scanned_at).getTime())
+                shipments: B.sort((me, K) => new Date(K.scanned_at).getTime() - new Date(me.scanned_at).getTime())
             }
         }).sort((O, B) => B.date.getTime() - O.date.getTime())
-    }, J = P => {
+    }, J = $ => {
         const M = new Map;
-        for (const O of P)
+        for (const O of $)
             for (const B of O.serials) M.has(B.upc) || M.set(B.upc, {
                 upc: B.upc,
                 serials: []
@@ -35173,26 +35182,26 @@ function LT({
         return Array.from(M.values()).sort((O, B) => {
             var C, z;
             const Q = (((C = O.serials[0]) == null ? void 0 : C.item_name) || f[O.upc] || "Unknown Item").toLowerCase(),
-                q = (((z = B.serials[0]) == null ? void 0 : z.item_name) || f[B.upc] || "Unknown Item").toLowerCase();
-            return Q.localeCompare(q)
+                G = (((z = B.serials[0]) == null ? void 0 : z.item_name) || f[B.upc] || "Unknown Item").toLowerCase();
+            return Q.localeCompare(G)
         })
-    }, ie = P => {
+    }, ie = $ => {
         const M = new Date,
             O = new Date(M.getFullYear(), M.getMonth(), M.getDate()),
-            B = new Date(P.getFullYear(), P.getMonth(), P.getDate()),
+            B = new Date($.getFullYear(), $.getMonth(), $.getDate()),
             Q = O.getTime() - B.getTime(),
-            q = Math.floor(Q / (1e3 * 60 * 60 * 24));
-        return q === 0 ? "Today" : q === 1 ? "Yesterday" : q > 1 && q < 7 ? `${q} days ago` : P.toLocaleDateString("en-US", {
+            G = Math.floor(Q / (1e3 * 60 * 60 * 24));
+        return G === 0 ? "Today" : G === 1 ? "Yesterday" : G > 1 && G < 7 ? `${G} days ago` : $.toLocaleDateString("en-US", {
             weekday: "long",
             month: "long",
             day: "numeric",
             year: "numeric"
         })
-    }, W = (() => {
-        const P = F(),
-            M = P.length,
-            O = P.reduce((Q, q) => Q + q.serials.length, 0),
-            B = new Set(P.flatMap(Q => Q.serials.map(q => q.upc))).size;
+    }, X = (() => {
+        const $ = F(),
+            M = $.length,
+            O = $.reduce((Q, G) => Q + G.serials.length, 0),
+            B = new Set($.flatMap(Q => Q.serials.map(G => G.upc))).size;
         return {
             totalBoxes: M,
             totalItems: O,
@@ -35201,57 +35210,57 @@ function LT({
     })(), R = ee();
     u.useEffect(() => {
         if (R.length > 0 && w.size === 0) {
-            const P = new Date,
-                M = P.getFullYear(),
-                O = String(P.getMonth() + 1).padStart(2, "0"),
-                B = String(P.getDate()).padStart(2, "0"),
+            const $ = new Date,
+                M = $.getFullYear(),
+                O = String($.getMonth() + 1).padStart(2, "0"),
+                B = String($.getDate()).padStart(2, "0"),
                 Q = `${M}-${O}-${B}`;
-            R.some(q => q.dateKey === Q) && N(new Set([Q]))
+            R.some(G => G.dateKey === Q) && N(new Set([Q]))
         }
     }, [R.length]), u.useEffect(() => {
         _ && j && y && ce()
     }, [_, j, y, a]);
-    const V = P => {
+    const V = $ => {
             N(M => {
                 const O = new Set(M);
-                return O.has(P) ? O.delete(P) : O.add(P), O
+                return O.has($) ? O.delete($) : O.add($), O
             })
         },
         I = () => {
             if (!_ || !j) return null;
-            const P = new Date(_);
-            P.setHours(0, 0, 0, 0);
+            const $ = new Date(_);
+            $.setHours(0, 0, 0, 0);
             const M = new Date(j);
             M.setHours(23, 59, 59, 999);
             const O = a.filter(C => {
                     const z = new Date(C.scanned_at);
-                    return z >= P && z <= M
+                    return z >= $ && z <= M
                 }),
                 B = new Map;
             let Q = 0;
             for (const C of O)
                 for (const z of C.serials) {
                     Q++;
-                    const ue = z.item_name || f[z.upc] || "Unknown Item";
+                    const me = z.item_name || f[z.upc] || "Unknown Item";
                     B.has(z.upc) || B.set(z.upc, {
                         upc: z.upc,
-                        name: ue,
+                        name: me,
                         qty: 0
                     }), B.get(z.upc).qty++
                 }
-            const q = Array.from(B.values()).sort((C, z) => C.name.toLowerCase().localeCompare(z.name.toLowerCase()));
+            const G = Array.from(B.values()).sort((C, z) => C.name.toLowerCase().localeCompare(z.name.toLowerCase()));
             return {
                 totalItems: Q,
-                products: q,
-                startDate: P.toLocaleDateString(),
+                products: G,
+                startDate: $.toLocaleDateString(),
                 endDate: M.toLocaleDateString()
             }
         },
         ce = async () => {
             if (!_ || !j) return;
-            const P = I();
-            if (!P) return;
-            const M = P.products.filter(O => O.name === "Unknown Item").map(O => O.upc);
+            const $ = I();
+            if (!$) return;
+            const M = $.products.filter(O => O.name === "Unknown Item").map(O => O.upc);
             if (M.length !== 0) try {
                 const O = await window.electronAPI.apiCall("/product/lookup-batch", "POST", {
                     upcs: M
@@ -35286,7 +35295,7 @@ function LT({
                     variant: "outline",
                     size: "sm",
                     className: "h-9 px-3 text-sm rounded-xl",
-                    children: [s.jsx(Zs, {
+                    children: [s.jsx(Js, {
                         className: "h-4 w-4 mr-1.5"
                     }), "Refresh"]
                 })]
@@ -35468,7 +35477,7 @@ function LT({
                         })]
                     }), s.jsx("div", {
                         className: "text-2xl font-bold text-foreground tabular-nums",
-                        children: W.totalBoxes
+                        children: X.totalBoxes
                     })]
                 }), s.jsxs("div", {
                     className: "p-4 bg-card rounded-xl border border-border hover:shadow-sm transition-all",
@@ -35485,7 +35494,7 @@ function LT({
                         })]
                     }), s.jsx("div", {
                         className: "text-2xl font-bold text-foreground tabular-nums",
-                        children: W.totalItems
+                        children: X.totalItems
                     })]
                 }), s.jsxs("div", {
                     className: "p-4 bg-card rounded-xl border border-border hover:shadow-sm transition-all",
@@ -35502,7 +35511,7 @@ function LT({
                         })]
                     }), s.jsx("div", {
                         className: "text-2xl font-bold text-foreground tabular-nums",
-                        children: W.uniqueUpcs
+                        children: X.uniqueUpcs
                     })]
                 })]
             })
@@ -35521,11 +35530,11 @@ function LT({
                             ["week", "7 Days"],
                             ["month", "30 Days"],
                             ["all", "All Time"]
-                        ].map(([P, M], O) => s.jsx("button", {
-                            className: `px-3 py-1.5 text-xs font-medium transition-colors ${O>0?"border-l border-border":""} ${l===P?"bg-primary text-primary-foreground":"text-muted-foreground hover:text-foreground hover:bg-muted/60"}`,
-                            onClick: () => c(P),
+                        ].map(([$, M], O) => s.jsx("button", {
+                            className: `px-3 py-1.5 text-xs font-medium transition-colors ${O>0?"border-l border-border":""} ${l===$?"bg-primary text-primary-foreground":"text-muted-foreground hover:text-foreground hover:bg-muted/60"}`,
+                            onClick: () => c($),
                             children: M
-                        }, P))
+                        }, $))
                     })]
                 }), s.jsxs("div", {
                     className: "flex items-center gap-2.5",
@@ -35589,30 +35598,30 @@ function LT({
                 }) : x === "summary" ? s.jsxs("div", {
                     className: "space-y-4",
                     children: [R.map(({
-                        dateKey: P,
+                        dateKey: $,
                         date: M,
                         shipments: O
                     }) => {
-                        const B = O.reduce((ue, K) => ue + K.serials.length, 0),
-                            Q = new Set(O.flatMap(ue => ue.serials.map(K => K.upc))).size,
-                            q = new Map;
-                        for (const ue of O)
-                            for (const K of ue.serials) {
-                                q.has(K.upc) || q.set(K.upc, {
+                        const B = O.reduce((me, K) => me + K.serials.length, 0),
+                            Q = new Set(O.flatMap(me => me.serials.map(K => K.upc))).size,
+                            G = new Map;
+                        for (const me of O)
+                            for (const K of me.serials) {
+                                G.has(K.upc) || G.set(K.upc, {
                                     upc: K.upc,
                                     count: 0,
                                     name: K.item_name || f[K.upc] || "Unknown Item",
                                     trackings: new Set
                                 });
-                                const de = q.get(K.upc);
-                                de.count++, de.trackings.add(ue.tracking)
+                                const ue = G.get(K.upc);
+                                ue.count++, ue.trackings.add(me.tracking)
                             }
-                        const C = Array.from(q.values()).sort((ue, K) => ue.name.toLowerCase().localeCompare(K.name.toLowerCase())),
-                            z = w.has(P);
+                        const C = Array.from(G.values()).sort((me, K) => me.name.toLowerCase().localeCompare(K.name.toLowerCase())),
+                            z = w.has($);
                         return s.jsxs(Gd, {
                             className: "overflow-hidden border-border rounded-xl",
                             children: [s.jsx("button", {
-                                onClick: () => V(P),
+                                onClick: () => V($),
                                 className: "w-full bg-muted/40 border-b border-border hover:bg-muted/60 transition-colors",
                                 children: s.jsx("div", {
                                     className: "p-4",
@@ -35702,7 +35711,7 @@ function LT({
                                             })
                                         }), s.jsx("tbody", {
                                             className: "divide-y divide-border",
-                                            children: C.map((ue, K) => s.jsxs("tr", {
+                                            children: C.map((me, K) => s.jsxs("tr", {
                                                 className: "hover:bg-muted/40 transition-colors",
                                                 children: [s.jsx("td", {
                                                     className: "p-4",
@@ -35716,7 +35725,7 @@ function LT({
                                                             })
                                                         }), s.jsx("div", {
                                                             className: "font-semibold text-sm leading-tight text-foreground",
-                                                            children: ue.name
+                                                            children: me.name
                                                         })]
                                                     })
                                                 }), s.jsx("td", {
@@ -35727,7 +35736,7 @@ function LT({
                                                             className: "relative",
                                                             children: s.jsx("div", {
                                                                 className: "px-2.5 py-0.5 bg-primary/10 border border-primary/20 text-primary font-semibold text-sm rounded-md tabular-nums",
-                                                                children: ue.count
+                                                                children: me.count
                                                             })
                                                         })
                                                     })
@@ -35735,21 +35744,21 @@ function LT({
                                                     className: "p-4",
                                                     children: s.jsxs("div", {
                                                         className: "text-center text-sm font-medium text-muted-foreground",
-                                                        children: [ue.trackings.size, " box", ue.trackings.size !== 1 ? "es" : ""]
+                                                        children: [me.trackings.size, " box", me.trackings.size !== 1 ? "es" : ""]
                                                     })
                                                 }), s.jsx("td", {
                                                     className: "p-4",
                                                     children: s.jsx("code", {
                                                         className: "text-xs text-muted-foreground font-mono bg-muted px-2 py-1 rounded",
-                                                        children: ue.upc
+                                                        children: me.upc
                                                     })
                                                 })]
-                                            }, ue.upc))
+                                            }, me.upc))
                                         })]
                                     })
                                 })
                             })]
-                        }, P)
+                        }, $)
                     }), R.length === 0 && s.jsxs("div", {
                         className: "text-center py-20",
                         children: [s.jsx("div", {
@@ -35768,12 +35777,12 @@ function LT({
                 }) : s.jsxs("div", {
                     className: "space-y-4",
                     children: [R.map(({
-                        dateKey: P,
+                        dateKey: $,
                         date: M,
                         shipments: O
                     }) => {
-                        const B = O.reduce((q, C) => q + C.serials.length, 0),
-                            Q = new Set(O.flatMap(q => q.serials.map(C => C.upc))).size;
+                        const B = O.reduce((G, C) => G + C.serials.length, 0),
+                            Q = new Set(O.flatMap(G => G.serials.map(C => C.upc))).size;
                         return s.jsx(Gd, {
                             className: "overflow-hidden border-border rounded-xl",
                             children: s.jsxs("details", {
@@ -35844,10 +35853,10 @@ function LT({
                                     className: "border-t bg-card",
                                     children: s.jsx("div", {
                                         className: d === "upc" ? "p-4" : "divide-y",
-                                        children: d === "tracking" ? O.map(q => {
-                                            const C = q.serials.length,
-                                                z = q.serials.reduce((K, de) => (K[de.upc] || (K[de.upc] = []), K[de.upc].push(de), K), {}),
-                                                ue = Object.keys(z).length;
+                                        children: d === "tracking" ? O.map(G => {
+                                            const C = G.serials.length,
+                                                z = G.serials.reduce((K, ue) => (K[ue.upc] || (K[ue.upc] = []), K[ue.upc].push(ue), K), {}),
+                                                me = Object.keys(z).length;
                                             return s.jsxs("details", {
                                                 className: "group/shipment",
                                                 children: [s.jsx("summary", {
@@ -35867,16 +35876,16 @@ function LT({
                                                                     className: "flex items-center gap-2 mb-1",
                                                                     children: [s.jsx("h3", {
                                                                         className: "text-sm font-bold font-mono truncate",
-                                                                        children: q.tracking
+                                                                        children: G.tracking
                                                                     }), s.jsx(pw, {
                                                                         variant: "outline",
                                                                         className: "text-xs flex-shrink-0",
-                                                                        children: q.shipment_status || "Drop-off"
+                                                                        children: G.shipment_status || "Drop-off"
                                                                     })]
                                                                 }), s.jsxs("div", {
                                                                     className: "flex items-center gap-4 text-xs text-muted-foreground",
                                                                     children: [s.jsx("span", {
-                                                                        children: new Date(q.scanned_at).toLocaleTimeString([], {
+                                                                        children: new Date(G.scanned_at).toLocaleTimeString([], {
                                                                             hour: "2-digit",
                                                                             minute: "2-digit"
                                                                         })
@@ -35887,7 +35896,7 @@ function LT({
                                                                     }), s.jsx("span", {
                                                                         children: "•"
                                                                     }), s.jsxs("span", {
-                                                                        children: [ue, " UPCs"]
+                                                                        children: [me, " UPCs"]
                                                                     })]
                                                                 })]
                                                             })]
@@ -35895,12 +35904,12 @@ function LT({
                                                             className: "ml-4 flex items-center gap-2",
                                                             children: [s.jsx(H, {
                                                                 onClick: K => {
-                                                                    K.preventDefault(), K.stopPropagation(), $(q.id, q.tracking)
+                                                                    K.preventDefault(), K.stopPropagation(), P(G.id, G.tracking)
                                                                 },
                                                                 variant: "ghost",
                                                                 size: "sm",
                                                                 className: "h-6 w-6 p-0 hover:bg-red-100 dark:hover:bg-red-950 hover:text-red-600 dark:hover:text-red-400",
-                                                                children: s.jsx(Fs, {
+                                                                children: s.jsx(Vs, {
                                                                     className: "h-3.5 w-3.5"
                                                                 })
                                                             }), s.jsx("div", {
@@ -35913,8 +35922,8 @@ function LT({
                                                     })
                                                 }), s.jsx("div", {
                                                     className: "px-4 pb-4 space-y-2",
-                                                    children: Object.entries(z).map(([K, de]) => {
-                                                        const Re = de[0].item_name || f[K] || "Unknown Item";
+                                                    children: Object.entries(z).map(([K, ue]) => {
+                                                        const Re = ue[0].item_name || f[K] || "Unknown Item";
                                                         return s.jsxs("details", {
                                                             className: "group/upc bg-muted/30 rounded-lg overflow-hidden border border-border/50",
                                                             children: [s.jsx("summary", {
@@ -35925,7 +35934,7 @@ function LT({
                                                                         className: "w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center flex-shrink-0 shadow-sm",
                                                                         children: s.jsx("span", {
                                                                             className: "text-sm font-bold text-primary-foreground",
-                                                                            children: de.length
+                                                                            children: ue.length
                                                                         })
                                                                     }), s.jsxs("div", {
                                                                         className: "flex-1 min-w-0",
@@ -35951,11 +35960,11 @@ function LT({
                                                                 })
                                                             }), s.jsx("div", {
                                                                 className: "p-2 space-y-1 border-t border-border/50",
-                                                                children: de.map((Me, tt) => s.jsxs("div", {
+                                                                children: ue.map((Me, st) => s.jsxs("div", {
                                                                     className: "flex items-center gap-2 px-2 py-1.5 bg-background/50 rounded text-xs",
                                                                     children: [s.jsx("span", {
                                                                         className: "w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold flex-shrink-0",
-                                                                        children: tt + 1
+                                                                        children: st + 1
                                                                     }), Me.serial ? s.jsx("span", {
                                                                         className: "font-mono text-foreground/90 truncate",
                                                                         children: Me.serial
@@ -35968,13 +35977,13 @@ function LT({
                                                         }, K)
                                                     })
                                                 })]
-                                            }, q.id)
+                                            }, G.id)
                                         }) : s.jsx("div", {
                                             className: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4",
-                                            children: J(O).map(q => {
-                                                var ue;
-                                                const C = ((ue = q.serials[0]) == null ? void 0 : ue.item_name) || f[q.upc] || "Unknown Item",
-                                                    z = new Set(q.serials.map(K => K.tracking)).size;
+                                            children: J(O).map(G => {
+                                                var me;
+                                                const C = ((me = G.serials[0]) == null ? void 0 : me.item_name) || f[G.upc] || "Unknown Item",
+                                                    z = new Set(G.serials.map(K => K.tracking)).size;
                                                 return s.jsxs("details", {
                                                     className: "group/product",
                                                     children: [s.jsx("summary", {
@@ -35996,7 +36005,7 @@ function LT({
                                                                         children: C
                                                                     }), s.jsx("div", {
                                                                         className: "text-xs font-mono text-muted-foreground",
-                                                                        children: q.upc
+                                                                        children: G.upc
                                                                     })]
                                                                 }), s.jsx("div", {
                                                                     className: "w-6 h-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0",
@@ -36023,17 +36032,17 @@ function LT({
                                                                         className: "h-3.5 w-3.5 text-muted-foreground"
                                                                     }), s.jsx("span", {
                                                                         className: "font-bold",
-                                                                        children: q.serials.length
+                                                                        children: G.serials.length
                                                                     }), s.jsxs("span", {
                                                                         className: "text-muted-foreground text-xs",
-                                                                        children: ["unit", q.serials.length !== 1 ? "s" : ""]
+                                                                        children: ["unit", G.serials.length !== 1 ? "s" : ""]
                                                                     })]
                                                                 })]
                                                             })]
                                                         })
                                                     }), s.jsx("div", {
                                                         className: "px-4 pb-4 space-y-2",
-                                                        children: Object.entries(q.serials.reduce((K, de) => (K[de.tracking] || (K[de.tracking] = []), K[de.tracking].push(de), K), {})).map(([K, de]) => s.jsxs("details", {
+                                                        children: Object.entries(G.serials.reduce((K, ue) => (K[ue.tracking] || (K[ue.tracking] = []), K[ue.tracking].push(ue), K), {})).map(([K, ue]) => s.jsxs("details", {
                                                             className: "group/tracking bg-muted/30 rounded-lg overflow-hidden border border-border/50",
                                                             children: [s.jsx("summary", {
                                                                 className: "bg-muted/50 px-3 py-2 cursor-pointer list-none hover:bg-muted/70 transition-colors",
@@ -36043,7 +36052,7 @@ function LT({
                                                                         className: "w-7 h-7 rounded bg-blue-500/10 flex items-center justify-center flex-shrink-0",
                                                                         children: s.jsx("span", {
                                                                             className: "text-xs font-bold text-blue-600 dark:text-blue-400",
-                                                                            children: de.length
+                                                                            children: ue.length
                                                                         })
                                                                     }), s.jsxs("div", {
                                                                         className: "flex-1 min-w-0",
@@ -36052,7 +36061,7 @@ function LT({
                                                                             children: K
                                                                         }), s.jsx("div", {
                                                                             className: "text-xs text-muted-foreground",
-                                                                            children: new Date(de[0].scanned_at).toLocaleTimeString([], {
+                                                                            children: new Date(ue[0].scanned_at).toLocaleTimeString([], {
                                                                                 hour: "2-digit",
                                                                                 minute: "2-digit"
                                                                             })
@@ -36066,7 +36075,7 @@ function LT({
                                                                 })
                                                             }), s.jsx("div", {
                                                                 className: "p-2 space-y-1 border-t border-border/50",
-                                                                children: de.map((Re, Me) => s.jsxs("div", {
+                                                                children: ue.map((Re, Me) => s.jsxs("div", {
                                                                     className: "flex items-center gap-2 px-2 py-1.5 bg-background/50 rounded text-xs",
                                                                     children: [s.jsx("span", {
                                                                         className: "w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-bold flex-shrink-0",
@@ -36082,13 +36091,13 @@ function LT({
                                                             })]
                                                         }, K))
                                                     })]
-                                                }, q.upc)
+                                                }, G.upc)
                                             })
                                         })
                                     })
                                 })]
                             })
-                        }, P)
+                        }, $)
                     }), R.length === 0 && s.jsxs("div", {
                         className: "text-center py-20",
                         children: [s.jsx("div", {
@@ -36151,7 +36160,7 @@ function LT({
                                 }), s.jsx("input", {
                                     type: "date",
                                     value: _,
-                                    onChange: P => k(P.target.value),
+                                    onChange: $ => k($.target.value),
                                     className: "w-full px-3 py-2 border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                                 })]
                             }), s.jsxs("div", {
@@ -36161,14 +36170,14 @@ function LT({
                                 }), s.jsx("input", {
                                     type: "date",
                                     value: j,
-                                    onChange: P => S(P.target.value),
+                                    onChange: $ => S($.target.value),
                                     className: "w-full px-3 py-2 border rounded-md bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent"
                                 })]
                             })]
                         })
                     }), _ && j && (() => {
-                        const P = I();
-                        return P ? s.jsxs("div", {
+                        const $ = I();
+                        return $ ? s.jsxs("div", {
                             className: "mb-6",
                             children: [s.jsx("div", {
                                 className: "bg-card rounded-xl p-4 mb-6 border border-border",
@@ -36180,20 +36189,20 @@ function LT({
                                             children: "Report Period"
                                         }), s.jsxs("p", {
                                             className: "text-sm text-muted-foreground",
-                                            children: [P.startDate, " - ", P.endDate]
+                                            children: [$.startDate, " - ", $.endDate]
                                         })]
                                     }), s.jsxs("div", {
                                         className: "text-center",
                                         children: [s.jsx("div", {
                                             className: "text-2xl font-bold text-foreground tabular-nums",
-                                            children: P.totalItems
+                                            children: $.totalItems
                                         }), s.jsx("div", {
                                             className: "text-xs font-medium text-muted-foreground uppercase tracking-wider",
                                             children: "Total Items"
                                         })]
                                     })]
                                 })
-                            }), P.products.length > 0 ? s.jsx("div", {
+                            }), $.products.length > 0 ? s.jsx("div", {
                                 className: "overflow-hidden rounded-xl border border-border bg-card shadow-sm",
                                 children: s.jsx("div", {
                                     className: "max-h-96 overflow-y-auto",
@@ -36218,7 +36227,7 @@ function LT({
                                             })
                                         }), s.jsx("tbody", {
                                             className: "divide-y divide-border",
-                                            children: P.products.map((M, O) => s.jsxs("tr", {
+                                            children: $.products.map((M, O) => s.jsxs("tr", {
                                                 className: "hover:bg-muted/40 transition-colors",
                                                 children: [s.jsx("td", {
                                                     className: "p-4",
@@ -36281,12 +36290,12 @@ function LT({
                             children: "Close"
                         }), _ && j && I() && s.jsxs(H, {
                             onClick: () => {
-                                const P = I();
-                                if (!P) return;
+                                const $ = I();
+                                if (!$) return;
                                 let M = `Product Name,UPC,Quantity
 `;
-                                P.products.forEach(q => {
-                                    M += `"${q.name}","${q.upc}",${q.qty}
+                                $.products.forEach(G => {
+                                    M += `"${G.name}","${G.upc}",${G.qty}
 `
                                 });
                                 const O = new Blob([M], {
@@ -36294,7 +36303,7 @@ function LT({
                                     }),
                                     B = window.URL.createObjectURL(O),
                                     Q = document.createElement("a");
-                                Q.href = B, Q.download = `dropoff-report-${P.startDate}-to-${P.endDate}.csv`, Q.click(), window.URL.revokeObjectURL(B)
+                                Q.href = B, Q.download = `dropoff-report-${$.startDate}-to-${$.endDate}.csv`, Q.click(), window.URL.revokeObjectURL(B)
                             },
                             className: "rounded-xl",
                             children: [s.jsx(gl, {
@@ -36790,7 +36799,7 @@ function D1() {
     if (e === void 0) throw new Error("useOnboarding must be used within an OnboardingProvider");
     return e
 }
-const P1 = u.createContext(null);
+const $1 = u.createContext(null);
 
 function FT({
     children: e
@@ -36891,7 +36900,7 @@ function FT({
         h = u.useCallback(() => {
             l.current += 1, r({})
         }, []);
-    return s.jsx(P1.Provider, {
+    return s.jsx($1.Provider, {
         value: {
             eligibilityResults: t,
             profiles: o,
@@ -36906,11 +36915,11 @@ function FT({
 }
 
 function VT() {
-    const e = u.useContext(P1);
+    const e = u.useContext($1);
     if (!e) throw new Error("useEligibility must be used within an EligibilityProvider");
     return e
 }
-const $1 = u.createContext(null),
+const P1 = u.createContext(null),
     Ap = 2 * 60 * 1e3,
     YT = 10 * 1e3,
     KT = 3 * 1e3;
@@ -36964,28 +36973,31 @@ function WT({
                 i.current.add(w);
                 try {
                     if (!N.orderId) {
-                        const k = await window.electronAPI.apiCall("/eligibility/find-recent-order", "POST", {
-                            profileId: N.profileId,
-                            asin: N.asin,
-                            quantity: N.quantity,
-                            expectedTotalCents: N.expectedTotalCents,
-                            placedAtMs: N.placedAt
-                        });
-                        if (k != null && k.success && k.orderId) {
-                            console.info(`[session-orders] ${N.profileName} | ${N.asin} | resolved orderId=${k.orderId} (was resolving for ${Math.round((Date.now()-N.placedAt)/1e3)}s)`), a(j => j.map(S => S.sessionId === w ? {
-                                ...S,
-                                orderId: k.orderId,
+                        const k = d.current.filter(S => S.profileId === N.profileId && S.sessionId !== N.sessionId && !!S.orderId).map(S => S.orderId),
+                            j = await window.electronAPI.apiCall("/eligibility/find-recent-order", "POST", {
+                                profileId: N.profileId,
+                                asin: N.asin,
+                                quantity: N.quantity,
+                                expectedTotalCents: N.expectedTotalCents,
+                                placedAtMs: N.placedAt,
+                                excludeOrderIds: k,
+                                strictQtyMatch: !0
+                            });
+                        if (j != null && j.success && j.orderId) {
+                            console.info(`[session-orders] ${N.profileName} | ${N.asin} | resolved orderId=${j.orderId} (was resolving for ${Math.round((Date.now()-N.placedAt)/1e3)}s)`), a(S => S.map(D => D.sessionId === w ? {
+                                ...D,
+                                orderId: j.orderId,
                                 status: "verifying",
                                 lastCheckedAt: Date.now(),
                                 checkError: void 0
-                            } : S));
+                            } : D));
                             return
                         }
-                        console.info(`[session-orders] ${N.profileName} | ${N.asin} | still resolving (${Math.round((Date.now()-N.placedAt)/1e3)}s): ${(k==null?void 0:k.error)||"unknown"}`), a(j => j.map(S => S.sessionId === w ? {
-                            ...S,
+                        console.info(`[session-orders] ${N.profileName} | ${N.asin} | still resolving (${Math.round((Date.now()-N.placedAt)/1e3)}s): ${(j==null?void 0:j.error)||"unknown"}`), a(S => S.map(D => D.sessionId === w ? {
+                            ...D,
                             lastCheckedAt: Date.now(),
-                            checkError: (k == null ? void 0 : k.error) || "Order not yet in history"
-                        } : S));
+                            checkError: (j == null ? void 0 : j.error) || "Order not yet in history"
+                        } : D));
                         return
                     }
                     const y = await window.electronAPI.apiCall("/eligibility/check-order-status", "POST", {
@@ -37005,17 +37017,22 @@ function WT({
                         status: g,
                         mismatches: b
                     } = m(N, y), v = g === "cancelled" && N.status !== "retrying" && !l.current.has(N.sessionId) && c.current;
-                    v && (l.current.add(N.sessionId), window.electronAPI.apiCall("/eligibility/enqueue-filler-bypass", "POST", {
-                        profileId: N.profileId,
-                        profileName: N.profileName,
-                        asin: N.asin,
-                        dealTitle: N.dealTitle,
-                        quantity: N.quantity,
-                        expectedUnitPrice: N.expectedUnitPrice,
-                        expectedCashback: N.expectedCashback,
-                        originalSessionId: N.sessionId,
-                        originalCancelledOrderId: N.orderId
-                    }).catch(k => console.warn("[filler-bypass] enqueue failed", k)));
+                    if (v) {
+                        l.current.add(N.sessionId);
+                        const k = d.current.filter(j => j.profileId === N.profileId && j.sessionId !== N.sessionId && !!j.orderId).map(j => j.orderId);
+                        window.electronAPI.apiCall("/eligibility/enqueue-filler-bypass", "POST", {
+                            profileId: N.profileId,
+                            profileName: N.profileName,
+                            asin: N.asin,
+                            dealTitle: N.dealTitle,
+                            quantity: N.quantity,
+                            expectedUnitPrice: N.expectedUnitPrice,
+                            expectedCashback: N.expectedCashback,
+                            originalSessionId: N.sessionId,
+                            originalCancelledOrderId: N.orderId,
+                            priorOrderIds: k
+                        }).catch(j => console.warn("[filler-bypass] enqueue failed", j))
+                    }
                     const _ = v ? "retrying" : g;
                     _ !== N.status && console.info(`[session-orders] ${N.profileName} | ${N.orderId} | ${N.status} → ${_}` + (b.length ? ` (mismatches: ${b.join("; ")})` : "")), a(k => k.map(j => j.sessionId !== w ? j : {
                         ...j,
@@ -37026,6 +37043,8 @@ function WT({
                         actualCashbackPct: y.cashbackPct,
                         actualTitle: y.itemTitle,
                         asinMatches: y.asinMatches,
+                        shipAddress: y.shipAddress ?? j.shipAddress ?? null,
+                        paymentMethod: y.paymentMethod ?? j.paymentMethod ?? null,
                         mismatches: b,
                         checkError: void 0
                     }))
@@ -37107,6 +37126,8 @@ function WT({
                     actualCashbackPct: null,
                     actualTitle: null,
                     asinMatches: void 0,
+                    shipAddress: null,
+                    paymentMethod: null,
                     mismatches: [],
                     checkError: void 0,
                     bypassWarning: j,
@@ -37122,7 +37143,7 @@ function WT({
     const p = u.useCallback(() => {
         a([]), o(!1), l.current.clear()
     }, []);
-    return s.jsx($1.Provider, {
+    return s.jsx(P1.Provider, {
         value: {
             orders: r,
             addOrder: h,
@@ -37137,7 +37158,7 @@ function WT({
 }
 
 function Gx() {
-    const e = u.useContext($1);
+    const e = u.useContext(P1);
     if (!e) throw new Error("useSessionOrders must be used within a SessionOrdersProvider");
     return e
 }
@@ -37162,12 +37183,12 @@ function XT() {
                     J && J.click()
                 }
             }
-            const $ = () => {
-                var F, ee, J, ie, L;
+            const P = () => {
+                var F, ee, J, ie, U;
                 if (p.targetElement) {
-                    const W = document.querySelector(p.targetElement);
-                    if (W) {
-                        const R = W.getBoundingClientRect(),
+                    const X = document.querySelector(p.targetElement);
+                    if (X) {
+                        const R = X.getBoundingClientRect(),
                             V = window.pageYOffset || document.documentElement.scrollTop,
                             I = window.pageXOffset || document.documentElement.scrollLeft;
                         m({
@@ -37176,13 +37197,13 @@ function XT() {
                         });
                         const ce = x.current;
                         if (ce) {
-                            const P = ce.getBoundingClientRect(),
+                            const $ = ce.getBoundingClientRect(),
                                 M = window.innerWidth,
                                 O = window.innerHeight,
                                 B = 16,
                                 Q = ((F = p.targetElement) == null ? void 0 : F.includes("dropdown")) || ((ee = p.targetElement) == null ? void 0 : ee.includes("import-dropdown-option")) || ((J = p.targetElement) == null ? void 0 : J.includes("refresh-orders-button")),
-                                q = ((ie = p.targetElement) == null ? void 0 : ie.includes("buyinggroup-button")) || ((L = p.targetElement) == null ? void 0 : L.includes("bfmr-button")),
-                                C = Q ? 40 : q ? 30 : 20;
+                                G = ((ie = p.targetElement) == null ? void 0 : ie.includes("buyinggroup-button")) || ((U = p.targetElement) == null ? void 0 : U.includes("bfmr-button")),
+                                C = Q ? 40 : G ? 30 : 20;
                             let z = {};
                             switch (p.position) {
                                 case "center":
@@ -37193,28 +37214,28 @@ function XT() {
                                     break;
                                 case "top":
                                     z = {
-                                        top: R.top + V - P.height - C,
-                                        left: R.left + I + R.width / 2 - P.width / 2
+                                        top: R.top + V - $.height - C,
+                                        left: R.left + I + R.width / 2 - $.width / 2
                                     };
                                     break;
                                 case "bottom":
                                     z = {
                                         top: R.bottom + V + C,
-                                        left: R.left + I + R.width / 2 - P.width / 2
+                                        left: R.left + I + R.width / 2 - $.width / 2
                                     };
                                     break;
                                 case "left":
                                     z = {
-                                        top: R.top + V + R.height / 2 - P.height / 2,
-                                        left: R.left + I - P.width - C
+                                        top: R.top + V + R.height / 2 - $.height / 2,
+                                        left: R.left + I - $.width - C
                                     };
                                     break;
                                 case "right":
-                                    const ue = Q ? C + 20 : q ? C + 10 : C,
-                                        K = Q ? -50 : q ? -20 : 0;
+                                    const me = Q ? C + 20 : G ? C + 10 : C,
+                                        K = Q ? -50 : G ? -20 : 0;
                                     z = {
-                                        top: R.top + V + R.height / 2 - P.height / 2 + K,
-                                        left: R.right + I + ue
+                                        top: R.top + V + R.height / 2 - $.height / 2 + K,
+                                        left: R.right + I + me
                                     };
                                     break;
                                 default:
@@ -37223,7 +37244,7 @@ function XT() {
                                         left: "50vw"
                                     }
                             }
-                            typeof z.left == "number" && (z.left < B && (z.left = B), z.left + P.width > M - B && (z.left = M - P.width - B)), typeof z.top == "number" && (z.top < B && (z.top = B), z.top + P.height > O - B && (z.top = O - P.height - B)), c(z)
+                            typeof z.left == "number" && (z.left < B && (z.left = B), z.left + $.width > M - B && (z.left = M - $.width - B)), typeof z.top == "number" && (z.top < B && (z.top = B), z.top + $.height > O - B && (z.top = O - $.height - B)), c(z)
                         }
                     }
                 } else c({
@@ -37231,10 +37252,10 @@ function XT() {
                     left: "50vw"
                 }), m({})
             };
-            return $(), setTimeout(() => {
+            return P(), setTimeout(() => {
                 h(!0)
-            }, 200), window.addEventListener("scroll", $), window.addEventListener("resize", $), () => {
-                window.removeEventListener("scroll", $), window.removeEventListener("resize", $)
+            }, 200), window.addEventListener("scroll", P), window.addEventListener("resize", P), () => {
+                window.removeEventListener("scroll", P), window.removeEventListener("resize", P)
             }
         }, [e, t, p]), !e || !p) return null;
     const w = t === r.length - 1,
@@ -37502,15 +37523,15 @@ function JT({
     var D, A;
     const [p, w] = u.useState(!1), [N, y] = u.useState(!1), [g, b] = u.useState(!1), v = u.useRef(null);
     u.useEffect(() => {
-        const $ = F => {
+        const P = F => {
             p && (F.target.closest(".profile-filter-popover") || w(!1)), N && (F.target.closest(".eligibility-filter-popover") || y(!1)), g && (F.target.closest(".cashback-filter-popover") || b(!1))
         };
-        return document.addEventListener("mousedown", $), () => document.removeEventListener("mousedown", $)
+        return document.addEventListener("mousedown", P), () => document.removeEventListener("mousedown", P)
     }, [p, N, g]);
     const _ = () => {
             if (r === "all") return "All profiles";
-            const $ = a.find(F => F.id.toString() === r);
-            return $ ? $.name : "Unknown profile"
+            const P = a.find(F => F.id.toString() === r);
+            return P ? P.name : "Unknown profile"
         },
         k = () => {
             switch (o) {
@@ -37526,18 +37547,18 @@ function JT({
                     return "All deals"
             }
         },
-        j = $ => {
-            n($), w(!1)
+        j = P => {
+            n(P), w(!1)
         },
-        S = $ => {
-            i($), y(!1)
+        S = P => {
+            i(P), y(!1)
         };
     return u.useEffect(() => {
         var ee, J;
-        const $ = () => {
+        const P = () => {
                 v.current && v.current.focus()
             },
-            F = (J = (ee = window.electronAPI).on) == null ? void 0 : J.call(ee, "focus-search-bar", $);
+            F = (J = (ee = window.electronAPI).on) == null ? void 0 : J.call(ee, "focus-search-bar", P);
         return () => {
             typeof F == "function" && F()
         }
@@ -37555,7 +37576,7 @@ function JT({
                         ref: v,
                         placeholder: "Search deals, ASIN, UPC…",
                         value: e,
-                        onChange: $ => t($.target.value),
+                        onChange: P => t(P.target.value),
                         className: "pl-10 h-9 bg-muted/40 border-border focus:border-primary/50 focus:ring-primary/20 focus:bg-background rounded-xl transition-colors duration-200"
                     }), e && s.jsx("button", {
                         onClick: () => t(""),
@@ -37611,19 +37632,19 @@ function JT({
                                     className: "font-medium",
                                     children: "All profiles"
                                 })]
-                            }), a.length > 0 && a.map(($, F) => {
+                            }), a.length > 0 && a.map((P, F) => {
                                 const ee = ["bg-red-500", "bg-orange-500", "bg-green-500", "bg-blue-500", "bg-purple-500", "bg-pink-500", "bg-teal-500", "bg-indigo-500"],
                                     J = ee[F % ee.length];
                                 return s.jsxs("button", {
-                                    onClick: () => j($.id.toString()),
-                                    className: `flex items-center gap-2 w-full px-2 py-2 rounded-lg text-sm transition-all duration-150 ${r===$.id.toString()?"bg-primary/10 text-primary border border-primary/20":"hover:bg-muted/60 text-muted-foreground hover:text-foreground"}`,
+                                    onClick: () => j(P.id.toString()),
+                                    className: `flex items-center gap-2 w-full px-2 py-2 rounded-lg text-sm transition-all duration-150 ${r===P.id.toString()?"bg-primary/10 text-primary border border-primary/20":"hover:bg-muted/60 text-muted-foreground hover:text-foreground"}`,
                                     children: [s.jsx("div", {
                                         className: `w-2 h-2 rounded-full ${J}`
                                     }), s.jsx("span", {
                                         className: "font-medium truncate",
-                                        children: $.name
+                                        children: P.name
                                     })]
-                                }, $.id)
+                                }, P.id)
                             })]
                         })]
                     })
@@ -37750,16 +37771,16 @@ function JT({
                                     className: "font-medium",
                                     children: "All cashback"
                                 })
-                            }), f.map($ => s.jsx("button", {
+                            }), f.map(P => s.jsx("button", {
                                 onClick: () => {
-                                    m($), b(!1)
+                                    m(P), b(!1)
                                 },
-                                className: `flex items-center gap-2 w-full px-2 py-2 rounded-lg text-sm transition-all duration-150 ${d===$?"bg-primary/10 text-primary border border-primary/20":"hover:bg-muted/60 text-muted-foreground hover:text-foreground"}`,
+                                className: `flex items-center gap-2 w-full px-2 py-2 rounded-lg text-sm transition-all duration-150 ${d===P?"bg-primary/10 text-primary border border-primary/20":"hover:bg-muted/60 text-muted-foreground hover:text-foreground"}`,
                                 children: s.jsxs("span", {
                                     className: "font-medium",
-                                    children: [$, "%"]
+                                    children: [P, "%"]
                                 })
-                            }, $))]
+                            }, P))]
                         })]
                     })
                 })]
@@ -37797,7 +37818,7 @@ function JT({
                         })]
                     }), r !== "all" && s.jsxs("span", {
                         className: "inline-flex items-center gap-1 px-2 py-1 bg-green-100 dark:bg-green-900/20 text-green-800 dark:text-green-300 text-xs rounded-xl",
-                        children: ["Profile:", " ", ((A = (D = a == null ? void 0 : a.find) == null ? void 0 : D.call(a, $ => $.id.toString() === r)) == null ? void 0 : A.name) || r, s.jsx("button", {
+                        children: ["Profile:", " ", ((A = (D = a == null ? void 0 : a.find) == null ? void 0 : D.call(a, P => P.id.toString() === r)) == null ? void 0 : A.name) || r, s.jsx("button", {
                             onClick: () => n("all"),
                             className: "hover:bg-green-200 dark:hover:bg-green-900/20 rounded-full p-0.5",
                             children: "×"
@@ -37865,7 +37886,7 @@ function e6({
             c(I => Math.max(1, I - 1))
         },
         A = async () => {
-            var I, ce, P;
+            var I, ce, $;
             if (!a) {
                 N("Deal data is missing");
                 return
@@ -37910,7 +37931,7 @@ function e6({
                     }
                     c(1)
                 } else {
-                    const Q = ((P = B.response) == null ? void 0 : P.message) || B.error || "Failed to save commitment";
+                    const Q = (($ = B.response) == null ? void 0 : $.message) || B.error || "Failed to save commitment";
                     N(Q)
                 }
             } catch (M) {
@@ -37920,7 +37941,7 @@ function e6({
             }
         };
     if (!e && !f) return null;
-    const $ = r.payoutPrice * l,
+    const P = r.payoutPrice * l,
         F = (r.payoutPrice - r.retailPrice) / r.retailPrice * 100,
         ee = () => {
             if (F >= 0) return {
@@ -37929,10 +37950,10 @@ function e6({
             if (F >= -5) {
                 const I = (F + 5) / 5,
                     ce = Math.round(220 - (220 - 22) * I),
-                    P = Math.round(38 + (163 - 38) * I),
+                    $ = Math.round(38 + (163 - 38) * I),
                     M = Math.round(38 + (74 - 38) * I);
                 return {
-                    color: `rgb(${ce}, ${P}, ${M})`
+                    color: `rgb(${ce}, ${$}, ${M})`
                 }
             } else return {
                 color: "rgb(220, 38, 38)"
@@ -37940,8 +37961,8 @@ function e6({
         },
         J = r.eligibleProfiles.length > 0 ? Math.max(...r.eligibleProfiles.map(I => I.cashbackPercent)) : 5,
         ie = r.payoutPrice - r.retailPrice,
-        L = r.retailPrice * (J / 100),
-        R = (ie + L) * l,
+        U = r.retailPrice * (J / 100),
+        R = (ie + U) * l,
         V = r.eligibleProfiles.reduce((I, ce) => I + ce.maxQuantity, 0);
     return s.jsx("div", {
         className: `fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[200] transition-opacity duration-200 ${x?"opacity-100":"opacity-0"}`,
@@ -38006,7 +38027,7 @@ function e6({
                         disabled: i,
                         className: "h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50",
                         title: "Check item eligibility",
-                        children: s.jsx(Zs, {
+                        children: s.jsx(Js, {
                             className: `h-4 w-4 ${i?"animate-spin":""}`
                         })
                     }), s.jsx("button", {
@@ -38054,14 +38075,14 @@ function e6({
                         className: "space-y-2",
                         children: b.map(I => {
                             const ce = (parseFloat(I.price) * I.count).toFixed(2),
-                                P = I.status.toLowerCase(),
+                                $ = I.status.toLowerCase(),
                                 M = I.fulfilled > 0 && I.fulfilled < I.count;
                             return s.jsxs("div", {
                                 className: "bg-background/50 rounded-lg p-3 border border-border/30",
                                 children: [s.jsxs("div", {
                                     className: "flex items-center justify-between mb-2",
                                     children: [s.jsx("span", {
-                                        className: `px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${M?"bg-orange-500/20 text-orange-600 dark:text-orange-400":P==="active"?"bg-green-500/20 text-green-600 dark:text-green-400":P==="fulfilled"||P==="complete"?"bg-blue-500/20 text-blue-600 dark:text-blue-400":P==="expired"?"bg-red-500/20 text-red-600 dark:text-red-400":"bg-gray-500/20 text-gray-600 dark:text-gray-400"}`,
+                                        className: `px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${M?"bg-orange-500/20 text-orange-600 dark:text-orange-400":$==="active"?"bg-green-500/20 text-green-600 dark:text-green-400":$==="fulfilled"||$==="complete"?"bg-blue-500/20 text-blue-600 dark:text-blue-400":$==="expired"?"bg-red-500/20 text-red-600 dark:text-red-400":"bg-gray-500/20 text-gray-600 dark:text-gray-400"}`,
                                         children: M ? "Partial" : I.status
                                     }), s.jsxs("span", {
                                         className: "text-sm font-bold text-foreground",
@@ -38166,7 +38187,7 @@ function e6({
                             className: "bg-muted/30 rounded-xl p-3",
                             children: [s.jsxs("div", {
                                 className: "flex items-center gap-2 text-muted-foreground mb-1",
-                                children: [s.jsx($l, {
+                                children: [s.jsx(Pl, {
                                     className: "h-3.5 w-3.5"
                                 }), s.jsx("span", {
                                     className: "text-xs font-medium uppercase tracking-wider",
@@ -38180,7 +38201,7 @@ function e6({
                             className: "bg-muted/30 rounded-xl p-3",
                             children: [s.jsxs("div", {
                                 className: "flex items-center gap-2 text-muted-foreground mb-1",
-                                children: [s.jsx($l, {
+                                children: [s.jsx(Pl, {
                                     className: "h-3.5 w-3.5"
                                 }), s.jsx("span", {
                                     className: "text-xs font-medium uppercase tracking-wider",
@@ -38318,8 +38339,8 @@ function e6({
                         }), s.jsx("div", {
                             className: "flex flex-wrap gap-2",
                             children: r.eligibleProfiles.map(I => {
-                                const ce = $n(I.profileName),
-                                    P = I.cashbackPercent > 5;
+                                const ce = Pn(I.profileName),
+                                    $ = I.cashbackPercent > 5;
                                 return s.jsxs("div", {
                                     className: `inline-flex items-center gap-1.5 ${ce.bg} ${ce.text} pl-2 pr-1.5 py-1 rounded-lg text-xs font-medium border ${ce.border}`,
                                     children: [I.profileName, s.jsxs("span", {
@@ -38331,7 +38352,7 @@ function e6({
                                             className: "text-muted-foreground",
                                             children: "·"
                                         }), s.jsxs("span", {
-                                            className: `font-semibold ${P?`${ce.text} animate-pulse`:"text-muted-foreground"}`,
+                                            className: `font-semibold ${$?`${ce.text} animate-pulse`:"text-muted-foreground"}`,
                                             children: [I.cashbackPercent, "%"]
                                         })]
                                     })]
@@ -38347,7 +38368,7 @@ function e6({
                                 children: "Total Payout"
                             }), s.jsxs("span", {
                                 className: "text-lg font-bold text-foreground",
-                                children: ["$", $.toFixed(2)]
+                                children: ["$", P.toFixed(2)]
                             })]
                         }), J > 0 && s.jsxs("div", {
                             className: "flex justify-between items-center mb-2",
@@ -38356,7 +38377,7 @@ function e6({
                                 children: "Best Cashback"
                             }), s.jsxs("span", {
                                 className: `text-sm font-semibold ${J>5?"text-emerald-500":"text-muted-foreground"}`,
-                                children: [J, "% (+$", L.toFixed(2), "/unit)"]
+                                children: [J, "% (+$", U.toFixed(2), "/unit)"]
                             })]
                         }), s.jsxs("div", {
                             className: "flex justify-between items-center pt-2 border-t border-border/30",
@@ -38470,18 +38491,18 @@ function t6({
                 if (S) {
                     const D = S.getBoundingClientRect(),
                         A = window.pageYOffset || document.documentElement.scrollTop,
-                        $ = window.pageXOffset || document.documentElement.scrollLeft;
+                        P = window.pageXOffset || document.documentElement.scrollLeft;
                     d({
                         top: D.top + A - 8,
-                        left: D.left + $ - 8
+                        left: D.left + P - 8
                     });
                     const F = h.current;
                     if (F) {
                         const ee = F.getBoundingClientRect(),
                             J = window.innerWidth,
                             ie = window.innerHeight,
-                            L = 16,
-                            W = 20;
+                            U = 16,
+                            X = 20;
                         let R = {};
                         switch (x.position) {
                             case "center":
@@ -38492,26 +38513,26 @@ function t6({
                                 break;
                             case "top":
                                 R = {
-                                    top: D.top + A - ee.height - W,
-                                    left: D.left + $ + D.width / 2 - ee.width / 2
+                                    top: D.top + A - ee.height - X,
+                                    left: D.left + P + D.width / 2 - ee.width / 2
                                 };
                                 break;
                             case "bottom":
                                 R = {
-                                    top: D.bottom + A + W,
-                                    left: D.left + $ + D.width / 2 - ee.width / 2
+                                    top: D.bottom + A + X,
+                                    left: D.left + P + D.width / 2 - ee.width / 2
                                 };
                                 break;
                             case "left":
                                 R = {
                                     top: D.top + A + D.height / 2 - ee.height / 2,
-                                    left: D.left + $ - ee.width - W
+                                    left: D.left + P - ee.width - X
                                 };
                                 break;
                             case "right":
                                 R = {
                                     top: D.top + A + D.height / 2 - ee.height / 2,
-                                    left: D.right + $ + W
+                                    left: D.right + P + X
                                 };
                                 break;
                             default:
@@ -38520,7 +38541,7 @@ function t6({
                                     left: "50vw"
                                 }
                         }
-                        typeof R.left == "number" && (R.left < L && (R.left = L), R.left + ee.width > J - L && (R.left = J - ee.width - L)), typeof R.top == "number" && (R.top < L && (R.top = L), R.top + ee.height > ie - L && (R.top = ie - ee.height - L)), l(R)
+                        typeof R.left == "number" && (R.left < U && (R.left = U), R.left + ee.width > J - U && (R.left = J - ee.width - U)), typeof R.top == "number" && (R.top < U && (R.top = U), R.top + ee.height > ie - U && (R.top = ie - ee.height - U)), l(R)
                     }
                 } else f(!1)
             } else l({
@@ -38677,7 +38698,7 @@ function t6({
     })
 }
 
-function $t({
+function Pt({
     badge: e,
     badgeClass: t,
     title: r,
@@ -38739,7 +38760,7 @@ function s6({
                     children: "Deals are active products from your buying group that you can purchase and resell for profit."
                 }), s.jsx("div", {
                     className: "space-y-4",
-                    children: s.jsx($t, {
+                    children: s.jsx(Pt, {
                         badge: "Deal",
                         badgeClass: "bg-muted text-foreground",
                         title: "What is a Deal?",
@@ -38757,22 +38778,22 @@ function s6({
                     children: "The cards at the top give you a quick summary."
                 }), s.jsxs("div", {
                     className: "space-y-4",
-                    children: [s.jsx($t, {
+                    children: [s.jsx(Pt, {
                         badge: "#",
                         badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                         title: "Deals",
                         desc: "The total number of active deals available from your buying groups."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "✓",
                         badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                         title: "Eligible",
                         desc: "How many deals you can actually buy right now. The app checks Amazon to see if the product is in stock, at the right price, and available on your accounts."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "!",
                         badgeClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
                         title: "Issues",
                         desc: "Deals that have a problem: out of stock, price too high, or not available on your accounts."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "$",
                         badgeClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
                         title: "Potential Profit",
@@ -38790,27 +38811,27 @@ function s6({
                     children: "What you see on each deal row."
                 }), s.jsxs("div", {
                     className: "space-y-4",
-                    children: [s.jsx($t, {
+                    children: [s.jsx(Pt, {
                         badge: "Retail",
                         badgeClass: "bg-muted text-foreground",
                         title: "Retail Price",
                         desc: "What the product costs on Amazon (or another retailer). This is what you'd pay out of pocket."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "Payout",
                         badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                         title: "Payout",
                         desc: "What the buying group will pay you for buying this product. The difference between payout and retail is your profit."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "%",
                         badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                         title: "Margin",
                         desc: "Your profit as a percentage of the retail price. Higher margin means more profit per dollar spent."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "Qty",
                         badgeClass: "bg-muted text-muted-foreground",
                         title: "Max Quantity",
                         desc: "The most units you can buy per account for this deal. Check this before committing."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "UPC",
                         badgeClass: "bg-muted text-muted-foreground",
                         title: "UPC / ASIN",
@@ -38828,17 +38849,17 @@ function s6({
                     children: "The app checks if you can actually buy each deal."
                 }), s.jsxs("div", {
                     className: "space-y-4",
-                    children: [s.jsx($t, {
+                    children: [s.jsx(Pt, {
                         badge: "✓",
                         badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                         title: "Eligible",
                         desc: "The product is in stock, at or below the expected price, and available to purchase on at least one of your profiles."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "✗",
                         badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
                         title: "Not Eligible",
                         desc: "There's an issue: out of stock, price too high, or not available. Check the deal details for the specific reason."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "?",
                         badgeClass: "bg-muted text-muted-foreground",
                         title: "Not Checked",
@@ -38856,37 +38877,37 @@ function s6({
                     children: "What you can do with deals."
                 }), s.jsxs("div", {
                     className: "space-y-4",
-                    children: [s.jsx($t, {
+                    children: [s.jsx(Pt, {
                         badge: "Check",
                         badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                         title: "Check Eligibility",
                         desc: "Scans all deals against your Amazon profiles to see which ones you can buy. Checks stock, price, and account eligibility."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "Cart",
                         badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                         title: "Add to Cart",
                         desc: "Adds the product to your Amazon cart for a specific profile. You can add to multiple profiles."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "🛒",
                         badgeClass: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
                         title: "Checkout",
                         desc: "Opens Amazon checkout for profiles that have items in cart. Select which profiles to checkout. Requires the Shark plan."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "⚡",
                         badgeClass: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
                         title: "Auto-buy",
                         desc: "Places orders automatically across all eligible profiles in one click. Skips the cart and goes straight to checkout. Profiles can be excluded per-deal via the lightning toggles."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "🗑",
                         badgeClass: "bg-muted text-muted-foreground",
                         title: "Empty Carts",
                         desc: "Removes all items from carts across all profiles. Useful for starting fresh."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "Commit",
                         badgeClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
                         title: "Commit",
                         desc: "Tell the buying group you'll buy this deal. Commits a specific quantity so they can track inventory. Requires the Shark plan."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "↻",
                         badgeClass: "bg-muted text-foreground",
                         title: "Refresh Deals",
@@ -38904,17 +38925,17 @@ function s6({
                     children: "Narrow down which deals you see."
                 }), s.jsxs("div", {
                     className: "space-y-4",
-                    children: [s.jsx($t, {
+                    children: [s.jsx(Pt, {
                         badge: "Profile",
                         badgeClass: "bg-muted text-foreground",
                         title: "Profile Filter",
                         desc: "Show deals eligible for a specific Amazon profile, or view all."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "Status",
                         badgeClass: "bg-muted text-muted-foreground",
                         title: "Eligibility Filter",
                         desc: "Filter by eligibility status: all deals, eligible only, issues only, or not yet checked."
-                    }), s.jsx($t, {
+                    }), s.jsx(Pt, {
                         badge: "Search",
                         badgeClass: "bg-muted text-muted-foreground",
                         title: "Search",
@@ -38948,7 +38969,7 @@ function r6({
                             className: "absolute inset-0 bg-amber-500/20 blur-lg animate-pulse"
                         }), s.jsx("div", {
                             className: "relative h-12 w-12 rounded-xl bg-amber-500/10 flex items-center justify-center",
-                            children: s.jsx(Fs, {
+                            children: s.jsx(Vs, {
                                 className: "h-6 w-6 text-amber-500 animate-pulse"
                             })
                         })]
@@ -39058,7 +39079,7 @@ function a6({
             }), s.jsx("div", {
                 className: "p-4 space-y-2 max-h-96 overflow-y-auto",
                 children: r.map(l => {
-                    const c = $n(l.name),
+                    const c = Pn(l.name),
                         d = a.has(l.id);
                     return s.jsxs("label", {
                         className: `flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all ${d?"border-primary bg-primary/5":"border-border hover:border-primary/50 hover:bg-muted/60"}`,
@@ -39151,7 +39172,7 @@ function n6({
                 className: "max-h-[280px] overflow-auto",
                 children: e.map(d => {
                     const m = t.has(d.id),
-                        f = $n(d.name);
+                        f = Pn(d.name);
                     return s.jsxs("button", {
                         onClick: () => r(d.id),
                         className: `w-full flex items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-muted/60 ${m?"opacity-60":""}`,
@@ -39451,29 +39472,29 @@ function d6({
         S = Tp(k, j.toString()),
         D = r && Object.values(r).some(V => V.reason === "out_of_stock" || V.reason === "price_mismatch"),
         A = D && Object.values(r).find(V => V.reason === "out_of_stock" || V.reason === "price_mismatch"),
-        $ = parseFloat(k),
+        P = parseFloat(k),
         F = (() => {
-            if (!r || !$) return null;
-            const V = Object.values(r).filter(I => I.eligible && I.price).map(I => parseFloat(I.price.replace(/[^0-9.]/g, ""))).filter(I => I > 0 && I < $);
+            if (!r || !P) return null;
+            const V = Object.values(r).filter(I => I.eligible && I.price).map(I => parseFloat(I.price.replace(/[^0-9.]/g, ""))).filter(I => I > 0 && I < P);
             return V.length ? Math.min(...V) : null
         })(),
-        ee = F != null ? $ - F : 0,
+        ee = F != null ? P - F : 0,
         J = t.filter(V => {
-            var P;
+            var $;
             const I = r == null ? void 0 : r[V.id];
             if ((I == null ? void 0 : I.eligible) !== !0) return !1;
             if (N === "all") return !0;
-            const ce = (P = I.cashback) == null ? void 0 : P.match(/(\d+(?:\.\d+)?)/);
+            const ce = ($ = I.cashback) == null ? void 0 : $.match(/(\d+(?:\.\d+)?)/);
             return ce ? ce[1] === N : !1
         }),
         ie = J.filter(V => !y.has(V.id)),
-        L = J.length - ie.length,
-        W = async V => {
+        U = J.length - ie.length,
+        X = async V => {
             V.preventDefault(), V.stopPropagation(), !(!i || !_) && await Promise.all(J.map(async I => {
                 const ce = r == null ? void 0 : r[I.id],
-                    P = Qd(ce == null ? void 0 : ce.maxQuantity),
+                    $ = Qd(ce == null ? void 0 : ce.maxQuantity),
                     M = `${e.deal_id}:${I.id}`;
-                d.has(M) || c.has(M) || await h(e.deal_id, I.id, _, P)
+                d.has(M) || c.has(M) || await h(e.deal_id, I.id, _, $)
             }))
         };
     return s.jsxs("tr", {
@@ -39556,34 +39577,34 @@ function d6({
                             const {
                                 label: I,
                                 className: ce,
-                                Icon: P
+                                Icon: $
                             } = l6(V.slug, V.name);
                             return s.jsxs("span", {
                                 className: `inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border ${ce}`,
                                 title: V.name,
-                                children: [s.jsx(P, {
+                                children: [s.jsx($, {
                                     className: "h-3 w-3"
                                 }), I]
                             }, V.slug)
                         }), J.map(V => {
-                            const I = $n(V.name),
+                            const I = Pn(V.name),
                                 ce = r == null ? void 0 : r[V.id],
-                                P = Qd(ce == null ? void 0 : ce.maxQuantity),
+                                $ = Qd(ce == null ? void 0 : ce.maxQuantity),
                                 M = (ce == null ? void 0 : ce.cashback) || "5%",
                                 B = parseInt(M) > 5,
                                 Q = `${e.deal_id}:${V.id}`,
-                                q = c.has(Q),
+                                G = c.has(Q),
                                 C = d.has(Q),
                                 z = y.has(V.id);
                             return s.jsxs("div", {
                                 className: "relative inline-block group",
                                 children: [s.jsxs("span", {
-                                    className: `inline-flex items-center gap-1.5 ${C?"bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40":`bg-muted/40 dark:bg-muted/30 ${I.text} border-border/60`} pl-2 pr-1.5 py-0.5 rounded-md text-xs font-medium border cursor-pointer transition-all duration-200 group-hover:shadow-md group-hover:scale-105 ${q?"opacity-50 cursor-wait":""} ${z?"ring-1 ring-dashed ring-muted-foreground/60":""}`,
-                                    onClick: ue => {
-                                        ue.preventDefault(), ue.stopPropagation(), !(!i || !_ || q) && h(e.deal_id, V.id, _, P)
+                                    className: `inline-flex items-center gap-1.5 ${C?"bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40":`bg-muted/40 dark:bg-muted/30 ${I.text} border-border/60`} pl-2 pr-1.5 py-0.5 rounded-md text-xs font-medium border cursor-pointer transition-all duration-200 group-hover:shadow-md group-hover:scale-105 ${G?"opacity-50 cursor-wait":""} ${z?"ring-1 ring-dashed ring-muted-foreground/60":""}`,
+                                    onClick: me => {
+                                        me.preventDefault(), me.stopPropagation(), !(!i || !_ || G) && h(e.deal_id, V.id, _, $)
                                     },
-                                    title: q ? "Adding to cart..." : C ? `In cart (${P})` : `Click to add ${P} to cart`,
-                                    children: [q ? s.jsx(ut, {
+                                    title: G ? "Adding to cart..." : C ? `In cart (${$})` : `Click to add ${$} to cart`,
+                                    children: [G ? s.jsx(ut, {
                                         className: "h-3 w-3 animate-spin"
                                     }) : C ? s.jsx(Hr, {
                                         className: "h-3 w-3"
@@ -39593,7 +39614,7 @@ function d6({
                                         className: "flex items-center gap-1 text-xs opacity-75",
                                         children: [s.jsx("span", {
                                             className: "text-blue-600 dark:text-blue-400 font-semibold",
-                                            children: P
+                                            children: $
                                         }), s.jsx("span", {
                                             className: "text-muted-foreground",
                                             children: "·"
@@ -39620,7 +39641,7 @@ function d6({
                                                     children: "Available"
                                                 }), s.jsxs("span", {
                                                     className: "text-sm font-bold text-blue-500",
-                                                    children: [P, " units"]
+                                                    children: [$, " units"]
                                                 })]
                                             }), s.jsxs("div", {
                                                 className: "flex items-center justify-between gap-3",
@@ -39639,7 +39660,7 @@ function d6({
                         }), J.length > 1 && _ && s.jsxs("button", {
                             className: `inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-md transition-colors ${i?"text-primary hover:text-primary/80 hover:bg-primary/10":"text-muted-foreground/50 cursor-not-allowed"}`,
                             disabled: !i,
-                            onClick: W,
+                            onClick: X,
                             title: i ? `Add all ${J.length} profiles to cart` : "Cart & Checkout automation requires the Shark plan",
                             children: [i ? s.jsx(pu, {
                                 className: "h-3 w-3"
@@ -39703,7 +39724,7 @@ function d6({
                     })]
                 }), s.jsxs("span", {
                     className: `text-xs text-muted-foreground tabular-nums ${F!=null?"line-through opacity-60":""}`,
-                    children: ["retail $", $.toFixed(2)]
+                    children: ["retail $", P.toFixed(2)]
                 })]
             })
         }), s.jsx("td", {
@@ -39773,7 +39794,7 @@ function d6({
                     asin: _,
                     autoBuyProfiles: ie,
                     eligibleProfilesLength: J.length,
-                    zapExcludedCount: L,
+                    zapExcludedCount: U,
                     canCartCheckout: i,
                     checkingOut: o.has(e.deal_id),
                     autoBuyQtyOverride: g,
@@ -39810,7 +39831,7 @@ const Op = 320,
     Rp = 160,
     Mp = 600,
     Dp = "sessionOrdersDrawerHeight",
-    ph = "grid-cols-[160px_80px_1fr_150px_150px_90px_72px]";
+    ph = "grid-cols-[160px_80px_1fr_140px_140px_160px_90px_72px]";
 
 function m6(e) {
     if (!e) return "—";
@@ -39979,6 +40000,20 @@ function h6({
                     children: [e.actualTotalCents != null ? `$${(e.actualTotalCents/100).toFixed(2)}` : "—", " · ", e.actualCashbackPct != null ? `${e.actualCashbackPct}%` : "—"]
                 })]
             }), s.jsxs("div", {
+                className: "min-w-0 text-[11px]",
+                children: [s.jsx("div", {
+                    className: "text-muted-foreground text-[10px]",
+                    children: "Ship · Card"
+                }), s.jsx("div", {
+                    className: "text-foreground truncate",
+                    title: e.shipAddress || void 0,
+                    children: e.shipAddress || "—"
+                }), s.jsx("div", {
+                    className: "text-muted-foreground truncate font-mono text-[10px]",
+                    title: e.paymentMethod || void 0,
+                    children: e.paymentMethod || "—"
+                })]
+            }), s.jsxs("div", {
                 className: "flex items-center gap-1 text-[10px] text-muted-foreground",
                 children: [s.jsx(wx, {
                     className: "h-3 w-3"
@@ -39994,7 +40029,7 @@ function h6({
                     title: "Refresh",
                     children: a ? s.jsx(ut, {
                         className: "h-3.5 w-3.5 animate-spin"
-                    }) : s.jsx(Zs, {
+                    }) : s.jsx(Js, {
                         className: "h-3.5 w-3.5"
                     })
                 }), s.jsx("button", {
@@ -40009,7 +40044,7 @@ function h6({
         }), d && s.jsx("div", {
             className: `grid ${ph} gap-3 px-3 pb-1.5 text-[10px]`,
             children: s.jsxs("div", {
-                className: "col-start-4 col-span-4 space-y-0.5",
+                className: "col-start-4 col-span-5 space-y-0.5",
                 children: [e.mismatches.map((m, f) => s.jsxs("div", {
                     className: "text-yellow-700 dark:text-yellow-400 flex items-start gap-1",
                     children: [s.jsx(jr, {
@@ -40215,6 +40250,8 @@ function g6() {
                     }), s.jsx("div", {
                         children: "On order"
                     }), s.jsx("div", {
+                        children: "Ship · Card"
+                    }), s.jsx("div", {
                         children: "Checked"
                     }), s.jsx("div", {
                         className: "text-right",
@@ -40243,20 +40280,20 @@ const Um = "bg_deals_cache",
     Im = "betterbg_deals_cache",
     p6 = 5 * 60 * 1e3,
     Bm = "bg_auto_buy_disabled_profile_ids",
-    Pp = "bg_auto_buy_acknowledged";
+    $p = "bg_auto_buy_acknowledged";
 
 function b6({
     isActive: e = !0
 }) {
     const {
         user: t
-    } = dn(), r = da(t == null ? void 0 : t.planTier, "cart_checkout_automation"), a = da(t == null ? void 0 : t.planTier, "deal_commitments"), n = da(t == null ? void 0 : t.planTier, "deal_browsing"), [o, i] = u.useState([]), [l, c] = u.useState(!0), [d, m] = u.useState(null), [f, h] = u.useState(!1), [x, p] = u.useState("deal_id"), [w, N] = u.useState("desc"), [y, g] = u.useState(""), [b, v] = u.useState("all"), [_, k] = u.useState("all"), [j, S] = u.useState(!1), [D, A] = u.useState("all"), [$, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, L] = u.useState(!1), [W, R] = u.useState({
+    } = dn(), r = da(t == null ? void 0 : t.planTier, "cart_checkout_automation"), a = da(t == null ? void 0 : t.planTier, "deal_commitments"), n = da(t == null ? void 0 : t.planTier, "deal_browsing"), [o, i] = u.useState([]), [l, c] = u.useState(!0), [d, m] = u.useState(null), [f, h] = u.useState(!1), [x, p] = u.useState("deal_id"), [w, N] = u.useState("desc"), [y, g] = u.useState(""), [b, v] = u.useState("all"), [_, k] = u.useState("all"), [j, S] = u.useState(!1), [D, A] = u.useState("all"), [P, F] = u.useState(!1), [ee, J] = u.useState(!1), [ie, U] = u.useState(!1), [X, R] = u.useState({
         show: !1,
         total: 0,
         completed: 0,
         message: "",
         emptyingCart: !1
-    }), [V, I] = u.useState(0), ce = u.useRef(0), [P, M] = u.useState(null), [O, B] = u.useState(!1), [Q, q] = u.useState(!1), [C, z] = u.useState(null), [ue, K] = u.useState(new Set), [de, Re] = u.useState(new Set), [Me, tt] = u.useState(!1), [At, Ve] = u.useState(new Set), [ot, Ye] = u.useState(new Set), [Tt, te] = u.useState(new Map), Ae = u.useRef(Tt);
+    }), [V, I] = u.useState(0), ce = u.useRef(0), [$, M] = u.useState(null), [O, B] = u.useState(!1), [Q, G] = u.useState(!1), [C, z] = u.useState(null), [me, K] = u.useState(new Set), [ue, Re] = u.useState(new Set), [Me, st] = u.useState(!1), [At, Ye] = u.useState(new Set), [ot, Ke] = u.useState(new Set), [Tt, te] = u.useState(new Map), Ae = u.useRef(Tt);
     u.useEffect(() => {
         Ae.current = Tt
     }, [Tt]);
@@ -40267,13 +40304,13 @@ function b6({
             })
         }, []),
         Te = u.useCallback(Y => {
-            Ye(ae => {
+            Ke(ae => {
                 const ne = new Set(ae);
                 return ne.add(Y), ne
             })
         }, []),
         it = u.useCallback(Y => {
-            Ye(ae => {
+            Ke(ae => {
                 if (!ae.has(Y)) return ae;
                 const ne = new Set(ae);
                 return ne.delete(Y), ne
@@ -40301,9 +40338,9 @@ function b6({
                 return ne
             })
         }, []),
-        [$s, Je] = u.useState(() => {
+        [zs, et] = u.useState(() => {
             try {
-                return localStorage.getItem(Pp) === "1"
+                return localStorage.getItem($p) === "1"
             } catch {
                 return !1
             }
@@ -40312,9 +40349,9 @@ function b6({
         [se, T] = u.useState(!1),
         [E, Z] = u.useState(null),
         [le, ge] = u.useState(!1),
-        [$e, Ot] = u.useState(!1),
+        [Pe, Ot] = u.useState(!1),
         {
-            eligibilityResults: Ke,
+            eligibilityResults: We,
             profiles: De,
             checkDealEligibility: ws,
             checkDealsEligibility: ba,
@@ -40322,14 +40359,14 @@ function b6({
             loadProfiles: un,
             clearEligibility: ya
         } = VT(),
-        Be = Gx();
+        Ge = Gx();
     u.useEffect(() => {
         if (De.length === 0) return;
         const Y = new Set(De.map(ae => ae.id));
         vs(ae => {
             let ne = !1;
             const fe = new Set;
-            for (const je of ae) Y.has(je) ? fe.add(je) : ne = !0;
+            for (const Ne of ae) Y.has(Ne) ? fe.add(Ne) : ne = !0;
             if (!ne) return ae;
             try {
                 localStorage.setItem(Bm, JSON.stringify(Array.from(fe)))
@@ -40339,7 +40376,7 @@ function b6({
     }, [De]);
     const fs = u.useMemo(() => {
         const Y = new Map;
-        for (const ae of de) {
+        for (const ae of ue) {
             const [, ne] = ae.split(":");
             ne && Y.set(ne, (Y.get(ne) || 0) + 1)
         }
@@ -40347,7 +40384,7 @@ function b6({
             ...ae,
             itemCount: Y.get(ae.id) || 0
         }))
-    }, [de, De]);
+    }, [ue, De]);
     u.useEffect(() => {
         if (!bs) return;
         const Y = ae => {
@@ -40355,7 +40392,7 @@ function b6({
         };
         return document.addEventListener("mousedown", Y), () => document.removeEventListener("mousedown", Y)
     }, [bs]);
-    const Xe = u.useRef(!1);
+    const Qe = u.useRef(!1);
     u.useEffect(() => {
         if (!(t != null && t.isLifetime)) return;
         let Y = !1;
@@ -40367,8 +40404,8 @@ function b6({
                 });
                 if (!Y && (ne != null && ne.success)) {
                     const fe = ((ae = ne.data) == null ? void 0 : ae.enabled) === !0,
-                        je = Xe.current === !1 && fe;
-                    Xe.current = !0, ge(fe), je && (localStorage.removeItem(Um), localStorage.removeItem(Im))
+                        Ne = Qe.current === !1 && fe;
+                    Qe.current = !0, ge(fe), Ne && (localStorage.removeItem(Um), localStorage.removeItem(Im))
                 }
             } catch {}
         })(), () => {
@@ -40388,14 +40425,14 @@ function b6({
         e && (to(), un())
     }, [e]), u.useEffect(() => {
         var ne, fe;
-        const Y = je => {
+        const Y = Ne => {
                 Re(ke => {
-                    const Qe = new Set(ke);
-                    for (const vt of Qe) {
-                        const [er, Ut] = vt.split(":");
-                        Ut === je.profileId && (!je.dealId || er === je.dealId) && Qe.delete(vt)
+                    const Ze = new Set(ke);
+                    for (const vt of Ze) {
+                        const [tr, Ut] = vt.split(":");
+                        Ut === Ne.profileId && (!Ne.dealId || tr === Ne.dealId) && Ze.delete(vt)
                     }
-                    return Qe
+                    return Ze
                 })
             },
             ae = (fe = (ne = window.electronAPI) == null ? void 0 : ne.on) == null ? void 0 : fe.call(ne, "order-confirmed", Y);
@@ -40430,7 +40467,7 @@ function b6({
                 if (Y.success) {
                     const ae = Y.deals || [],
                         ne = new Set,
-                        fe = ae.filter(je => ne.has(je.deal_id) ? !1 : (ne.add(je.deal_id), !0));
+                        fe = ae.filter(Ne => ne.has(Ne.deal_id) ? !1 : (ne.add(Ne.deal_id), !0));
                     i(fe), localStorage.setItem(Cr, JSON.stringify({
                         data: fe,
                         timestamp: Date.now()
@@ -40443,13 +40480,13 @@ function b6({
             }
         }, [Cr]),
         Ei = u.useCallback(() => {
-            localStorage.removeItem(Cr), ya(), Re(new Set), _r()
+            localStorage.removeItem(Cr), ya(), Re(new Set), g(""), v("all"), k("all"), S(!1), A("all"), _r()
         }, [_r, ya, Cr]);
     u.useEffect(() => {
         Es.current !== le && (Es.current = le, _r())
     }, [le, _r]);
     const va = u.useCallback(async () => {
-            if (!(t != null && t.isLifetime) || $e) return;
+            if (!(t != null && t.isLifetime) || Pe) return;
             const Y = !le;
             Ot(!0);
             try {
@@ -40473,7 +40510,7 @@ function b6({
             } finally {
                 Ot(!1)
             }
-        }, [t == null ? void 0 : t.isLifetime, $e, le, ya]),
+        }, [t == null ? void 0 : t.isLifetime, Pe, le, ya]),
         wa = u.useCallback(Y => {
             const ae = Y.error || "An error occurred";
             Y.limitInfo ? (Z({
@@ -40504,11 +40541,11 @@ function b6({
             }
         }, [De]),
         ja = u.useCallback(() => {
-            fs.length !== 0 && (Ve(new Set(fs.map(Y => Y.id))), tt(!0))
+            fs.length !== 0 && (Ye(new Set(fs.map(Y => Y.id))), st(!0))
         }, [fs]),
         Yr = u.useCallback(async () => {
             if (At.size !== 0) {
-                tt(!1), L(!0);
+                st(!1), U(!0);
                 try {
                     const Y = await window.electronAPI.apiCall("/eligibility/open-all-checkouts", "POST", {
                         profileIds: Array.from(At)
@@ -40523,11 +40560,11 @@ function b6({
                         message: Y instanceof Error ? Y.message : "Failed to open checkout"
                     }), T(!0)
                 } finally {
-                    L(!1)
+                    U(!1)
                 }
             }
         }, [At]),
-        Js = u.useCallback(Y => {
+        er = u.useCallback(Y => {
             x === Y ? N(ae => ae === "asc" ? "desc" : "asc") : (p(Y), N("asc"))
         }, [x]),
         gr = u.useCallback(Y => x !== Y ? "⇅" : w === "asc" ? "↑" : "↓", [x, w]),
@@ -40544,30 +40581,30 @@ function b6({
             for (const ne of o) {
                 const fe = Co(ne);
                 if (!fe) continue;
-                const je = ae.get(fe);
-                je ? je.push(ne) : ae.set(fe, [ne])
+                const Ne = ae.get(fe);
+                Ne ? Ne.push(ne) : ae.set(fe, [ne])
             }
             for (const [, ne] of ae) {
-                ne.sort((ke, Qe) => Eo(Qe) - Eo(ke));
+                ne.sort((ke, Ze) => Eo(Ze) - Eo(ke));
                 const fe = ne[0].deal_id,
-                    je = Co(ne[0]);
-                je && Y.set(je, fe)
+                    Ne = Co(ne[0]);
+                Ne && Y.set(Ne, fe)
             }
             return Y
         }, [o]),
         ye = u.useCallback(Y => {
-            const ae = Ke[Y.deal_id];
+            const ae = We[Y.deal_id];
             if (ae) return ae;
             const ne = Co(Y);
             if (ne) {
                 const fe = be.get(ne);
-                if (fe && fe !== Y.deal_id) return Ke[fe] || null
+                if (fe && fe !== Y.deal_id) return We[fe] || null
             }
             return null
-        }, [Ke, be]),
-        Ne = u.useMemo(() => {
+        }, [We, be]),
+        je = u.useMemo(() => {
             const Y = new Set;
-            for (const ae of Object.values(Ke))
+            for (const ae of Object.values(We))
                 if (ae) {
                     for (const ne of Object.values(ae))
                         if (ne != null && ne.eligible && ne.cashback) {
@@ -40575,25 +40612,25 @@ function b6({
                             fe && Y.add(fe[1])
                         }
                 } return Array.from(Y).sort((ae, ne) => parseFloat(ne) - parseFloat(ae))
-        }, [Ke]),
+        }, [We]),
         Se = u.useMemo(() => {
             const Y = o.filter(ne => {
                     if (y) {
-                        const je = y.toLowerCase(),
+                        const Ne = y.toLowerCase(),
                             ke = Co(ne),
-                            Qe = _o(ne);
-                        if (!(ne.title.toLowerCase().includes(je) || ne.deal_id.toLowerCase().includes(je) || ke && ke.toLowerCase().includes(je) || Qe && Qe.toLowerCase().includes(je))) return !1
+                            Ze = _o(ne);
+                        if (!(ne.title.toLowerCase().includes(Ne) || ne.deal_id.toLowerCase().includes(Ne) || ke && ke.toLowerCase().includes(Ne) || Ze && Ze.toLowerCase().includes(Ne))) return !1
                     }
                     if (j) {
-                        const je = ne.commit_locked || ne.commitment_percentage != null && ne.commitment_percentage >= 100,
+                        const Ne = ne.commit_locked || ne.commitment_percentage != null && ne.commitment_percentage >= 100,
                             ke = (ne.buyer_commitments || 0) - (ne.fulfilled_commitments || 0) > 0;
-                        if (je && !ke) return !1
+                        if (Ne && !ke) return !1
                     }
                     const fe = ye(ne);
                     if (b !== "all") {
                         if (!fe) return !1;
-                        const je = fe[b];
-                        if (!je || !je.eligible) return !1
+                        const Ne = fe[b];
+                        if (!Ne || !Ne.eligible) return !1
                     }
                     if (_ !== "all") {
                         if (_ === "eligible") {
@@ -40604,27 +40641,27 @@ function b6({
                     }
                     return !(D !== "all" && (!fe || !Object.values(fe).some(ke => {
                         if (!(ke != null && ke.eligible) || !ke.cashback) return !1;
-                        const Qe = ke.cashback.match(/(\d+(?:\.\d+)?)/);
-                        return Qe ? Qe[1] === D : !1
+                        const Ze = ke.cashback.match(/(\d+(?:\.\d+)?)/);
+                        return Ze ? Ze[1] === D : !1
                     })))
                 }),
-                ae = (ne, fe, je) => {
+                ae = (ne, fe, Ne) => {
                     const ke = parseFloat(fe);
                     if (!ke) return 0;
-                    let Qe = ke;
+                    let Ze = ke;
                     const vt = ye(ne);
                     if (vt) {
-                        const er = Object.values(vt).filter(Ut => (Ut == null ? void 0 : Ut.eligible) && Ut.price).map(Ut => parseFloat(Ut.price.replace(/[^0-9.]/g, ""))).filter(Ut => Ut > 0 && Ut < ke);
-                        er.length && (Qe = Math.min(...er))
+                        const tr = Object.values(vt).filter(Ut => (Ut == null ? void 0 : Ut.eligible) && Ut.price).map(Ut => parseFloat(Ut.price.replace(/[^0-9.]/g, ""))).filter(Ut => Ut > 0 && Ut < ke);
+                        tr.length && (Ze = Math.min(...tr))
                     }
-                    return (je - Qe) / Qe * 100
+                    return (Ne - Ze) / Ze * 100
                 };
             return [...Y].sort((ne, fe) => {
-                const je = Ma(ne),
+                const Ne = Ma(ne),
                     ke = Ma(fe),
-                    Qe = Eo(ne),
+                    Ze = Eo(ne),
                     vt = Eo(fe),
-                    er = ae(ne, je, Qe),
+                    tr = ae(ne, Ne, Ze),
                     Ut = ae(fe, ke, vt);
                 let rs = 0;
                 switch (x) {
@@ -40633,17 +40670,17 @@ function b6({
                         break;
                     case "deal_id":
                         const Yt = parseFloat(ne.deal_id),
-                            zs = parseFloat(fe.deal_id);
-                        rs = !isNaN(Yt) && !isNaN(zs) ? Yt - zs : ne.deal_id.localeCompare(fe.deal_id);
+                            Ls = parseFloat(fe.deal_id);
+                        rs = !isNaN(Yt) && !isNaN(Ls) ? Yt - Ls : ne.deal_id.localeCompare(fe.deal_id);
                         break;
                     case "retail":
-                        rs = parseFloat(je) - parseFloat(ke);
+                        rs = parseFloat(Ne) - parseFloat(ke);
                         break;
                     case "payout":
-                        rs = Qe - vt;
+                        rs = Ze - vt;
                         break;
                     case "margin":
-                        rs = er - Ut;
+                        rs = tr - Ut;
                         break;
                     case "commitments":
                         rs = ne.buyer_commitments - fe.buyer_commitments;
@@ -40652,9 +40689,9 @@ function b6({
                         rs = ne.commitment_percentage - fe.commitment_percentage;
                         break;
                     case "expiry":
-                        const Ls = ne.expiry_day ? new Date(ne.expiry_day).getTime() : 0,
+                        const Us = ne.expiry_day ? new Date(ne.expiry_day).getTime() : 0,
                             Er = fe.expiry_day ? new Date(fe.expiry_day).getTime() : 0;
-                        rs = Ls - Er;
+                        rs = Us - Er;
                         break
                 }
                 return w === "asc" ? rs : -rs
@@ -40680,10 +40717,10 @@ function b6({
                     emptyingCart: !1
                 });
                 try {
-                    const ne = await ba(ae, (fe, je) => {
+                    const ne = await ba(ae, (fe, Ne) => {
                         R(ke => !ke.show || ke.emptyingCart ? ke : {
                             ...ke,
-                            total: je,
+                            total: Ne,
                             completed: fe
                         })
                     }, () => {
@@ -40722,73 +40759,73 @@ function b6({
             }
         }, [Se, ba, wa]);
     u.useEffect(() => {
-        if (!W.show || W.total === 0) {
+        if (!X.show || X.total === 0) {
             I(0), ce.current = 0;
             return
         }
-        const Y = Math.round(W.completed / W.total * 100),
+        const Y = Math.round(X.completed / X.total * 100),
             ae = ce.current;
         if (Y > ae) {
-            const je = Y - ae,
+            const Ne = Y - ae,
                 ke = 300,
-                Qe = Date.now(),
+                Ze = Date.now(),
                 vt = () => {
-                    const Ut = Date.now() - Qe,
+                    const Ut = Date.now() - Ze,
                         rs = Math.min(Ut / ke, 1),
                         Yt = 1 - Math.pow(1 - rs, 3),
-                        zs = Math.round(ae + je * Yt);
-                    I(zs), ce.current = zs, rs < 1 ? requestAnimationFrame(vt) : (I(Y), ce.current = Y)
+                        Ls = Math.round(ae + Ne * Yt);
+                    I(Ls), ce.current = Ls, rs < 1 ? requestAnimationFrame(vt) : (I(Y), ce.current = Y)
                 },
-                er = requestAnimationFrame(vt);
-            return () => cancelAnimationFrame(er)
+                tr = requestAnimationFrame(vt);
+            return () => cancelAnimationFrame(tr)
         }
         const ne = Math.min(Y + 8, 95),
             fe = setInterval(() => {
                 I(() => {
-                    const je = ce.current;
-                    if (je >= ne) return je;
-                    const ke = je + 1;
+                    const Ne = ce.current;
+                    if (Ne >= ne) return Ne;
+                    const ke = Ne + 1;
                     return ce.current = ke, ke
                 })
             }, 500);
         return () => clearInterval(fe)
-    }, [W.completed, W.total, W.show]);
+    }, [X.completed, X.total, X.show]);
     const xt = u.useCallback(async (Y, ae, ne, fe) => {
-            const je = `${Y}:${ae}`;
-            if (!(de.has(je) || ue.has(je))) {
-                K(ke => new Set([...ke, je]));
+            const Ne = `${Y}:${ae}`;
+            if (!(ue.has(Ne) || me.has(Ne))) {
+                K(ke => new Set([...ke, Ne]));
                 try {
                     await window.electronAPI.apiCall("/eligibility/add-to-cart", "POST", {
                         profileId: ae,
                         asin: ne,
                         quantity: fe
-                    }), Re(ke => new Set([...ke, je]))
+                    }), Re(ke => new Set([...ke, Ne]))
                 } catch (ke) {
                     console.error("Failed to add to cart:", ke)
                 } finally {
                     K(ke => {
-                        const Qe = new Set(ke);
-                        return Qe.delete(je), Qe
+                        const Ze = new Set(ke);
+                        return Ze.delete(Ne), Ze
                     })
                 }
             }
-        }, [de, ue]),
+        }, [ue, me]),
         ss = u.useCallback(async (Y, ae, ne) => {
             const fe = _o(Y);
             if (!fe) return;
-            const je = parseFloat(Ma(Y));
-            if (!je || isNaN(je)) return;
+            const Ne = parseFloat(Ma(Y));
+            if (!Ne || isNaN(Ne)) return;
             Te(Y.deal_id);
             const ke = [];
             try {
-                const Qe = ae.map((vt, er) => {
-                    const Ut = 500 + Math.floor(Math.random() * 1e3) + er * 1e3;
+                const Ze = ae.map((vt, tr) => {
+                    const Ut = 500 + Math.floor(Math.random() * 1e3) + tr * 1e3;
                     return new Promise(rs => {
                         setTimeout(async () => {
                             const Yt = ne == null ? void 0 : ne[vt.id],
-                                zs = Yt != null && Yt.maxQuantity ? Qd(Yt.maxQuantity) : 1,
-                                Ls = Ae.current.get(Y.deal_id),
-                                Er = typeof Ls == "number" ? Math.min(zs, Ls) : zs,
+                                Ls = Yt != null && Yt.maxQuantity ? Qd(Yt.maxQuantity) : 1,
+                                Us = Ae.current.get(Y.deal_id),
+                                Er = typeof Us == "number" ? Math.min(Ls, Us) : Ls,
                                 Na = (Yt == null ? void 0 : Yt.cashback) || "";
                             if (!Na) {
                                 ke.push({
@@ -40800,23 +40837,23 @@ function b6({
                                 return
                             }
                             try {
-                                const st = await window.electronAPI.apiCall("/eligibility/auto-checkout", "POST", {
+                                const rt = await window.electronAPI.apiCall("/eligibility/auto-checkout", "POST", {
                                     profileId: vt.id,
                                     asin: fe,
                                     quantity: Er,
-                                    expectedUnitPrice: je,
+                                    expectedUnitPrice: Ne,
                                     expectedCashback: Na
                                 });
                                 if (ke.push({
                                         profileName: vt.name,
-                                        success: !!(st != null && st.success),
-                                        orderId: st == null ? void 0 : st.orderId,
-                                        reason: st == null ? void 0 : st.reason,
-                                        error: st == null ? void 0 : st.error
-                                    }), st != null && st.success) {
+                                        success: !!(rt != null && rt.success),
+                                        orderId: rt == null ? void 0 : rt.orderId,
+                                        reason: rt == null ? void 0 : rt.reason,
+                                        error: rt == null ? void 0 : rt.error
+                                    }), rt != null && rt.success) {
                                     const js = Yt != null && Yt.price ? parseFloat(Yt.price.replace(/[^0-9.]/g, "")) : NaN,
-                                        fn = isFinite(js) && js > 0 ? js : je;
-                                    Be.addOrder({
+                                        fn = isFinite(js) && js > 0 ? js : Ne;
+                                    Ge.addOrder({
                                         profileId: vt.id,
                                         profileName: vt.name,
                                         asin: fe,
@@ -40825,14 +40862,14 @@ function b6({
                                         expectedUnitPrice: fn,
                                         expectedTotalCents: Math.round(fn * Er * 100),
                                         expectedCashback: Na,
-                                        orderId: st.orderId
+                                        orderId: rt.orderId
                                     })
                                 }
-                            } catch (st) {
+                            } catch (rt) {
                                 ke.push({
                                     profileName: vt.name,
                                     success: !1,
-                                    error: st instanceof Error ? st.message : String(st)
+                                    error: rt instanceof Error ? rt.message : String(rt)
                                 })
                             } finally {
                                 rs()
@@ -40840,15 +40877,15 @@ function b6({
                         }, Ut)
                     })
                 });
-                await Promise.all(Qe)
+                await Promise.all(Ze)
             } finally {
-                it(Y.deal_id), console.info(`[auto-buy] ${Y.title||fe} — ${ke.filter(Qe=>Qe.success).length}/${ke.length} placed`, ke)
+                it(Y.deal_id), console.info(`[auto-buy] ${Y.title||fe} — ${ke.filter(Ze=>Ze.success).length}/${ke.length} placed`, ke)
             }
-        }, [Te, it, Be]),
+        }, [Te, it, Ge]),
         Mu = u.useCallback(async (Y, ae, ne) => {
             if (!_o(Y)) return;
-            const je = parseFloat(Ma(Y));
-            if (!je || isNaN(je)) {
+            const Ne = parseFloat(Ma(Y));
+            if (!Ne || isNaN(Ne)) {
                 console.warn("[auto-buy] no retail price on deal", Y);
                 return
             }
@@ -40856,16 +40893,16 @@ function b6({
                 console.warn("[auto-buy] all eligible profiles excluded via toggle");
                 return
             }
-            if (!$s) {
+            if (!zs) {
                 const ke = ae,
-                    Qe = ne;
+                    Ze = ne;
                 lt(() => () => {
-                    ss(Y, ke, Qe)
+                    ss(Y, ke, Ze)
                 });
                 return
             }
             ss(Y, ae, ne)
-        }, [$s, ys, ss]);
+        }, [zs, ys, ss]);
     return l ? s.jsx(Hx, {
         title: "Loading deals",
         description: "Loading deals..."
@@ -40891,12 +40928,12 @@ function b6({
             }) : void 0,
             leftActions: t != null && t.isLifetime ? s.jsxs("button", {
                 onClick: va,
-                disabled: $e,
+                disabled: Pe,
                 title: le ? "Showing hidden gems only — click to switch back to public deals" : "Show hidden gems (deals not on the public board)",
                 className: `h-9 pl-2.5 pr-3 rounded-xl border text-sm font-medium flex items-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed ${le?"bg-gradient-to-r from-violet-500/15 via-fuchsia-500/15 to-amber-500/15 border-fuchsia-500/40 text-fuchsia-700 dark:text-fuchsia-300 hover:from-violet-500/25 hover:via-fuchsia-500/25 hover:to-amber-500/25 shadow-sm shadow-fuchsia-500/10":"bg-background hover:bg-muted/60 border-border"}`,
                 children: [s.jsx("span", {
                     className: `grid place-items-center h-5 w-5 rounded-md ${le?"bg-gradient-to-br from-fuchsia-500 to-amber-500 text-white":"text-fuchsia-500"}`,
-                    children: $e ? s.jsx(ut, {
+                    children: Pe ? s.jsx(ut, {
                         className: "h-3.5 w-3.5 animate-spin"
                     }) : s.jsx(l4, {
                         className: "h-3.5 w-3.5"
@@ -40908,19 +40945,19 @@ function b6({
                     children: le ? "On" : "Off"
                 })]
             }) : void 0,
-            onGlossary: () => q(!0),
+            onGlossary: () => G(!0),
             rightActions: s.jsxs(s.Fragment, {
-                children: [Be.orders.length > 0 && !Be.drawerOpen && s.jsxs(H, {
+                children: [Ge.orders.length > 0 && !Ge.drawerOpen && s.jsxs(H, {
                     variant: "outline",
                     size: "sm",
-                    onClick: () => Be.setDrawerOpen(!0),
+                    onClick: () => Ge.setDrawerOpen(!0),
                     className: "h-9 px-3 text-sm rounded-xl gap-1.5",
                     title: "Session orders (auto-buy tracker)",
                     children: [s.jsx("span", {
                         children: "Session orders"
                     }), s.jsx("span", {
                         className: "inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-primary/10 text-primary text-[11px] font-semibold",
-                        children: Be.orders.length
+                        children: Ge.orders.length
                     })]
                 }), s.jsxs("div", {
                     className: "relative",
@@ -40931,13 +40968,13 @@ function b6({
                             variant: "outline",
                             size: "sm",
                             onClick: _e,
-                            disabled: $ || De.length === 0 || !n,
+                            disabled: P || De.length === 0 || !n,
                             className: "h-9 px-3 text-sm rounded-l-xl rounded-r-none border-r-0",
-                            children: [$ ? s.jsx(ut, {
+                            children: [P ? s.jsx(ut, {
                                 className: "h-4 w-4 mr-1.5 animate-spin"
                             }) : s.jsx(ca, {
                                 className: "h-4 w-4 mr-1.5"
-                            }), $ ? "Checking..." : Vt.length > 0 ? `Check (${Vt.length})` : "Check All"]
+                            }), P ? "Checking..." : Vt.length > 0 ? `Check (${Vt.length})` : "Check All"]
                         }), s.jsx(H, {
                             variant: "outline",
                             size: "sm",
@@ -41017,7 +41054,7 @@ function b6({
                     title: r ? ee ? "Emptying carts..." : "Empty all carts" : "Cart & Checkout automation requires the Shark plan",
                     children: ee ? s.jsx(ut, {
                         className: "h-4 w-4 animate-spin"
-                    }) : s.jsx(Fs, {
+                    }) : s.jsx(Vs, {
                         className: "h-4 w-4"
                     })
                 }), s.jsx(H, {
@@ -41026,14 +41063,14 @@ function b6({
                     onClick: Ei,
                     className: "h-9 w-9 p-0 rounded-xl",
                     title: "Refresh deals",
-                    children: s.jsx(Zs, {
+                    children: s.jsx(Js, {
                         className: "h-4 w-4"
                     })
                 })]
             })
         }), s.jsx(s6, {
             isOpen: Q,
-            onClose: () => q(!1),
+            onClose: () => G(!1),
             onStartTutorial: () => {
                 var Y;
                 return (Y = window.startDealsOnboarding) == null ? void 0 : Y.call(window)
@@ -41065,7 +41102,7 @@ function b6({
                             onHideFullDealsChange: S,
                             cashbackFilter: D,
                             onCashbackFilterChange: A,
-                            availableCashbacks: Ne,
+                            availableCashbacks: je,
                             totalDeals: o.length,
                             filteredDeals: Se.length
                         })
@@ -41078,12 +41115,12 @@ function b6({
                                 children: s.jsxs("tr", {
                                     children: [s.jsxs("th", {
                                         className: "text-left pl-3 pr-2.5 py-2.5 text-xs font-semibold text-foreground/90 cursor-pointer hover:bg-muted/60 hover:text-foreground transition-all duration-200 whitespace-nowrap",
-                                        onClick: () => Js("title"),
+                                        onClick: () => er("title"),
                                         "data-onboarding": "product-info",
                                         children: ["Product ", gr("title")]
                                     }), s.jsxs("th", {
                                         className: "text-center p-2.5 text-xs font-semibold text-foreground/90 cursor-pointer hover:bg-muted/60 hover:text-foreground transition-all duration-200 whitespace-nowrap w-20",
-                                        onClick: () => Js("deal_id"),
+                                        onClick: () => er("deal_id"),
                                         children: ["ID ", gr("deal_id")]
                                     }), s.jsx("th", {
                                         className: "text-center p-2.5 text-xs font-semibold text-foreground/90 whitespace-nowrap w-36",
@@ -41091,7 +41128,7 @@ function b6({
                                             className: "flex items-center justify-center gap-2",
                                             children: [s.jsxs("button", {
                                                 type: "button",
-                                                onClick: () => Js("margin"),
+                                                onClick: () => er("margin"),
                                                 className: "hover:text-foreground transition-colors",
                                                 children: ["Margin ", gr("margin")]
                                             }), s.jsx("span", {
@@ -41099,18 +41136,18 @@ function b6({
                                                 children: "·"
                                             }), s.jsxs("button", {
                                                 type: "button",
-                                                onClick: () => Js("retail"),
+                                                onClick: () => er("retail"),
                                                 className: "text-muted-foreground hover:text-foreground transition-colors",
                                                 children: ["Price ", gr("retail")]
                                             })]
                                         })
                                     }), s.jsxs("th", {
                                         className: "text-center p-2.5 text-xs font-semibold text-foreground/90 cursor-pointer hover:bg-muted/60 hover:text-foreground transition-all duration-200 whitespace-nowrap w-24",
-                                        onClick: () => Js("commitments"),
+                                        onClick: () => er("commitments"),
                                         children: ["Commits ", gr("commitments")]
                                     }), s.jsxs("th", {
                                         className: "text-center p-2.5 text-xs font-semibold text-foreground/90 cursor-pointer hover:bg-muted/60 hover:text-foreground transition-all duration-200 whitespace-nowrap w-20",
-                                        onClick: () => Js("expiry"),
+                                        onClick: () => er("expiry"),
                                         children: ["Expires ", gr("expiry")]
                                     }), s.jsx("th", {
                                         className: "text-center p-2.5 text-xs font-semibold text-foreground/90 whitespace-nowrap w-36",
@@ -41123,13 +41160,13 @@ function b6({
                                     profiles: De,
                                     dealResults: ye(Y),
                                     isChecking: eo(Y.deal_id),
-                                    isCheckingAll: $,
+                                    isCheckingAll: P,
                                     checkingOutDeals: ot,
                                     canCartCheckout: r,
                                     canCommit: a,
-                                    addingToCart: ue,
-                                    cartItems: de,
-                                    copiedKey: P,
+                                    addingToCart: me,
+                                    cartItems: ue,
+                                    copiedKey: $,
                                     onCopy: Ai,
                                     onAddToCart: xt,
                                     onCheckEligibility: ws,
@@ -41213,9 +41250,9 @@ function b6({
                     }), s.jsx(H, {
                         onClick: () => {
                             try {
-                                localStorage.setItem(Pp, "1")
+                                localStorage.setItem($p, "1")
                             } catch {}
-                            Je(!0);
+                            et(!0);
                             const Y = _t;
                             lt(null), Y == null || Y()
                         },
@@ -41224,14 +41261,14 @@ function b6({
                 })]
             })
         }), s.jsx(r6, {
-            progress: W,
+            progress: X,
             displayPercentage: V
         }), s.jsx(a6, {
             isOpen: Me,
-            onClose: () => tt(!1),
+            onClose: () => st(!1),
             profiles: fs,
             selectedProfiles: At,
-            onSelectionChange: Ve,
+            onSelectionChange: Ye,
             onCheckout: Yr,
             isLoading: ie
         }), s.jsx(t6, {
@@ -41419,7 +41456,7 @@ function bh({
 }
 const Ki = "default",
     Hm = "__all__",
-    $p = e => {
+    Pp = e => {
         var t;
         return ((t = e.cardType) == null ? void 0 : t.includes("AMAZON_PRIME")) || /prime/i.test(e.name) || /prime/i.test(e.cardType)
     },
@@ -41467,29 +41504,29 @@ function j6({
     auditIssueCount: r,
     onAuditDataChanged: a
 }) {
-    const [n, o] = u.useState(!1), [i, l] = u.useState(null), [c, d] = u.useState([]), [m, f] = u.useState(null), [h, x] = u.useState([]), [, p] = u.useState(null), [w, N] = u.useState(new Date().getFullYear()), [y, g] = u.useState(!1), [b, v] = u.useState(""), [_, k] = u.useState(!1), [j, S] = u.useState(!0), [D, A] = u.useState(null), [$, F] = u.useState(new Set), [ee, J] = u.useState(!1), [ie, L] = u.useState(!1), [W, R] = u.useState(!1), [V, I] = u.useState(!1), [ce, P] = u.useState([]), [M, O] = u.useState(Ki), [B, Q] = u.useState(!1), [q, C] = u.useState(!1), [z, ue] = u.useState(""), [K, de] = u.useState(null), [Re, Me] = u.useState(""), tt = u.useRef(null), At = u.useRef(null), Ve = u.useRef(null), ot = u.useRef(null), Ye = M === Hm, Tt = ce.find(T => T.id === M), te = Ye ? "All profiles" : (Tt == null ? void 0 : Tt.name) || "Default";
+    const [n, o] = u.useState(!1), [i, l] = u.useState(null), [c, d] = u.useState([]), [m, f] = u.useState(null), [h, x] = u.useState([]), [, p] = u.useState(null), [w, N] = u.useState(new Date().getFullYear()), [y, g] = u.useState(!1), [b, v] = u.useState(""), [_, k] = u.useState(!1), [j, S] = u.useState(!0), [D, A] = u.useState(null), [P, F] = u.useState(new Set), [ee, J] = u.useState(!1), [ie, U] = u.useState(!1), [X, R] = u.useState(!1), [V, I] = u.useState(!1), [ce, $] = u.useState([]), [M, O] = u.useState(Ki), [B, Q] = u.useState(!1), [G, C] = u.useState(!1), [z, me] = u.useState(""), [K, ue] = u.useState(null), [Re, Me] = u.useState(""), st = u.useRef(null), At = u.useRef(null), Ye = u.useRef(null), ot = u.useRef(null), Ke = M === Hm, Tt = ce.find(T => T.id === M), te = Ke ? "All profiles" : (Tt == null ? void 0 : Tt.name) || "Default";
     u.useEffect(() => {
         if (!ee) return;
         const T = E => {
-            tt.current && !tt.current.contains(E.target) && J(!1)
+            st.current && !st.current.contains(E.target) && J(!1)
         };
         return document.addEventListener("mousedown", T), () => document.removeEventListener("mousedown", T)
     }, [ee]), u.useEffect(() => {
-        if (!W) return;
+        if (!X) return;
         const T = E => {
             At.current && !At.current.contains(E.target) && R(!1)
         };
         return document.addEventListener("mousedown", T), () => document.removeEventListener("mousedown", T)
-    }, [W]), u.useEffect(() => {
+    }, [X]), u.useEffect(() => {
         if (!V) return;
         const T = E => {
-            Ve.current && !Ve.current.contains(E.target) && I(!1)
+            Ye.current && !Ye.current.contains(E.target) && I(!1)
         };
         return document.addEventListener("mousedown", T), () => document.removeEventListener("mousedown", T)
     }, [V]), u.useEffect(() => {
         if (!B) return;
         const T = E => {
-            ot.current && !ot.current.contains(E.target) && (Q(!1), C(!1), ue(""), de(null))
+            ot.current && !ot.current.contains(E.target) && (Q(!1), C(!1), me(""), ue(null))
         };
         return document.addEventListener("mousedown", T), () => document.removeEventListener("mousedown", T)
     }, [B]);
@@ -41508,8 +41545,8 @@ function j6({
             try {
                 const E = await window.electronAPI.apiCall("/chase/profiles", "GET");
                 if (E.success && Array.isArray(E.data)) {
-                    P(E.data);
-                    const Z = [...E.data].sort((ge, $e) => ($e.lastUsed || "").localeCompare(ge.lastUsed || "")),
+                    $(E.data);
+                    const Z = [...E.data].sort((ge, Pe) => (Pe.lastUsed || "").localeCompare(ge.lastUsed || "")),
                         le = Z.find(ge => ge.lastUsed) || Z[0];
                     le && (T = le.id, O(le.id))
                 }
@@ -41529,18 +41566,18 @@ function j6({
                     profileId: T
                 });
                 if (ge.success) {
-                    const $e = ge.data.cards.filter(Ke => !Ke.closed);
-                    d($e);
-                    const Ot = $e.find($p);
-                    Ot && (f(Ot.accountId), await Ae(Ot.accountId, w)), l(`Found ${$e.length} active cards`)
+                    const Pe = ge.data.cards.filter(We => !We.closed);
+                    d(Pe);
+                    const Ot = Pe.find(Pp);
+                    Ot && (f(Ot.accountId), await Ae(Ot.accountId, w)), l(`Found ${Pe.length} active cards`)
                 }
             } else {
                 k(!1);
                 try {
                     const ge = await window.electronAPI.apiCall("/chase/synced-accounts", "GET");
                     if (ge.success && ((Z = ge.data) == null ? void 0 : Z.length) > 0) {
-                        const $e = ge.data[0];
-                        f(Number($e.account_id)), await Ae(Number($e.account_id), w)
+                        const Pe = ge.data[0];
+                        f(Number(Pe.account_id)), await Ae(Number(Pe.account_id), w)
                     }
                 } catch {}
             }
@@ -41555,14 +41592,14 @@ function j6({
     }, it = async () => {
         try {
             const T = await window.electronAPI.apiCall("/chase/profiles", "GET");
-            T.success && Array.isArray(T.data) && P(T.data)
+            T.success && Array.isArray(T.data) && $(T.data)
         } catch {}
     };
     u.useEffect(() => {
         var Z, le;
         const T = ge => {
-                const $e = ge == null ? void 0 : ge.profileId;
-                if ($e && $e !== M) {
+                const Pe = ge == null ? void 0 : ge.profileId;
+                if (Pe && Pe !== M) {
                     it();
                     return
                 }
@@ -41595,7 +41632,7 @@ function j6({
             if (T.success) {
                 const E = T.data.cards.filter(le => !le.closed);
                 d(E), k(!0), l(`Found ${E.length} active cards`);
-                const Z = E.find($p);
+                const Z = E.find(Pp);
                 Z && f(Z.accountId)
             } else l(`Error: ${T.error}`)
         } catch (T) {
@@ -41616,7 +41653,7 @@ function j6({
             o(!1)
         }
     }, ts = async T => {
-        Q(!1), C(!1), ue(""), de(null), T !== M && (O(T), S(!0), d([]), x([]), p(null), A(null), k(!1), f(null), l(null), T === Hm ? await Te(w) : await Ce(T), S(!1))
+        Q(!1), C(!1), me(""), ue(null), T !== M && (O(T), S(!0), d([]), x([]), p(null), A(null), k(!1), f(null), l(null), T === Hm ? await Te(w) : await Ce(T), S(!1))
     }, ys = async () => {
         const T = z.trim();
         if (T) try {
@@ -41624,7 +41661,7 @@ function j6({
                 name: T
             });
             if (E.success && E.data) {
-                await it(), C(!1), ue("");
+                await it(), C(!1), me("");
                 const Z = E.data.id;
                 await ts(Z), await window.electronAPI.apiCall("/chase/open-login", "POST", {
                     profileId: Z
@@ -41636,7 +41673,7 @@ function j6({
     }, vs = async T => {
         const E = Re.trim();
         if (!E) {
-            de(null);
+            ue(null);
             return
         }
         try {
@@ -41644,7 +41681,7 @@ function j6({
                 profileId: T,
                 name: E
             });
-            Z.success ? (await it(), de(null), Me("")) : l(`Error: ${Z.error||"Rename failed"}`)
+            Z.success ? (await it(), ue(null), Me("")) : l(`Error: ${Z.error||"Rename failed"}`)
         } catch (Z) {
             l(`Error: ${Z}`)
         }
@@ -41659,7 +41696,7 @@ function j6({
         } catch (le) {
             l(`Error: ${le}`)
         }
-    }, $s = async () => {
+    }, zs = async () => {
         if (m) {
             g(!0), l(null);
             try {
@@ -41680,16 +41717,16 @@ function j6({
                 g(!1)
             }
         }
-    }, Je = u.useMemo(() => Array.from(h.reduce((T, E) => (T.set(E.description, (T.get(E.description) || 0) + 1), T), new Map)).sort((T, E) => E[1] - T[1]), [h]), _t = u.useMemo(() => $.size > 0 ? h.filter(T => $.has(T.description)) : h, [h, $]), lt = u.useMemo(() => {
+    }, et = u.useMemo(() => Array.from(h.reduce((T, E) => (T.set(E.description, (T.get(E.description) || 0) + 1), T), new Map)).sort((T, E) => E[1] - T[1]), [h]), _t = u.useMemo(() => P.size > 0 ? h.filter(T => P.has(T.description)) : h, [h, P]), lt = u.useMemo(() => {
         if (_t.length === 0) return null;
         let T = 0,
             E = 0,
             Z = 0,
             le = 0,
             ge = 0,
-            $e = 0,
+            Pe = 0,
             Ot = 0,
-            Ke = 0;
+            We = 0;
         for (const De of _t) {
             const ws = Math.abs(De.amount);
             if (De.type === "debit") v6(De.description) ? E += ws : T += ws;
@@ -41704,9 +41741,9 @@ function j6({
                     ge += ws;
                     break;
                 default:
-                    $e += ws
+                    Pe += ws
             }
-            Ot += De.cashback, De.orderNumber && (Ke += 1)
+            Ot += De.cashback, De.orderNumber && (We += 1)
         }
         return {
             total: _t.length,
@@ -41715,9 +41752,9 @@ function j6({
             returns: Z,
             payments: le,
             statementCredits: ge,
-            otherCredits: $e,
+            otherCredits: Pe,
             cashback: Ot,
-            withOrderNumber: Ke
+            withOrderNumber: We
         }
     }, [_t]), se = u.useMemo(() => {
         if (!b) return _t;
@@ -41732,11 +41769,11 @@ function j6({
                 onChange: t,
                 auditIssueCount: r
             }),
-            onGlossary: () => L(!0),
+            onGlossary: () => U(!0),
             rightActions: s.jsxs(s.Fragment, {
                 children: [s.jsxs("div", {
                     className: "relative",
-                    ref: Ve,
+                    ref: Ye,
                     children: [s.jsxs("button", {
                         onClick: () => I(T => !T),
                         className: "h-9 pl-3 pr-2 border rounded-xl text-sm font-medium bg-background hover:bg-muted/60 transition-colors flex items-center gap-1.5",
@@ -41751,7 +41788,7 @@ function j6({
                             const E = T === w;
                             return s.jsxs("button", {
                                 onClick: () => {
-                                    N(T), I(!1), Ye ? Te(T) : m && Ae(m, T)
+                                    N(T), I(!1), Ke ? Te(T) : m && Ae(m, T)
                                 },
                                 className: `w-full flex items-center justify-between px-3 py-1.5 rounded-md text-sm transition-colors ${E?"bg-primary/10 text-foreground font-medium":"hover:bg-muted text-foreground"}`,
                                 children: [T, E && s.jsx(qt, {
@@ -41766,8 +41803,8 @@ function j6({
                     children: [s.jsxs("button", {
                         onClick: () => Q(T => !T),
                         className: "h-9 pl-3 pr-2 border rounded-xl text-sm font-medium bg-background hover:bg-muted/60 transition-colors flex items-center gap-1.5",
-                        title: Ye ? "Viewing all transactions across every profile" : D ? `Profile: ${te} — synced ${zp(D)}` : `Profile: ${te}`,
-                        children: [Ye ? s.jsx(Xo, {
+                        title: Ke ? "Viewing all transactions across every profile" : D ? `Profile: ${te} — synced ${zp(D)}` : `Profile: ${te}`,
+                        children: [Ke ? s.jsx(Xo, {
                             className: "h-3.5 w-3.5 text-muted-foreground"
                         }) : s.jsx(U0, {
                             className: "h-3.5 w-3.5 text-muted-foreground"
@@ -41786,16 +41823,16 @@ function j6({
                             className: "max-h-[280px] overflow-auto",
                             children: [s.jsxs("button", {
                                 onClick: () => ts(Hm),
-                                className: `w-full flex items-center gap-2 rounded-md px-2 py-1.5 text-left ${Ye?"bg-primary/10":"hover:bg-muted/60"}`,
+                                className: `w-full flex items-center gap-2 rounded-md px-2 py-1.5 text-left ${Ke?"bg-primary/10":"hover:bg-muted/60"}`,
                                 children: [s.jsx(Xo, {
-                                    className: `h-4 w-4 shrink-0 ${Ye?"text-primary":"text-muted-foreground"}`
+                                    className: `h-4 w-4 shrink-0 ${Ke?"text-primary":"text-muted-foreground"}`
                                 }), s.jsx("span", {
                                     className: "text-sm flex-1 truncate",
                                     children: "All profiles"
                                 }), s.jsx("span", {
                                     className: "text-[10px] text-muted-foreground",
                                     children: "combined"
-                                }), Ye && s.jsx(qt, {
+                                }), Ke && s.jsx(qt, {
                                     className: "h-3.5 w-3.5 text-primary shrink-0"
                                 })]
                             }), s.jsx("div", {
@@ -41811,7 +41848,7 @@ function j6({
                                             value: Re,
                                             onChange: le => Me(le.target.value),
                                             onKeyDown: le => {
-                                                le.key === "Enter" ? vs(T.id) : le.key === "Escape" && (de(null), Me(""))
+                                                le.key === "Enter" ? vs(T.id) : le.key === "Escape" && (ue(null), Me(""))
                                             },
                                             className: "flex-1 min-w-0 bg-background border rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
                                         }), s.jsx("button", {
@@ -41823,7 +41860,7 @@ function j6({
                                             })
                                         }), s.jsx("button", {
                                             onClick: () => {
-                                                de(null), Me("")
+                                                ue(null), Me("")
                                             },
                                             className: "p-1 rounded hover:bg-muted text-muted-foreground",
                                             title: "Cancel",
@@ -41847,7 +41884,7 @@ function j6({
                                             className: "flex items-center opacity-0 group-hover:opacity-100 transition-opacity",
                                             children: [s.jsx("button", {
                                                 onClick: le => {
-                                                    le.stopPropagation(), de(T.id), Me(T.name)
+                                                    le.stopPropagation(), ue(T.id), Me(T.name)
                                                 },
                                                 className: "p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground",
                                                 title: "Rename",
@@ -41870,7 +41907,7 @@ function j6({
                                                 },
                                                 className: "p-1 rounded hover:bg-rose-50 text-muted-foreground hover:text-rose-600 dark:hover:bg-rose-950/20",
                                                 title: "Delete profile",
-                                                children: s.jsx(Fs, {
+                                                children: s.jsx(Vs, {
                                                     className: "h-3 w-3"
                                                 })
                                             })]
@@ -41880,15 +41917,15 @@ function j6({
                             })]
                         }), s.jsx("div", {
                             className: "border-t my-1"
-                        }), q ? s.jsxs("div", {
+                        }), G ? s.jsxs("div", {
                             className: "flex items-center gap-1 p-1",
                             children: [s.jsx("input", {
                                 autoFocus: !0,
                                 placeholder: "Profile name (e.g. Personal)",
                                 value: z,
-                                onChange: T => ue(T.target.value),
+                                onChange: T => me(T.target.value),
                                 onKeyDown: T => {
-                                    T.key === "Enter" ? ys() : T.key === "Escape" && (C(!1), ue(""))
+                                    T.key === "Enter" ? ys() : T.key === "Escape" && (C(!1), me(""))
                                 },
                                 className: "flex-1 min-w-0 bg-background border rounded px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
                             }), s.jsx("button", {
@@ -41901,7 +41938,7 @@ function j6({
                                 })
                             }), s.jsx("button", {
                                 onClick: () => {
-                                    C(!1), ue("")
+                                    C(!1), me("")
                                 },
                                 className: "p-1 rounded hover:bg-muted text-muted-foreground",
                                 title: "Cancel",
@@ -41917,13 +41954,13 @@ function j6({
                             }), "Add profile"]
                         })]
                     })]
-                }), Ye ? null : _ ? s.jsxs(H, {
-                    onClick: $s,
+                }), Ke ? null : _ ? s.jsxs(H, {
+                    onClick: zs,
                     disabled: y || !m,
                     size: "sm",
                     className: "h-9 px-4 text-sm font-medium bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 border-0 rounded-xl transition-all duration-200 hover:shadow-xl hover:shadow-blue-500/30",
                     title: D ? `Last sync: ${zp(D)} (${new Date(D).toLocaleString()})` : "Sync transactions from Chase",
-                    children: [s.jsx(Zs, {
+                    children: [s.jsx(Js, {
                         className: `h-4 w-4 mr-1.5 ${y?"animate-spin":""}`
                     }), y ? "Syncing..." : "Sync"]
                 }) : s.jsx(H, {
@@ -41936,11 +41973,11 @@ function j6({
             })
         }), s.jsx(Qn, {
             open: ie,
-            onClose: () => L(!1),
+            onClose: () => U(!1),
             title: "Glossary",
             description: "How to read the Chase Sync page",
             footer: s.jsx(H, {
-                onClick: () => L(!1),
+                onClick: () => U(!1),
                 variant: "outline",
                 className: "w-full rounded-xl",
                 children: "Close"
@@ -41956,19 +41993,19 @@ function j6({
                         children: "How to connect and sync your Chase account."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(Bs, {
+                        children: [s.jsx(Hs, {
                             badge: "Connect",
                             badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                             title: "Connect Chase",
                             desc: "Opens a Chase login window. Once you log in, the app saves your session so you can sync transactions.",
                             hint: "Your credentials are never stored. The app uses your browser session just like logging into chase.com."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "Sync",
                             badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                             title: "Sync",
                             desc: "Pulls your latest transactions from Chase and saves them locally. After the first sync, it only grabs new transactions to keep things fast.",
                             hint: "You can sync as often as you want. It won't create duplicates."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "Card",
                             badgeClass: "bg-muted text-foreground",
                             title: "Card Selector",
@@ -41986,27 +42023,27 @@ function j6({
                         children: "A quick overview of your transaction activity for the selected year."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(Bs, {
+                        children: [s.jsx(Hs, {
                             badge: "#",
                             badgeClass: "bg-muted text-foreground",
                             title: "Transactions",
                             desc: "The total number of transactions on this card for the selected year."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "$",
                             badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
                             title: "Spent",
                             desc: "Total amount charged to the card. This is the money going out."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "$",
                             badgeClass: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
                             title: "Returns",
                             desc: "Total refunds and credits back to the card."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "$",
                             badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                             title: "Cashback",
                             desc: "Total cashback earned across all transactions. This is the rewards value Chase calculated for each purchase."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "#",
                             badgeClass: "bg-muted text-foreground",
                             title: "With Order #",
@@ -42024,17 +42061,17 @@ function j6({
                         children: "Every transaction on the selected card for the year."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(Bs, {
+                        children: [s.jsx(Hs, {
                             badge: "Amount",
                             badgeClass: "bg-muted text-foreground",
                             title: "Amount",
                             desc: "The charge or refund amount. Negative amounts (in red) are refunds or credits back to your card."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "CB",
                             badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
                             title: "Cashback / CB %",
                             desc: "The cashback earned on that transaction and the percentage rate. Different purchase categories may earn different rates."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "Order",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Order #",
@@ -42052,12 +42089,12 @@ function j6({
                         children: "Ways to narrow down what you see."
                     }), s.jsxs("div", {
                         className: "space-y-4",
-                        children: [s.jsx(Bs, {
+                        children: [s.jsx(Hs, {
                             badge: "Merchant",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Merchant Filter",
                             desc: "Filter transactions by merchant name (like Amazon.com, Whole Foods, etc.). Useful for focusing on specific types of purchases."
-                        }), s.jsx(Bs, {
+                        }), s.jsx(Hs, {
                             badge: "Search",
                             badgeClass: "bg-muted text-muted-foreground",
                             title: "Search",
@@ -42071,12 +42108,12 @@ function j6({
                 E = c.filter(ge => !ge.isBusiness),
                 Z = c.filter(ge => ge.isBusiness),
                 le = ge => {
-                    const $e = m === ge.accountId;
+                    const Pe = m === ge.accountId;
                     return s.jsxs("button", {
                         onClick: () => {
                             f(ge.accountId), Ae(ge.accountId, w), R(!1)
                         },
-                        className: `w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left transition-colors ${$e?"bg-primary/10 text-foreground":"hover:bg-muted text-foreground"}`,
+                        className: `w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-left transition-colors ${Pe?"bg-primary/10 text-foreground":"hover:bg-muted text-foreground"}`,
                         children: [s.jsxs("div", {
                             className: "min-w-0 flex-1",
                             children: [s.jsx("div", {
@@ -42086,14 +42123,14 @@ function j6({
                                 className: "text-[11px] text-muted-foreground mt-0.5",
                                 children: ["····", ge.mask, ge.rewardsEligible ? " · Rewards" : ""]
                             })]
-                        }), $e && s.jsx(qt, {
+                        }), Pe && s.jsx(qt, {
                             className: "h-4 w-4 text-primary shrink-0"
                         })]
                     }, ge.accountId)
                 };
             return s.jsxs("div", {
                 className: "border-b px-5 py-3.5 shrink-0 flex items-center gap-8",
-                children: [c.length === 0 && Ye && lt && s.jsxs("div", {
+                children: [c.length === 0 && Ke && lt && s.jsxs("div", {
                     className: "flex items-center gap-2 pl-3 pr-3 py-2 rounded-lg border bg-muted/30 min-w-[200px] shrink-0",
                     children: [s.jsx(Xo, {
                         className: "h-4 w-4 text-muted-foreground shrink-0"
@@ -42122,9 +42159,9 @@ function j6({
                                 children: ["····", T.mask, T.isBusiness ? " · Business" : ""]
                             })]
                         }), s.jsx(mr, {
-                            className: `h-4 w-4 text-muted-foreground shrink-0 transition-transform ${W?"rotate-180":""}`
+                            className: `h-4 w-4 text-muted-foreground shrink-0 transition-transform ${X?"rotate-180":""}`
                         })]
-                    }), W && s.jsxs("div", {
+                    }), X && s.jsxs("div", {
                         className: "absolute left-0 top-full mt-1.5 w-[320px] max-h-[420px] overflow-y-auto rounded-lg border bg-popover shadow-lg z-50 p-1.5",
                         children: [E.length > 0 && s.jsxs(s.Fragment, {
                             children: [s.jsxs("div", {
@@ -42140,9 +42177,9 @@ function j6({
                     })]
                 }), lt && (() => {
                     const ge = Ot => `$${Math.abs(Ot).toLocaleString(void 0,{minimumFractionDigits:2})}`,
-                        $e = lt.total > 0 ? Math.round(lt.withOrderNumber / lt.total * 100) : 0;
+                        Pe = lt.total > 0 ? Math.round(lt.withOrderNumber / lt.total * 100) : 0;
                     return s.jsxs(s.Fragment, {
-                        children: [(c.length > 0 || Ye) && s.jsx("div", {
+                        children: [(c.length > 0 || Ke) && s.jsx("div", {
                             className: "h-10 w-px bg-border/50 shrink-0"
                         }), s.jsxs("div", {
                             className: "flex flex-col shrink-0",
@@ -42177,7 +42214,7 @@ function j6({
                                     children: lt.withOrderNumber.toLocaleString()
                                 }), s.jsxs("span", {
                                     className: "text-[11px] text-muted-foreground",
-                                    children: ["(", $e, "%)"]
+                                    children: ["(", Pe, "%)"]
                                 })]
                             }), s.jsx("div", {
                                 className: "text-[10px] uppercase tracking-wider text-muted-foreground font-medium leading-tight mt-0.5",
@@ -42225,15 +42262,15 @@ function j6({
                         })]
                     }), s.jsxs("div", {
                         className: "relative shrink-0",
-                        ref: tt,
+                        ref: st,
                         children: [s.jsxs("button", {
                             onClick: () => J(T => !T),
-                            className: `flex items-center gap-1.5 h-[34px] px-3 border rounded-lg text-sm font-medium transition-colors ${$.size>0?"border-primary/50 bg-primary/5 text-primary":"border-border/50 bg-muted/30 hover:bg-muted/60"}`,
+                            className: `flex items-center gap-1.5 h-[34px] px-3 border rounded-lg text-sm font-medium transition-colors ${P.size>0?"border-primary/50 bg-primary/5 text-primary":"border-border/50 bg-muted/30 hover:bg-muted/60"}`,
                             children: [s.jsx(uw, {
                                 className: "h-3.5 w-3.5"
                             }), s.jsx("span", {
-                                children: $.size > 0 ? `${$.size} merchant${$.size>1?"s":""}` : "Merchant"
-                            }), $.size > 0 && s.jsx("span", {
+                                children: P.size > 0 ? `${P.size} merchant${P.size>1?"s":""}` : "Merchant"
+                            }), P.size > 0 && s.jsx("span", {
                                 role: "button",
                                 onClick: T => {
                                     T.stopPropagation(), F(new Set)
@@ -42253,8 +42290,8 @@ function j6({
                                 })
                             }), s.jsx("div", {
                                 className: "max-h-[280px] overflow-auto py-1",
-                                children: Je.map(([T, E]) => {
-                                    const Z = $.has(T);
+                                children: et.map(([T, E]) => {
+                                    const Z = P.has(T);
                                     return s.jsxs("button", {
                                         onClick: () => {
                                             F(le => {
@@ -42282,7 +42319,7 @@ function j6({
                                         })]
                                     }, T)
                                 })
-                            }), $.size > 0 && s.jsx("div", {
+                            }), P.size > 0 && s.jsx("div", {
                                 className: "border-t border-border p-2",
                                 children: s.jsx("button", {
                                     onClick: () => {
@@ -42381,7 +42418,7 @@ function j6({
     })
 }
 
-function Bs({
+function Hs({
     badge: e,
     badgeClass: t,
     title: r,
@@ -42425,7 +42462,7 @@ function Gm(e, t) {
 const Lp = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
     N6 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function We(e) {
+function Xe(e) {
     return e.toLocaleString(void 0, {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -42436,15 +42473,15 @@ function k6(e, t) {
     if (t.length === 0) return "";
     if (e === "missing") {
         const r = t.reduce((a, n) => a + n.chase_net, 0);
-        return `$${We(r)}`
+        return `$${Xe(r)}`
     }
     if (e === "mismatch") {
         const r = t.reduce((a, n) => a + Math.abs(n.amount_diff), 0);
-        return `$${We(r)}`
+        return `$${Xe(r)}`
     }
     if (e === "verified") {
         const r = t.reduce((a, n) => a + n.chase_charges, 0);
-        return `$${We(r)}`
+        return `$${Xe(r)}`
     }
     return ""
 }
@@ -42501,22 +42538,22 @@ function S6({
         [_, k] = u.useState(!1),
         [j, S] = u.useState(null),
         [D, A] = u.useState({}),
-        [$, F] = u.useState(new Set),
+        [P, F] = u.useState(new Set),
         [ee, J] = u.useState(new Set(["verified"])),
-        [ie, L] = u.useState(!1),
-        [W, R] = u.useState(n.getFullYear()),
+        [ie, U] = u.useState(!1),
+        [X, R] = u.useState(n.getFullYear()),
         V = u.useRef(null),
         [I, ce] = u.useState([]),
-        [P, M] = u.useState([]),
+        [$, M] = u.useState([]),
         [O, B] = u.useState(!1),
         Q = u.useRef(null),
-        [q, C] = u.useState([]),
-        [z, ue] = u.useState(!1),
-        [K, de] = u.useState(null),
+        [G, C] = u.useState([]),
+        [z, me] = u.useState(!1),
+        [K, ue] = u.useState(null),
         [Re, Me] = u.useState(!1),
-        [tt, At] = u.useState(!1),
-        [Ve, ot] = u.useState(null),
-        [Ye, Tt] = u.useState(new Set);
+        [st, At] = u.useState(!1),
+        [Ye, ot] = u.useState(null),
+        [Ke, Tt] = u.useState(new Set);
     u.useEffect(() => {
         Promise.all([window.electronAPI.apiCall("/audit/has-transactions", "GET"), window.electronAPI.apiCall("/audit/latest-month", "GET"), window.electronAPI.apiCall("/audit/available-months", "GET")]).then(([E, Z, le]) => {
             E.success && ot(E.data), Z.success && Z.data && (i(Z.data.month), c(Z.data.year), R(Z.data.year)), le.success && Array.isArray(le.data) && Tt(new Set(le.data)), m(!0)
@@ -42525,7 +42562,7 @@ function S6({
         })
     }, []), u.useEffect(() => {
         const E = Z => {
-            V.current && !V.current.contains(Z.target) && L(!1), Q.current && !Q.current.contains(Z.target) && B(!1)
+            V.current && !V.current.contains(Z.target) && U(!1), Q.current && !Q.current.contains(Z.target) && B(!1)
         };
         return (ie || O) && document.addEventListener("mousedown", E), () => document.removeEventListener("mousedown", E)
     }, [ie, O]);
@@ -42552,13 +42589,13 @@ function S6({
                     },
                     ge = await window.electronAPI.apiCall("/audit/all", "GET", le);
                 if (ge.success) {
-                    const $e = ge.data.summary;
-                    h($e), p({
+                    const Pe = ge.data.summary;
+                    h(Pe), p({
                         missing: ge.data.missing,
                         mismatch: ge.data.mismatch,
                         cashback: ge.data.cashback,
                         verified: ge.data.verified || []
-                    }), a == null || a(($e.missing || 0) + ($e.mismatch || 0) + ($e.cashback || 0))
+                    }), a == null || a((Pe.missing || 0) + (Pe.mismatch || 0) + (Pe.cashback || 0))
                 }
             } catch (le) {
                 console.error("Error fetching audit data:", le)
@@ -42582,9 +42619,9 @@ function S6({
         await Te(le ? {
             startDate: le.startDate,
             endDate: le.endDate
-        } : {}, P.length > 0 ? P : void 0)
+        } : {}, $.length > 0 ? $ : void 0)
     }, Vt = async E => {
-        const Z = P.includes(E) ? P.filter(le => le !== E) : [...P, E];
+        const Z = $.includes(E) ? $.filter(le => le !== E) : [...$, E];
         M(Z), v(null), await Te(Ae, Z.length > 0 ? Z : void 0)
     }, us = async () => {
         M([]), v(null), await Te(Ae)
@@ -42594,7 +42631,7 @@ function S6({
             Z = o === 0 ? l - 1 : l;
         for (let le = 0; le < 12; le++) {
             const ge = `${Z}-${String(E+1).padStart(2,"0")}`;
-            if (Ye.size === 0 || Ye.has(ge)) {
+            if (Ke.size === 0 || Ke.has(ge)) {
                 it(E, Z);
                 return
             }
@@ -42607,7 +42644,7 @@ function S6({
             Z = o === 11 ? l + 1 : l;
         for (let le = 0; le < 12; le++) {
             const ge = `${Z}-${String(E+1).padStart(2,"0")}`;
-            if (Ye.size === 0 || Ye.has(ge)) {
+            if (Ke.size === 0 || Ke.has(ge)) {
                 it(E, Z);
                 return
             }
@@ -42624,8 +42661,8 @@ function S6({
             const ge = await window.electronAPI.apiCall("/chase/order-transactions", "GET", {
                 orderNumber: le
             });
-            ge.success && A($e => ({
-                ...$e,
+            ge.success && A(Pe => ({
+                ...Pe,
                 [le]: ge.data || []
             }))
         } catch {}
@@ -42642,35 +42679,35 @@ function S6({
                 issueKey: le
             }), p(ge => ({
                 ...ge,
-                [E]: ge[E].filter($e => $e.order_number !== le)
-            })), v(null), await Promise.all([Te(Ae, P.length > 0 ? P : void 0), Ce()])
+                [E]: ge[E].filter(Pe => Pe.order_number !== le)
+            })), v(null), await Promise.all([Te(Ae, $.length > 0 ? $ : void 0), Ce()])
         } catch (ge) {
             console.error("Error dismissing:", ge)
         } finally {
             k(!1)
         }
     }, ms = async (E, Z) => {
-        de(Z);
+        ue(Z);
         try {
             await window.electronAPI.apiCall("/audit/restore", "POST", {
                 issueType: E,
                 issueKey: Z
-            }), await Promise.all([Te(Ae, P.length > 0 ? P : void 0), Ce()])
+            }), await Promise.all([Te(Ae, $.length > 0 ? $ : void 0), Ce()])
         } catch (le) {
             console.error("Error restoring:", le)
         } finally {
-            de(null)
+            ue(null)
         }
-    }, $s = async () => {
+    }, zs = async () => {
         Me(!0);
         try {
-            await window.electronAPI.apiCall("/audit/restore-all", "POST"), await Promise.all([Te(Ae, P.length > 0 ? P : void 0), Ce()])
+            await window.electronAPI.apiCall("/audit/restore-all", "POST"), await Promise.all([Te(Ae, $.length > 0 ? $ : void 0), Ce()])
         } catch (E) {
             console.error("Error restoring all:", E)
         } finally {
             Me(!1)
         }
-    }, Je = async E => {
+    }, et = async E => {
         const Z = x[E];
         if (Z.length !== 0) {
             S(E);
@@ -42678,7 +42715,7 @@ function S6({
                 await window.electronAPI.apiCall("/audit/bulk-dismiss", "POST", {
                     issueType: E,
                     issueKeys: Z.map(le => le.order_number)
-                }), (b == null ? void 0 : b.category) === E && v(null), await Promise.all([Te(Ae, P.length > 0 ? P : void 0), Ce()])
+                }), (b == null ? void 0 : b.category) === E && v(null), await Promise.all([Te(Ae, $.length > 0 ? $ : void 0), Ce()])
             } catch (le) {
                 console.error("Error bulk dismissing:", le)
             } finally {
@@ -42689,7 +42726,7 @@ function S6({
         ...E,
         issues: x[E.category]
     })).filter(E => E.issues.length > 0);
-    return w || Ve === null ? s.jsx("div", {
+    return w || Ye === null ? s.jsx("div", {
         className: "h-full bg-background flex items-center justify-center",
         children: s.jsxs("div", {
             className: "text-center space-y-3",
@@ -42700,7 +42737,7 @@ function S6({
                 children: "Loading audit data..."
             })]
         })
-    }) : Ve === !1 ? s.jsxs("div", {
+    }) : Ye === !1 ? s.jsxs("div", {
         className: "h-full bg-background flex flex-col overflow-hidden",
         children: [s.jsx(rn, {
             leftSlot: s.jsx(bh, {
@@ -42747,10 +42784,10 @@ function S6({
                         role: "button",
                         tabIndex: 0,
                         onClick: () => {
-                            R(l), L(E => !E)
+                            R(l), U(E => !E)
                         },
                         onKeyDown: E => {
-                            (E.key === "Enter" || E.key === " ") && (E.preventDefault(), R(l), L(Z => !Z))
+                            (E.key === "Enter" || E.key === " ") && (E.preventDefault(), R(l), U(Z => !Z))
                         },
                         className: "flex items-center gap-2 h-9 px-3.5 border rounded-xl text-sm font-medium hover:bg-muted/60 transition-colors select-none cursor-pointer",
                         children: [o !== null && s.jsx("button", {
@@ -42785,7 +42822,7 @@ function S6({
                                 })
                             }), s.jsx("span", {
                                 className: "text-sm font-semibold",
-                                children: W
+                                children: X
                             }), s.jsx("button", {
                                 onClick: () => R(E => E + 1),
                                 className: "p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors",
@@ -42796,13 +42833,13 @@ function S6({
                         }), s.jsx("div", {
                             className: "grid grid-cols-3 gap-1 p-2",
                             children: N6.map((E, Z) => {
-                                const le = o === Z && l === W,
-                                    ge = Z === n.getMonth() && W === n.getFullYear(),
-                                    $e = `${W}-${String(Z+1).padStart(2,"0")}`,
-                                    Ot = Ye.has($e);
+                                const le = o === Z && l === X,
+                                    ge = Z === n.getMonth() && X === n.getFullYear(),
+                                    Pe = `${X}-${String(Z+1).padStart(2,"0")}`,
+                                    Ot = Ke.has(Pe);
                                 return s.jsx("button", {
                                     onClick: () => {
-                                        it(Z, W), L(!1)
+                                        it(Z, X), U(!1)
                                     },
                                     className: `py-2 rounded-lg text-sm font-medium transition-colors ${le?"bg-primary text-primary-foreground":ge?"bg-accent text-accent-foreground":Ot?"hover:bg-muted/60 text-foreground":"text-muted-foreground/30 cursor-default"}`,
                                     children: E
@@ -42812,7 +42849,7 @@ function S6({
                             className: "border-t border-border p-2",
                             children: s.jsx("button", {
                                 onClick: () => {
-                                    it(null, W), L(!1)
+                                    it(null, X), U(!1)
                                 },
                                 className: `w-full py-2 rounded-lg text-sm font-medium transition-colors ${o===null?"bg-primary text-primary-foreground":"hover:bg-muted/60 text-foreground"}`,
                                 children: "All Time"
@@ -42824,12 +42861,12 @@ function S6({
                     ref: Q,
                     children: [s.jsxs("button", {
                         onClick: () => B(E => !E),
-                        className: `flex items-center gap-1.5 h-9 px-3 border rounded-xl text-sm font-medium transition-colors ${P.length>0?"border-primary/50 bg-primary/5 text-primary":"hover:bg-muted/60"}`,
+                        className: `flex items-center gap-1.5 h-9 px-3 border rounded-xl text-sm font-medium transition-colors ${$.length>0?"border-primary/50 bg-primary/5 text-primary":"hover:bg-muted/60"}`,
                         children: [s.jsx(uw, {
                             className: "h-3.5 w-3.5"
                         }), s.jsx("span", {
-                            children: P.length > 0 ? `${P.length} merchant${P.length>1?"s":""}` : "Merchant"
-                        }), P.length > 0 && s.jsx("button", {
+                            children: $.length > 0 ? `${$.length} merchant${$.length>1?"s":""}` : "Merchant"
+                        }), $.length > 0 && s.jsx("button", {
                             onClick: E => {
                                 E.stopPropagation(), us()
                             },
@@ -42849,7 +42886,7 @@ function S6({
                         }), s.jsxs("div", {
                             className: "max-h-[280px] overflow-auto py-1",
                             children: [I.map(E => {
-                                const Z = P.includes(E);
+                                const Z = $.includes(E);
                                 return s.jsxs("button", {
                                     onClick: () => Vt(E),
                                     className: `w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors ${Z?"bg-primary/5 text-primary":"hover:bg-muted/60 text-foreground"}`,
@@ -42872,7 +42909,7 @@ function S6({
                                 className: "px-3 py-4 text-center text-xs text-muted-foreground",
                                 children: "No transactions found"
                             })]
-                        }), P.length > 0 && s.jsx("div", {
+                        }), $.length > 0 && s.jsx("div", {
                             className: "border-t border-border p-2",
                             children: s.jsx("button", {
                                 onClick: () => {
@@ -42885,22 +42922,22 @@ function S6({
                     })]
                 }), s.jsxs(H, {
                     onClick: async () => {
-                        g(!0), await window.electronAPI.apiCall("/chase/verify", "POST"), await Te(Ae, P.length > 0 ? P : void 0), g(!1)
+                        g(!0), await window.electronAPI.apiCall("/chase/verify", "POST"), await Te(Ae, $.length > 0 ? $ : void 0), g(!1)
                     },
                     size: "sm",
                     className: "h-9 px-4 text-sm font-medium bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 border-0 rounded-xl transition-all duration-200 hover:shadow-xl hover:shadow-blue-500/30",
                     disabled: y,
-                    children: [s.jsx(Zs, {
+                    children: [s.jsx(Js, {
                         className: `h-4 w-4 mr-1.5 ${y?"animate-spin":""}`
                     }), "Refresh"]
                 })]
             })
-        }), P.length > 0 && s.jsxs("div", {
+        }), $.length > 0 && s.jsxs("div", {
             className: "border-b px-4 py-2 shrink-0 flex items-center gap-2 flex-wrap",
             children: [s.jsx("span", {
                 className: "text-[11px] text-muted-foreground font-medium uppercase tracking-wider mr-1",
                 children: "Filtered:"
-            }), P.map(E => s.jsxs("button", {
+            }), $.map(E => s.jsxs("button", {
                 onClick: () => Vt(E),
                 className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors",
                 children: [E, s.jsx(St, {
@@ -42993,7 +43030,7 @@ function S6({
                     children: [s.jsxs("div", {
                         children: [s.jsxs("div", {
                             className: "text-sm font-semibold",
-                            children: ["$", We(f.totalChaseSpend)]
+                            children: ["$", Xe(f.totalChaseSpend)]
                         }), s.jsx("div", {
                             className: "text-[10px] text-muted-foreground",
                             children: "Chase"
@@ -43001,7 +43038,7 @@ function S6({
                     }), s.jsxs("div", {
                         children: [s.jsxs("div", {
                             className: "text-sm font-semibold",
-                            children: ["$", We(f.totalAppCost)]
+                            children: ["$", Xe(f.totalAppCost)]
                         }), s.jsx("div", {
                             className: "text-[10px] text-muted-foreground",
                             children: "App"
@@ -43009,7 +43046,7 @@ function S6({
                     }), f.gap !== 0 && s.jsxs("div", {
                         children: [s.jsxs("div", {
                             className: `text-sm font-semibold ${f.gap>0?"text-rose-600 dark:text-rose-400":"text-amber-600 dark:text-amber-400"}`,
-                            children: [f.gap > 0 ? "+" : "-", "$", We(Math.abs(f.gap))]
+                            children: [f.gap > 0 ? "+" : "-", "$", Xe(Math.abs(f.gap))]
                         }), s.jsx("div", {
                             className: "text-[10px] text-muted-foreground",
                             children: "Gap"
@@ -43024,7 +43061,7 @@ function S6({
                 })]
             })
         }), s.jsx(Qn, {
-            open: tt,
+            open: st,
             onClose: () => At(!1),
             title: "Glossary",
             description: "How to read the Reconcile page",
@@ -43186,15 +43223,15 @@ function S6({
                         })]
                     }) : T.map(E => {
                         const le = ee.has(E.category),
-                            ge = $.has(E.category),
-                            $e = le ? [] : ge ? E.issues : E.issues.slice(0, 3),
+                            ge = P.has(E.category),
+                            Pe = le ? [] : ge ? E.issues : E.issues.slice(0, 3),
                             Ot = E.issues.length - 3;
                         return s.jsxs("div", {
                             children: [s.jsxs("div", {
                                 className: "sticky top-0 bg-background/95 backdrop-blur-sm z-10 flex items-center",
                                 children: [s.jsxs("button", {
-                                    onClick: () => J(Ke => {
-                                        const De = new Set(Ke);
+                                    onClick: () => J(We => {
+                                        const De = new Set(We);
                                         return De.has(E.category) ? De.delete(E.category) : De.add(E.category), De
                                     }),
                                     className: "flex-1 px-4 pt-4 pb-2 flex items-center gap-2",
@@ -43214,48 +43251,48 @@ function S6({
                                         className: `text-xs font-bold ${E.accent}`,
                                         children: E.issues.length
                                     }), (() => {
-                                        const Ke = k6(E.category, E.issues);
-                                        return Ke ? s.jsxs("span", {
+                                        const We = k6(E.category, E.issues);
+                                        return We ? s.jsxs("span", {
                                             className: "text-[11px] text-muted-foreground/50 ml-0.5",
-                                            children: ["· ", Ke]
+                                            children: ["· ", We]
                                         }) : null
                                     })()]
                                 }), E.category !== "verified" && s.jsx("button", {
-                                    onClick: Ke => {
-                                        Ke.stopPropagation(), Je(E.category)
+                                    onClick: We => {
+                                        We.stopPropagation(), et(E.category)
                                     },
                                     disabled: j === E.category,
                                     className: "mr-4 mt-2 px-2 py-1 text-[10px] font-medium text-muted-foreground/60 hover:text-foreground hover:bg-muted/60 rounded-md transition-colors disabled:opacity-50 shrink-0",
                                     children: j === E.category ? "Dismissing..." : "Dismiss All"
                                 })]
-                            }), $e.map(Ke => {
-                                const De = Ke.order_number,
+                            }), Pe.map(We => {
+                                const De = We.order_number,
                                     ws = (b == null ? void 0 : b.category) === E.category && b.issue.order_number === De;
                                 return s.jsxs("button", {
-                                    onClick: () => ys(E.category, Ke),
+                                    onClick: () => ys(E.category, We),
                                     className: `w-full text-left px-4 py-2.5 border-b border-border/50 transition-colors ${ws?`${E.accentBg} border-l-2 ${E.accentBorder}`:"hover:bg-muted/60 border-l-2 border-l-transparent"}`,
                                     children: [E.category === "missing" && s.jsx(C6, {
-                                        issue: Ke
+                                        issue: We
                                     }), E.category === "mismatch" && s.jsx(_6, {
-                                        issue: Ke,
+                                        issue: We,
                                         accent: E.accent
                                     }), E.category === "cashback" && s.jsx(E6, {
-                                        issue: Ke,
+                                        issue: We,
                                         accent: E.accent
                                     }), E.category === "verified" && s.jsx(A6, {
-                                        issue: Ke
+                                        issue: We
                                     })]
                                 }, De)
                             }), Ot > 0 && !ge && s.jsxs("button", {
-                                onClick: () => F(Ke => {
-                                    const De = new Set(Ke);
+                                onClick: () => F(We => {
+                                    const De = new Set(We);
                                     return De.add(E.category), De
                                 }),
                                 className: `w-full px-4 py-2 text-xs font-medium ${E.accent} hover:bg-muted/60 transition-colors border-b border-border/50`,
                                 children: ["Show all ", E.issues.length, " (", Ot, " more)"]
                             }), ge && E.issues.length > 3 && s.jsx("button", {
-                                onClick: () => F(Ke => {
-                                    const De = new Set(Ke);
+                                onClick: () => F(We => {
+                                    const De = new Set(We);
                                     return De.delete(E.category), De
                                 }),
                                 className: "w-full px-4 py-2 text-xs font-medium text-muted-foreground hover:bg-muted/60 transition-colors border-b border-border/50",
@@ -43263,12 +43300,12 @@ function S6({
                             })]
                         }, E.category)
                     })
-                }), q.length > 0 && s.jsxs("div", {
+                }), G.length > 0 && s.jsxs("div", {
                     className: "border-t shrink-0",
                     children: [s.jsxs("div", {
                         className: "flex items-center",
                         children: [s.jsxs("button", {
-                            onClick: () => ue(E => !E),
+                            onClick: () => me(E => !E),
                             className: "flex-1 px-4 py-2.5 flex items-center gap-2 hover:bg-muted/60 transition-colors",
                             children: [s.jsx("svg", {
                                 className: `h-3 w-3 text-muted-foreground shrink-0 transition-transform duration-200 ${z?"rotate-90":""}`,
@@ -43282,10 +43319,10 @@ function S6({
                                 children: "Dismissed"
                             }), s.jsx("span", {
                                 className: "text-xs font-bold text-muted-foreground/60",
-                                children: q.length
+                                children: G.length
                             })]
                         }), s.jsx("button", {
-                            onClick: $s,
+                            onClick: zs,
                             disabled: Re,
                             className: "mr-3 px-2 py-1 rounded text-[10px] font-medium text-muted-foreground/60 hover:text-foreground hover:bg-muted/60 transition-colors disabled:opacity-50",
                             title: "Restore all dismissed issues",
@@ -43293,7 +43330,7 @@ function S6({
                         })]
                     }), z && s.jsx("div", {
                         className: "max-h-[200px] overflow-auto",
-                        children: q.map(E => {
+                        children: G.map(E => {
                             const Z = E.issue_type === "missing" ? "Missing" : E.issue_type === "mismatch" ? "Price" : E.issue_type === "cashback" ? "CB" : E.issue_type;
                             return s.jsxs("div", {
                                 className: "flex items-center justify-between px-4 py-2 border-b border-border/50 hover:bg-muted/20",
@@ -43336,7 +43373,7 @@ function S6({
                     chaseTxs: D[b.issue.order_number],
                     onDismiss: vs,
                     dismissing: _,
-                    onOrderUpdated: () => Te(Ae, P.length > 0 ? P : void 0)
+                    onOrderUpdated: () => Te(Ae, $.length > 0 ? $ : void 0)
                 }) : s.jsxs("div", {
                     className: "flex flex-col items-center justify-center h-full text-muted-foreground/50",
                     children: [s.jsx("svg", {
@@ -43422,7 +43459,7 @@ function C6({
             })]
         }), s.jsxs("div", {
             className: "text-sm font-semibold shrink-0 text-foreground",
-            children: ["$", We(e.chase_net)]
+            children: ["$", Xe(e.chase_net)]
         })]
     })
 }
@@ -43442,13 +43479,13 @@ function _6({
                 className: "flex items-center gap-1.5 mt-0.5",
                 children: [s.jsxs("span", {
                     className: "text-[11px] text-muted-foreground",
-                    children: ["App $", We(e.app_total)]
+                    children: ["App $", Xe(e.app_total)]
                 }), s.jsx("span", {
                     className: "text-[11px] text-muted-foreground/40",
                     children: "vs"
                 }), s.jsxs("span", {
                     className: "text-[11px] text-muted-foreground",
-                    children: ["Chase $", We(e.chase_charges)]
+                    children: ["Chase $", Xe(e.chase_charges)]
                 }), s.jsx("span", {
                     className: "text-[11px] text-muted-foreground/40",
                     children: "·"
@@ -43461,7 +43498,7 @@ function _6({
             className: "text-right shrink-0",
             children: [s.jsxs("div", {
                 className: `text-sm font-semibold ${t}`,
-                children: ["$", We(Math.abs(e.amount_diff))]
+                children: ["$", Xe(Math.abs(e.amount_diff))]
             }), s.jsx("div", {
                 className: "text-[10px] text-muted-foreground",
                 children: e.amount_diff > 0 ? "higher in app" : "higher on Chase"
@@ -43483,7 +43520,7 @@ function E6({
                 children: e.order_number
             }), s.jsxs("div", {
                 className: "text-[11px] text-muted-foreground mt-0.5",
-                children: ["$", We(e.chase_charges), " · $", We(e.chase_cashback), " earned"]
+                children: ["$", Xe(e.chase_charges), " · $", Xe(e.chase_cashback), " earned"]
             })]
         }), s.jsxs("div", {
             className: "text-right shrink-0",
@@ -43512,7 +43549,7 @@ function A6({
                 className: "flex items-center gap-1.5 mt-0.5",
                 children: [s.jsxs("span", {
                     className: "text-[11px] text-muted-foreground",
-                    children: ["$", We(e.chase_charges)]
+                    children: ["$", Xe(e.chase_charges)]
                 }), s.jsx("span", {
                     className: "text-[11px] text-muted-foreground/40",
                     children: "·"
@@ -43586,11 +43623,11 @@ function T6({
         var A;
         d && ((A = y.current) == null || A.focus())
     }, [d]);
-    const k = (A, $, F) => {
+    const k = (A, P, F) => {
             m({
                 orderId: A,
-                field: $
-            }), h($ === "cost" ? String(F || "").replace(/[$,]/g, "") : String(F ?? ""))
+                field: P
+            }), h(P === "cost" ? String(F || "").replace(/[$,]/g, "") : String(F ?? ""))
         },
         j = () => {
             m(null), h("")
@@ -43600,16 +43637,16 @@ function T6({
             p(!0);
             const {
                 orderId: A,
-                field: $
+                field: P
             } = d, F = {
                 orderId: A
             };
-            $ === "cost" && (F.cost = parseFloat(f) || 0), $ === "payout" && (F.payout = parseFloat(f) || null), $ === "cashback" && (F.cashback = parseFloat(f) || 0);
+            P === "cost" && (F.cost = parseFloat(f) || 0), P === "payout" && (F.payout = parseFloat(f) || null), P === "cashback" && (F.cashback = parseFloat(f) || 0);
             try {
                 const ee = await window.electronAPI.apiCall("/orders/financials", "PUT", F);
                 ee.success ? (c(J => J.map(ie => ie.id === A ? {
                     ...ie,
-                    [$]: parseFloat(f) || 0
+                    [P]: parseFloat(f) || 0
                 } : ie)), o == null || o()) : console.error("Failed to save financial field:", ee.error)
             } catch (ee) {
                 console.error("Error saving financial field:", ee)
@@ -43666,7 +43703,7 @@ function T6({
                 const A = t.chase_cb_pct,
                     F = l.filter(ee => Math.abs((ee.cashback ?? 0) - A) > 1.5).length;
                 return F > 0 ? `Chase recorded ${A}% cashback on this order. ${F} item${F!==1?"s have a":" has a"} different rate — update ${F!==1?"them":"it"} to match.` : `Chase recorded ${A}% cashback on this order, but your app has ${t.app_cashback_account??0}%. Update the cashback rate on the order record below to match.`
-            })(), e === "verified" && `This order matches between Chase and your app. Charged $${We(t.chase_charges)} on Chase with ${t.app_item_count} item${t.app_item_count!==1?"s":""} tracked.`]
+            })(), e === "verified" && `This order matches between Chase and your app. Charged $${Xe(t.chase_charges)} on Chase with ${t.app_item_count} item${t.app_item_count!==1?"s":""} tracked.`]
         }), s.jsxs("div", {
             children: [e === "missing" && s.jsx(O6, {
                 issue: t
@@ -43700,7 +43737,7 @@ function T6({
                         children: [s.jsx(qm, {
                             label: "Cost",
                             value: A.cost,
-                            display: `$${We(parseFloat(String(A.cost||"0").replace(/[$,]/g,"")))}`,
+                            display: `$${Xe(parseFloat(String(A.cost||"0").replace(/[$,]/g,"")))}`,
                             editable: !0,
                             isEditing: (d == null ? void 0 : d.orderId) === A.id && (d == null ? void 0 : d.field) === "cost",
                             editValue: f,
@@ -43716,7 +43753,7 @@ function T6({
                         }), s.jsx(qm, {
                             label: "Payout",
                             value: A.payout,
-                            display: A.payout != null ? `$${We(A.payout)}` : "—",
+                            display: A.payout != null ? `$${Xe(A.payout)}` : "—",
                             editable: !0,
                             isEditing: (d == null ? void 0 : d.orderId) === A.id && (d == null ? void 0 : d.field) === "payout",
                             editValue: f,
@@ -43752,7 +43789,7 @@ function T6({
                                     children: "Profit"
                                 }), s.jsxs("div", {
                                     className: `text-xs font-semibold ${(A.calculated_profit??0)>=0?"text-emerald-600 dark:text-emerald-400":"text-rose-600 dark:text-rose-400"}`,
-                                    children: [(A.calculated_profit ?? 0) >= 0 ? "+" : "", "$", We(A.calculated_profit ?? 0)]
+                                    children: [(A.calculated_profit ?? 0) >= 0 ? "+" : "", "$", Xe(A.calculated_profit ?? 0)]
                                 })]
                             })]
                         })]
@@ -43778,7 +43815,7 @@ function T6({
                         className: "text-right",
                         children: "CB"
                     })]
-                }), r.map((A, $) => s.jsxs("div", {
+                }), r.map((A, P) => s.jsxs("div", {
                     className: "grid grid-cols-[80px_1fr_auto_48px] gap-x-3 px-4 py-2.5 border-t text-xs items-center",
                     children: [s.jsx("span", {
                         className: "text-muted-foreground tabular-nums",
@@ -43788,12 +43825,12 @@ function T6({
                         children: A.description
                     }), s.jsxs("span", {
                         className: `font-medium tabular-nums text-right ${A.type==="credit"?"text-rose-500":""}`,
-                        children: [A.type === "credit" ? "-" : "", "$", We(Math.abs(A.amount))]
+                        children: [A.type === "credit" ? "-" : "", "$", Xe(Math.abs(A.amount))]
                     }), s.jsxs("span", {
                         className: "text-muted-foreground text-right tabular-nums",
                         children: [A.cbPct || 0, "%"]
                     })]
-                }, $))]
+                }, P))]
             })]
         })]
     })
@@ -43906,7 +43943,7 @@ function O6({
                 className: "flex items-baseline gap-1.5",
                 children: [s.jsxs("span", {
                     className: "text-2xl font-semibold",
-                    children: ["$", We(e.chase_net)]
+                    children: ["$", Xe(e.chase_net)]
                 }), s.jsx("span", {
                     className: "text-xs text-muted-foreground",
                     children: "net"
@@ -43914,15 +43951,15 @@ function O6({
             }), s.jsxs("div", {
                 className: "flex items-center gap-3 mt-1.5 text-xs text-muted-foreground",
                 children: [s.jsxs("span", {
-                    children: ["Charges $", We(e.chase_charges)]
+                    children: ["Charges $", Xe(e.chase_charges)]
                 }), s.jsx("span", {
                     children: "·"
                 }), s.jsxs("span", {
-                    children: ["Refunds $", We(e.chase_refunds)]
+                    children: ["Refunds $", Xe(e.chase_refunds)]
                 }), s.jsx("span", {
                     children: "·"
                 }), s.jsxs("span", {
-                    children: ["CB $", We(e.cashback), " (", e.cb_pct, "%)"]
+                    children: ["CB $", Xe(e.cashback), " (", e.cb_pct, "%)"]
                 })]
             })]
         })]
@@ -43952,7 +43989,7 @@ function R6({
                         children: "Total cost"
                     }), s.jsxs("div", {
                         className: "text-xl font-semibold tabular-nums",
-                        children: ["$", We(e.app_total)]
+                        children: ["$", Xe(e.app_total)]
                     })]
                 }), s.jsxs("div", {
                     className: "text-xs text-muted-foreground",
@@ -43974,16 +44011,16 @@ function R6({
                         children: "Charges"
                     }), s.jsxs("div", {
                         className: "text-xl font-semibold",
-                        children: ["$", We(e.chase_charges)]
+                        children: ["$", Xe(e.chase_charges)]
                     })]
                 }), s.jsxs("div", {
                     className: "flex items-center gap-3 text-xs text-muted-foreground",
                     children: [s.jsxs("span", {
-                        children: ["Refunds $", We(e.chase_refunds)]
+                        children: ["Refunds $", Xe(e.chase_refunds)]
                     }), s.jsx("span", {
                         children: "·"
                     }), s.jsxs("span", {
-                        children: ["CB $", We(e.chase_cashback), " (", e.chase_cb_pct, "%)"]
+                        children: ["CB $", Xe(e.chase_cashback), " (", e.chase_cb_pct, "%)"]
                     })]
                 })]
             })]
@@ -43991,7 +44028,7 @@ function R6({
             className: "border-t bg-muted/30 px-4 py-2.5 flex items-center justify-between",
             children: s.jsxs("span", {
                 className: "text-xs font-medium text-muted-foreground",
-                children: ["$", We(Math.abs(e.amount_diff)), " ", e.amount_diff > 0 ? "higher in app" : "higher on Chase"]
+                children: ["$", Xe(Math.abs(e.amount_diff)), " ", e.amount_diff > 0 ? "higher in app" : "higher on Chase"]
             })
         })]
     })
@@ -44028,7 +44065,7 @@ function M6({
                     })]
                 }), s.jsxs("div", {
                     className: "text-xs text-muted-foreground",
-                    children: ["Expected $", We(r)]
+                    children: ["Expected $", Xe(r)]
                 })]
             }), s.jsxs("div", {
                 className: "p-4 space-y-2.5",
@@ -44050,14 +44087,14 @@ function M6({
                     })]
                 }), s.jsxs("div", {
                     className: "text-xs text-muted-foreground",
-                    children: ["Earned $", We(a)]
+                    children: ["Earned $", Xe(a)]
                 })]
             })]
         }), s.jsxs("div", {
             className: "border-t bg-muted/30 px-4 py-2.5 flex items-center justify-between",
             children: [s.jsxs("span", {
                 className: "text-xs font-medium text-muted-foreground",
-                children: ["Charge $", We(e.chase_charges)]
+                children: ["Charge $", Xe(e.chase_charges)]
             }), s.jsxs("div", {
                 className: "flex items-center gap-2",
                 children: [s.jsx("span", {
@@ -44065,7 +44102,7 @@ function M6({
                     children: "Difference"
                 }), s.jsxs("span", {
                     className: `text-sm font-bold ${n<0?"text-rose-600 dark:text-rose-400":"text-emerald-600 dark:text-emerald-400"}`,
-                    children: [n >= 0 ? "+" : "", "$", We(n)]
+                    children: [n >= 0 ? "+" : "", "$", Xe(n)]
                 })]
             })]
         })]
@@ -44095,7 +44132,7 @@ function D6({
                         children: "Total cost"
                     }), s.jsxs("div", {
                         className: "text-xl font-semibold tabular-nums",
-                        children: ["$", We(e.app_total)]
+                        children: ["$", Xe(e.app_total)]
                     })]
                 }), s.jsxs("div", {
                     className: "text-xs text-muted-foreground",
@@ -44117,18 +44154,18 @@ function D6({
                         children: "Charges"
                     }), s.jsxs("div", {
                         className: "text-xl font-semibold",
-                        children: ["$", We(e.chase_charges)]
+                        children: ["$", Xe(e.chase_charges)]
                     })]
                 }), s.jsxs("div", {
                     className: "flex items-center gap-3 text-xs text-muted-foreground",
                     children: [e.chase_refunds > 0 && s.jsxs(s.Fragment, {
                         children: [s.jsxs("span", {
-                            children: ["Refunds $", We(e.chase_refunds)]
+                            children: ["Refunds $", Xe(e.chase_refunds)]
                         }), s.jsx("span", {
                             children: "·"
                         })]
                     }), s.jsxs("span", {
-                        children: ["CB $", We(e.chase_cashback), " (", e.chase_cb_pct, "%)"]
+                        children: ["CB $", Xe(e.chase_cashback), " (", e.chase_cb_pct, "%)"]
                     })]
                 })]
             })]
@@ -44136,7 +44173,7 @@ function D6({
     })
 }
 
-function P6({
+function $6({
     auditIssueCount: e,
     onRefreshAuditCount: t
 }) {
@@ -44170,7 +44207,7 @@ function P6({
         })]
     })
 }
-const $6 = [{
+const P6 = [{
         view: "orders",
         label: "Orders",
         icon: Q4,
@@ -44255,8 +44292,8 @@ function H6({
             const j = k.clientX,
                 S = m;
             x(!0);
-            const D = $ => {
-                    const F = S + ($.clientX - j);
+            const D = P => {
+                    const F = S + (P.clientX - j);
                     F < B6 ? d(!0) : (d(!1), f(Math.min(Gp, Math.max(Hp, F))))
                 },
                 A = () => {
@@ -44299,7 +44336,7 @@ function H6({
             children: [s.jsx(Vc, {
                 title: "Operate",
                 show: y
-            }), $6.map(k => s.jsx(Yc, {
+            }), P6.map(k => s.jsx(Yc, {
                 item: k,
                 active: e === k.view,
                 collapsed: !y,
@@ -44684,7 +44721,7 @@ Please check your credentials in Settings.`
                     })
                 }), g("reconcile") && s.jsx("div", {
                     className: b("reconcile"),
-                    children: s.jsx(P6, {
+                    children: s.jsx($6, {
                         auditIssueCount: f,
                         onRefreshAuditCount: p
                     })
