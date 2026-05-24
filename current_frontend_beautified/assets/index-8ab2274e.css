@@ -1137,6 +1137,10 @@ body {
     min-height: 0px
 }
 
+.min-h-\[3rem\] {
+    min-height: 3rem
+}
+
 .min-h-screen {
     min-height: 100vh
 }
@@ -1267,6 +1271,10 @@ body {
 
 .w-9 {
     width: 2.25rem
+}
+
+.w-96 {
+    width: 24rem
 }
 
 .w-\[100px\] {
@@ -1677,6 +1685,10 @@ body {
     list-style-position: inside
 }
 
+.list-decimal {
+    list-style-type: decimal
+}
+
 .list-disc {
     list-style-type: disc
 }
@@ -1695,6 +1707,10 @@ body {
 
 .grid-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr))
+}
+
+.grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
 }
 
 .grid-cols-\[110px_1fr_auto\] {
@@ -1877,6 +1893,12 @@ body {
     margin-bottom: calc(1rem * var(--tw-space-y-reverse))
 }
 
+.space-y-5>:not([hidden])~:not([hidden]) {
+    --tw-space-y-reverse: 0;
+    margin-top: calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));
+    margin-bottom: calc(1.25rem * var(--tw-space-y-reverse))
+}
+
 .space-y-6>:not([hidden])~:not([hidden]) {
     --tw-space-y-reverse: 0;
     margin-top: calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));
@@ -1903,6 +1925,10 @@ body {
 
 .divide-border>:not([hidden])~:not([hidden]) {
     border-color: hsl(var(--border))
+}
+
+.self-center {
+    align-self: center
 }
 
 .overflow-auto {
@@ -2119,6 +2145,10 @@ body {
 
 .border-border\/30 {
     border-color: hsl(var(--border) / .3)
+}
+
+.border-border\/40 {
+    border-color: hsl(var(--border) / .4)
 }
 
 .border-border\/50 {
@@ -2854,6 +2884,10 @@ body {
     background-color: rgb(220 38 38 / var(--tw-bg-opacity, 1))
 }
 
+.bg-red-900\/15 {
+    background-color: #7f1d1d26
+}
+
 .bg-rose-100 {
     --tw-bg-opacity: 1;
     background-color: rgb(255 228 230 / var(--tw-bg-opacity, 1))
@@ -3438,6 +3472,10 @@ body {
     padding-left: 1rem
 }
 
+.pl-5 {
+    padding-left: 1.25rem
+}
+
 .pl-6 {
     padding-left: 1.5rem
 }
@@ -3468,6 +3506,10 @@ body {
 
 .pr-2\.5 {
     padding-right: .625rem
+}
+
+.pr-20 {
+    padding-right: 5rem
 }
 
 .pr-3 {
@@ -3992,6 +4034,10 @@ body {
 .text-red-800 {
     --tw-text-opacity: 1;
     color: rgb(153 27 27 / var(--tw-text-opacity, 1))
+}
+
+.text-red-800\/85 {
+    color: #991b1bd9
 }
 
 .text-red-900 {
@@ -4860,6 +4906,10 @@ body {
     background-color: rgb(185 28 28 / var(--tw-bg-opacity, 1))
 }
 
+.hover\:bg-red-900\/25:hover {
+    background-color: #7f1d1d40
+}
+
 .hover\:bg-rose-50:hover {
     --tw-bg-opacity: 1;
     background-color: rgb(255 241 242 / var(--tw-bg-opacity, 1))
@@ -5481,6 +5531,11 @@ body {
     border-color: rgb(79 70 229 / var(--tw-border-opacity, 1))
 }
 
+.dark\:border-indigo-800:is(.dark *) {
+    --tw-border-opacity: 1;
+    border-color: rgb(55 48 163 / var(--tw-border-opacity, 1))
+}
+
 .dark\:border-lime-600:is(.dark *) {
     --tw-border-opacity: 1;
     border-color: rgb(101 163 13 / var(--tw-border-opacity, 1))
@@ -5561,6 +5616,14 @@ body {
 .dark\:border-red-900:is(.dark *) {
     --tw-border-opacity: 1;
     border-color: rgb(127 29 29 / var(--tw-border-opacity, 1))
+}
+
+.dark\:border-red-900\/40:is(.dark *) {
+    border-color: #7f1d1d66
+}
+
+.dark\:border-red-900\/50:is(.dark *) {
+    border-color: #7f1d1d80
 }
 
 .dark\:border-rose-600:is(.dark *) {
@@ -5862,6 +5925,10 @@ body {
     background-color: #3b07641a
 }
 
+.dark\:bg-red-100\/10:is(.dark *) {
+    background-color: #fee2e21a
+}
+
 .dark\:bg-red-500\/10:is(.dark *) {
     background-color: #ef44441a
 }
@@ -6149,9 +6216,18 @@ body {
     color: rgb(254 226 226 / var(--tw-text-opacity, 1))
 }
 
+.dark\:text-red-200:is(.dark *) {
+    --tw-text-opacity: 1;
+    color: rgb(254 202 202 / var(--tw-text-opacity, 1))
+}
+
 .dark\:text-red-300:is(.dark *) {
     --tw-text-opacity: 1;
     color: rgb(252 165 165 / var(--tw-text-opacity, 1))
+}
+
+.dark\:text-red-300\/85:is(.dark *) {
+    color: #fca5a5d9
 }
 
 .dark\:text-red-400:is(.dark *) {
@@ -6222,6 +6298,10 @@ body {
 .dark\:text-yellow-400:is(.dark *) {
     --tw-text-opacity: 1;
     color: rgb(250 204 21 / var(--tw-text-opacity, 1))
+}
+
+.dark\:hover\:bg-amber-800\/50:hover:is(.dark *) {
+    background-color: #92400e80
 }
 
 .dark\:hover\:bg-amber-900\/20:hover:is(.dark *) {
@@ -6318,6 +6398,10 @@ body {
 
 .dark\:hover\:bg-purple-950\/80:hover:is(.dark *) {
     background-color: #3b0764cc
+}
+
+.dark\:hover\:bg-red-100\/15:hover:is(.dark *) {
+    background-color: #fee2e226
 }
 
 .dark\:hover\:bg-red-900\/10:hover:is(.dark *) {

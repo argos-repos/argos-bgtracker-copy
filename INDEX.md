@@ -2,14 +2,16 @@
 
 **Repository:** [twann503/bgtracker](https://github.com/twann503/bgtracker)
 
-**Last Updated:** 2026-05-17T00:33:55.934383
+**Last Updated:** 2026-05-24T00:37:03.868108
 
-**Total Releases Tracked:** 31
+**Total Releases Tracked:** 33
 
 ## Releases
 
 | Version | Published | mac-arm64 | mac-x64 | windows | linux | Diff |
 |---|---|---|---|---|---|---|
+| [v1.61.1](releases/v1.61.1/) | 2026-05-21 | ✅ | ✅ | ✅ | ❌ | [View](diffs/v1.61.0_to_v1.61.1/summary.md) |
+| [v1.61.0](releases/v1.61.0/) | 2026-05-20 | ✅ | ✅ | ✅ | ❌ | [View](diffs/v1.60.2_to_v1.61.0/summary.md) |
 | [v1.60.2](releases/v1.60.2/) | 2026-05-03 | ✅ | ✅ | ✅ | ✅ | [View](diffs/v1.60.1_to_v1.60.2/summary.md) |
 | [v1.60.1](releases/v1.60.1/) | 2026-04-30 | ✅ | ✅ | ✅ | ✅ | [View](diffs/v1.60.0_to_v1.60.1/summary.md) |
 | [v1.60.0](releases/v1.60.0/) | 2026-04-29 | ✅ | ✅ | ✅ | ✅ | [View](diffs/v1.51.2_to_v1.60.0/summary.md) |
@@ -53,6 +55,8 @@
 - [v1.7.2_to_v1.8.0](diffs/v1.7.2_to_v1.8.0/summary.md)
 - [v1.7.1_to_v1.7.2](diffs/v1.7.1_to_v1.7.2/summary.md)
 - [v1.7.0_to_v1.7.1](diffs/v1.7.0_to_v1.7.1/summary.md)
+- [v1.61.0_to_v1.61.1](diffs/v1.61.0_to_v1.61.1/summary.md)
+- [v1.60.2_to_v1.61.0](diffs/v1.60.2_to_v1.61.0/summary.md)
 - [v1.60.1_to_v1.60.2](diffs/v1.60.1_to_v1.60.2/summary.md)
 - [v1.60.0_to_v1.60.1](diffs/v1.60.0_to_v1.60.1/summary.md)
 - [v1.6.1_to_v1.7.0](diffs/v1.6.1_to_v1.7.0/summary.md)

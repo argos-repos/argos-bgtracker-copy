@@ -637,7 +637,53 @@
       },
       "diff_generated": "diffs/v1.60.1_to_v1.60.2/summary.md",
       "processed_at": "2026-05-10T00:32:29.189245"
+    },
+    {
+      "tag": "v1.61.0",
+      "name": "1.61.0",
+      "published_at": "2026-05-20T05:12:11Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.61.0",
+      "body": "- support letters in address filters\r\n- IMAP for BestBuy support",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.60.2_to_v1.61.0/summary.md",
+      "processed_at": "2026-05-24T00:36:14.528723"
+    },
+    {
+      "tag": "v1.61.1",
+      "name": "1.61.1",
+      "published_at": "2026-05-21T00:13:37Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.61.1",
+      "body": "- fix iCloud IMAP",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.61.0_to_v1.61.1/summary.md",
+      "processed_at": "2026-05-24T00:36:42.162508"
     }
   ],
-  "last_check": "2026-05-17T00:33:55.933328"
+  "last_check": "2026-05-24T00:37:03.867219"
 }
