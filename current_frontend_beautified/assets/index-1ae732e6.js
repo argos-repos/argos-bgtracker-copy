@@ -37906,7 +37906,8 @@ function P6({
                                 expectedTotalCents: N.expectedTotalCents,
                                 placedAtMs: N.placedAt,
                                 excludeOrderIds: k,
-                                strictQtyMatch: !0
+                                strictQtyMatch: !0,
+                                requireTotalMatch: !0
                             });
                         if (j != null && j.success && j.orderId) {
                             console.info(`[session-orders] ${N.profileName} | ${N.asin} | resolved orderId=${j.orderId} (was resolving for ${Math.round((Date.now()-N.placedAt)/1e3)}s)`), a(S => S.map(O => O.sessionId === v ? {
@@ -37928,7 +37929,8 @@ function P6({
                     const y = await window.electronAPI.apiCall("/eligibility/check-order-status", "POST", {
                         profileId: N.profileId,
                         orderId: N.orderId,
-                        expectedAsin: N.asin
+                        expectedAsin: N.asin,
+                        expectedCashback: N.expectedCashback
                     });
                     if (!(y != null && y.success)) {
                         console.warn(`[session-orders] ${N.profileName} | ${N.orderId} | check-status failed: ${(y==null?void 0:y.error)||"unknown"}`), a(k => k.map(j => j.sessionId === v ? {

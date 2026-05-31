@@ -683,7 +683,30 @@
       },
       "diff_generated": "diffs/v1.61.0_to_v1.61.1/summary.md",
       "processed_at": "2026-05-24T00:36:42.162508"
+    },
+    {
+      "tag": "v1.61.2",
+      "name": "1.61.2",
+      "published_at": "2026-05-25T03:34:09Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.61.2",
+      "body": "- fix amazon add to cart",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.61.1_to_v1.61.2/summary.md",
+      "processed_at": "2026-05-31T00:38:55.939618"
     }
   ],
-  "last_check": "2026-05-24T00:37:03.867219"
+  "last_check": "2026-05-31T00:39:18.134845"
 }
