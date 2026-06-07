@@ -706,7 +706,30 @@
       },
       "diff_generated": "diffs/v1.61.1_to_v1.61.2/summary.md",
       "processed_at": "2026-05-31T00:38:55.939618"
+    },
+    {
+      "tag": "v1.62.0",
+      "name": "1.62.0",
+      "published_at": "2026-06-01T23:13:50Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.62.0",
+      "body": "- bug fix\r\n- business accounts deal finder support",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.61.2_to_v1.62.0/summary.md",
+      "processed_at": "2026-06-07T00:40:27.958352"
     }
   ],
-  "last_check": "2026-05-31T00:39:18.134845"
+  "last_check": "2026-06-07T00:40:50.050545"
 }
