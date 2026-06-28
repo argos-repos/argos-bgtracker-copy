@@ -254,6 +254,27 @@
       "source_path": "releases/v1.62.0",
       "previous_version": "v1.61.2",
       "diff_path": "diffs/v1.61.2_to_v1.62.0"
+    },
+    {
+      "version": "v1.63.0",
+      "published_at": "2026-06-23T17:48:00Z",
+      "source_path": "releases/v1.63.0",
+      "previous_version": "v1.62.0",
+      "diff_path": "diffs/v1.62.0_to_v1.63.0"
+    },
+    {
+      "version": "v1.64.0",
+      "published_at": "2026-06-23T18:47:51Z",
+      "source_path": "releases/v1.64.0",
+      "previous_version": "v1.63.0",
+      "diff_path": "diffs/v1.63.0_to_v1.64.0"
+    },
+    {
+      "version": "v1.65.0",
+      "published_at": "2026-06-26T04:48:11Z",
+      "source_path": "releases/v1.65.0",
+      "previous_version": "v1.64.0",
+      "diff_path": "diffs/v1.64.0_to_v1.65.0"
     }
   ],
   "diff_files": {

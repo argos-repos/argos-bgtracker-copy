@@ -729,7 +729,76 @@
       },
       "diff_generated": "diffs/v1.61.2_to_v1.62.0/summary.md",
       "processed_at": "2026-06-07T00:40:27.958352"
+    },
+    {
+      "tag": "v1.63.0",
+      "name": "1.63.0",
+      "published_at": "2026-06-23T17:48:00Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.63.0",
+      "body": "- update for buying group site changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.62.0_to_v1.63.0/summary.md",
+      "processed_at": "2026-06-28T00:38:24.386667"
+    },
+    {
+      "tag": "v1.64.0",
+      "name": "1.64.0",
+      "published_at": "2026-06-23T18:47:51Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.64.0",
+      "body": "- update deal finder for prime only pricing",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.63.0_to_v1.64.0/summary.md",
+      "processed_at": "2026-06-28T00:38:55.425306"
+    },
+    {
+      "tag": "v1.65.0",
+      "name": "1.65.0",
+      "published_at": "2026-06-26T04:48:11Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.65.0",
+      "body": "- update bfmr example address filter + zip example\r\n- fix tool tip being covered into window top bar\r\n- updated deal finder to detect 10%, 15%, 20% cashback\r\n- improve deal find auto checkout\r\n",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.64.0_to_v1.65.0/summary.md",
+      "processed_at": "2026-06-28T00:39:16.074042"
     }
   ],
-  "last_check": "2026-06-21T00:43:33.555385"
+  "last_check": "2026-06-28T00:39:35.065342"
 }
