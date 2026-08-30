@@ -282,6 +282,13 @@
       "source_path": "releases/v1.65.2",
       "previous_version": "v1.65.0",
       "diff_path": "diffs/v1.65.0_to_v1.65.2"
+    },
+    {
+      "version": "v1.65.3",
+      "published_at": "2026-08-23T19:07:30Z",
+      "source_path": "releases/v1.65.3",
+      "previous_version": "v1.65.2",
+      "diff_path": "diffs/v1.65.2_to_v1.65.3"
     }
   ],
   "diff_files": {

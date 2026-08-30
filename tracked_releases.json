@@ -821,7 +821,30 @@
       },
       "diff_generated": "diffs/v1.65.0_to_v1.65.2/summary.md",
       "processed_at": "2026-08-02T02:07:38.567688"
+    },
+    {
+      "tag": "v1.65.3",
+      "name": "1.65.3",
+      "published_at": "2026-08-23T19:07:30Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.65.3",
+      "body": "- update for amazon site changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.65.2_to_v1.65.3/summary.md",
+      "processed_at": "2026-08-30T02:59:48.648450"
     }
   ],
-  "last_check": "2026-08-23T00:55:36.809413"
+  "last_check": "2026-08-30T03:00:09.608413"
 }
