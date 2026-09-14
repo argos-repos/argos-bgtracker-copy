@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-tracker
+  cancel-in-progress: false
+
 jobs:
   track-releases:
     runs-on: ubuntu-latest
@@ -35,12 +39,33 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          python -m pytest --version || python -m pip install pytest
+
+      - name: Offline regression tests
+        run: python -m pytest -q test_frontend_snapshot.py test_capture.py --basetemp=.pytest-work
+
+      - name: Install archive extraction tools
+        run: command -v 7z || (sudo apt-get update -qq && sudo apt-get install -y p7zip-full)
       
       - name: Run release tracker
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python tracker.py --once
+
+      - name: Verify producer manifests
+        run: python capture_manifest.py
+
+      # Evidence contains vendor-derived research material. Storage is deliberately
+      # opt-in; manifests remain useful metadata without exposing that material.
+      - name: Optionally retain immutable evidence
+        if: vars.STORE_CAPTURE_ARTIFACTS == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-evidence-${{ github.run_id }}
+          path: capture-artifacts/
+          retention-days: 30
+          if-no-files-found: ignore
       
       - name: Commit and push changes
         run: |

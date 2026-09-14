@@ -41,3 +41,15 @@ releases/*/source.zip
 
 # Source maps (large files)
 *.map
+
+# Local immutable capture evidence; export only with explicit storage/rights review.
+capture-artifacts/
+.pytest-work/
+.pytest_cache/
+.verification-*/
+*.pending
+releases/*/*.extraction-identity.json
+releases/*/*.partial
+releases/*/*.zip
+releases/*/*.exe
+releases/*/*.deb

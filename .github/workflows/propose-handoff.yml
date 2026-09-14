@@ -1,0 +1,80 @@
+name: Propose reviewed upstream handoff
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_path:
+        description: Committed manifests/<version>/<sha256>.json path to review
+        required: true
+        type: string
+      manifest_sha256:
+        description: Expected SHA256 of canonical manifest bytes
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: reviewed-upstream-proposal
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: vars.ENABLE_REVIEW_HANDOFF == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate selected capture
+        id: manifest
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+          MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from capture_manifest import load_manifest
+          root = Path.cwd()
+          manifest = load_manifest(root, {
+              "path": os.environ["MANIFEST_PATH"], "sha256": os.environ["MANIFEST_SHA256"],
+          })
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"version={manifest['upstream']['version']}\n")
+              output.write(f"complete={str(manifest['completeness']['complete']).lower()}\n")
+          PY
+      - name: Open or update metadata-only review proposal
+        uses: actions/github-script@v7
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+          MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+          UPSTREAM_VERSION: ${{ steps.manifest.outputs.version }}
+          CAPTURE_COMPLETE: ${{ steps.manifest.outputs.complete }}
+        with:
+          script: |
+            const digest = process.env.MANIFEST_SHA256;
+            const marker = `<!-- upstream-capture:${digest} -->`;
+            const title = `Review upstream ${process.env.UPSTREAM_VERSION} (${digest.slice(0, 12)})`;
+            const url = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/blob/${context.sha}/${process.env.MANIFEST_PATH}`;
+            const body = [
+              marker, '## Draft review proposal',
+              `Manifest: ${url}`, `SHA256: \`${digest}\``,
+              `Required capture stages complete: **${process.env.CAPTURE_COMPLETE}**`,
+              '**Compatibility remains unverified. No application update is authorized.**',
+              'Review upstream identity, platform availability, provenance, rights, and relevant source-owned tests.',
+              'The companion owns its integration lock and patch ledger. Import metadata only; never replace app code with vendor artifacts.',
+              'Incomplete captures must be recovered before a complete-capture claim can be made.'
+            ].join('\n\n');
+            const issues = await github.paginate(github.rest.issues.listForRepo, {
+              ...context.repo, state: 'all', per_page: 100
+            });
+            const existing = issues.find(issue => !issue.pull_request && issue.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.update({...context.repo, issue_number: existing.number, body});
+            } else {
+              await github.rest.issues.create({...context.repo, title, body});
+            }

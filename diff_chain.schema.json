@@ -59,6 +59,21 @@
           "diff_path": {
             "type": "string",
             "description": "Relative path to diff directory"
+          },
+          "comparisons": {
+            "type": "object",
+            "description": "Per-architecture capture evidence. Missing legacy metadata is not proof of availability.",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["from_version", "to_version", "status", "reason", "artifact"],
+              "properties": {
+                "from_version": {"type": ["string", "null"]},
+                "to_version": {"type": "string"},
+                "status": {"enum": ["changed", "unchanged", "unavailable", "failed"]},
+                "reason": {"type": ["string", "null"]},
+                "artifact": {"type": ["object", "null"]}
+              }
+            }
           }
         }
       },
@@ -68,7 +83,18 @@
       "type": "object",
       "additionalProperties": { "type": "string" },
       "description": "Mapping of architecture name to diff filename"
+    },
+    "reconstruction": {
+      "type": "object",
+      "description": "Declared filtered reconstruction scope, never a full application or compatibility approval.",
+      "required": ["scope", "include_directories", "excluded_patterns", "baseline_required", "verified"],
+      "properties": {
+        "scope": {"enum": ["backend-only", "filtered-code"]},
+        "include_directories": {"type": "array", "items": {"type": "string"}},
+        "excluded_patterns": {"type": "array", "items": {"type": "string"}},
+        "baseline_required": {"const": true},
+        "verified": {"const": false}
+      }
     }
   }
 }
-
