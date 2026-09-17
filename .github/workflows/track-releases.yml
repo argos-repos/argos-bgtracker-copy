@@ -42,7 +42,7 @@ jobs:
           python -m pytest --version || python -m pip install pytest
 
       - name: Offline regression tests
-        run: python -m pytest -q test_frontend_snapshot.py test_capture.py --basetemp=.pytest-work
+        run: python -m pytest -q --basetemp=.pytest-work
 
       - name: Install archive extraction tools
         run: command -v 7z || (sudo apt-get update -qq && sudo apt-get install -y p7zip-full)
@@ -67,21 +67,18 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
       
-      - name: Commit and push changes
+      - name: Classify staged publication
+        id: publication
         run: |
           git add -A
-          if git diff --staged --quiet; then
-            echo "No new releases detected."
-            exit 0
-          fi
+          python publication.py --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
 
-          # Extract new version tags for commit message
-          NEW_VERSIONS=$(git diff --staged --name-only | grep -E '^releases/v[0-9]' | sed 's|releases/||' | cut -d'/' -f1 | sort -uV | tr '\n' ', ' | sed 's/,$//')
-          if [ -z "$NEW_VERSIONS" ]; then
-            NEW_VERSIONS=$(git diff --staged --name-only | grep -E '^diffs/.*_to_v' | sed 's|.*_to_||' | cut -d'/' -f1 | sort -uV | tr '\n' ', ' | sed 's/,$//')
-          fi
-
+      - name: Commit and push meaningful changes
+        if: steps.publication.outputs.publish == 'true'
+        env:
+          COMMIT_TITLE: ${{ steps.publication.outputs.title }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: track new release(s) - ${NEW_VERSIONS}"
+          git commit -m "$COMMIT_TITLE"
           git push origin main

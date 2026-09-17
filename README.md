@@ -17,6 +17,28 @@ Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503
 👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
 <!-- STATUS:END -->
 
+**Check freshness:** the committed **Last Checked**, INDEX **Last Updated**, and
+`tracked_releases.json.last_check` record the last check retained in Git,
+not necessarily the latest run or the publication time. See the
+[Actions run log and publication summary](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
+for the latest attempt and its outcome. Failed runs remain visible in Actions.
+
+The tracker still updates local check timestamps. Before publishing, `publication.py`
+compares HEAD with the Git index and skips a commit only when there are no staged
+changes or every change is a recognized generated heartbeat: the README status
+section's **Last Checked**, the INDEX header's **Last Updated**, or the state
+file's top-level `last_check`. JSON is compared semantically without that field;
+other Markdown bytes are preserved. Missing/malformed fields, unrecognized
+changes, and changes to versions, evidence, manifests, schemas, or source are
+never discarded as heartbeats, even when timestamps change alongside them.
+The ephemeral Actions runner need not commit a no-change check; its publication
+summary records the decision and current UTC observation time instead.
+Same-version repairs receive capture-refresh titles rather than an empty
+“new release” message.
+
+See [repository history and recovery provenance](docs/HISTORY.md) for the curated
+milestones and the boundary between historical evidence and current publication.
+
 ## Features
 
 - **Automated Tracking** — GitHub Actions checks for new releases weekly (Sundays at midnight UTC)
@@ -41,6 +63,7 @@ Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503
 ```
 ├── config.json                 # Configuration settings
 ├── tracker.py                  # Main tracking script
+├── publication.py              # Offline staged-change gate and capture-refresh titles
 ├── apply_diffs.py              # Utility for programmatic diff application
 ├── tracked_releases.json       # State file (auto-generated)
 ├── diff_chain.json             # Ordered version chain (auto-generated)
@@ -93,9 +116,9 @@ The repository includes a workflow that runs automatically:
 2. Go to **Settings → Actions → General**
 3. Under "Workflow permissions", enable **"Read and write permissions"**
 4. The workflow runs every Sunday at midnight UTC, or trigger manually from the **Actions** tab
-5. New releases are automatically committed and pushed to `main`
+5. Meaningful capture changes, including same-version repairs, are committed and pushed to `main`; heartbeat-only checks stay in Actions logs/summary
 
-The existing scheduled capture workflow writes only this tracker repository. PR CI and scheduled runs execute offline pytest regressions first. It does not dispatch into, download into, or replace the companion application.
+The existing scheduled capture workflow writes only this tracker repository. PR CI and scheduled runs discover the root offline pytest regressions first, including publication and recovered-evidence checks. Concurrency and artifact-storage/review opt-ins are unchanged; this gate neither enables the disabled metadata-only workflow nor changes repository variables. It does not dispatch into, download into, or replace the companion application.
 
 ### Option 2: Local Usage
 
@@ -267,11 +290,11 @@ Artifacts have `{path, sha256, hash_algorithm, storage:"local"}`. `sha256` hashe
 ## Offline validation
 
 ```bash
-python -m pytest -q test_frontend_snapshot.py test_capture.py --basetemp=.pytest-work
+python -m pytest -q --basetemp=.pytest-work
 python capture_manifest.py
 ```
 
-Tests use synthetic files, disable network/`npx`, and cover recovery, stage truthfulness, failures/retries, schema/hash consistency, snapshot coherence, and reconstruction scope. Install pytest only if the existing runner is missing. The validator checks committed manifests/index without downloads and makes no compatibility claim.
+Tests use offline fixtures, disable network/`npx`, and cover recovery, stage truthfulness, failures/retries, schema/hash consistency, snapshot coherence, reconstruction scope, and conservative heartbeat suppression. `python publication.py` inspects already-staged changes without staging, committing, or contacting a remote; it does not inspect unstaged/untracked content. Install pytest only if the existing runner is missing. The validator checks committed manifests/index without downloads and makes no compatibility claim.
 
 ## License
 
