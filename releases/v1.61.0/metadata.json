@@ -1,0 +1,69 @@
+{
+  "tag": "v1.61.0",
+  "name": "1.61.0",
+  "published_at": "2026-05-20T05:12:11Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.61.0",
+  "body": "- support letters in address filters\r\n- IMAP for BestBuy support",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 121500893,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 129022,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 116931734,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 121845,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 128003148,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 134694,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 123377565,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 131576,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 96080964,
+      "download_count": 7
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 101563,
+      "download_count": 12
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 4
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 19
+    }
+  ]
+}

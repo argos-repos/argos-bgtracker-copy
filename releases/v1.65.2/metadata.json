@@ -1,0 +1,79 @@
+{
+  "tag": "v1.65.2",
+  "name": "1.65.2",
+  "published_at": "2026-08-01T22:45:42Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.65.2",
+  "body": "- update Costco due to some changes on their end",
+  "assets": [
+    {
+      "name": "BGTracker-linux-amd64.deb",
+      "size": 86816778,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 121538260,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126318,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 116977369,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 121741,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 128018782,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 134766,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 123423256,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 131564,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 96112775,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 101569,
+      "download_count": 0
+    },
+    {
+      "name": "latest-linux.yml",
+      "size": 347,
+      "download_count": 0
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 0
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 0
+    }
+  ]
+}

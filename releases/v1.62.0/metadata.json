@@ -1,0 +1,69 @@
+{
+  "tag": "v1.62.0",
+  "name": "1.62.0",
+  "published_at": "2026-06-01T23:13:50Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.62.0",
+  "body": "- bug fix\r\n- business accounts deal finder support",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 121542908,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 127423,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 116969969,
+      "download_count": 10
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 122047,
+      "download_count": 10
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 128003851,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 134895,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 123415891,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 131012,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 96107979,
+      "download_count": 9
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 101760,
+      "download_count": 9
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 29
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 40
+    }
+  ]
+}

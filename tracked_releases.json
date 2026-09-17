@@ -179,7 +179,672 @@
       },
       "diff_generated": "diffs/v1.8.1_to_v1.9.0/summary.md",
       "processed_at": "2026-01-28T21:09:20.917731"
+    },
+    {
+      "tag": "v1.9.1",
+      "name": "1.9.1",
+      "published_at": "2026-01-29T18:37:55Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.1",
+      "body": "- fix bg login via google",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.0_to_v1.9.1/summary.md",
+      "processed_at": "2026-02-15T00:18:58.745082"
+    },
+    {
+      "tag": "v1.9.2",
+      "name": "1.9.2",
+      "published_at": "2026-02-01T09:00:34Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.2",
+      "body": "- fix profile logging out\r\n- fix order update bug",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.1_to_v1.9.2/summary.md",
+      "processed_at": "2026-02-15T00:19:26.450915"
+    },
+    {
+      "tag": "v1.9.3",
+      "name": "1.9.3",
+      "published_at": "2026-02-02T18:14:30Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.9.3",
+      "body": "- profile session fix again \ud83d\ude4f ",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.2_to_v1.9.3/summary.md",
+      "processed_at": "2026-02-15T00:19:46.771098"
+    },
+    {
+      "tag": "v1.10.0",
+      "name": "1.10.0",
+      "published_at": "2026-02-17T00:26:43Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.10.0",
+      "body": "- amazon order history import enabled\r\n- drop off bug fix\r\n- profile bug fix\r\n- other bug fixes and improvements",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.9.3_to_v1.10.0/summary.md",
+      "processed_at": "2026-04-12T00:24:02.926334"
+    },
+    {
+      "tag": "v1.20.1",
+      "name": "1.20.1",
+      "published_at": "2026-02-18T06:54:53Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.20.1",
+      "body": "- Costco is here\r\n- update order table filters\r\n- other minor fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.10.0_to_v1.20.1/summary.md",
+      "processed_at": "2026-04-12T00:24:24.560593"
+    },
+    {
+      "tag": "v1.21.0",
+      "name": "1.21.0",
+      "published_at": "2026-02-20T17:28:54Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.0",
+      "body": "- added new algorithm to pull hidden orders for amazon\r\n- added bulk edit features\r\n- tweak UI buttons\r\n- made payout variance feature more prominent\r\n- added auto sync automation",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.20.1_to_v1.21.0/summary.md",
+      "processed_at": "2026-04-12T00:24:42.303603"
+    },
+    {
+      "tag": "v1.21.1",
+      "name": "1.21.1",
+      "published_at": "2026-03-01T19:55:41Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.21.1",
+      "body": "- minor bugs and improvements fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.21.0_to_v1.21.1/summary.md",
+      "processed_at": "2026-04-12T00:25:00.089260"
+    },
+    {
+      "tag": "v1.22.0",
+      "name": "1.22.0",
+      "published_at": "2026-03-12T05:40:42Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.22.0",
+      "body": "- update bestbuy to account for new changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.21.1_to_v1.22.0/summary.md",
+      "processed_at": "2026-04-12T00:25:19.845827"
+    },
+    {
+      "tag": "v1.30.0",
+      "name": "1.30.0",
+      "published_at": "2026-03-13T19:13:26Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.30.0",
+      "body": "- woot added\r\n- users who use amazon to login to woot can link their amazon profiles directly while creating a woot profile, skipping the need to login\r\n- minor bug fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.22.0_to_v1.30.0/summary.md",
+      "processed_at": "2026-04-12T00:25:37.800168"
+    },
+    {
+      "tag": "v1.30.1",
+      "name": "1.30.1",
+      "published_at": "2026-03-18T00:01:18Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.30.1",
+      "body": "- fixes for bestbuy",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.30.0_to_v1.30.1/summary.md",
+      "processed_at": "2026-04-12T00:25:55.077259"
+    },
+    {
+      "tag": "v1.40.0",
+      "name": "1.40.0",
+      "published_at": "2026-04-01T23:32:22Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.40.0",
+      "body": "Chase Integration  \ud83c\udfe6 \r\n  \r\nConnect your Chase credit cards directly to BGTracker\r\n- Auto-detect and load all Chase accounts (credit cards with mask, balance, type)\r\n- View transactions per card with search & filtering\r\n- Automatically matches Chase transactions to your Amazon orders by order number\r\n- Track cashback earned and cashback % per transaction\r\n\r\nRecon / Audit Dashboard  \r\n- New Audit tab for full reconciliation between Chase spend and your tracked orders\r\n- See matched, missing, and mismatched orders at a glance\r\n- Summary stats: total Chase spend vs total app cost, cashback earned, and the gap between them\r\n- Filter and drill into missing or mismatched orders to find where money is slipping through\r\n\r\nOrder Verification Badges\r\n- Orders now show verification status badges (matched, mismatch, missing, refunded)\r\n- Quickly spot which orders need attention without digging into details\r\n\r\nImprovements\r\n- Added Glossary modals across Deals, Orders, Profiles, and Order Import; explaining key concepts for each page\r\n",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.30.1_to_v1.40.0/summary.md",
+      "processed_at": "2026-04-12T00:26:13.544423"
+    },
+    {
+      "tag": "v1.40.1",
+      "name": "1.40.1",
+      "published_at": "2026-04-01T23:55:31Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.40.1",
+      "body": "- add logout button for chase login",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.40.0_to_v1.40.1/summary.md",
+      "processed_at": "2026-04-12T00:26:31.092704"
+    },
+    {
+      "tag": "v1.41.0",
+      "name": "1.41.0",
+      "published_at": "2026-04-02T01:49:11Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.41.0",
+      "body": "- fixes for audit service\r\n- fix costco items to show full name (needs to be re-imported)\r\n- add \"remove from ignore list\" if already on ignore list\r\n- added changelogs in setting for past changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.40.1_to_v1.41.0/summary.md",
+      "processed_at": "2026-04-12T00:26:48.851589"
+    },
+    {
+      "tag": "v1.41.1",
+      "name": "1.41.1",
+      "published_at": "2026-04-02T02:08:17Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.41.1",
+      "body": "- fix macos icon",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.41.0_to_v1.41.1/summary.md",
+      "processed_at": "2026-04-12T00:27:05.619556"
+    },
+    {
+      "tag": "v1.50.0",
+      "name": "1.50.0",
+      "published_at": "2026-04-17T05:34:38Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.50.0",
+      "body": "- reworked eligibility engine for deal searching\r\n- much faster checks\r\n- more accurate results\r\n- removed stack deals for better visibility\r\n- added option to check deals for single profiles",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.41.1_to_v1.50.0/summary.md",
+      "processed_at": "2026-04-19T16:49:29.523477"
+    },
+    {
+      "tag": "v1.50.2",
+      "name": "1.50.2",
+      "published_at": "2026-04-17T18:33:16Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.50.2",
+      "body": "- added Linux version of the app\r\n- chase business support + ui changes\r\n- add full deal filter\r\n- add flags for DE or OR only",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.50.0_to_v1.50.2/summary.md",
+      "processed_at": "2026-04-19T16:49:49.337462"
+    },
+    {
+      "tag": "v1.51.0",
+      "name": "1.51.0",
+      "published_at": "2026-04-22T04:41:45Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.51.0",
+      "body": "New feature\r\n- auto checkout for amazon\r\n- deal finder showing amazon price\r\n- find deal by cashback %\r\n\r\nBug fixes\r\n- auto sync",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.50.2_to_v1.51.0/summary.md",
+      "processed_at": "2026-04-26T00:27:08.665719"
+    },
+    {
+      "tag": "v1.51.1",
+      "name": "1.51.1",
+      "published_at": "2026-04-24T01:06:14Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.51.1",
+      "body": "- add qty value for auto buy\r\n- minor bug fixes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.51.0_to_v1.51.1/summary.md",
+      "processed_at": "2026-04-26T00:27:38.879995"
+    },
+    {
+      "tag": "v1.51.2",
+      "name": "1.51.2",
+      "published_at": "2026-04-24T16:36:41Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.51.2",
+      "body": "- bug fix",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.51.1_to_v1.51.2/summary.md",
+      "processed_at": "2026-04-26T00:28:06.378898"
+    },
+    {
+      "tag": "v1.60.0",
+      "name": "1.60.0",
+      "published_at": "2026-04-29T23:22:18Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.60.0",
+      "body": "- new navigation UI\r\n- fix run all button bug\r\n- fix auto sync bug\r\n- refine deals page\r\n- optimize auto checkout further\r\n- update recon feature\r\n",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.51.2_to_v1.60.0/summary.md",
+      "processed_at": "2026-05-03T00:30:54.541218"
+    },
+    {
+      "tag": "v1.60.1",
+      "name": "1.60.1",
+      "published_at": "2026-04-30T00:40:30Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.60.1",
+      "body": "- minor fix",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.60.0_to_v1.60.1/summary.md",
+      "processed_at": "2026-05-03T00:31:33.363853"
+    },
+    {
+      "tag": "v1.60.2",
+      "name": "1.60.2",
+      "published_at": "2026-05-03T23:23:29Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.60.2",
+      "body": "- auto checkout improvement\r\n- eligibility improvement ",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.60.1_to_v1.60.2/summary.md",
+      "processed_at": "2026-05-10T00:32:29.189245"
+    },
+    {
+      "tag": "v1.61.0",
+      "name": "1.61.0",
+      "published_at": "2026-05-20T05:12:11Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.61.0",
+      "body": "- support letters in address filters\r\n- IMAP for BestBuy support",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.60.2_to_v1.61.0/summary.md",
+      "processed_at": "2026-05-24T00:36:14.528723"
+    },
+    {
+      "tag": "v1.61.1",
+      "name": "1.61.1",
+      "published_at": "2026-05-21T00:13:37Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.61.1",
+      "body": "- fix iCloud IMAP",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.61.0_to_v1.61.1/summary.md",
+      "processed_at": "2026-05-24T00:36:42.162508"
+    },
+    {
+      "tag": "v1.61.2",
+      "name": "1.61.2",
+      "published_at": "2026-05-25T03:34:09Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.61.2",
+      "body": "- fix amazon add to cart",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.61.1_to_v1.61.2/summary.md",
+      "processed_at": "2026-05-31T00:38:55.939618"
+    },
+    {
+      "tag": "v1.62.0",
+      "name": "1.62.0",
+      "published_at": "2026-06-01T23:13:50Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.62.0",
+      "body": "- bug fix\r\n- business accounts deal finder support",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.61.2_to_v1.62.0/summary.md",
+      "processed_at": "2026-06-07T00:40:27.958352"
+    },
+    {
+      "tag": "v1.63.0",
+      "name": "1.63.0",
+      "published_at": "2026-06-23T17:48:00Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.63.0",
+      "body": "- update for buying group site changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.62.0_to_v1.63.0/summary.md",
+      "processed_at": "2026-06-28T00:38:24.386667"
+    },
+    {
+      "tag": "v1.64.0",
+      "name": "1.64.0",
+      "published_at": "2026-06-23T18:47:51Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.64.0",
+      "body": "- update deal finder for prime only pricing",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.63.0_to_v1.64.0/summary.md",
+      "processed_at": "2026-06-28T00:38:55.425306"
+    },
+    {
+      "tag": "v1.65.0",
+      "name": "1.65.0",
+      "published_at": "2026-06-26T04:48:11Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.65.0",
+      "body": "- update bfmr example address filter + zip example\r\n- fix tool tip being covered into window top bar\r\n- updated deal finder to detect 10%, 15%, 20% cashback\r\n- improve deal find auto checkout\r\n",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.64.0_to_v1.65.0/summary.md",
+      "processed_at": "2026-06-28T00:39:16.074042"
+    },
+    {
+      "tag": "v1.65.2",
+      "name": "1.65.2",
+      "published_at": "2026-08-01T22:45:42Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.65.2",
+      "body": "- update Costco due to some changes on their end",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": true
+        }
+      },
+      "diff_generated": "diffs/v1.65.0_to_v1.65.2/summary.md",
+      "processed_at": "2026-08-02T02:07:38.567688"
+    },
+    {
+      "tag": "v1.65.3",
+      "name": "1.65.3",
+      "published_at": "2026-08-23T19:07:30Z",
+      "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.65.3",
+      "body": "- update for amazon site changes",
+      "architectures": {
+        "mac-arm64": {
+          "code_extracted": true
+        },
+        "mac-x64": {
+          "code_extracted": true
+        },
+        "windows": {
+          "code_extracted": true
+        },
+        "linux": {
+          "code_extracted": false
+        }
+      },
+      "diff_generated": "diffs/v1.65.2_to_v1.65.3/summary.md",
+      "processed_at": "2026-08-30T02:59:48.648450"
     }
   ],
-  "last_check": "2026-01-28T21:10:02.649277"
+  "last_check": "2026-08-30T03:00:09.608413"
 }

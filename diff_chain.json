@@ -6,7 +6,8 @@
   "architectures": [
     "mac-arm64",
     "mac-x64",
-    "windows"
+    "windows",
+    "linux"
   ],
   "primary_architecture": "mac-arm64",
   "versions": [
@@ -71,11 +72,229 @@
       "source_path": "releases/v1.9.0",
       "previous_version": "v1.8.1",
       "diff_path": "diffs/v1.8.1_to_v1.9.0"
+    },
+    {
+      "version": "v1.9.1",
+      "published_at": "2026-01-29T18:37:55Z",
+      "source_path": "releases/v1.9.1",
+      "previous_version": "v1.9.0",
+      "diff_path": "diffs/v1.9.0_to_v1.9.1"
+    },
+    {
+      "version": "v1.9.2",
+      "published_at": "2026-02-01T09:00:34Z",
+      "source_path": "releases/v1.9.2",
+      "previous_version": "v1.9.1",
+      "diff_path": "diffs/v1.9.1_to_v1.9.2"
+    },
+    {
+      "version": "v1.9.3",
+      "published_at": "2026-02-02T18:14:30Z",
+      "source_path": "releases/v1.9.3",
+      "previous_version": "v1.9.2",
+      "diff_path": "diffs/v1.9.2_to_v1.9.3"
+    },
+    {
+      "version": "v1.10.0",
+      "published_at": "2026-02-17T00:26:43Z",
+      "source_path": "releases/v1.10.0",
+      "previous_version": "v1.9.3",
+      "diff_path": "diffs/v1.9.3_to_v1.10.0"
+    },
+    {
+      "version": "v1.20.1",
+      "published_at": "2026-02-18T06:54:53Z",
+      "source_path": "releases/v1.20.1",
+      "previous_version": "v1.10.0",
+      "diff_path": "diffs/v1.10.0_to_v1.20.1"
+    },
+    {
+      "version": "v1.21.0",
+      "published_at": "2026-02-20T17:28:54Z",
+      "source_path": "releases/v1.21.0",
+      "previous_version": "v1.20.1",
+      "diff_path": "diffs/v1.20.1_to_v1.21.0"
+    },
+    {
+      "version": "v1.21.1",
+      "published_at": "2026-03-01T19:55:41Z",
+      "source_path": "releases/v1.21.1",
+      "previous_version": "v1.21.0",
+      "diff_path": "diffs/v1.21.0_to_v1.21.1"
+    },
+    {
+      "version": "v1.22.0",
+      "published_at": "2026-03-12T05:40:42Z",
+      "source_path": "releases/v1.22.0",
+      "previous_version": "v1.21.1",
+      "diff_path": "diffs/v1.21.1_to_v1.22.0"
+    },
+    {
+      "version": "v1.30.0",
+      "published_at": "2026-03-13T19:13:26Z",
+      "source_path": "releases/v1.30.0",
+      "previous_version": "v1.22.0",
+      "diff_path": "diffs/v1.22.0_to_v1.30.0"
+    },
+    {
+      "version": "v1.30.1",
+      "published_at": "2026-03-18T00:01:18Z",
+      "source_path": "releases/v1.30.1",
+      "previous_version": "v1.30.0",
+      "diff_path": "diffs/v1.30.0_to_v1.30.1"
+    },
+    {
+      "version": "v1.40.0",
+      "published_at": "2026-04-01T23:32:22Z",
+      "source_path": "releases/v1.40.0",
+      "previous_version": "v1.30.1",
+      "diff_path": "diffs/v1.30.1_to_v1.40.0"
+    },
+    {
+      "version": "v1.40.1",
+      "published_at": "2026-04-01T23:55:31Z",
+      "source_path": "releases/v1.40.1",
+      "previous_version": "v1.40.0",
+      "diff_path": "diffs/v1.40.0_to_v1.40.1"
+    },
+    {
+      "version": "v1.41.0",
+      "published_at": "2026-04-02T01:49:11Z",
+      "source_path": "releases/v1.41.0",
+      "previous_version": "v1.40.1",
+      "diff_path": "diffs/v1.40.1_to_v1.41.0"
+    },
+    {
+      "version": "v1.41.1",
+      "published_at": "2026-04-02T02:08:17Z",
+      "source_path": "releases/v1.41.1",
+      "previous_version": "v1.41.0",
+      "diff_path": "diffs/v1.41.0_to_v1.41.1"
+    },
+    {
+      "version": "v1.50.0",
+      "published_at": "2026-04-17T05:34:38Z",
+      "source_path": "releases/v1.50.0",
+      "previous_version": "v1.41.1",
+      "diff_path": "diffs/v1.41.1_to_v1.50.0"
+    },
+    {
+      "version": "v1.50.2",
+      "published_at": "2026-04-17T18:33:16Z",
+      "source_path": "releases/v1.50.2",
+      "previous_version": "v1.50.0",
+      "diff_path": "diffs/v1.50.0_to_v1.50.2"
+    },
+    {
+      "version": "v1.51.0",
+      "published_at": "2026-04-22T04:41:45Z",
+      "source_path": "releases/v1.51.0",
+      "previous_version": "v1.50.2",
+      "diff_path": "diffs/v1.50.2_to_v1.51.0"
+    },
+    {
+      "version": "v1.51.1",
+      "published_at": "2026-04-24T01:06:14Z",
+      "source_path": "releases/v1.51.1",
+      "previous_version": "v1.51.0",
+      "diff_path": "diffs/v1.51.0_to_v1.51.1"
+    },
+    {
+      "version": "v1.51.2",
+      "published_at": "2026-04-24T16:36:41Z",
+      "source_path": "releases/v1.51.2",
+      "previous_version": "v1.51.1",
+      "diff_path": "diffs/v1.51.1_to_v1.51.2"
+    },
+    {
+      "version": "v1.60.0",
+      "published_at": "2026-04-29T23:22:18Z",
+      "source_path": "releases/v1.60.0",
+      "previous_version": "v1.51.2",
+      "diff_path": "diffs/v1.51.2_to_v1.60.0"
+    },
+    {
+      "version": "v1.60.1",
+      "published_at": "2026-04-30T00:40:30Z",
+      "source_path": "releases/v1.60.1",
+      "previous_version": "v1.60.0",
+      "diff_path": "diffs/v1.60.0_to_v1.60.1"
+    },
+    {
+      "version": "v1.60.2",
+      "published_at": "2026-05-03T23:23:29Z",
+      "source_path": "releases/v1.60.2",
+      "previous_version": "v1.60.1",
+      "diff_path": "diffs/v1.60.1_to_v1.60.2"
+    },
+    {
+      "version": "v1.61.0",
+      "published_at": "2026-05-20T05:12:11Z",
+      "source_path": "releases/v1.61.0",
+      "previous_version": "v1.60.2",
+      "diff_path": "diffs/v1.60.2_to_v1.61.0"
+    },
+    {
+      "version": "v1.61.1",
+      "published_at": "2026-05-21T00:13:37Z",
+      "source_path": "releases/v1.61.1",
+      "previous_version": "v1.61.0",
+      "diff_path": "diffs/v1.61.0_to_v1.61.1"
+    },
+    {
+      "version": "v1.61.2",
+      "published_at": "2026-05-25T03:34:09Z",
+      "source_path": "releases/v1.61.2",
+      "previous_version": "v1.61.1",
+      "diff_path": "diffs/v1.61.1_to_v1.61.2"
+    },
+    {
+      "version": "v1.62.0",
+      "published_at": "2026-06-01T23:13:50Z",
+      "source_path": "releases/v1.62.0",
+      "previous_version": "v1.61.2",
+      "diff_path": "diffs/v1.61.2_to_v1.62.0"
+    },
+    {
+      "version": "v1.63.0",
+      "published_at": "2026-06-23T17:48:00Z",
+      "source_path": "releases/v1.63.0",
+      "previous_version": "v1.62.0",
+      "diff_path": "diffs/v1.62.0_to_v1.63.0"
+    },
+    {
+      "version": "v1.64.0",
+      "published_at": "2026-06-23T18:47:51Z",
+      "source_path": "releases/v1.64.0",
+      "previous_version": "v1.63.0",
+      "diff_path": "diffs/v1.63.0_to_v1.64.0"
+    },
+    {
+      "version": "v1.65.0",
+      "published_at": "2026-06-26T04:48:11Z",
+      "source_path": "releases/v1.65.0",
+      "previous_version": "v1.64.0",
+      "diff_path": "diffs/v1.64.0_to_v1.65.0"
+    },
+    {
+      "version": "v1.65.2",
+      "published_at": "2026-08-01T22:45:42Z",
+      "source_path": "releases/v1.65.2",
+      "previous_version": "v1.65.0",
+      "diff_path": "diffs/v1.65.0_to_v1.65.2"
+    },
+    {
+      "version": "v1.65.3",
+      "published_at": "2026-08-23T19:07:30Z",
+      "source_path": "releases/v1.65.3",
+      "previous_version": "v1.65.2",
+      "diff_path": "diffs/v1.65.2_to_v1.65.3"
     }
   ],
   "diff_files": {
     "mac-arm64": "app_code.diff",
     "mac-x64": "app_code_mac-x64.diff",
-    "windows": "app_code_windows.diff"
+    "windows": "app_code_windows.diff",
+    "linux": "app_code_linux.diff"
   }
 }

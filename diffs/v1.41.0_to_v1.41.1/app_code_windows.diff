@@ -1,0 +1,1795 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.0/windows_code/dist-electron/costco-scraper.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.1/windows_code/dist-electron/costco-scraper.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.0/windows_code/dist-electron/costco-scraper.js	2026-04-12 00:27:05.389702985 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.1/windows_code/dist-electron/costco-scraper.js	2026-04-12 00:27:21.713843171 +0000
+@@ -76,16 +76,16 @@
+         // =============================================
+         // PHASE 1: Get all order numbers
+         // =============================================
+-        const LIST_QUERY = `query getOnlineOrders($startDate:String!, $endDate:String!, $pageNumber:Int, $pageSize:Int, $warehouseNumber:String!) {
+-    getOnlineOrders(startDate:$startDate, endDate:$endDate, pageNumber:$pageNumber, pageSize:$pageSize, warehouseNumber:$warehouseNumber) {
+-      pageNumber pageSize totalNumberOfRecords
+-      bcOrders {
+-        orderNumber: sourceOrderNumber
+-        orderPlacedDate: orderedDate
+-        orderTotal
+-        status
+-      }
+-    }
++        const LIST_QUERY = `query getOnlineOrders($startDate:String!, $endDate:String!, $pageNumber:Int, $pageSize:Int, $warehouseNumber:String!) {
++    getOnlineOrders(startDate:$startDate, endDate:$endDate, pageNumber:$pageNumber, pageSize:$pageSize, warehouseNumber:$warehouseNumber) {
++      pageNumber pageSize totalNumberOfRecords
++      bcOrders {
++        orderNumber: sourceOrderNumber
++        orderPlacedDate: orderedDate
++        orderTotal
++        status
++      }
++    }
+   }`;
+         let allOrders = [];
+         // If specific order numbers provided, skip Phase 1
+@@ -131,87 +131,87 @@
+         // =============================================
+         // PHASE 2: Batch-fetch full details
+         // =============================================
+-        const DETAIL_QUERY = `query getOrderDetails($orderNumbers: [String]) {
+-    getOrderDetails(orderNumbers: $orderNumbers) {
+-      warehouseNumber
+-      orderNumber: sourceOrderNumber
+-      orderPlacedDate: orderedDate
+-      status
+-      locale
+-      merchandiseTotal
+-      shippingAndHandling
+-      uSTaxTotal1
+-      orderTotal
+-      firstName
+-      lastName
+-      line1
+-      line2
+-      line3
+-      city
+-      state
+-      postalCode
+-      countryCode
+-      emailAddress
+-      phoneNumber
+-      membershipNumber
+-      discountAmount
+-      orderPayment {
+-        paymentType
+-        totalCharged
+-        cardNumber
+-        nameOnCard
+-      }
+-      shipToAddress: orderShipTos {
+-        referenceNumber
+-        firstName
+-        lastName
+-        line1
+-        line2
+-        line3
+-        city
+-        state
+-        postalCode
+-        countryCode
+-        phoneNumber: contactPhone
+-        orderLineItems {
+-          orderStatus
+-          itemNumber
+-          itemDescription
+-          sourceItemDescription
+-          price: unitPrice
+-          quantity: orderedTotalQuantity
+-          merchandiseTotalAmount
+-          lineItemId
+-          itemStatus {
+-            orderPlaced {
+-              quantity transactionDate
+-            }
+-            shipped {
+-              quantity transactionDate
+-            }
+-            cancelled {
+-              quantity transactionDate
+-            }
+-            delivered {
+-              quantity transactionDate
+-            }
+-            returned {
+-              quantity transactionDate
+-            }
+-            cancellationRequested {
+-              quantity transactionDate
+-            }
+-          }
+-          shipment {
+-            trackingNumber
+-            carrierName
+-            trackingSiteUrl
+-            shippedDate
+-            deliveredDate
+-          }
+-        }
+-      }
+-    }
++        const DETAIL_QUERY = `query getOrderDetails($orderNumbers: [String]) {
++    getOrderDetails(orderNumbers: $orderNumbers) {
++      warehouseNumber
++      orderNumber: sourceOrderNumber
++      orderPlacedDate: orderedDate
++      status
++      locale
++      merchandiseTotal
++      shippingAndHandling
++      uSTaxTotal1
++      orderTotal
++      firstName
++      lastName
++      line1
++      line2
++      line3
++      city
++      state
++      postalCode
++      countryCode
++      emailAddress
++      phoneNumber
++      membershipNumber
++      discountAmount
++      orderPayment {
++        paymentType
++        totalCharged
++        cardNumber
++        nameOnCard
++      }
++      shipToAddress: orderShipTos {
++        referenceNumber
++        firstName
++        lastName
++        line1
++        line2
++        line3
++        city
++        state
++        postalCode
++        countryCode
++        phoneNumber: contactPhone
++        orderLineItems {
++          orderStatus
++          itemNumber
++          itemDescription
++          sourceItemDescription
++          price: unitPrice
++          quantity: orderedTotalQuantity
++          merchandiseTotalAmount
++          lineItemId
++          itemStatus {
++            orderPlaced {
++              quantity transactionDate
++            }
++            shipped {
++              quantity transactionDate
++            }
++            cancelled {
++              quantity transactionDate
++            }
++            delivered {
++              quantity transactionDate
++            }
++            returned {
++              quantity transactionDate
++            }
++            cancellationRequested {
++              quantity transactionDate
++            }
++          }
++          shipment {
++            trackingNumber
++            carrierName
++            trackingSiteUrl
++            shippedDate
++            deliveredDate
++          }
++        }
++      }
++    }
+   }`;
+         const orderNums = allOrders.map(o => o.orderNumber);
+         const orderDetails = [];
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.0/windows_code/dist-electron/database.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.1/windows_code/dist-electron/database.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.0/windows_code/dist-electron/database.js	2026-04-12 00:27:05.390702993 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.1/windows_code/dist-electron/database.js	2026-04-12 00:27:21.713843171 +0000
+@@ -69,33 +69,33 @@
+     }
+     initializeSchema() {
+         // Create orders table
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS orders (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        profile_id TEXT NOT NULL,
+-        retailer TEXT NOT NULL DEFAULT 'amazon',
+-        date DATE NOT NULL,
+-        order_number TEXT NOT NULL,
+-        archive TEXT,
+-        item TEXT NOT NULL,
+-        url TEXT,
+-        unit_price TEXT,
+-        cost TEXT,
+-        tracking TEXT,
+-        payout REAL,
+-        profit REAL,
+-        cashback INTEGER DEFAULT 1,
+-        address TEXT,
+-        asin TEXT,
+-        upc TEXT,
+-        units INTEGER DEFAULT 1,
+-        shipment_status TEXT,
+-        shipment_date DATE,
+-        shipment_id TEXT,
+-        scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS orders (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        profile_id TEXT NOT NULL,
++        retailer TEXT NOT NULL DEFAULT 'amazon',
++        date DATE NOT NULL,
++        order_number TEXT NOT NULL,
++        archive TEXT,
++        item TEXT NOT NULL,
++        url TEXT,
++        unit_price TEXT,
++        cost TEXT,
++        tracking TEXT,
++        payout REAL,
++        profit REAL,
++        cashback INTEGER DEFAULT 1,
++        address TEXT,
++        asin TEXT,
++        upc TEXT,
++        units INTEGER DEFAULT 1,
++        shipment_status TEXT,
++        shipment_date DATE,
++        shipment_id TEXT,
++        scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Add retailer column if it doesn't exist (migration for existing databases)
+         try {
+@@ -106,138 +106,138 @@
+             // Column already exists, ignore
+         }
+         // Create indexes for better query performance
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_orders_profile_id ON orders(profile_id);
+-      CREATE INDEX IF NOT EXISTS idx_orders_retailer ON orders(retailer);
+-      CREATE INDEX IF NOT EXISTS idx_orders_date ON orders(date);
+-      CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
+-      CREATE INDEX IF NOT EXISTS idx_orders_asin ON orders(asin);
+-      DROP INDEX IF EXISTS idx_orders_composite_unique;
+-      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, retailer, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_orders_profile_id ON orders(profile_id);
++      CREATE INDEX IF NOT EXISTS idx_orders_retailer ON orders(retailer);
++      CREATE INDEX IF NOT EXISTS idx_orders_date ON orders(date);
++      CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
++      CREATE INDEX IF NOT EXISTS idx_orders_asin ON orders(asin);
++      DROP INDEX IF EXISTS idx_orders_composite_unique;
++      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, retailer, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
+     `);
+         // Drop old table if it exists
+         this.db.exec(`DROP TABLE IF EXISTS dropoff_orders`);
+         // Create drop-off shipments table (one row per tracking number)
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS dropoff_shipments (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        profile_id TEXT,
+-        tracking TEXT NOT NULL UNIQUE,
+-        shipment_status TEXT DEFAULT 'Drop-off',
+-        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS dropoff_shipments (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        profile_id TEXT,
++        tracking TEXT NOT NULL UNIQUE,
++        shipment_status TEXT DEFAULT 'Drop-off',
++        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Create drop-off serials table (one row per item/serial)
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS dropoff_serials (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        shipment_id INTEGER NOT NULL,
+-        upc TEXT NOT NULL,
+-        serial TEXT,
+-        item_name TEXT,
+-        cost TEXT,
+-        payout REAL,
+-        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        FOREIGN KEY (shipment_id) REFERENCES dropoff_shipments(id) ON DELETE CASCADE
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS dropoff_serials (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        shipment_id INTEGER NOT NULL,
++        upc TEXT NOT NULL,
++        serial TEXT,
++        item_name TEXT,
++        cost TEXT,
++        payout REAL,
++        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        FOREIGN KEY (shipment_id) REFERENCES dropoff_shipments(id) ON DELETE CASCADE
++      )
+     `);
+         // Create indexes for drop-off tables
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_profile_id ON dropoff_shipments(profile_id);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_tracking ON dropoff_shipments(tracking);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_scanned_at ON dropoff_shipments(scanned_at);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_shipment_id ON dropoff_serials(shipment_id);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_upc ON dropoff_serials(upc);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_serial ON dropoff_serials(serial);
+-
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_profile_id ON dropoff_shipments(profile_id);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_tracking ON dropoff_shipments(tracking);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_scanned_at ON dropoff_shipments(scanned_at);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_shipment_id ON dropoff_serials(shipment_id);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_upc ON dropoff_serials(upc);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_serial ON dropoff_serials(serial);
++
+     `);
+         // Create ignored_orders table
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS ignored_orders (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        order_number TEXT NOT NULL UNIQUE,
+-        retailer TEXT NOT NULL DEFAULT 'amazon',
+-        reason TEXT,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS ignored_orders (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        order_number TEXT NOT NULL UNIQUE,
++        retailer TEXT NOT NULL DEFAULT 'amazon',
++        reason TEXT,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Create index for ignored_orders
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_ignored_orders_order_number ON ignored_orders(order_number);
+-      CREATE INDEX IF NOT EXISTS idx_ignored_orders_retailer ON ignored_orders(retailer);
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_ignored_orders_order_number ON ignored_orders(order_number);
++      CREATE INDEX IF NOT EXISTS idx_ignored_orders_retailer ON ignored_orders(retailer);
+     `);
+         // Create chase_transactions table
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS chase_transactions (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        account_id TEXT NOT NULL,
+-        date DATE NOT NULL,
+-        post_date DATE,
+-        description TEXT NOT NULL,
+-        amount REAL NOT NULL,
+-        type TEXT NOT NULL,
+-        order_number TEXT,
+-        cashback REAL DEFAULT 0,
+-        cb_pct REAL DEFAULT 0,
+-        dismissed INTEGER DEFAULT 0,
+-        synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
+-    `);
+-        this.db.exec(`
+-      CREATE UNIQUE INDEX IF NOT EXISTS idx_chase_tx_unique
+-        ON chase_transactions(account_id, date, description, amount, COALESCE(order_number, ''));
+-      CREATE INDEX IF NOT EXISTS idx_chase_tx_account ON chase_transactions(account_id);
+-      CREATE INDEX IF NOT EXISTS idx_chase_tx_date ON chase_transactions(date);
+-      CREATE INDEX IF NOT EXISTS idx_chase_tx_order ON chase_transactions(order_number);
+-      CREATE INDEX IF NOT EXISTS idx_chase_tx_audit ON chase_transactions(order_number, date, description);
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS chase_transactions (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        account_id TEXT NOT NULL,
++        date DATE NOT NULL,
++        post_date DATE,
++        description TEXT NOT NULL,
++        amount REAL NOT NULL,
++        type TEXT NOT NULL,
++        order_number TEXT,
++        cashback REAL DEFAULT 0,
++        cb_pct REAL DEFAULT 0,
++        dismissed INTEGER DEFAULT 0,
++        synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
++    `);
++        this.db.exec(`
++      CREATE UNIQUE INDEX IF NOT EXISTS idx_chase_tx_unique
++        ON chase_transactions(account_id, date, description, amount, COALESCE(order_number, ''));
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_account ON chase_transactions(account_id);
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_date ON chase_transactions(date);
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_order ON chase_transactions(order_number);
++      CREATE INDEX IF NOT EXISTS idx_chase_tx_audit ON chase_transactions(order_number, date, description);
+     `);
+         // Chase sync metadata
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS chase_sync_meta (
+-        account_id TEXT PRIMARY KEY,
+-        last_sync_date DATE NOT NULL,
+-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS chase_sync_meta (
++        account_id TEXT PRIMARY KEY,
++        last_sync_date DATE NOT NULL,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Order verification table (Chase reconciliation results keyed by order_number)
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS order_verification (
+-        order_number TEXT PRIMARY KEY,
+-        status TEXT NOT NULL,
+-        app_total REAL,
+-        chase_charges REAL,
+-        chase_refunds REAL,
+-        chase_net REAL,
+-        chase_cashback REAL,
+-        chase_cb_pct REAL,
+-        chase_tx_count INTEGER,
+-        app_item_count INTEGER,
+-        amount_diff REAL,
+-        verified_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS order_verification (
++        order_number TEXT PRIMARY KEY,
++        status TEXT NOT NULL,
++        app_total REAL,
++        chase_charges REAL,
++        chase_refunds REAL,
++        chase_net REAL,
++        chase_cashback REAL,
++        chase_cb_pct REAL,
++        chase_tx_count INTEGER,
++        app_item_count INTEGER,
++        amount_diff REAL,
++        verified_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_order_verification_status ON order_verification(status);
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_order_verification_status ON order_verification(status);
+     `);
+         // Audit dismissed issues table
+         // The UNIQUE(issue_type, issue_key) constraint creates a composite index
+         // that covers all query patterns, so no additional indexes needed
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS audit_dismissed (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        issue_type TEXT NOT NULL,
+-        issue_key TEXT NOT NULL,
+-        reason TEXT,
+-        dismissed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        UNIQUE(issue_type, issue_key)
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS audit_dismissed (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        issue_type TEXT NOT NULL,
++        issue_key TEXT NOT NULL,
++        reason TEXT,
++        dismissed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        UNIQUE(issue_type, issue_key)
++      )
+     `);
+         // Drop redundant single-column indexes — the UNIQUE constraint covers these
+-        this.db.exec(`
+-      DROP INDEX IF EXISTS idx_audit_dismissed_type;
+-      DROP INDEX IF EXISTS idx_audit_dismissed_key;
++        this.db.exec(`
++      DROP INDEX IF EXISTS idx_audit_dismissed_type;
++      DROP INDEX IF EXISTS idx_audit_dismissed_key;
+     `);
+         console.log('Database schema initialized successfully');
+     }
+@@ -256,12 +256,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, archive, item, url, unit_price, cost,
+-        tracking, payout, cashback, address, asin, upc,
+-        units, shipment_status, shipment_date, shipment_id, scraped_at, integration_id
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, archive, item, url, unit_price, cost,
++        tracking, payout, cashback, address, asin, upc,
++        units, shipment_status, shipment_date, shipment_id, scraped_at, integration_id
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0, deleted = 0;
+@@ -272,11 +272,11 @@
+                 const cancelledOrders = orders.filter(o => o.shipment_id === '__CANCELLED__');
+                 const cancelledOrderNumbers = new Set(cancelledOrders.map(o => o.order_number));
+                 if (cancelledOrders.length > 0) {
+-                    const deleteAllStmt = this.db.prepare(`
+-            DELETE FROM orders
+-            WHERE profile_id = ?
+-              AND retailer = ?
+-              AND order_number = ?
++                    const deleteAllStmt = this.db.prepare(`
++            DELETE FROM orders
++            WHERE profile_id = ?
++              AND retailer = ?
++              AND order_number = ?
+           `);
+                     for (const cancelledOrder of cancelledOrders) {
+                         const result = deleteAllStmt.run(profileId, retailer, cancelledOrder.order_number);
+@@ -289,20 +289,20 @@
+                 // Delete unlocked items for non-cancelled orders
+                 // A record is "locked" only if it has BOTH a real shipment_id AND a real tracking number
+                 // Delete if either is missing/invalid (not yet fully shipped/tracked)
+-                const deleteStmt = this.db.prepare(`
+-          DELETE FROM orders
+-          WHERE profile_id = ?
+-            AND retailer = ?
+-            AND order_number = ?
+-            AND (
+-              shipment_id IS NULL
+-              OR shipment_id = ''
+-              OR shipment_id GLOB '????????-????-????-????-????????????'
+-              OR tracking IS NULL
+-              OR tracking = ''
+-              OR tracking = 'Not shipped'
+-              OR tracking = 'No tracking found'
+-            )
++                const deleteStmt = this.db.prepare(`
++          DELETE FROM orders
++          WHERE profile_id = ?
++            AND retailer = ?
++            AND order_number = ?
++            AND (
++              shipment_id IS NULL
++              OR shipment_id = ''
++              OR shipment_id GLOB '????????-????-????-????-????????????'
++              OR tracking IS NULL
++              OR tracking = ''
++              OR tracking = 'Not shipped'
++              OR tracking = 'No tracking found'
++            )
+         `);
+                 for (const orderNumber of uniqueOrderNumbers) {
+                     // Skip cancelled orders (already handled above)
+@@ -320,10 +320,10 @@
+                 try {
+                     // Check if record already exists and get full record for comparison
+                     const existingRecord = this.db
+-                        .prepare(`
+-            SELECT * FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ? AND COALESCE(asin, '') = ?
+-            AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT * FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ? AND COALESCE(asin, '') = ?
++            AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, retailer, order.order_number, order.asin || '', typeof order.units === 'number'
+                         ? order.units
+@@ -390,12 +390,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, upc, asin,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, upc, asin,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -403,10 +403,10 @@
+                 try {
+                     // Check if record already exists using unique_key as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'target', order.order_number, order.unique_id);
+                     // Format shipping address as JSON string
+@@ -468,12 +468,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -481,12 +481,12 @@
+                 try {
+                     // Check if record already exists using displayId + shipment_id + asin + units as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
+-            AND asin = ?
+-            AND units = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
++            AND asin = ?
++            AND units = ?
+           `)
+                         .get(profileId, 'walmart', order.displayId, order.groupId, order.usItemId, order.quantity);
+                     // Format order date to YYYY-MM-DD
+@@ -562,12 +562,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -575,10 +575,10 @@
+                 try {
+                     // Check if record already exists using unique_id as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'bestbuy', order.order_number, order.unique_id);
+                     // Format shipping address - only address lines
+@@ -646,22 +646,22 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+             for (const order of orders) {
+                 try {
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'costco', order.order_number, order.unique_id);
+                     const addressString = order.shipping_address?.address_line1 || null;
+@@ -713,22 +713,22 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc, url,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id, cashback
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc, url,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+             for (const order of orders) {
+                 try {
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'woot', order.order_number, order.unique_id);
+                     const addressString = order.shipping_address?.address_line1 || null;
+@@ -787,16 +787,16 @@
+      * Get all orders for a specific profile
+      */
+     getOrdersByProfile(profileId, retailer = 'amazon') {
+-        const stmt = this.db.prepare(`
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE profile_id = ? AND retailer = ?
+-      ORDER BY date DESC, created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE profile_id = ? AND retailer = ?
++      ORDER BY date DESC, created_at DESC
+     `);
+         return stmt.all(profileId, retailer);
+     }
+@@ -804,15 +804,15 @@
+      * Get orders within a date range
+      */
+     getOrdersByDateRange(startDate, endDate, profileId, retailer = 'amazon') {
+-        let query = `
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE date BETWEEN ? AND ? AND retailer = ?
++        let query = `
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE date BETWEEN ? AND ? AND retailer = ?
+     `;
+         const params = [startDate, endDate, retailer];
+         if (profileId) {
+@@ -827,14 +827,14 @@
+      * Get orders by ASIN
+      */
+     getOrdersByASIN(asin, profileId) {
+-        let query = `
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders WHERE asin = ?
++        let query = `
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders WHERE asin = ?
+     `;
+         const params = [asin];
+         if (profileId) {
+@@ -849,14 +849,14 @@
+      * Search orders by item name
+      */
+     searchOrders(searchTerm, profileId) {
+-        let query = `
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders WHERE item LIKE ?
++        let query = `
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders WHERE item LIKE ?
+     `;
+         const params = [`%${searchTerm}%`];
+         if (profileId) {
+@@ -871,22 +871,22 @@
+      * Get order statistics for a profile
+      */
+     getOrderStats(profileId) {
+-        const statsStmt = this.db.prepare(`
+-      SELECT 
+-        COUNT(*) as totalOrders,
+-        COALESCE(SUM(
+-          CASE 
+-            WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-            THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-            ELSE 0 
+-          END
+-        ), 0) as totalProfit,
+-        COALESCE(SUM(cashback), 0) as totalCashback,
+-        COUNT(DISTINCT asin) as uniqueASINs,
+-        MIN(date) as startDate,
+-        MAX(date) as endDate
+-      FROM orders 
+-      WHERE profile_id = ?
++        const statsStmt = this.db.prepare(`
++      SELECT 
++        COUNT(*) as totalOrders,
++        COALESCE(SUM(
++          CASE 
++            WHEN payout IS NOT NULL AND cost IS NOT NULL 
++            THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++            ELSE 0 
++          END
++        ), 0) as totalProfit,
++        COALESCE(SUM(cashback), 0) as totalCashback,
++        COUNT(DISTINCT asin) as uniqueASINs,
++        MIN(date) as startDate,
++        MAX(date) as endDate
++      FROM orders 
++      WHERE profile_id = ?
+     `);
+         const result = statsStmt.get(profileId);
+         return {
+@@ -903,15 +903,15 @@
+      * Get a single order by its ID
+      */
+     getOrderById(orderId) {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      WHERE id = ?
+     `);
+         const result = stmt.get(orderId);
+         return result || null;
+@@ -920,15 +920,15 @@
+         if (ids.length === 0)
+             return [];
+         const placeholders = ids.map(() => '?').join(',');
+-        const stmt = this.db.prepare(`
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE id IN (${placeholders})
++        const stmt = this.db.prepare(`
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE id IN (${placeholders})
+     `);
+         return stmt.all(...ids);
+     }
+@@ -956,10 +956,10 @@
+             return false; // No updates to perform
+         }
+         updates.push('updated_at = CURRENT_TIMESTAMP');
+-        const stmt = this.db.prepare(`
+-      UPDATE orders
+-      SET ${updates.join(', ')}
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders
++      SET ${updates.join(', ')}
++      WHERE id = ?
+     `);
+         values.push(orderId);
+         const result = stmt.run(...values);
+@@ -989,10 +989,10 @@
+         }
+         updates.push('updated_at = CURRENT_TIMESTAMP');
+         try {
+-            const stmt = this.db.prepare(`
+-        UPDATE orders
+-        SET ${updates.join(', ')}
+-        WHERE id = ?
++            const stmt = this.db.prepare(`
++        UPDATE orders
++        SET ${updates.join(', ')}
++        WHERE id = ?
+       `);
+             values.push(orderId);
+             const result = stmt.run(...values);
+@@ -1046,8 +1046,8 @@
+             return 0;
+         // First, find order numbers that have at least one item with no tracking
+         const placeholders = orderNumbers.map(() => '?').join(',');
+-        const findStmt = this.db.prepare(`SELECT DISTINCT order_number FROM orders
+-       WHERE (tracking IS NULL OR tracking = '')
++        const findStmt = this.db.prepare(`SELECT DISTINCT order_number FROM orders
++       WHERE (tracking IS NULL OR tracking = '')
+        AND order_number IN (${placeholders})`);
+         const ordersToDelete = findStmt.all(...orderNumbers);
+         if (ordersToDelete.length === 0)
+@@ -1185,16 +1185,16 @@
+      * Get recent orders across all profiles
+      */
+     getRecentOrders(limit = 50) {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      ORDER BY created_at DESC 
+-      LIMIT ?
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      ORDER BY created_at DESC 
++      LIMIT ?
+     `);
+         return stmt.all(limit);
+     }
+@@ -1202,15 +1202,15 @@
+      * Get all orders across all profiles (no limit)
+      */
+     getAllOrders() {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      ORDER BY created_at DESC
+     `);
+         return stmt.all();
+     }
+@@ -1221,16 +1221,16 @@
+         if (orderNumbers.length === 0)
+             return [];
+         const placeholders = orderNumbers.map(() => '?').join(',');
+-        const stmt = this.db.prepare(`
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE order_number IN (${placeholders})
+-      ORDER BY order_number, date DESC
++        const stmt = this.db.prepare(`
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) + (CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL) * COALESCE(cashback, 0) / 100.0)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE order_number IN (${placeholders})
++      ORDER BY order_number, date DESC
+     `);
+         return stmt.all(...orderNumbers);
+     }
+@@ -1247,14 +1247,14 @@
+      * Returns orders with "No tracking found" that match the provided criteria
+      */
+     findMatchingOrdersForTracking(orderNumber, item, cost) {
+-        const stmt = this.db.prepare(`
+-      SELECT *
+-      FROM orders 
+-      WHERE order_number = ? 
+-        AND item LIKE ? 
+-        AND cost = ? 
+-        AND (tracking IS NULL OR tracking = '' OR tracking = 'No tracking found')
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *
++      FROM orders 
++      WHERE order_number = ? 
++        AND item LIKE ? 
++        AND cost = ? 
++        AND (tracking IS NULL OR tracking = '' OR tracking = 'No tracking found')
++      ORDER BY created_at DESC
+     `);
+         // Use LIKE for item matching to handle slight variations
+         const itemPattern = `%${item.trim()}%`;
+@@ -1265,10 +1265,10 @@
+      */
+     bulkUpdateTracking(updates) {
+         let updatedCount = 0;
+-        const stmt = this.db.prepare(`
+-      UPDATE orders 
+-      SET tracking = ?, updated_at = CURRENT_TIMESTAMP, shipment_status = 'Delivered'
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders 
++      SET tracking = ?, updated_at = CURRENT_TIMESTAMP, shipment_status = 'Delivered'
++      WHERE id = ?
+     `);
+         // Use transaction for better performance and atomicity
+         const updateMany = this.db.transaction((updates) => {
+@@ -1286,13 +1286,13 @@
+      * Get all records where UPC is null/undefined/empty/N/A but ASIN exists
+      */
+     getRecordsWithNullUpc() {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM orders
+-      WHERE (upc IS NULL OR upc = '' OR upc = 'undefined' OR upc = 'N/A')
+-        AND asin IS NOT NULL
+-        AND asin != ''
+-        AND asin != 'undefined'
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT * FROM orders
++      WHERE (upc IS NULL OR upc = '' OR upc = 'undefined' OR upc = 'N/A')
++        AND asin IS NOT NULL
++        AND asin != ''
++        AND asin != 'undefined'
++      ORDER BY created_at DESC
+     `);
+         return stmt.all();
+     }
+@@ -1300,19 +1300,19 @@
+      * Debug method to check UPC values in database
+      */
+     debugUpcValues() {
+-        const stmt = this.db.prepare(`
+-      SELECT id, asin, upc,
+-        CASE
+-          WHEN upc IS NULL THEN 'NULL'
+-          WHEN upc = '' THEN 'EMPTY_STRING'
+-          WHEN upc = 'undefined' THEN 'STRING_UNDEFINED'
+-          ELSE 'HAS_VALUE'
+-        END as upc_status,
+-        LENGTH(upc) as upc_length
+-      FROM orders
+-      WHERE asin IS NOT NULL AND asin != ''
+-      ORDER BY created_at DESC
+-      LIMIT 20
++        const stmt = this.db.prepare(`
++      SELECT id, asin, upc,
++        CASE
++          WHEN upc IS NULL THEN 'NULL'
++          WHEN upc = '' THEN 'EMPTY_STRING'
++          WHEN upc = 'undefined' THEN 'STRING_UNDEFINED'
++          ELSE 'HAS_VALUE'
++        END as upc_status,
++        LENGTH(upc) as upc_length
++      FROM orders
++      WHERE asin IS NOT NULL AND asin != ''
++      ORDER BY created_at DESC
++      LIMIT 20
+     `);
+         return stmt.all();
+     }
+@@ -1320,10 +1320,10 @@
+      * Update UPC for a specific order
+      */
+     updateOrderUpc(orderId, upc) {
+-        const stmt = this.db.prepare(`
+-      UPDATE orders
+-      SET upc = ?, updated_at = CURRENT_TIMESTAMP
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders
++      SET upc = ?, updated_at = CURRENT_TIMESTAMP
++      WHERE id = ?
+     `);
+         const result = stmt.run(upc, orderId);
+         return result.changes > 0;
+@@ -1338,19 +1338,19 @@
+             // Get current local timestamp
+             const now = new Date().toISOString();
+             // Insert or get existing shipment
+-            const shipmentStmt = this.db.prepare(`
+-        INSERT INTO dropoff_shipments (profile_id, tracking, scanned_at, created_at, updated_at)
+-        VALUES (?, ?, ?, ?, ?)
+-        ON CONFLICT(tracking) DO UPDATE SET updated_at = ?
+-        RETURNING id
++            const shipmentStmt = this.db.prepare(`
++        INSERT INTO dropoff_shipments (profile_id, tracking, scanned_at, created_at, updated_at)
++        VALUES (?, ?, ?, ?, ?)
++        ON CONFLICT(tracking) DO UPDATE SET updated_at = ?
++        RETURNING id
+       `);
+             const shipmentResult = shipmentStmt.get(shipmentData.profileId || null, // Use null if profileId is not provided
+             shipmentData.tracking, now, now, now, now);
+             const shipmentId = shipmentResult.id;
+             // Insert all serials
+-            const serialStmt = this.db.prepare(`
+-        INSERT OR IGNORE INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
+-        VALUES (?, ?, ?, ?, ?, ?, ?)
++            const serialStmt = this.db.prepare(`
++        INSERT OR IGNORE INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
++        VALUES (?, ?, ?, ?, ?, ?, ?)
+       `);
+             const serialIds = [];
+             for (const item of shipmentData.serials) {
+@@ -1366,10 +1366,10 @@
+      */
+     getDropOffShipmentsByProfile(profileId) {
+         const shipments = this.db
+-            .prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE profile_id = ?
+-      ORDER BY scanned_at DESC
++            .prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE profile_id = ?
++      ORDER BY scanned_at DESC
+     `)
+             .all(profileId);
+         return shipments.map(shipment => ({
+@@ -1382,9 +1382,9 @@
+      */
+     getAllDropOffShipments() {
+         const shipments = this.db
+-            .prepare(`
+-      SELECT * FROM dropoff_shipments
+-      ORDER BY scanned_at DESC
++            .prepare(`
++      SELECT * FROM dropoff_shipments
++      ORDER BY scanned_at DESC
+     `)
+             .all();
+         return shipments.map(shipment => ({
+@@ -1396,10 +1396,10 @@
+      * Get serials for a specific shipment
+      */
+     getSerialsByShipmentId(shipmentId) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_serials
+-      WHERE shipment_id = ?
+-      ORDER BY scanned_at ASC
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_serials
++      WHERE shipment_id = ?
++      ORDER BY scanned_at ASC
+     `);
+         return stmt.all(shipmentId);
+     }
+@@ -1407,9 +1407,9 @@
+      * Get a single shipment by ID with its serials
+      */
+     getDropOffShipmentById(shipmentId) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE id = ?
+     `);
+         const shipment = stmt.get(shipmentId);
+         if (!shipment)
+@@ -1423,9 +1423,9 @@
+      * Get a shipment by tracking number with its serials
+      */
+     getDropOffShipmentByTracking(tracking) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE tracking = ?
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE tracking = ?
+     `);
+         const shipment = stmt.get(tracking);
+         if (!shipment)
+@@ -1452,10 +1452,10 @@
+         if (updates.length === 0) {
+             return false;
+         }
+-        const stmt = this.db.prepare(`
+-      UPDATE dropoff_serials
+-      SET ${updates.join(', ')}
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE dropoff_serials
++      SET ${updates.join(', ')}
++      WHERE id = ?
+     `);
+         values.push(serialId);
+         const result = stmt.run(...values);
+@@ -1465,10 +1465,10 @@
+      * Update shipment status
+      */
+     updateDropOffShipmentStatus(shipmentId, status) {
+-        const stmt = this.db.prepare(`
+-      UPDATE dropoff_shipments
+-      SET shipment_status = ?, updated_at = CURRENT_TIMESTAMP
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE dropoff_shipments
++      SET shipment_status = ?, updated_at = CURRENT_TIMESTAMP
++      WHERE id = ?
+     `);
+         const result = stmt.run(status, shipmentId);
+         return result.changes > 0;
+@@ -1501,10 +1501,10 @@
+      * Get drop-off item count (total serials) for a profile
+      */
+     getDropOffItemCount(profileId) {
+-        let sql = `
+-      SELECT COUNT(s.id) as count
+-      FROM dropoff_serials s
+-      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
++        let sql = `
++      SELECT COUNT(s.id) as count
++      FROM dropoff_serials s
++      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
+     `;
+         const params = [];
+         if (profileId) {
+@@ -1533,12 +1533,12 @@
+      * Check if a serial number already exists in the database
+      */
+     checkSerialExists(serial) {
+-        const stmt = this.db.prepare(`
+-      SELECT sh.tracking, s.upc
+-      FROM dropoff_serials s
+-      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
+-      WHERE s.serial = ?
+-      LIMIT 1
++        const stmt = this.db.prepare(`
++      SELECT sh.tracking, s.upc
++      FROM dropoff_serials s
++      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
++      WHERE s.serial = ?
++      LIMIT 1
+     `);
+         const result = stmt.get(serial);
+         if (result) {
+@@ -1556,13 +1556,13 @@
+     lookupProductNameByUpc(upc) {
+         try {
+             const result = this.db
+-                .prepare(`
+-          SELECT item
+-          FROM orders
+-          WHERE upc = ?
+-          AND item IS NOT NULL
+-          AND item != ''
+-          LIMIT 1
++                .prepare(`
++          SELECT item
++          FROM orders
++          WHERE upc = ?
++          AND item IS NOT NULL
++          AND item != ''
++          LIMIT 1
+         `)
+                 .get(upc);
+             if (result?.item) {
+@@ -1581,12 +1581,12 @@
+     getUniqueProductNames() {
+         try {
+             return this.db
+-                .prepare(`
+-          SELECT DISTINCT upc, item
+-          FROM orders
+-          WHERE upc IS NOT NULL
+-          AND item IS NOT NULL
+-          AND item != ''
++                .prepare(`
++          SELECT DISTINCT upc, item
++          FROM orders
++          WHERE upc IS NOT NULL
++          AND item IS NOT NULL
++          AND item != ''
+         `)
+                 .all();
+         }
+@@ -1600,9 +1600,9 @@
+      */
+     addToIgnoreList(orderNumber, retailer = 'amazon', reason) {
+         try {
+-            const stmt = this.db.prepare(`
+-        INSERT INTO ignored_orders (order_number, retailer, reason)
+-        VALUES (?, ?, ?)
++            const stmt = this.db.prepare(`
++        INSERT INTO ignored_orders (order_number, retailer, reason)
++        VALUES (?, ?, ?)
+       `);
+             stmt.run(orderNumber, retailer, reason || null);
+             return {
+@@ -1626,8 +1626,8 @@
+      */
+     removeFromIgnoreList(orderNumber) {
+         try {
+-            const stmt = this.db.prepare(`
+-        DELETE FROM ignored_orders WHERE order_number = ?
++            const stmt = this.db.prepare(`
++        DELETE FROM ignored_orders WHERE order_number = ?
+       `);
+             const result = stmt.run(orderNumber);
+             if (result.changes > 0) {
+@@ -1654,8 +1654,8 @@
+      */
+     isOrderIgnored(orderNumber) {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT 1 FROM ignored_orders WHERE order_number = ? LIMIT 1
++            const stmt = this.db.prepare(`
++        SELECT 1 FROM ignored_orders WHERE order_number = ? LIMIT 1
+       `);
+             const result = stmt.get(orderNumber);
+             return !!result;
+@@ -1681,8 +1681,8 @@
+     }
+     getIgnoredOrderNumbers() {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT order_number FROM ignored_orders
++            const stmt = this.db.prepare(`
++        SELECT order_number FROM ignored_orders
+       `);
+             const results = stmt.all();
+             return new Set(results.map(r => r.order_number));
+@@ -1697,10 +1697,10 @@
+      */
+     getIgnoredOrders() {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT id, order_number, retailer, reason, created_at
+-        FROM ignored_orders
+-        ORDER BY created_at DESC
++            const stmt = this.db.prepare(`
++        SELECT id, order_number, retailer, reason, created_at
++        FROM ignored_orders
++        ORDER BY created_at DESC
+       `);
+             return stmt.all();
+         }
+@@ -1726,11 +1726,11 @@
+     }
+     // ---- Chase Transactions ----
+     upsertChaseTransactions(accountId, transactions) {
+-        const upsert = this.db.prepare(`
+-      INSERT INTO chase_transactions (account_id, date, post_date, description, amount, type, order_number, cashback, cb_pct, synced_at)
+-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+-      ON CONFLICT(account_id, date, description, amount, COALESCE(order_number, ''))
+-      DO UPDATE SET post_date = excluded.post_date, cashback = excluded.cashback, cb_pct = excluded.cb_pct, synced_at = CURRENT_TIMESTAMP
++        const upsert = this.db.prepare(`
++      INSERT INTO chase_transactions (account_id, date, post_date, description, amount, type, order_number, cashback, cb_pct, synced_at)
++      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
++      ON CONFLICT(account_id, date, description, amount, COALESCE(order_number, ''))
++      DO UPDATE SET post_date = excluded.post_date, cashback = excluded.cashback, cb_pct = excluded.cb_pct, synced_at = CURRENT_TIMESTAMP
+     `);
+         let inserted = 0;
+         let updated = 0;
+@@ -1759,10 +1759,10 @@
+     /** Get all account IDs that have synced chase transactions */
+     getSyncedChaseAccounts() {
+         return this.db
+-            .prepare(`SELECT m.account_id, m.last_sync_date, COUNT(t.id) as tx_count
+-         FROM chase_sync_meta m
+-         LEFT JOIN chase_transactions t ON t.account_id = m.account_id
+-         GROUP BY m.account_id
++            .prepare(`SELECT m.account_id, m.last_sync_date, COUNT(t.id) as tx_count
++         FROM chase_sync_meta m
++         LEFT JOIN chase_transactions t ON t.account_id = m.account_id
++         GROUP BY m.account_id
+          ORDER BY m.last_sync_date DESC`)
+             .all();
+     }
+@@ -1774,8 +1774,8 @@
+     }
+     setChaseSyncMeta(accountId, lastSyncDate) {
+         this.db
+-            .prepare(`INSERT INTO chase_sync_meta (account_id, last_sync_date, updated_at)
+-         VALUES (?, ?, CURRENT_TIMESTAMP)
++            .prepare(`INSERT INTO chase_sync_meta (account_id, last_sync_date, updated_at)
++         VALUES (?, ?, CURRENT_TIMESTAMP)
+          ON CONFLICT(account_id) DO UPDATE SET last_sync_date = excluded.last_sync_date, updated_at = CURRENT_TIMESTAMP`)
+             .run(accountId, lastSyncDate);
+     }
+@@ -1789,8 +1789,8 @@
+      */
+     getChaseTransactionsByOrderNumber(orderNumber) {
+         return this.db
+-            .prepare(`SELECT * FROM chase_transactions
+-         WHERE order_number = ? AND dismissed = 0
++            .prepare(`SELECT * FROM chase_transactions
++         WHERE order_number = ? AND dismissed = 0
+          ORDER BY date DESC`)
+             .all(orderNumber);
+     }
+@@ -1800,8 +1800,8 @@
+     runChaseReconciliation() {
+         // Get ALL chase transactions with order numbers (pooled across all accounts)
+         const chaseTxs = this.db
+-            .prepare(`SELECT order_number, amount, type, cashback, cb_pct, date, description
+-         FROM chase_transactions
++            .prepare(`SELECT order_number, amount, type, cashback, cb_pct, date, description
++         FROM chase_transactions
+          WHERE order_number IS NOT NULL AND order_number != '' AND dismissed = 0`)
+             .all();
+         // Group by order_number
+@@ -1823,21 +1823,21 @@
+             existing.push(order);
+             ordersByNumber.set(order.order_number, existing);
+         }
+-        const upsert = this.db.prepare(`
+-      INSERT INTO order_verification (order_number, status, app_total, chase_charges, chase_refunds, chase_net, chase_cashback, chase_cb_pct, chase_tx_count, app_item_count, amount_diff, verified_at)
+-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+-      ON CONFLICT(order_number) DO UPDATE SET
+-        status = excluded.status,
+-        app_total = excluded.app_total,
+-        chase_charges = excluded.chase_charges,
+-        chase_refunds = excluded.chase_refunds,
+-        chase_net = excluded.chase_net,
+-        chase_cashback = excluded.chase_cashback,
+-        chase_cb_pct = excluded.chase_cb_pct,
+-        chase_tx_count = excluded.chase_tx_count,
+-        app_item_count = excluded.app_item_count,
+-        amount_diff = excluded.amount_diff,
+-        verified_at = CURRENT_TIMESTAMP
++        const upsert = this.db.prepare(`
++      INSERT INTO order_verification (order_number, status, app_total, chase_charges, chase_refunds, chase_net, chase_cashback, chase_cb_pct, chase_tx_count, app_item_count, amount_diff, verified_at)
++      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
++      ON CONFLICT(order_number) DO UPDATE SET
++        status = excluded.status,
++        app_total = excluded.app_total,
++        chase_charges = excluded.chase_charges,
++        chase_refunds = excluded.chase_refunds,
++        chase_net = excluded.chase_net,
++        chase_cashback = excluded.chase_cashback,
++        chase_cb_pct = excluded.chase_cb_pct,
++        chase_tx_count = excluded.chase_tx_count,
++        app_item_count = excluded.app_item_count,
++        amount_diff = excluded.amount_diff,
++        verified_at = CURRENT_TIMESTAMP
+     `);
+         let verified = 0, mismatched = 0, missing = 0, refunds = 0;
+         const transaction = this.db.transaction(() => {
+@@ -1905,8 +1905,8 @@
+      */
+     getAuditDescriptions() {
+         const rows = this.db
+-            .prepare(`SELECT DISTINCT description FROM chase_transactions
+-         WHERE order_number IS NOT NULL AND order_number != ''
++            .prepare(`SELECT DISTINCT description FROM chase_transactions
++         WHERE order_number IS NOT NULL AND order_number != ''
+          ORDER BY description`)
+             .all();
+         return rows.map(r => r.description);
+@@ -1931,7 +1931,7 @@
+     }
+     /** Subquery that returns filtered order_numbers from chase_transactions */
+     auditFilteredOrderNumbers(f) {
+-        return `SELECT DISTINCT ct.order_number FROM chase_transactions ct
++        return `SELECT DISTINCT ct.order_number FROM chase_transactions ct
+             WHERE ct.order_number IS NOT NULL AND ct.order_number != '' ${f.clause}`;
+     }
+     getAuditSummary(startDate, endDate, descriptions) {
+@@ -1940,41 +1940,41 @@
+         // Combined: matched, mismatch, cashback counts + totals in one query
+         // Use a subquery to deduplicate orders with multiple items, then join for cashback rate check
+         const counts = this.db
+-            .prepare(`SELECT
+-          SUM(CASE WHEN ov.status = 'matched' THEN 1 ELSE 0 END) as matched,
+-          SUM(CASE WHEN ov.status = 'mismatch'
+-            AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'mismatch')
+-            THEN 1 ELSE 0 END) as mismatch,
+-          SUM(ov.chase_charges) as total_chase,
+-          SUM(ov.app_total) as total_app,
+-          SUM(CASE WHEN ov.chase_charges > 0
+-            AND COALESCE(o_cb.has_cb_mismatch, 0) = 1
+-            AND ov.status != 'full_refund'
+-            AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'cashback')
+-            THEN 1 ELSE 0 END) as cashback
+-        FROM order_verification ov
+-        LEFT JOIN (
+-          SELECT order_number,
+-            MAX(CASE WHEN ABS(cashback - (
+-              SELECT ov2.chase_cb_pct FROM order_verification ov2 WHERE ov2.order_number = orders.order_number
+-            )) > 1.5 THEN 1 ELSE 0 END) as has_cb_mismatch
+-          FROM orders GROUP BY order_number
+-        ) o_cb ON ov.order_number = o_cb.order_number
++            .prepare(`SELECT
++          SUM(CASE WHEN ov.status = 'matched' THEN 1 ELSE 0 END) as matched,
++          SUM(CASE WHEN ov.status = 'mismatch'
++            AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'mismatch')
++            THEN 1 ELSE 0 END) as mismatch,
++          SUM(ov.chase_charges) as total_chase,
++          SUM(ov.app_total) as total_app,
++          SUM(CASE WHEN ov.chase_charges > 0
++            AND COALESCE(o_cb.has_cb_mismatch, 0) = 1
++            AND ov.status != 'full_refund'
++            AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'cashback')
++            THEN 1 ELSE 0 END) as cashback
++        FROM order_verification ov
++        LEFT JOIN (
++          SELECT order_number,
++            MAX(CASE WHEN ABS(cashback - (
++              SELECT ov2.chase_cb_pct FROM order_verification ov2 WHERE ov2.order_number = orders.order_number
++            )) > 1.5 THEN 1 ELSE 0 END) as has_cb_mismatch
++          FROM orders GROUP BY order_number
++        ) o_cb ON ov.order_number = o_cb.order_number
+         WHERE ov.order_number IN (${orderFilter})`)
+             .get(...f.params);
+         // Missing orders
+         const missingCount = this.db
+-            .prepare(`SELECT COUNT(*) as cnt FROM (
+-           SELECT ct.order_number
+-           FROM chase_transactions ct
+-           LEFT JOIN orders o ON ct.order_number = o.order_number
+-           WHERE ct.order_number IS NOT NULL AND ct.order_number != ''
+-             AND o.order_number IS NULL
+-             ${f.clause}
+-             AND ct.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'missing')
+-           GROUP BY ct.order_number
+-           HAVING SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) -
+-                  SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) > 0
++            .prepare(`SELECT COUNT(*) as cnt FROM (
++           SELECT ct.order_number
++           FROM chase_transactions ct
++           LEFT JOIN orders o ON ct.order_number = o.order_number
++           WHERE ct.order_number IS NOT NULL AND ct.order_number != ''
++             AND o.order_number IS NULL
++             ${f.clause}
++             AND ct.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'missing')
++           GROUP BY ct.order_number
++           HAVING SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) -
++                  SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) > 0
+          )`)
+             .get(...f.params);
+         const lastSync = this.db
+@@ -1997,27 +1997,27 @@
+     getAuditMissingOrders(startDate, endDate, descriptions) {
+         const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
+         return this.db
+-            .prepare(`SELECT
+-          ct.order_number,
+-          MIN(ct.date) as date,
+-          MAX(ct.description) as description,
+-          SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) as chase_charges,
+-          SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) as chase_refunds,
+-          SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) -
+-            SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) as chase_net,
+-          SUM(ct.cashback) as cashback,
+-          COUNT(*) as tx_count,
+-          CASE WHEN SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) > 0
+-            THEN ROUND(SUM(ct.cashback) / SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) * 100, 1)
+-            ELSE 0 END as cb_pct
+-        FROM chase_transactions ct
+-        LEFT JOIN orders o ON ct.order_number = o.order_number
+-        WHERE ct.order_number IS NOT NULL AND ct.order_number != ''
+-          AND o.order_number IS NULL
+-          ${f.clause}
+-          AND ct.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'missing')
+-        GROUP BY ct.order_number
+-        HAVING chase_net > 0
++            .prepare(`SELECT
++          ct.order_number,
++          MIN(ct.date) as date,
++          MAX(ct.description) as description,
++          SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) as chase_charges,
++          SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) as chase_refunds,
++          SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) -
++            SUM(CASE WHEN ct.type = 'credit' THEN ABS(ct.amount) ELSE 0 END) as chase_net,
++          SUM(ct.cashback) as cashback,
++          COUNT(*) as tx_count,
++          CASE WHEN SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) > 0
++            THEN ROUND(SUM(ct.cashback) / SUM(CASE WHEN ct.type = 'debit' THEN ABS(ct.amount) ELSE 0 END) * 100, 1)
++            ELSE 0 END as cb_pct
++        FROM chase_transactions ct
++        LEFT JOIN orders o ON ct.order_number = o.order_number
++        WHERE ct.order_number IS NOT NULL AND ct.order_number != ''
++          AND o.order_number IS NULL
++          ${f.clause}
++          AND ct.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'missing')
++        GROUP BY ct.order_number
++        HAVING chase_net > 0
+         ORDER BY chase_charges DESC`)
+             .all(...f.params);
+     }
+@@ -2026,13 +2026,13 @@
+         const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
+         const orderFilter = this.auditFilteredOrderNumbers(f);
+         return this.db
+-            .prepare(`SELECT ov.*, GROUP_CONCAT(DISTINCT o.item) as items
+-         FROM order_verification ov
+-         LEFT JOIN orders o ON ov.order_number = o.order_number
+-         WHERE ov.status = 'mismatch'
+-           AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'mismatch')
+-           AND ov.order_number IN (${orderFilter})
+-         GROUP BY ov.order_number
++            .prepare(`SELECT ov.*, GROUP_CONCAT(DISTINCT o.item) as items
++         FROM order_verification ov
++         LEFT JOIN orders o ON ov.order_number = o.order_number
++         WHERE ov.status = 'mismatch'
++           AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'mismatch')
++           AND ov.order_number IN (${orderFilter})
++         GROUP BY ov.order_number
+          ORDER BY ABS(ov.amount_diff) DESC`)
+             .all(...f.params);
+     }
+@@ -2041,23 +2041,23 @@
+         const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
+         const orderFilter = this.auditFilteredOrderNumbers(f);
+         return this.db
+-            .prepare(`SELECT ov.*, o_agg.items, o_agg.app_cashback_account
+-         FROM order_verification ov
+-         INNER JOIN (
+-           SELECT order_number,
+-             GROUP_CONCAT(DISTINCT item) as items,
+-             ROUND(SUM(cashback * CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL))
+-               / NULLIF(SUM(CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)), 0), 1) as app_cashback_account,
+-             MAX(CASE WHEN ABS(cashback - (
+-               SELECT ov2.chase_cb_pct FROM order_verification ov2 WHERE ov2.order_number = orders.order_number
+-             )) > 1.5 THEN 1 ELSE 0 END) as has_cb_mismatch
+-           FROM orders GROUP BY order_number
+-         ) o_agg ON ov.order_number = o_agg.order_number
+-         WHERE ov.chase_charges > 0
+-           AND o_agg.has_cb_mismatch = 1
+-           AND ov.status != 'full_refund'
+-           AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'cashback')
+-           AND ov.order_number IN (${orderFilter})
++            .prepare(`SELECT ov.*, o_agg.items, o_agg.app_cashback_account
++         FROM order_verification ov
++         INNER JOIN (
++           SELECT order_number,
++             GROUP_CONCAT(DISTINCT item) as items,
++             ROUND(SUM(cashback * CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL))
++               / NULLIF(SUM(CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)), 0), 1) as app_cashback_account,
++             MAX(CASE WHEN ABS(cashback - (
++               SELECT ov2.chase_cb_pct FROM order_verification ov2 WHERE ov2.order_number = orders.order_number
++             )) > 1.5 THEN 1 ELSE 0 END) as has_cb_mismatch
++           FROM orders GROUP BY order_number
++         ) o_agg ON ov.order_number = o_agg.order_number
++         WHERE ov.chase_charges > 0
++           AND o_agg.has_cb_mismatch = 1
++           AND ov.status != 'full_refund'
++           AND ov.order_number NOT IN (SELECT issue_key FROM audit_dismissed WHERE issue_type = 'cashback')
++           AND ov.order_number IN (${orderFilter})
+          ORDER BY ov.chase_charges DESC`)
+             .all(...f.params);
+     }
+@@ -2066,12 +2066,12 @@
+         const f = this.auditChaseFilter('ct', startDate, endDate, descriptions);
+         const orderFilter = this.auditFilteredOrderNumbers(f);
+         return this.db
+-            .prepare(`SELECT ov.*, GROUP_CONCAT(DISTINCT o.item) as items
+-         FROM order_verification ov
+-         LEFT JOIN orders o ON ov.order_number = o.order_number
+-         WHERE ov.status = 'matched'
+-           AND ov.order_number IN (${orderFilter})
+-         GROUP BY ov.order_number
++            .prepare(`SELECT ov.*, GROUP_CONCAT(DISTINCT o.item) as items
++         FROM order_verification ov
++         LEFT JOIN orders o ON ov.order_number = o.order_number
++         WHERE ov.status = 'matched'
++           AND ov.order_number IN (${orderFilter})
++         GROUP BY ov.order_number
+          ORDER BY ov.chase_charges DESC`)
+             .all(...f.params);
+     }
+@@ -2088,13 +2088,13 @@
+     /** Dismiss an audit issue */
+     dismissAuditIssue(issueType, issueKey, reason) {
+         this.db
+-            .prepare(`INSERT OR REPLACE INTO audit_dismissed (issue_type, issue_key, reason, dismissed_at)
++            .prepare(`INSERT OR REPLACE INTO audit_dismissed (issue_type, issue_key, reason, dismissed_at)
+          VALUES (?, ?, ?, CURRENT_TIMESTAMP)`)
+             .run(issueType, issueKey, reason || null);
+     }
+     /** Bulk dismiss audit issues */
+     bulkDismissAuditIssues(issueType, issueKeys, reason) {
+-        const stmt = this.db.prepare(`INSERT OR REPLACE INTO audit_dismissed (issue_type, issue_key, reason, dismissed_at)
++        const stmt = this.db.prepare(`INSERT OR REPLACE INTO audit_dismissed (issue_type, issue_key, reason, dismissed_at)
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP)`);
+         const run = this.db.transaction(() => {
+             let count = 0;
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.0/windows_code/package.json	2026-04-12 00:27:05.399703070 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.41.1/windows_code/package.json	2026-04-12 00:27:21.723843257 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.41.0",
++  "version": "1.41.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

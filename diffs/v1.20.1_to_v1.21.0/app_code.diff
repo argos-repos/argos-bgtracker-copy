@@ -1,0 +1,489 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/amazon-scraper.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/amazon-scraper.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/amazon-scraper.js	2026-04-12 00:24:29.524355755 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/amazon-scraper.js	2026-04-12 00:24:47.080508402 +0000
+@@ -263,6 +263,158 @@
+         console.log('✅ Final scraped business orders:', orderInfo);
+         return orderInfo;
+     }
++    async function scrapeTransactionPages(targetMonth, targetYear) {
++        const orderInfo = [];
++        const seenIds = new Set();
++        let pageNum = 0;
++        // Wait for transaction content to appear inside an iframe's document
++        async function waitForContent(doc, timeout = 15000) {
++            const start = Date.now();
++            while (Date.now() - start < timeout) {
++                const items = doc.querySelectorAll('.apx-transactions-line-item-component-container');
++                if (items.length > 0)
++                    return true;
++                await new Promise(r => setTimeout(r, 500));
++            }
++            return false;
++        }
++        function parsePage(doc) {
++            let currentDate = '';
++            let foundOlderThanTarget = false;
++            // Find the "Completed" section — skip "In Progress"
++            let completedGroup = null;
++            const boxGroups = doc.querySelectorAll('.a-box-group');
++            for (const group of Array.from(boxGroups)) {
++                const header = group.querySelector('.apx-transactions-sleeve-header-container');
++                if (header && header.textContent?.trim() === 'Completed') {
++                    completedGroup = group;
++                    break;
++                }
++            }
++            if (!completedGroup) {
++                console.log('Transaction scraper: No Completed section found on page');
++                return false;
++            }
++            const allSections = completedGroup.querySelectorAll('.apx-transaction-date-container, .apx-transactions-line-item-component-container');
++            for (const section of Array.from(allSections)) {
++                if (section.classList.contains('apx-transaction-date-container')) {
++                    currentDate = section.querySelector('span')?.textContent?.trim() || '';
++                }
++                else if (section.classList.contains('apx-transactions-line-item-component-container')) {
++                    const orderLink = section.querySelector('a.a-link-normal');
++                    if (!orderLink)
++                        continue;
++                    const linkText = orderLink.textContent?.trim() || '';
++                    // Extract order ID from link text "Order #114-4044100-3052225"
++                    const orderIdMatch = linkText.match(/Order\s*#\s*([\d-]+)/);
++                    if (!orderIdMatch)
++                        continue;
++                    const orderId = orderIdMatch[1];
++                    // Only include standard Amazon order patterns (111-, 114-, etc.)
++                    if (!/^\d{3}-\d{7}-\d{7}$/.test(orderId))
++                        continue;
++                    if (!currentDate)
++                        continue;
++                    const date = new Date(currentDate);
++                    const orderMonth = date.getMonth();
++                    const orderYear = date.getFullYear();
++                    // Stop if we've gone past the target month
++                    if (orderYear < targetYear ||
++                        (orderYear === targetYear && orderMonth < targetMonth)) {
++                        foundOlderThanTarget = true;
++                        break;
++                    }
++                    // Only collect orders from the target month
++                    if (orderMonth === targetMonth && orderYear === targetYear) {
++                        if (!seenIds.has(orderId)) {
++                            seenIds.add(orderId);
++                            orderInfo.push({
++                                id: orderId,
++                                date: currentDate,
++                                month: orderMonth,
++                                year: orderYear,
++                            });
++                        }
++                    }
++                }
++            }
++            return foundOlderThanTarget;
++        }
++        // Create a single iframe for the transactions page
++        const iframe = document.createElement('iframe');
++        iframe.style.display = 'none';
++        iframe.src = 'https://www.amazon.com/cpe/yourpayments/transactions';
++        // Wait for initial iframe load
++        await new Promise(resolve => {
++            iframe.onload = () => resolve();
++            document.body.appendChild(iframe);
++        });
++        try {
++            while (true) {
++                const doc = iframe.contentDocument;
++                if (!doc) {
++                    console.log('Transaction scraper: No document in iframe');
++                    break;
++                }
++                // Wait for async transaction content to render
++                const loaded = await waitForContent(doc);
++                if (!loaded) {
++                    console.log('Transaction scraper: Content never loaded on page, stopping');
++                    break;
++                }
++                pageNum++;
++                console.log(`Transaction scraper: Parsing page ${pageNum}...`);
++                const shouldStop = parsePage(doc);
++                console.log(`Transaction scraper: ${orderInfo.length} unique orders so far`);
++                if (shouldStop) {
++                    console.log('Transaction scraper: Reached dates before target month, stopping');
++                    break;
++                }
++                // Find Next Page button inside the iframe
++                const nextPageBtn = doc.querySelector('input[name*="DefaultNextPageNavigationEvent"]');
++                if (!nextPageBtn) {
++                    console.log('Transaction scraper: No Next Page button found, done');
++                    break;
++                }
++                // Track current first date to detect page change after click
++                const currentFirstDate = doc
++                    .querySelector('.apx-transaction-date-container span')
++                    ?.textContent?.trim();
++                // Click Next Page — form POSTs within the iframe
++                nextPageBtn.click();
++                // Wait for iframe content to change
++                const navStart = Date.now();
++                let pageChanged = false;
++                while (Date.now() - navStart < 15000) {
++                    await new Promise(r => setTimeout(r, 500));
++                    const iframeDoc = iframe.contentDocument;
++                    if (!iframeDoc)
++                        continue;
++                    const newFirstDate = iframeDoc
++                        .querySelector('.apx-transaction-date-container span')
++                        ?.textContent?.trim();
++                    if (newFirstDate && newFirstDate !== currentFirstDate) {
++                        pageChanged = true;
++                        break;
++                    }
++                }
++                if (!pageChanged) {
++                    console.log('Transaction scraper: Next page never loaded (timeout), stopping');
++                    break;
++                }
++                // Extra delay for rendering
++                await new Promise(r => setTimeout(r, 500));
++            }
++        }
++        catch (e) {
++            console.error('Transaction scraper error:', e);
++        }
++        finally {
++            iframe.remove();
++        }
++        console.log(`✅ Transaction scraper complete: ${orderInfo.length} unique orders found`);
++        return orderInfo;
++    }
+     function parseShippingAddress(container) {
+         const listItems = container.querySelectorAll('ul.a-unordered-list.a-nostyle.a-vertical li');
+         let name = null;
+@@ -495,6 +647,21 @@
+                     isDateScrape: true,
+                 });
+             }
++            // Also scrape the transactions page for any missing order IDs
++            console.log('Starting transaction page scraper for additional order discovery...');
++            const transactionOrders = await scrapeTransactionPages(targetMonth, targetYear);
++            console.log(`Transaction scraper found ${transactionOrders.length} orders`);
++            // Merge: add any order IDs from transactions not already found in order history
++            const existingIds = new Set(scrapedOrderInfo.map(o => o.id));
++            let additionalCount = 0;
++            for (const txOrder of transactionOrders) {
++                if (!existingIds.has(txOrder.id)) {
++                    scrapedOrderInfo.push(txOrder);
++                    existingIds.add(txOrder.id);
++                    additionalCount++;
++                }
++            }
++            console.log(`✅ Transaction scraper added ${additionalCount} additional orders not found in order history`);
+         }
+         // Filter out existing order numbers if provided
+         if (existingOrderNumbers && existingOrderNumbers.length > 0) {
+@@ -724,6 +891,7 @@
+     function extractCashback(text, isPrimeDay) {
+         if (!text)
+             return 1;
++        // Known patterns (battle-tested)
+         const hasPrime = /prime/i.test(text);
+         const hasFivePercent = /5\s*%/i.test(text);
+         const hasThreePercent = /3\s*%/i.test(text);
+@@ -747,6 +915,20 @@
+             return 6;
+         if (hasThreePercent)
+             return 3;
++        // Dynamic: if multiple percentages found, sum them (handles new promos)
++        const percentMatches = text.match(/(\d+)\s*%/g);
++        if (percentMatches && percentMatches.length > 1) {
++            let total = 0;
++            for (const match of percentMatches) {
++                const num = parseInt(match);
++                if (!isNaN(num))
++                    total += num;
++            }
++            if (isPrimeDay && total > 0)
++                total += 1;
++            if (total > 0)
++                return total;
++        }
+         if (hasFivePercent || hasPrime || hasAmazon)
+             return 5;
+         return 1;
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/asinToUpc.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/asinToUpc.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/asinToUpc.js	2026-04-12 00:24:29.524355755 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/asinToUpc.js	2026-04-12 00:24:47.080508402 +0000
+@@ -131,7 +131,7 @@
+     B0CXJDDJ9X: ['190021105430'],
+     B0CXJCXN17: ['190021105423'],
+     B0DGHHJ1PJ: ['195949560842'],
+-    B0CSTGYWZZ: ['194253941781'],
++    B0CSTGYWZZ: ['194253826811', '194253941781'],
+     B0CSTHHVBM: ['194253941774'],
+     B0DGJBQSJY: ['195949544453'],
+     B0DGHV2B2Z: ['195949561016'],
+@@ -294,6 +294,14 @@
+     B0FQFBSB5W: ['195950460186'],
+     B0CD1JTBSC: ['815820024071'],
+     B0DGJGYT94: ['195949646072'],
++    B0DZ753ZT8: ['195950088533'],
++    B0FRSYZGBM: ['711719022206'],
++    B0DC91H3JK: ['840414663046'],
++    B0DC96PPZK: ['840414658301'],
++    B0CH1D3DQF: ['710425557385'],
++    B0FMRHZPCH: ['884116487500'],
++    B0FMRLYPR4: ['884116487487'],
++    B0FWD1K669: ['195950401035', '195950395631'],
+ };
+ exports.default = asinToUpc;
+ //# sourceMappingURL=asinToUpc.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/buying-group.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/buying-group.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/buying-group.js	2026-04-12 00:24:29.525355763 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/buying-group.js	2026-04-12 00:24:47.081508411 +0000
+@@ -311,7 +311,7 @@
+             now < this.accessExpiresAt - buffer;
+         // If access token is valid, we can proceed with the request
+         if (hasValidAccessToken) {
+-            logger_1.default.info('Access token is valid, no refresh needed');
++            // log.info('Access token is valid, no refresh needed')
+             return;
+         }
+         logger_1.default.info('Access token invalid or expired, checking refresh token');
+@@ -965,7 +965,7 @@
+     }
+     // Simplified request method without retries
+     async request(url, options = {}) {
+-        logger_1.default.info('Request:', url);
++        // log.info('Request:', url)
+         const response = await (0, node_fetch_1.default)(url, options);
+         const text = await response.text();
+         if (!response.ok) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/database.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/database.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/database.js	2026-04-12 00:24:29.525355763 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/database.js	2026-04-12 00:24:47.081508411 +0000
+@@ -885,6 +885,17 @@
+         return result.changes;
+     }
+     /**
++     * Update cashback for multiple orders at once
++     */
++    bulkUpdateCashback(orderIds, cashback) {
++        if (orderIds.length === 0)
++            return 0;
++        const placeholders = orderIds.map(() => '?').join(',');
++        const stmt = this.db.prepare(`UPDATE orders SET cashback = ?, updated_at = datetime('now') WHERE id IN (${placeholders})`);
++        const result = stmt.run(cashback, ...orderIds);
++        return result.changes;
++    }
++    /**
+      * Delete unshipped orders for specific order numbers
+      * If any item in an order has no tracking number, delete ALL items for that order
+      * This ensures we delete entire orders (all groups/shipments) when rescaping
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/buyinggroup-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/buyinggroup-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/buyinggroup-handler.js	2026-04-12 00:24:29.526355772 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/buyinggroup-handler.js	2026-04-12 00:24:47.082508420 +0000
+@@ -122,7 +122,7 @@
+             };
+         }
+         else {
+-            console.log(`Payout has not changed, do nothing`);
++            // console.log(`Payout has not changed, do nothing`)
+         }
+         return { updated: false };
+     }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/database-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/database-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/database-handler.js	2026-04-12 00:24:29.526355772 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/database-handler.js	2026-04-12 00:24:47.082508420 +0000
+@@ -4,7 +4,7 @@
+  * Provides database access to the frontend
+  */
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.handleIsOrderIgnored = exports.handleGetIgnoredOrders = exports.handleRemoveFromIgnoreList = exports.handleAddToIgnoreList = exports.handleManualTrackingImport = exports.handleDeleteOrdersByRange = exports.handleDeleteProfileOrders = exports.handleDeleteOrder = exports.handleUpdateOrderTracking = exports.handleUpdateOrderFinancials = exports.handleGetOrderStats = exports.handleGetOrders = void 0;
++exports.handleIsOrderIgnored = exports.handleGetIgnoredOrders = exports.handleRemoveFromIgnoreList = exports.handleAddToIgnoreList = exports.handleManualTrackingImport = exports.handleDeleteOrdersByRange = exports.handleDeleteProfileOrders = exports.handleBulkUpdateCashback = exports.handleBulkDeleteOrders = exports.handleDeleteOrder = exports.handleUpdateOrderTracking = exports.handleUpdateOrderFinancials = exports.handleGetOrderStats = exports.handleGetOrders = void 0;
+ const database_1 = require("../database");
+ const handleGetOrders = async (req) => {
+     try {
+@@ -139,6 +139,62 @@
+     }
+ };
+ exports.handleDeleteOrder = handleDeleteOrder;
++const handleBulkDeleteOrders = async (req) => {
++    try {
++        const { orderNumbers } = req.body;
++        if (!orderNumbers ||
++            !Array.isArray(orderNumbers) ||
++            orderNumbers.length === 0) {
++            return {
++                success: false,
++                error: 'Order numbers array is required',
++            };
++        }
++        const deleted = database_1.orderDatabase.deleteOrdersByOrderNumbers(orderNumbers);
++        return {
++            success: deleted > 0,
++            data: { deleted },
++        };
++    }
++    catch (error) {
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Failed to bulk delete orders',
++        };
++    }
++};
++exports.handleBulkDeleteOrders = handleBulkDeleteOrders;
++const handleBulkUpdateCashback = async (req) => {
++    try {
++        const { orderIds, cashback } = req.body;
++        if (!orderIds || !Array.isArray(orderIds) || orderIds.length === 0) {
++            return {
++                success: false,
++                error: 'Order IDs array is required',
++            };
++        }
++        if (cashback === undefined || cashback === null) {
++            return {
++                success: false,
++                error: 'Cashback value is required',
++            };
++        }
++        const updated = database_1.orderDatabase.bulkUpdateCashback(orderIds, parseFloat(cashback));
++        return {
++            success: updated > 0,
++            data: { updated },
++        };
++    }
++    catch (error) {
++        return {
++            success: false,
++            error: error instanceof Error
++                ? error.message
++                : 'Failed to bulk update cashback',
++        };
++    }
++};
++exports.handleBulkUpdateCashback = handleBulkUpdateCashback;
+ const handleDeleteProfileOrders = async (req) => {
+     try {
+         const { profileId } = req.body;
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/settings-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/settings-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/settings-handler.js	2026-04-12 00:24:29.527355780 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/handlers/settings-handler.js	2026-04-12 00:24:47.083508429 +0000
+@@ -40,7 +40,7 @@
+     return (mod && mod.__esModule) ? mod : { "default": mod };
+ };
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.setRetailerCashbackEnabled = exports.setRetailerCashbackDefault = exports.getRetailerCashbackSettings = exports.getRetailerCashbackDefaults = exports.setIntegrationEnabled = exports.clearBFMRCredentials = exports.testBFMRCredentials = exports.saveBFMRCredentials = exports.clearIntegrationAddressFilter = exports.setIntegrationAddressFilter = exports.clearAllSettings = exports.clearCredentials = exports.loginWithGoogle = exports.testCredentials = exports.saveCredentials = exports.deleteSettings = exports.postSettings = exports.getSettings = exports.getAllSettings = exports.getAllIntegrations = exports.getIntegrationEnabledStates = exports.getAllIntegrationAddressFilters = exports.getIntegrationAddressFilter = exports.getBFMRCredentials = exports.getBuyingGroupCredentials = void 0;
++exports.setAutoSyncConfig = exports.getAutoSyncConfig = exports.setRetailerCashbackEnabled = exports.setRetailerCashbackDefault = exports.getRetailerCashbackSettings = exports.getRetailerCashbackDefaults = exports.setIntegrationEnabled = exports.clearBFMRCredentials = exports.testBFMRCredentials = exports.saveBFMRCredentials = exports.clearIntegrationAddressFilter = exports.setIntegrationAddressFilter = exports.clearAllSettings = exports.clearCredentials = exports.loginWithGoogle = exports.testCredentials = exports.saveCredentials = exports.deleteSettings = exports.postSettings = exports.getSettings = exports.getAllSettings = exports.getAllIntegrations = exports.getIntegrationEnabledStates = exports.getAllIntegrationAddressFilters = exports.getIntegrationAddressFilter = exports.getBFMRCredentials = exports.getBuyingGroupCredentials = void 0;
+ const settings_manager_1 = require("../settings-manager");
+ const logger_1 = __importDefault(require("../logger"));
+ const bfmr_service_1 = require("../bfmr/bfmr-service");
+@@ -234,6 +234,10 @@
+     if (req.body?.setting === 'retailerCashbackSettings') {
+         return await (0, exports.getRetailerCashbackSettings)(req);
+     }
++    // Handle auto-sync config
++    if (req.body?.setting === 'autoSyncConfig') {
++        return await (0, exports.getAutoSyncConfig)(req);
++    }
+     // Default case - return all settings
+     return await (0, exports.getAllSettings)(req);
+ };
+@@ -255,6 +259,7 @@
+         setIntegrationEnabled: exports.setIntegrationEnabled,
+         setRetailerCashbackDefault: exports.setRetailerCashbackDefault,
+         setRetailerCashbackEnabled: exports.setRetailerCashbackEnabled,
++        setAutoSyncConfig: exports.setAutoSyncConfig,
+     };
+     // Check if we have a handler for the requested action
+     if (action && typeof action === 'string' && action in handlers) {
+@@ -819,4 +824,39 @@
+     }
+ };
+ exports.setRetailerCashbackEnabled = setRetailerCashbackEnabled;
++/**
++ * GET handler for auto-sync config
++ */
++const getAutoSyncConfig = async (req) => {
++    const config = settings_manager_1.settingsManager.getAutoSyncConfig();
++    return {
++        success: true,
++        data: { config },
++    };
++};
++exports.getAutoSyncConfig = getAutoSyncConfig;
++/**
++ * POST handler for saving auto-sync config
++ */
++const setAutoSyncConfig = async (req) => {
++    try {
++        const { config } = req.body;
++        if (!config || typeof config !== 'object') {
++            return { success: false, error: 'Invalid auto-sync config' };
++        }
++        settings_manager_1.settingsManager.setAutoSyncConfig(config);
++        return {
++            success: true,
++            message: 'Auto-sync config saved successfully',
++        };
++    }
++    catch (error) {
++        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
++        return {
++            success: false,
++            error: `Failed to save auto-sync config: ${errorMessage}`,
++        };
++    }
++};
++exports.setAutoSyncConfig = setAutoSyncConfig;
+ //# sourceMappingURL=settings-handler.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/main.js	2026-04-12 00:24:29.527355780 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/main.js	2026-04-12 00:24:47.083508429 +0000
+@@ -334,6 +334,8 @@
+     .put('/orders/tracking', databaseHandlers.handleUpdateOrderTracking)
+     .post('/orders/import-tracking', databaseHandlers.handleManualTrackingImport)
+     .delete('/orders/delete', databaseHandlers.handleDeleteOrder)
++    .delete('/orders/bulk-delete', databaseHandlers.handleBulkDeleteOrders)
++    .put('/orders/bulk-cashback', databaseHandlers.handleBulkUpdateCashback)
+     .delete('/orders/profile', databaseHandlers.handleDeleteProfileOrders)
+     .delete('/orders/delete-by-range', databaseHandlers.handleDeleteOrdersByRange)
+     .post('/orders/ignore/add', databaseHandlers.handleAddToIgnoreList)
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/settings-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/settings-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/settings-manager.js	2026-04-12 00:24:29.529355798 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/dist-electron/settings-manager.js	2026-04-12 00:24:47.085508446 +0000
+@@ -490,6 +490,20 @@
+         const settings = this.loadSettings();
+         return settings.retailerCashbackEnabled || {};
+     }
++    // Auto-sync config methods
++    getAutoSyncConfig() {
++        const settings = this.loadSettings();
++        return (settings.autoSyncConfig ?? {
++            enabled: false,
++            intervalMinutes: 60,
++            operations: { import: true, refresh: true, syncPayouts: true },
++        });
++    }
++    setAutoSyncConfig(config) {
++        const settings = this.loadSettings();
++        settings.autoSyncConfig = config;
++        this.saveSettings(settings);
++    }
+ }
+ // Export singleton
+ exports.settingsManager = new SettingsManager();
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/package.json	2026-04-12 00:24:29.533355833 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.21.0/mac-arm64_code/package.json	2026-04-12 00:24:47.089508481 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.20.1",
++  "version": "1.21.0",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

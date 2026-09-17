@@ -1,0 +1,65 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-arm64_code/dist-electron/handlers/chase-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.1/mac-arm64_code/dist-electron/handlers/chase-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-arm64_code/dist-electron/handlers/chase-handler.js	2026-04-12 00:26:18.279297888 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.1/mac-arm64_code/dist-electron/handlers/chase-handler.js	2026-04-12 00:26:35.909449551 +0000
+@@ -1,6 +1,6 @@
+ "use strict";
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.handleGetChaseStatus = exports.handleGetSyncedAccounts = exports.handleGetChaseTransactionsForOrder = exports.handleGetVerificationData = exports.handleRunChaseVerification = exports.handleReconcileChaseTransactions = exports.handleGetChaseTransactions = exports.handleSyncChaseTransactions = exports.handleGetChaseAccounts = exports.handleOpenChaseLogin = void 0;
++exports.handleGetChaseStatus = exports.handleGetSyncedAccounts = exports.handleChaseForceLogout = exports.handleGetChaseTransactionsForOrder = exports.handleGetVerificationData = exports.handleRunChaseVerification = exports.handleReconcileChaseTransactions = exports.handleGetChaseTransactions = exports.handleSyncChaseTransactions = exports.handleGetChaseAccounts = exports.handleOpenChaseLogin = void 0;
+ const electron_1 = require("electron");
+ const user_agent_1 = require("../utils/user-agent");
+ const window_menu_1 = require("../utils/window-menu");
+@@ -639,6 +639,29 @@
+     }
+ };
+ exports.handleGetChaseTransactionsForOrder = handleGetChaseTransactionsForOrder;
++// --- Force logout: clear session cookies ---
++const handleChaseForceLogout = async () => {
++    try {
++        // Close the Chase window if open
++        if (chaseWindow && !chaseWindow.isDestroyed()) {
++            chaseWindow.close();
++            chaseWindow = null;
++        }
++        // Clear all storage for the Chase partition (cookies, localStorage, cache, etc.)
++        const chaseSession = getChaseSession();
++        await chaseSession.clearStorageData();
++        console.log('Chase: force logout — session cookies cleared');
++        return { success: true };
++    }
++    catch (error) {
++        console.error('Error during Chase force logout:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++};
++exports.handleChaseForceLogout = handleChaseForceLogout;
+ // --- Status check with silent session test ---
+ const handleGetSyncedAccounts = async () => {
+     try {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-arm64_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.1/mac-arm64_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-arm64_code/dist-electron/main.js	2026-04-12 00:26:18.281297905 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.1/mac-arm64_code/dist-electron/main.js	2026-04-12 00:26:35.911449568 +0000
+@@ -398,7 +398,8 @@
+     .post('/chase/verify', chaseHandlers.handleRunChaseVerification)
+     .get('/chase/verifications', chaseHandlers.handleGetVerificationData)
+     .get('/chase/order-transactions', chaseHandlers.handleGetChaseTransactionsForOrder)
+-    .get('/chase/synced-accounts', chaseHandlers.handleGetSyncedAccounts);
++    .get('/chase/synced-accounts', chaseHandlers.handleGetSyncedAccounts)
++    .post('/chase/force-logout', chaseHandlers.handleChaseForceLogout);
+ // Audit routes
+ router
+     .get('/audit/descriptions', auditHandlers.handleGetAuditDescriptions)
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.0/mac-arm64_code/package.json	2026-04-12 00:26:18.287297956 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.40.1/mac-arm64_code/package.json	2026-04-12 00:26:35.917449620 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.40.0",
++  "version": "1.40.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

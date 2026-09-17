@@ -1,0 +1,1888 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/amazon-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/amazon-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/amazon-order-manager.js	2026-04-12 00:24:11.174195158 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/amazon-order-manager.js	2026-04-12 00:24:29.524355755 +0000
+@@ -229,8 +229,7 @@
+                 // Delete all floating state items and insert current state
+                 const insertResult = database_1.orderDatabase.insertAmazonOrders(orders, profileId, 'amazon', true // isRefresh = true
+                 );
+-                totalUpdated +=
+-                    insertResult.deleted + insertResult.inserted + insertResult.updated;
++                totalUpdated += insertResult.inserted + insertResult.updated;
+                 totalProcessed += profileRecords.length;
+                 // Create result summary for each processed order number
+                 for (const [orderNumber, orderRecords] of Object.entries(ordersByNumber)) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/costco-order-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/costco-order-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/costco-order-manager.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/costco-order-manager.js	2026-04-12 00:24:29.525355763 +0000
+@@ -0,0 +1,352 @@
++"use strict";
++var __importDefault = (this && this.__importDefault) || function (mod) {
++    return (mod && mod.__esModule) ? mod : { "default": mod };
++};
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.costcoOrderManager = void 0;
++const profile_manager_1 = require("./profile-manager");
++const costco_order_transformer_1 = require("./costco-order-transformer");
++const database_1 = require("./database");
++const settings_manager_1 = require("./settings-manager");
++const logger_1 = __importDefault(require("./logger"));
++const costco_scraper_1 = require("./costco-scraper");
++const integration_filter_1 = require("./utils/integration-filter");
++class CostcoOrderManager {
++    async waitForPageReady(window) {
++        // Wait for page load then settle time for JS context to initialize
++        await new Promise(resolve => {
++            const onFinish = () => {
++                window.webContents.removeListener('did-finish-load', onFinish);
++                resolve();
++            };
++            window.webContents
++                .executeJavaScript('document.readyState')
++                .then(state => {
++                if (state === 'complete') {
++                    window.webContents.removeListener('did-finish-load', onFinish);
++                    resolve();
++                }
++            })
++                .catch(() => { });
++            window.webContents.on('did-finish-load', onFinish);
++        });
++        await new Promise(r => setTimeout(r, 5000));
++    }
++    async executeScraping(window, orderNumbers, targetMonth, targetYear, existingOrderNumbers) {
++        const script = this.buildScraperScript(orderNumbers, targetMonth, targetYear, existingOrderNumbers);
++        const result = await window.webContents.executeJavaScript(script);
++        return result;
++    }
++    matchScrapedOrder(record, scrapedOrders) {
++        if (record.shipment_id) {
++            const matchedOrder = scrapedOrders.find((order) => order.unique_id === record.shipment_id);
++            if (matchedOrder) {
++                console.log(`Matched Costco order by unique_id: ${record.shipment_id}`);
++                return matchedOrder;
++            }
++        }
++        console.warn(`Could not match Costco order record ${record.id} - no matching unique_id found`);
++        return null;
++    }
++    updateOrderTrackingIfChanged(record, scrapedOrder) {
++        const normalize = (value) => value ?? null;
++        const trackingChanged = normalize(scrapedOrder.shipment?.tracking_number) !==
++            normalize(record.tracking);
++        const statusChanged = normalize(scrapedOrder.shipment?.status) !==
++            normalize(record.shipment_status);
++        const dateChanged = normalize(scrapedOrder.shipment?.delivered_date ||
++            scrapedOrder.shipment?.shipped_date) !== normalize(record.shipment_date);
++        if (trackingChanged || statusChanged || dateChanged) {
++            database_1.orderDatabase.updateOrderTracking(record.id, scrapedOrder.shipment?.tracking_number, scrapedOrder.shipment?.status, scrapedOrder.shipment?.delivered_date ||
++                scrapedOrder.shipment?.shipped_date);
++            const updatedFields = [];
++            if (trackingChanged) {
++                updatedFields.push('tracking');
++                console.log(`Updated tracking: ${record.tracking} -> ${scrapedOrder.shipment?.tracking_number}`);
++            }
++            if (statusChanged) {
++                updatedFields.push('shipment status');
++                console.log(`Updated shipment status: ${record.shipment_status} -> ${scrapedOrder.shipment?.status}`);
++            }
++            if (dateChanged) {
++                updatedFields.push('shipment date');
++            }
++            return { updated: true, updatedFields };
++        }
++        return { updated: false, updatedFields: [] };
++    }
++    async importOrders(body) {
++        const { targetMonth, targetYear, profileId } = body;
++        try {
++            const existingOrders = database_1.orderDatabase.getAllOrders();
++            const existingOrderNumbers = existingOrders
++                .filter(order => order.retailer === 'costco')
++                .map(order => order.order_number);
++            console.log(`Starting Costco import for ${targetMonth !== undefined ? `month ${targetMonth}/${targetYear}` : 'current month'}...`);
++            console.log(`Found ${existingOrderNumbers.length} existing orders to filter out`);
++            const profilesToScrape = await profile_manager_1.profileManager.getProfilesToScrape(profileId, 'costco');
++            if (!profilesToScrape.success) {
++                return profilesToScrape;
++            }
++            const profiles = profilesToScrape.profiles;
++            console.log(`Will scrape from ${profiles.length} profile(s): ${profiles.map(p => p.name).join(', ')}`);
++            let totalNewOrders = 0;
++            const results = [];
++            for (const profile of profiles) {
++                try {
++                    console.log(`\n--- Starting Costco import for profile: ${profile.name} ---`);
++                    const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    await window.loadURL('https://www.costco.com/my/AccountHomeView');
++                    await this.waitForPageReady(window);
++                    const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
++                    const result = await window.webContents.executeJavaScript(script);
++                    console.log(`Profile ${profile.name}: ${result.length} raw orders found`);
++                    const transformedOrders = (0, costco_order_transformer_1.transformCostcoOrders)(result);
++                    console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
++                    // Filter by integration
++                    const filteredOrders = [];
++                    const integrationFilters = (0, integration_filter_1.generateIntegrationFilter)();
++                    for (const order of transformedOrders) {
++                        for (const [integrationId, filters] of Object.entries(integrationFilters)) {
++                            if (!filters || filters.length === 0)
++                                continue;
++                            if ((0, integration_filter_1.addressContainsFilterNumbers)(order.shipping_address?.address_line1 || null, filters)) {
++                                order.integration_id = integrationId;
++                                filteredOrders.push(order);
++                                break;
++                            }
++                        }
++                    }
++                    if (filteredOrders && filteredOrders.length > 0) {
++                        if (settings_manager_1.settingsManager.getRetailerCashbackEnabled('costco')) {
++                            const defaultCashback = settings_manager_1.settingsManager.getRetailerCashbackDefault('costco');
++                            for (const order of filteredOrders) {
++                                order.cashback = defaultCashback;
++                            }
++                        }
++                        console.log(`Profile ${profile.name}: Saving ${filteredOrders.length} orders to database...`);
++                        try {
++                            database_1.orderDatabase.insertCostcoOrders(filteredOrders, profile.id);
++                            await profile_manager_1.profileManager.updateProfileStats(profile.id);
++                            totalNewOrders += filteredOrders.length;
++                        }
++                        catch (error) {
++                            console.error(`Profile ${profile.name}: Error saving orders to database:`, error);
++                        }
++                    }
++                    await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
++                    results.push({
++                        profileId: profile.id,
++                        profileName: profile.name,
++                        ordersFound: filteredOrders.length,
++                        success: true,
++                    });
++                    existingOrderNumbers.push(...filteredOrders.map((order) => order.order_number));
++                }
++                catch (error) {
++                    console.error(`Profile ${profile.name}: Import error:`, error);
++                    await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
++                    results.push({
++                        profileId: profile.id,
++                        profileName: profile.name,
++                        ordersFound: 0,
++                        success: false,
++                        error: error instanceof Error ? error.message : 'Unknown error',
++                    });
++                }
++            }
++            console.log(`\n=== Costco Import Summary ===`);
++            console.log(`Total profiles scraped: ${profiles.length}`);
++            console.log(`Total new orders imported: ${totalNewOrders}`);
++            return {
++                success: true,
++                totalNew: totalNewOrders,
++                profileResults: results,
++                message: `Successfully imported ${totalNewOrders} new Costco orders from ${profiles.length} profile(s)`,
++            };
++        }
++        catch (error) {
++            console.error('Costco import orders error:', error);
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    async openOrderWindow(body) {
++        const { profileId, orderNumber } = body;
++        try {
++            await profile_manager_1.profileManager.viewOrderDetailWindow(profileId, orderNumber);
++            return { success: true };
++        }
++        catch (error) {
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    async rescrapeOrder(body) {
++        const { recordId } = body;
++        return this.syncOrdersBulk({ recordIds: [recordId] });
++    }
++    async syncOrdersBulk(body) {
++        const { recordIds } = body;
++        if (!recordIds || recordIds.length === 0) {
++            return {
++                success: false,
++                error: 'No record IDs provided',
++            };
++        }
++        logger_1.default.info(`Starting bulk Costco sync for ${recordIds.length} orders`);
++        const records = recordIds
++            .map((id) => database_1.orderDatabase.getOrderById(id))
++            .filter(Boolean);
++        if (records.length === 0) {
++            return {
++                success: false,
++                error: 'No valid records found for provided IDs',
++            };
++        }
++        const recordsByProfile = {};
++        for (const record of records) {
++            if (record) {
++                if (!recordsByProfile[record.profile_id]) {
++                    recordsByProfile[record.profile_id] = [];
++                }
++                recordsByProfile[record.profile_id].push(record);
++            }
++        }
++        const results = [];
++        let totalUpdated = 0;
++        let totalProcessed = 0;
++        for (const [profileId, profileRecords] of Object.entries(recordsByProfile)) {
++            try {
++                const ordersByNumber = {};
++                for (const record of profileRecords) {
++                    if (!ordersByNumber[record.order_number]) {
++                        ordersByNumber[record.order_number] = [];
++                    }
++                    ordersByNumber[record.order_number].push(record);
++                }
++                const orderNumbers = Object.keys(ordersByNumber);
++                logger_1.default.info(`Profile ${profileId}: Fetching details for ${orderNumbers.length} unique Costco orders`);
++                const { window } = await profile_manager_1.profileManager.createImportWindow(profileId);
++                await window.loadURL('https://www.costco.com/my/AccountHomeView');
++                await this.waitForPageReady(window);
++                const rawOrders = await this.executeScraping(window, orderNumbers, undefined, undefined, undefined);
++                window.close();
++                if (!rawOrders || rawOrders.length === 0) {
++                    for (const orderRecords of Object.values(ordersByNumber)) {
++                        for (const record of orderRecords) {
++                            results.push({
++                                orderId: record.id,
++                                orderNumber: record.order_number,
++                                updated: false,
++                                error: 'No order data found',
++                            });
++                            totalProcessed++;
++                        }
++                    }
++                    continue;
++                }
++                const transformedOrders = (0, costco_order_transformer_1.transformCostcoOrders)(rawOrders);
++                logger_1.default.info(`Profile ${profileId}: Got ${transformedOrders.length} transformed Costco order items`);
++                // Delete ALL orders for the scraped order numbers before re-inserting
++                const scrapedOrderNumbers = Array.from(new Set(transformedOrders.map(order => order.order_number)));
++                const deletedCount = database_1.orderDatabase.deleteOrdersByOrderNumbers(scrapedOrderNumbers);
++                if (deletedCount > 0) {
++                    logger_1.default.info(`Deleted ${deletedCount} Costco orders for refresh (will re-insert current state)`);
++                }
++                if (transformedOrders.length > 0) {
++                    if (settings_manager_1.settingsManager.getRetailerCashbackEnabled('costco')) {
++                        const defaultCashback = settings_manager_1.settingsManager.getRetailerCashbackDefault('costco');
++                        for (const order of transformedOrders) {
++                            order.cashback = defaultCashback;
++                        }
++                    }
++                    logger_1.default.info(`Inserting/updating ${transformedOrders.length} Costco orders with current state`);
++                    database_1.orderDatabase.insertCostcoOrders(transformedOrders, profileId);
++                }
++                for (const [_orderNumber, orderRecords] of Object.entries(ordersByNumber)) {
++                    for (const record of orderRecords) {
++                        totalProcessed++;
++                        if (record.shipment_status === 'Delivered') {
++                            results.push({
++                                orderId: record.id,
++                                orderNumber: record.order_number,
++                                updated: false,
++                                message: 'Skipped - already delivered',
++                            });
++                            continue;
++                        }
++                        const matchingOrders = transformedOrders.filter((order) => order.order_number === record.order_number);
++                        const scrapedOrder = this.matchScrapedOrder(record, matchingOrders);
++                        if (scrapedOrder) {
++                            const { updated, updatedFields } = this.updateOrderTrackingIfChanged(record, scrapedOrder);
++                            if (updated) {
++                                totalUpdated++;
++                                results.push({
++                                    orderId: record.id,
++                                    orderNumber: record.order_number,
++                                    updated: true,
++                                    updatedFields,
++                                    message: `Updated: ${updatedFields.join(', ')}`,
++                                });
++                            }
++                            else {
++                                results.push({
++                                    orderId: record.id,
++                                    orderNumber: record.order_number,
++                                    updated: false,
++                                    message: 'No changes detected',
++                                });
++                            }
++                        }
++                        else {
++                            results.push({
++                                orderId: record.id,
++                                orderNumber: record.order_number,
++                                updated: false,
++                                error: 'Could not match order in scraped results',
++                            });
++                        }
++                    }
++                }
++            }
++            catch (error) {
++                logger_1.default.error(`Error syncing Costco orders for profile ${profileId}:`, error);
++                for (const record of profileRecords) {
++                    results.push({
++                        orderId: record.id,
++                        orderNumber: record.order_number,
++                        updated: false,
++                        error: error instanceof Error ? error.message : 'Unknown error',
++                    });
++                    totalProcessed++;
++                }
++            }
++        }
++        return {
++            success: true,
++            totalProcessed,
++            totalUpdated,
++            results,
++            message: `Processed ${totalProcessed} Costco orders, updated ${totalUpdated}`,
++        };
++    }
++    buildScraperScript(orderNumbers, targetMonth, targetYear, existingOrderNumbers) {
++        const integrationFilters = (0, integration_filter_1.generateIntegrationFilter)();
++        return `
++      (${costco_scraper_1.costcoOrderScraper.toString()})(
++        ${orderNumbers ? JSON.stringify(orderNumbers) : 'undefined'},
++        ${targetMonth ?? 'undefined'},
++        ${targetYear ?? 'undefined'},
++        ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
++        ${JSON.stringify(integrationFilters)}
++      )()
++    `;
++    }
++}
++exports.costcoOrderManager = new CostcoOrderManager();
++//# sourceMappingURL=costco-order-manager.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/costco-order-transformer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/costco-order-transformer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/costco-order-transformer.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/costco-order-transformer.js	2026-04-12 00:24:29.525355763 +0000
+@@ -0,0 +1,209 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.transformCostcoOrders = transformCostcoOrders;
++function formatDate(dateString) {
++    if (!dateString)
++        return '';
++    try {
++        const isoMatch = dateString.match(/^(\d{4}-\d{2}-\d{2})/);
++        if (isoMatch) {
++            return isoMatch[1];
++        }
++        const date = new Date(dateString);
++        const year = date.getFullYear();
++        const month = String(date.getMonth() + 1).padStart(2, '0');
++        const day = String(date.getDate()).padStart(2, '0');
++        return `${year}-${month}-${day}`;
++    }
++    catch {
++        return dateString;
++    }
++}
++function getFirst(field) {
++    if (Array.isArray(field))
++        return field.length > 0 ? field[0] : null;
++    return field || null;
++}
++function getItemStatus(itemStatus) {
++    if (!itemStatus)
++        return { status: 'Order Placed', shippedDate: null, deliveredDate: null };
++    const delivered = getFirst(itemStatus.delivered);
++    const shipped = getFirst(itemStatus.shipped);
++    const cancelled = getFirst(itemStatus.cancelled);
++    const returned = getFirst(itemStatus.returned);
++    const cancellationRequested = getFirst(itemStatus.cancellationRequested);
++    if (returned?.quantity > 0) {
++        return {
++            status: 'Returned',
++            shippedDate: shipped?.transactionDate || null,
++            deliveredDate: delivered?.transactionDate || null,
++        };
++    }
++    if (delivered?.quantity > 0) {
++        return {
++            status: 'Delivered',
++            shippedDate: shipped?.transactionDate || null,
++            deliveredDate: delivered.transactionDate || null,
++        };
++    }
++    if (shipped?.quantity > 0) {
++        return {
++            status: 'Shipped',
++            shippedDate: shipped.transactionDate || null,
++            deliveredDate: null,
++        };
++    }
++    if (cancellationRequested?.quantity > 0) {
++        return {
++            status: 'Cancellation Requested',
++            shippedDate: null,
++            deliveredDate: null,
++        };
++    }
++    if (cancelled?.quantity > 0) {
++        return { status: 'Cancelled', shippedDate: null, deliveredDate: null };
++    }
++    return { status: 'Order Placed', shippedDate: null, deliveredDate: null };
++}
++function transformCostcoOrders(orders) {
++    const transformed = [];
++    for (const order of orders) {
++        const orderDate = formatDate(order.orderPlacedDate);
++        const payment = order.orderPayment?.[0];
++        const shipToAddresses = order.shipToAddress || [];
++        const orderDiscount = parseFloat(order.discountAmount) || 0;
++        // Calculate total merchandise across all items to distribute discount proportionally
++        let orderMerchandiseTotal = 0;
++        if (orderDiscount > 0) {
++            for (const shipTo of shipToAddresses) {
++                for (const item of shipTo.orderLineItems || []) {
++                    orderMerchandiseTotal += parseFloat(item.merchandiseTotalAmount) || 0;
++                }
++            }
++        }
++        for (const shipTo of shipToAddresses) {
++            const lineItems = shipTo.orderLineItems || [];
++            for (const item of lineItems) {
++                const itemStatusInfo = getItemStatus(item.itemStatus);
++                // Skip cancelled items
++                if (itemStatusInfo.status === 'Cancelled')
++                    continue;
++                // Calculate this item's share of the order discount (proportional to item total)
++                const rawItemTotal = parseFloat(item.merchandiseTotalAmount) || 0;
++                let itemDiscount = 0;
++                if (orderDiscount > 0 && orderMerchandiseTotal > 0) {
++                    itemDiscount = (rawItemTotal / orderMerchandiseTotal) * orderDiscount;
++                }
++                const adjustedItemTotal = Math.round((rawItemTotal - itemDiscount) * 100) / 100;
++                const qty = parseInt(item.quantity) || 1;
++                const adjustedUnitPrice = Math.round((adjustedItemTotal / qty) * 100) / 100;
++                const shipments = Array.isArray(item.shipment)
++                    ? item.shipment
++                    : item.shipment
++                        ? [item.shipment]
++                        : [];
++                if (shipments.length === 0) {
++                    // No shipment yet — create a single record
++                    const uniqueId = `${order.orderNumber}:${item.itemNumber}:no-tracking`;
++                    transformed.push({
++                        order_number: order.orderNumber,
++                        order_date: orderDate,
++                        payment_card_number: payment?.cardNumber || null,
++                        payment_type: payment?.paymentType || null,
++                        unique_id: uniqueId,
++                        shipping_address: {
++                            first_name: shipTo.firstName || '',
++                            last_name: shipTo.lastName || '',
++                            address_line1: shipTo.line1 || '',
++                            address_line2: [shipTo.line2, shipTo.line3]
++                                .filter(Boolean)
++                                .join(' '),
++                            city: shipTo.city || '',
++                            state: shipTo.state || '',
++                            zip_code: shipTo.postalCode || '',
++                            phone_number: shipTo.phoneNumber || undefined,
++                        },
++                        item: {
++                            item_number: item.itemNumber || '',
++                            description: item.itemDescription || '',
++                            unit_price: adjustedUnitPrice,
++                            qty: qty,
++                            item_total: adjustedItemTotal,
++                        },
++                        shipment: {
++                            status: itemStatusInfo.status,
++                            shipped_date: itemStatusInfo.shippedDate
++                                ? formatDate(itemStatusInfo.shippedDate)
++                                : undefined,
++                            delivered_date: itemStatusInfo.deliveredDate
++                                ? formatDate(itemStatusInfo.deliveredDate)
++                                : undefined,
++                        },
++                    });
++                }
++                else {
++                    // Distribute quantity across shipments
++                    // Costco API doesn't specify per-shipment qty, so divide evenly
++                    const baseQtyPerShipment = Math.floor(qty / shipments.length);
++                    const remainder = qty % shipments.length;
++                    // Create a record per shipment (handles split shipments)
++                    for (let si = 0; si < shipments.length; si++) {
++                        const shipment = shipments[si];
++                        const trackingNumber = shipment.trackingNumber || null;
++                        const uniqueId = `${order.orderNumber}:${item.itemNumber}:${trackingNumber || 'no-tracking'}`;
++                        // Last shipment gets remainder items
++                        const shipmentQty = baseQtyPerShipment + (si < remainder ? 1 : 0);
++                        const shipmentTotal = Math.round(shipmentQty * adjustedUnitPrice * 100) / 100;
++                        // Use shipment dates, fall back to itemStatus dates
++                        const shippedDate = shipment.shippedDate || itemStatusInfo.shippedDate;
++                        const deliveredDate = shipment.deliveredDate || itemStatusInfo.deliveredDate;
++                        // Derive status from shipment if available
++                        let status = itemStatusInfo.status;
++                        if (deliveredDate && status === 'Order Placed')
++                            status = 'Delivered';
++                        else if (shippedDate && status === 'Order Placed')
++                            status = 'Shipped';
++                        transformed.push({
++                            order_number: order.orderNumber,
++                            order_date: orderDate,
++                            payment_card_number: payment?.cardNumber || null,
++                            payment_type: payment?.paymentType || null,
++                            unique_id: uniqueId,
++                            shipping_address: {
++                                first_name: shipTo.firstName || '',
++                                last_name: shipTo.lastName || '',
++                                address_line1: shipTo.line1 || '',
++                                address_line2: [shipTo.line2, shipTo.line3]
++                                    .filter(Boolean)
++                                    .join(' '),
++                                city: shipTo.city || '',
++                                state: shipTo.state || '',
++                                zip_code: shipTo.postalCode || '',
++                                phone_number: shipTo.phoneNumber || undefined,
++                            },
++                            item: {
++                                item_number: item.itemNumber || '',
++                                description: item.itemDescription || '',
++                                unit_price: adjustedUnitPrice,
++                                qty: shipmentQty,
++                                item_total: shipmentTotal,
++                            },
++                            shipment: {
++                                tracking_number: trackingNumber || undefined,
++                                tracking_url: shipment.trackingSiteUrl || undefined,
++                                status: status,
++                                shipped_date: shippedDate ? formatDate(shippedDate) : undefined,
++                                delivered_date: deliveredDate
++                                    ? formatDate(deliveredDate)
++                                    : undefined,
++                                carrier: shipment.carrierName || undefined,
++                            },
++                        });
++                    }
++                }
++            }
++        }
++    }
++    return transformed;
++}
++//# sourceMappingURL=costco-order-transformer.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/costco-scraper.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/costco-scraper.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/costco-scraper.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/costco-scraper.js	2026-04-12 00:24:29.525355763 +0000
+@@ -0,0 +1,244 @@
++"use strict";
++// @ts-nocheck
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.costcoOrderScraper = costcoOrderScraper;
++function costcoOrderScraper(orderNumbers, month, year, existingOrderNumbers, integrationFilters = {}) {
++    return async function () {
++        const WAREHOUSE = '847';
++        const PAGE_SIZE = 50;
++        const DETAIL_BATCH_SIZE = 5;
++        // Calculate date range based on month/year or default to wide range
++        let startDate;
++        let endDate;
++        if (month !== undefined && year !== undefined) {
++            // Month is 0-indexed from the caller (JS Date.getMonth())
++            const month1 = month + 1;
++            const monthStr = String(month1).padStart(2, '0');
++            startDate = `${year}-${monthStr}-01`;
++            // End of month: day 0 of next month = last day of current month
++            const lastDay = new Date(year, month1, 0).getDate();
++            endDate = `${year}-${monthStr}-${lastDay}`;
++        }
++        else {
++            startDate = '2020-01-01';
++            const now = new Date();
++            const y = now.getFullYear();
++            const m = String(now.getMonth() + 1).padStart(2, '0');
++            const d = String(now.getDate()).padStart(2, '0');
++            endDate = `${y}-${m}-${d}`;
++        }
++        console.log(`Costco date range: ${startDate} to ${endDate}`);
++        // Build existing order number set for dedup
++        const existingSet = new Set(existingOrderNumbers || []);
++        // --- Get fresh auth token ---
++        console.log('Fetching Costco auth token...');
++        const tokenRes = await fetch('https://www.costco.com/gettoken', {
++            headers: {
++                accept: 'application/json, text/javascript, */*; q=0.01',
++                'content-type': 'application/json',
++                'x-requested-with': 'XMLHttpRequest',
++            },
++            method: 'GET',
++            credentials: 'include',
++        });
++        if (!tokenRes.ok)
++            throw new Error(`Token fetch failed: ${tokenRes.status}`);
++        const tokenData = await tokenRes.json();
++        const AUTH_TOKEN = tokenData.access_token ||
++            tokenData.token ||
++            tokenData.accessToken ||
++            tokenData.id_token;
++        if (!AUTH_TOKEN) {
++            console.log('Token response:', tokenData);
++            throw new Error('Could not extract Costco token');
++        }
++        console.log('Costco token acquired');
++        console.log('Costco token acquired');
++        const headers = {
++            accept: '*/*',
++            'content-type': 'application/json-patch+json',
++            'client-identifier': '481b1aec-aa3b-454b-b81b-48187e28f205',
++            'costco-x-authorization': `Bearer ${AUTH_TOKEN}`,
++            'costco-x-wcs-clientid': '4900eb1f-0c10-4bd9-99c3-c59e6c1ecebf',
++            'costco.env': 'ecom',
++            'costco.service': 'restOrders',
++        };
++        const gqlFetch = async (query, variables) => {
++            const res = await fetch('https://ecom-api.costco.com/ebusiness/order/v1/orders/graphql', {
++                method: 'POST',
++                headers,
++                body: JSON.stringify({ query, variables }),
++            });
++            if (!res.ok)
++                throw new Error(`HTTP ${res.status}: ${res.statusText}`);
++            return res.json();
++        };
++        // =============================================
++        // PHASE 1: Get all order numbers
++        // =============================================
++        const LIST_QUERY = `query getOnlineOrders($startDate:String!, $endDate:String!, $pageNumber:Int, $pageSize:Int, $warehouseNumber:String!) {
++    getOnlineOrders(startDate:$startDate, endDate:$endDate, pageNumber:$pageNumber, pageSize:$pageSize, warehouseNumber:$warehouseNumber) {
++      pageNumber pageSize totalNumberOfRecords
++      bcOrders {
++        orderNumber: sourceOrderNumber
++        orderPlacedDate: orderedDate
++        orderTotal
++        status
++      }
++    }
++  }`;
++        let allOrders = [];
++        // If specific order numbers provided, skip Phase 1
++        if (orderNumbers && orderNumbers.length > 0) {
++            allOrders = orderNumbers.map(num => ({ orderNumber: num }));
++            console.log(`Costco: Using ${orderNumbers.length} specific order numbers`);
++        }
++        else {
++            let page = 1;
++            console.log('Costco Phase 1: Fetching order list...');
++            while (true) {
++                const json = await gqlFetch(LIST_QUERY, {
++                    pageNumber: page,
++                    pageSize: PAGE_SIZE,
++                    startDate: startDate,
++                    endDate: endDate,
++                    warehouseNumber: WAREHOUSE,
++                });
++                const data = json.data.getOnlineOrders[0];
++                const orders = data.bcOrders || [];
++                allOrders.push(...orders);
++                console.log(`  Page ${page}: ${orders.length} orders (${allOrders.length}/${data.totalNumberOfRecords})`);
++                if (allOrders.length >= data.totalNumberOfRecords ||
++                    orders.length === 0)
++                    break;
++                page++;
++                await new Promise(r => setTimeout(r, 300));
++            }
++            // Filter out cancelled orders
++            allOrders = allOrders.filter(o => o.status !== 'Cancelled');
++            console.log(`Costco: ${allOrders.length} non-cancelled orders found`);
++            // Filter out existing order numbers
++            if (existingSet.size > 0) {
++                const before = allOrders.length;
++                allOrders = allOrders.filter(o => !existingSet.has(o.orderNumber));
++                console.log(`Costco: Filtered ${before - allOrders.length} existing orders, ${allOrders.length} new`);
++            }
++        }
++        if (allOrders.length === 0) {
++            console.log('Costco: No orders to fetch details for');
++            return [];
++        }
++        // =============================================
++        // PHASE 2: Batch-fetch full details
++        // =============================================
++        const DETAIL_QUERY = `query getOrderDetails($orderNumbers: [String]) {
++    getOrderDetails(orderNumbers: $orderNumbers) {
++      warehouseNumber
++      orderNumber: sourceOrderNumber
++      orderPlacedDate: orderedDate
++      status
++      locale
++      merchandiseTotal
++      shippingAndHandling
++      uSTaxTotal1
++      orderTotal
++      firstName
++      lastName
++      line1
++      line2
++      line3
++      city
++      state
++      postalCode
++      countryCode
++      emailAddress
++      phoneNumber
++      membershipNumber
++      discountAmount
++      orderPayment {
++        paymentType
++        totalCharged
++        cardNumber
++        nameOnCard
++      }
++      shipToAddress: orderShipTos {
++        referenceNumber
++        firstName
++        lastName
++        line1
++        line2
++        line3
++        city
++        state
++        postalCode
++        countryCode
++        phoneNumber: contactPhone
++        orderLineItems {
++          orderStatus
++          itemNumber
++          itemDescription: sourceItemDescription
++          price: unitPrice
++          quantity: orderedTotalQuantity
++          merchandiseTotalAmount
++          lineItemId
++          itemStatus {
++            orderPlaced {
++              quantity transactionDate
++            }
++            shipped {
++              quantity transactionDate
++            }
++            cancelled {
++              quantity transactionDate
++            }
++            delivered {
++              quantity transactionDate
++            }
++            returned {
++              quantity transactionDate
++            }
++            cancellationRequested {
++              quantity transactionDate
++            }
++          }
++          shipment {
++            trackingNumber
++            carrierName
++            trackingSiteUrl
++            shippedDate
++            deliveredDate
++          }
++        }
++      }
++    }
++  }`;
++        const orderNums = allOrders.map(o => o.orderNumber);
++        const orderDetails = [];
++        console.log(`Costco Phase 2: Fetching details (${DETAIL_BATCH_SIZE} at a time)...`);
++        for (let i = 0; i < orderNums.length; i += DETAIL_BATCH_SIZE) {
++            const batch = orderNums.slice(i, i + DETAIL_BATCH_SIZE);
++            const results = await Promise.all(batch.map(orderNum => gqlFetch(DETAIL_QUERY, { orderNumbers: [orderNum] })
++                .then(json => json.data.getOrderDetails)
++                .catch(err => {
++                console.warn(`Skipping Costco order ${orderNum}:`, err);
++                return null;
++            })));
++            // getOrderDetails returns an array per request, flatten
++            for (const result of results) {
++                if (result && Array.isArray(result)) {
++                    orderDetails.push(...result);
++                }
++                else if (result) {
++                    orderDetails.push(result);
++                }
++            }
++            console.log(`  ${Math.min(i + DETAIL_BATCH_SIZE, orderNums.length)}/${orderNums.length} fetched`);
++            if (i + DETAIL_BATCH_SIZE < orderNums.length) {
++                await new Promise(r => setTimeout(r, 500));
++            }
++        }
++        console.log(`Costco: ${orderDetails.length} detailed orders retrieved`);
++        return orderDetails;
++    };
++}
++//# sourceMappingURL=costco-scraper.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/database.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/database.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/database.js	2026-04-12 00:24:11.175195166 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/database.js	2026-04-12 00:24:29.525355763 +0000
+@@ -562,6 +562,76 @@
+         return result;
+     }
+     /**
++     * Insert Costco orders into the database
++     */
++    insertCostcoOrders(orders, profileId) {
++        const ignoredOrderNumbers = this.getIgnoredOrderNumbers();
++        const filteredOrders = orders.filter(order => {
++            if (ignoredOrderNumbers.has(order.order_number)) {
++                console.log(`Skipping ignored order: ${order.order_number} (${order.item.description})`);
++                return false;
++            }
++            return true;
++        });
++        const skippedByIgnore = orders.length - filteredOrders.length;
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id, cashback
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++    `);
++        const transaction = this.db.transaction((orders) => {
++            let inserted = 0, updated = 0, skipped = 0;
++            for (const order of orders) {
++                try {
++                    const existingCheck = this.db
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
++          `)
++                        .get(profileId, 'costco', order.order_number, order.unique_id);
++                    const addressString = order.shipping_address?.address_line1 || null;
++                    const totalCost = order.item.item_total || order.item.unit_price * order.item.qty;
++                    const result = insertStmt.run(profileId, 'costco', order.order_date, order.order_number, order.item.description, order.item.item_number, // Store item number in asin field
++                    null, // No UPC from Costco API
++                    order.item.unit_price.toFixed(2).toString(), `$${totalCost.toFixed(2)}`, order.item.qty, order.shipment.tracking_number || null, order.shipment.status || null, order.shipment.delivered_date ||
++                        order.shipment.shipped_date ||
++                        null, order.unique_id, addressString, new Date().toISOString(), order.integration_id, order.cashback ?? 1);
++                    if (result.changes > 0) {
++                        if (existingCheck) {
++                            updated++;
++                            console.log(`Updated Costco order: ${order.order_number} - ${order.item.description.substring(0, 50)}... - $${order.item.unit_price} [ID: ${existingCheck?.id}]`);
++                        }
++                        else {
++                            inserted++;
++                            console.log(`Inserted Costco order: ${order.order_number} - ${order.item.description.substring(0, 50)}... - $${order.item.unit_price} [NEW]`);
++                        }
++                    }
++                }
++                catch (error) {
++                    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
++                        skipped++;
++                    }
++                    else {
++                        console.error('Error inserting Costco order:', error);
++                        throw error;
++                    }
++                }
++            }
++            return { inserted, updated, skipped };
++        });
++        const result = transaction(filteredOrders);
++        result.skipped += skippedByIgnore;
++        console.log(`Costco database operation summary: ${result.inserted} inserted, ${result.updated} updated, ${result.skipped} skipped (${skippedByIgnore} ignored)`);
++        const actualCount = this.db
++            .prepare("SELECT COUNT(*) as count FROM orders WHERE profile_id = ? AND retailer = 'costco'")
++            .get(profileId);
++        console.log(`Total Costco records in database for profile ${profileId}: ${actualCount.count}`);
++        return result;
++    }
++    /**
+      * Delete orders by order numbers
+      */
+     deleteOrdersByOrderNumbers(orderNumbers) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/handlers/auth-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/auth-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/handlers/auth-handler.js	2026-04-12 00:24:11.176195175 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/auth-handler.js	2026-04-12 00:24:29.526355772 +0000
+@@ -29,7 +29,7 @@
+     let subscriptionStatus = 'trial';
+     let subscriptionExpiresAt = null;
+     let planTier = 'trial';
+-    let maxAccounts = Number.MAX_SAFE_INTEGER; // Default for trial tier
++    let maxAccounts = 1; // Default for trial tier
+     if (subscription) {
+         subscriptionStatus = subscription.status;
+         subscriptionExpiresAt = subscription.current_period_end;
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/handlers/order-handler.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/order-handler.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/handlers/order-handler.js	2026-04-12 00:24:11.176195175 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/handlers/order-handler.js	2026-04-12 00:24:29.526355772 +0000
+@@ -10,11 +10,13 @@
+ const target_order_manager_1 = require("../target-order-manager");
+ const walmart_order_manager_1 = require("../walmart-order-manager");
+ const bestbuy_order_manager_1 = require("../bestbuy-order-manager");
++const costco_order_manager_1 = require("../costco-order-manager");
+ const orderManagers = {
+     amazon: amazon_order_manager_1.amazonOrderManager,
+     target: target_order_manager_1.targetOrderManager,
+     walmart: walmart_order_manager_1.walmartOrderManager,
+     bestbuy: bestbuy_order_manager_1.bestbuyOrderManager,
++    costco: costco_order_manager_1.costcoOrderManager,
+ };
+ const handleOpenOrderWindow = async (req) => {
+     try {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/main.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/main.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/main.js	2026-04-12 00:24:11.177195183 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/main.js	2026-04-12 00:24:29.527355780 +0000
+@@ -43,7 +43,7 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
+-const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker' : 'profithub');
++const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'profithub' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ // Single instance lock - prevent multiple instances of the app
+ const gotTheLock = electron_1.app.requestSingleInstanceLock();
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/profile-manager.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/profile-manager.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/profile-manager.js	2026-04-12 00:24:11.178195192 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/profile-manager.js	2026-04-12 00:24:29.528355789 +0000
+@@ -10,6 +10,7 @@
+ const target_retailer_1 = require("./retailers/target-retailer");
+ const walmart_retailer_1 = require("./retailers/walmart-retailer");
+ const bestbuy_retailer_1 = require("./retailers/bestbuy-retailer");
++const costco_retailer_1 = require("./retailers/costco-retailer");
+ class ProfileManager {
+     profiles = [];
+     profileWindows = new Map();
+@@ -41,6 +42,7 @@
+         this.retailers.set('target', new target_retailer_1.TargetRetailer());
+         this.retailers.set('walmart', new walmart_retailer_1.WalmartRetailer());
+         this.retailers.set('bestbuy', new bestbuy_retailer_1.BestBuyRetailer());
++        this.retailers.set('costco', new costco_retailer_1.CostcoRetailer());
+     }
+     /**
+      * Get the retailer implementation for a profile
+@@ -418,6 +420,49 @@
+         }
+     }
+     /**
++     * Open Costco website in a window
++     */
++    async openCostcoWebsite(body) {
++        try {
++            const { profileId, url } = body;
++            const profile = this.profiles.find(p => p.id === profileId);
++            if (!profile) {
++                return { success: false, error: 'Profile not found' };
++            }
++            const costcoRetailer = this.retailers.get('costco');
++            if (!costcoRetailer) {
++                return {
++                    success: false,
++                    error: 'Costco retailer implementation not found',
++                };
++            }
++            const costcoUrl = url || 'https://www.costco.com/my/AccountHomeView';
++            const window = costcoRetailer.createProfileWindow(profileId, `Costco Orders - ${profile.name}`, { show: true });
++            const windowKey = `${profileId}-costco-window`;
++            this.profileWindows.set(windowKey, window);
++            window.on('closed', () => {
++                this.profileWindows.delete(windowKey);
++                console.log(`Costco window closed for profile: ${profile.name}`);
++            });
++            window.loadURL(costcoUrl).catch(err => {
++                console.warn(`Initial load failed for Costco window (${profile.name}), retrying:`, err.message);
++                if (!window.isDestroyed()) {
++                    window.loadURL(costcoUrl).catch(retryErr => {
++                        console.error(`Retry also failed for Costco window (${profile.name}):`, retryErr.message);
++                    });
++                }
++            });
++            return { success: true };
++        }
++        catch (error) {
++            console.error('Error opening Costco website:', error);
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    /**
+      * Open any retailer website in a window - generic handler
+      */
+     async openRetailerWebsite(body) {
+@@ -449,6 +494,11 @@
+                     profileId,
+                     url: url || defaultUrl,
+                 });
++            case 'costco':
++                return this.openCostcoWebsite({
++                    profileId,
++                    url: url || defaultUrl,
++                });
+             default:
+                 return { success: false, error: `Unknown retailer: ${retailer}` };
+         }
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/retailers/bestbuy-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/retailers/bestbuy-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/retailers/bestbuy-retailer.js	2026-04-12 00:24:11.178195192 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/retailers/bestbuy-retailer.js	2026-04-12 00:24:29.529355798 +0000
+@@ -53,8 +53,121 @@
+         };
+     }
+     async openLoginWindow(profileId, profile) {
+-        // BestBuy uses cookie import instead of login window
+-        return { success: true };
++        try {
++            const window = await this.openBestBuyLogin(profileId, profile);
++            return { success: true, window };
++        }
++        catch (error) {
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    async openBestBuyLogin(profileId, profile) {
++        const window = this.createProfileWindow(profileId, `BestBuy Login - ${profile.name}`, { show: true });
++        let loginCompleted = false;
++        const handleNavigation = async (_event, url) => {
++            try {
++                if (window.isDestroyed() || loginCompleted)
++                    return;
++                console.log(`BestBuy profile ${profileId} navigated to:`, url);
++                // 2FA / verification pages — show helper message and wait
++                if (url.includes('/identity/verify') ||
++                    url.includes('/identity/mfa') ||
++                    url.includes('/identity/challenge') ||
++                    url.includes('verification')) {
++                    console.log(`BestBuy 2FA/verification detected for ${profile.name}`);
++                    await new Promise(resolve => setTimeout(resolve, 1000));
++                    if (window.isDestroyed())
++                        return;
++                    await window.webContents.executeJavaScript(`
++            (function() {
++              try {
++                if (document.getElementById('bb-2fa-notice')) return;
++                const div = document.createElement('div');
++                div.id = 'bb-2fa-notice';
++                div.innerHTML = 'Complete verification to continue. Window will close after login.';
++                div.style.cssText = 'position:fixed;top:20px;right:20px;background:#2196F3;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
++                document.body.appendChild(div);
++                setTimeout(() => { try { div.remove(); } catch(e) {} }, 10000);
++              } catch(e) {}
++            })()
++          `);
++                    return;
++                }
++                // After login, BestBuy redirects back to purchase history
++                if (url.includes('purchasehistory') || url.includes('/account')) {
++                    await new Promise(resolve => setTimeout(resolve, 2000));
++                    if (window.isDestroyed())
++                        return;
++                    const isLoggedIn = await window.webContents.executeJavaScript(`
++            (function() {
++              try {
++                const hasSignIn = document.querySelector('a[href*="/identity/signin"]') !== null ||
++                                  document.querySelector('.sign-in-btn') !== null;
++                const hasAccount = document.querySelector('.account-menu') !== null ||
++                                   document.querySelector('[class*="AccountMenu"]') !== null ||
++                                   document.querySelector('a[href*="/profile"]') !== null ||
++                                   document.body.textContent.includes('Order History') ||
++                                   document.body.textContent.includes('My Account');
++
++                if (hasAccount && !hasSignIn) {
++                  try {
++                    const div = document.createElement('div');
++                    div.innerHTML = 'Successfully logged in! Window will close automatically.';
++                    div.style.cssText = 'position:fixed;top:20px;right:20px;background:#4CAF50;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
++                    document.body.appendChild(div);
++                  } catch(e) {}
++                  return true;
++                }
++                return false;
++              } catch(e) {
++                return false;
++              }
++            })()
++          `);
++                    if (isLoggedIn) {
++                        loginCompleted = true;
++                        console.log(`Profile ${profile.name} BestBuy login successful`);
++                        profile.sessionActive = true;
++                        profile.status = 'logged-in';
++                        // Flush session to disk
++                        setTimeout(async () => {
++                            try {
++                                const profileSession = this.getProfileSession(profileId);
++                                await profileSession.flushStorageData();
++                                console.log(`Profile ${profile.name} BestBuy session data flushed`);
++                            }
++                            catch (error) {
++                                console.error('Error flushing session:', error);
++                            }
++                        }, 1000);
++                        // Auto-close window
++                        setTimeout(() => {
++                            try {
++                                if (!window.isDestroyed()) {
++                                    console.log(`Auto-closing BestBuy login window for ${profile.name}`);
++                                    window.close();
++                                }
++                            }
++                            catch (error) {
++                                console.error('Error auto-closing window:', error);
++                            }
++                        }, 2000);
++                    }
++                }
++            }
++            catch (error) {
++                console.error('BestBuy navigation handler error:', error);
++            }
++        };
++        window.webContents.on('did-navigate', handleNavigation);
++        window.webContents.on('did-navigate-in-page', handleNavigation);
++        // Navigate to purchase history — BestBuy will redirect to login if not authenticated,
++        // then redirect back to purchase history after successful login
++        await window.loadURL('https://www.bestbuy.com/purchasehistory/purchases');
++        return window;
+     }
+     async createViewOrderDetailWindow(profileId, orderNumber, showWindow = true, profile) {
+         if (!profile) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/retailers/costco-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/retailers/costco-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/retailers/costco-retailer.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/retailers/costco-retailer.js	2026-04-12 00:24:29.529355798 +0000
+@@ -0,0 +1,207 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.CostcoRetailer = void 0;
++const electron_1 = require("electron");
++const base_retailer_1 = require("./base-retailer");
++const window_menu_1 = require("../utils/window-menu");
++const COSTCO_VALIDATION_SCRIPT = `
++  (function() {
++    try {
++      const hasSignIn = document.querySelector('a[href*="/LogonForm"]') !== null ||
++                        document.querySelector('a[href*="/signin"]') !== null;
++
++      const hasAccount = document.querySelector('#myaccount-react-d') !== null ||
++                         document.querySelector('[class*="MyAccount"]') !== null ||
++                         document.body.textContent.includes('My Account') ||
++                         document.body.textContent.includes('Sign Out') ||
++                         document.body.textContent.includes('My Orders');
++
++      if (hasAccount) return true;
++      if (hasSignIn) return false;
++
++      return document.querySelector('.order-status') !== null ||
++             document.querySelector('[class*="order"]') !== null;
++    } catch(e) {
++      return false;
++    }
++  })()
++`;
++const CHROME_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36';
++class CostcoRetailer extends base_retailer_1.BaseRetailer {
++    name = 'costco';
++    initializedSessions = new Set();
++    getProfileSession(profileId) {
++        const profileSession = super.getProfileSession(profileId);
++        profileSession.setUserAgent(CHROME_USER_AGENT);
++        // Fix sec-ch-ua headers to match real Chrome (prevents Akamai bot detection)
++        const sessionKey = profileSession.storagePath || profileId;
++        if (!this.initializedSessions.has(sessionKey)) {
++            this.initializedSessions.add(sessionKey);
++            profileSession.webRequest.onBeforeSendHeaders({ urls: ['<all_urls>'] }, (details, callback) => {
++                const headers = { ...details.requestHeaders };
++                headers['sec-ch-ua'] =
++                    '"Chromium";v="134", "Not:A-Brand";v="24", "Google Chrome";v="134"';
++                headers['sec-ch-ua-mobile'] = '?0';
++                headers['sec-ch-ua-platform'] = '"Windows"';
++                headers['User-Agent'] = CHROME_USER_AGENT;
++                headers['Accept-Language'] = 'en-US,en;q=0.9';
++                callback({ requestHeaders: headers });
++            });
++        }
++        return profileSession;
++    }
++    /**
++     * Override to create windows with proper isolation settings.
++     */
++    createProfileWindow(profileId, title, options = {}) {
++        const profileSession = this.getProfileSession(profileId);
++        const win = new electron_1.BrowserWindow({
++            width: options.width || 1200,
++            height: options.height || 800,
++            show: options.show ?? false,
++            title,
++            webPreferences: {
++                session: profileSession,
++                nodeIntegration: false,
++                contextIsolation: true,
++                sandbox: false,
++            },
++        });
++        (0, window_menu_1.addNavigationMenu)(win);
++        return win;
++    }
++    getRetailerConfig() {
++        return {
++            ordersPageUrl: 'https://www.costco.com/my/AccountHomeView',
++            loginPagePatterns: ['/LogonForm', 'signin.costco.com'],
++            validationScript: COSTCO_VALIDATION_SCRIPT,
++            cookieDomain: '.costco.com',
++            essentialCookies: ['costco_sess', 'COSTCOSESSIONCOOKIE'],
++            identificationCookies: ['C_LOC', 'WC_AUTHENTICATION'],
++        };
++    }
++    async openLoginWindow(profileId, profile) {
++        // Costco uses cookie import (like BestBuy) because
++        // Kasada bot detection blocks Electron login
++        return { success: true };
++    }
++    async createViewOrderDetailWindow(profileId, orderNumber, showWindow = true, profile) {
++        if (!profile) {
++            throw new Error('Profile not found');
++        }
++        const orderUrl = `https://www.costco.com/myaccount/#/app/4900eb1f-0c10-4bd9-99c3-c59e6c1ecebf/orderdetails/${orderNumber}`;
++        const window = this.createProfileWindow(profileId, `Costco Order - ${profile.name}`, { show: showWindow });
++        await window.loadURL(orderUrl);
++        return { profile, window };
++    }
++    async createScrapingWindow(profileId, profile) {
++        if (!profile) {
++            throw new Error('Profile not found');
++        }
++        const window = this.createProfileWindow(profileId, `Costco Orders - ${profile.name}`, { show: false });
++        return { profile, window };
++    }
++    async validateSessionWithQuickCheck(profileId) {
++        const isValid = await this.validateCostcoSession(profileId);
++        if (!isValid) {
++            throw new Error('Costco session expired');
++        }
++    }
++    async validateSession(profile) {
++        console.log(`Validating Costco session for profile ${profile.name}...`);
++        try {
++            const isValid = await this.validateCostcoSession(profile.id);
++            if (isValid) {
++                console.log(`Profile ${profile.name} Costco session validated successfully`);
++                profile.sessionActive = true;
++                profile.status = 'logged-in';
++            }
++            else {
++                console.log(`Profile ${profile.name} Costco session expired`);
++                profile.sessionActive = false;
++                profile.status = 'idle';
++                throw new Error('Costco session expired');
++            }
++        }
++        catch (error) {
++            console.log(`Profile ${profile.name} validation failed:`, error instanceof Error ? error.message : String(error));
++            profile.sessionActive = false;
++            profile.status = 'idle';
++            throw error;
++        }
++    }
++    /**
++     * Validate Costco session by loading the account page and checking
++     * if we get redirected to login (meaning cookies expired).
++     */
++    async validateCostcoSession(profileId) {
++        try {
++            const window = this.createProfileWindow(profileId, 'Costco Validation', {
++                show: false,
++            });
++            try {
++                try {
++                    await window.loadURL('https://www.costco.com/my/AccountHomeView');
++                }
++                catch (loadError) {
++                    // ERR_ABORTED can happen when Kasada blocks redirected login page
++                    const currentUrl = window.webContents.getURL();
++                    if (currentUrl.includes('/LogonForm') ||
++                        currentUrl.includes('signin.costco.com') ||
++                        currentUrl.includes('/signin')) {
++                        console.log('Costco session expired - redirect to login was blocked by bot detection');
++                        return false;
++                    }
++                    if (!currentUrl || currentUrl === 'about:blank') {
++                        console.log('Costco validation failed - page did not load');
++                        return false;
++                    }
++                }
++                // Costco does client-side redirects — poll for up to 8 seconds
++                const isLoginUrl = (url) => url.includes('/LogonForm') ||
++                    url.includes('signin.costco.com') ||
++                    url.includes('/signin');
++                for (let i = 0; i < 16; i++) {
++                    await new Promise(r => setTimeout(r, 500));
++                    const url = window.webContents.getURL();
++                    console.log(`Costco validation poll ${i + 1}: ${url}`);
++                    if (isLoginUrl(url)) {
++                        console.log('Costco session expired - redirected to login');
++                        return false;
++                    }
++                }
++                const finalUrl = window.webContents.getURL();
++                console.log(`Costco validation: final URL = ${finalUrl}`);
++                if (isLoginUrl(finalUrl)) {
++                    console.log('Costco session expired - redirected to login');
++                    return false;
++                }
++                // Check DOM for account content as final confirmation
++                const hasAccount = await window.webContents.executeJavaScript(COSTCO_VALIDATION_SCRIPT);
++                console.log(`Costco DOM validation: ${hasAccount}`);
++                return hasAccount;
++            }
++            finally {
++                window.close();
++            }
++        }
++        catch (error) {
++            console.error('Costco validation error:', error);
++            return false;
++        }
++    }
++    /**
++     * Import Costco cookies - delegates to base class
++     */
++    async importCostcoCookies(cookieInput, profileId, skipValidation = false, profile) {
++        if (!profile) {
++            console.error(`Profile with ID ${profileId} not found`);
++            return false;
++        }
++        return this.importCookies(cookieInput, profileId, profile, {
++            skipValidation,
++        });
++    }
++}
++exports.CostcoRetailer = CostcoRetailer;
++//# sourceMappingURL=costco-retailer.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/retailers/target-retailer.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/retailers/target-retailer.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/retailers/target-retailer.js	2026-04-12 00:24:11.179195200 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/retailers/target-retailer.js	2026-04-12 00:24:29.529355798 +0000
+@@ -189,181 +189,72 @@
+     /**
+      * Validate session with a quick check
+      */
+-    async validateSessionWithQuickCheck(profileId, retryCount = 1) {
+-        // Try the validation with retries for temporary issues
++    async validateSessionWithQuickCheck(profileId) {
++        const isValid = await this.attemptSessionValidation(profileId);
++        if (!isValid) {
++            throw new Error('Target session expired');
++        }
++    }
++    async attemptSessionValidation(profileId) {
++        const testWindow = new electron_1.BrowserWindow({
++            width: 800,
++            height: 600,
++            show: false,
++            webPreferences: {
++                session: this.getProfileSession(profileId),
++                nodeIntegration: false,
++                contextIsolation: true,
++            },
++        });
+         try {
+-            return await this.attemptSessionValidation(profileId);
++            try {
++                await testWindow.loadURL('https://www.target.com/orders?lnk=acct_nav_my_account');
++            }
++            catch (loadError) {
++                // ERR_ABORTED can happen on redirect to login
++                const currentUrl = testWindow.webContents.getURL();
++                console.log(`Target load error (${loadError.errno}), current URL: ${currentUrl}`);
++                if (currentUrl.includes('/login') ||
++                    !currentUrl ||
++                    currentUrl === 'about:blank') {
++                    console.log('Target session expired - failed to load or redirected to login');
++                    return false;
++                }
++            }
++            // Poll for client-side redirects (up to 3 seconds)
++            for (let i = 0; i < 6; i++) {
++                await new Promise(r => setTimeout(r, 500));
++                if (testWindow.isDestroyed())
++                    return false;
++                const url = testWindow.webContents.getURL();
++                console.log(`Target validation poll ${i + 1}: ${url}`);
++                if (url.includes('/login')) {
++                    console.log('Target session expired - redirected to login');
++                    return false;
++                }
++            }
++            if (testWindow.isDestroyed())
++                return false;
++            const finalUrl = testWindow.webContents.getURL();
++            console.log(`Target validation: final URL = ${finalUrl}`);
++            if (finalUrl.includes('/login')) {
++                console.log('Target session expired - redirected to login');
++                return false;
++            }
++            // If we're still on the orders page (not redirected to login), session is valid
++            // Target always redirects to /login if not authenticated
++            console.log('Target session valid - stayed on orders page');
++            return true;
+         }
+         catch (error) {
+-            // If we have retries left and it's a connection error, retry
+-            if (retryCount > 0 &&
+-                error.message &&
+-                (error.message.includes('Connection to Target refused') ||
+-                    error.message.includes('Internet connection error') ||
+-                    error.message.includes('Failed to load Target page'))) {
+-                console.log(`Retrying Target validation after error: ${error.message} (${retryCount} attempts remaining)`);
+-                // Wait a moment before retrying
+-                await new Promise(resolve => setTimeout(resolve, 2000));
+-                // Retry with one less retry count
+-                return this.validateSessionWithQuickCheck(profileId, retryCount - 1);
+-            }
+-            // No more retries or not a retriable error - rethrow
+-            throw error;
++            console.error('Target validation error:', error);
++            return false;
+         }
+-    }
+-    async attemptSessionValidation(profileId) {
+-        return new Promise((resolve, reject) => {
+-            const profileSession = this.getProfileSession(profileId);
+-            // Set detailed Chrome user agent and security headers to match Target's expectations
+-            const chromeUserAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36';
+-            profileSession.webRequest.onBeforeSendHeaders((details, callback) => {
+-                // Apply complete set of headers to match the Target API request format
+-                details.requestHeaders['User-Agent'] = chromeUserAgent;
+-                details.requestHeaders['accept'] = '*/*';
+-                details.requestHeaders['accept-language'] = 'en-US,en;q=0.9';
+-                // Set security-related headers
+-                details.requestHeaders['sec-ch-ua'] =
+-                    '"Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"';
+-                details.requestHeaders['sec-ch-ua-mobile'] = '?0';
+-                details.requestHeaders['sec-ch-ua-platform'] = '"Windows"';
+-                details.requestHeaders['sec-fetch-dest'] = 'empty';
+-                details.requestHeaders['sec-fetch-mode'] = 'cors';
+-                details.requestHeaders['sec-fetch-site'] = 'same-site';
+-                // Set content type for JSON requests
+-                if (details.url.includes('api.target.com') ||
+-                    details.url.includes('gsp.target.com') ||
+-                    details.url.includes('telemetry_data')) {
+-                    details.requestHeaders['content-type'] = 'application/json';
+-                    details.requestHeaders['priority'] = 'u=1, i';
+-                }
+-                // Fix the Referer header to match Target's login page format
+-                if (details.requestHeaders['Referer']) {
+-                    if (details.requestHeaders['Referer'].includes('Electron')) {
+-                        details.requestHeaders['Referer'] =
+-                            'https://www.target.com/login?client_id=ecom-web-1.0.0&ui_namespace=ui-default&back_button_action=browser&keep_me_signed_in=true&kmsi_default=false&actions=create_session_request_username&signin_amr=true';
+-                    }
+-                }
+-                callback({ requestHeaders: details.requestHeaders });
+-            });
+-            // Configure Content Security Policy to allow Target's external resources for validation
+-            profileSession.webRequest.onHeadersReceived((details, callback) => {
+-                if (details.url.includes('target.com')) {
+-                    // Find any CSP headers
+-                    const responseHeaders = details.responseHeaders || {};
+-                    // Either modify existing CSP or add a new one that allows Target's required domains
+-                    const newCSP = "default-src 'self' *.target.com *.targetimg1.com *.scene7.com *.zeronaught.com client.px-cloud.net edge.fullstory.com rs.fullstory.com d.btttag.com 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' *.target.com *.targetimg1.com *.scene7.com client.px-cloud.net; connect-src 'self' *.target.com *.targetimg1.com *.scene7.com *.zeronaught.com client.px-cloud.net edge.fullstory.com rs.fullstory.com d.btttag.com;";
+-                    // Delete any existing CSP headers
+-                    if (responseHeaders['content-security-policy']) {
+-                        delete responseHeaders['content-security-policy'];
+-                    }
+-                    // Add our new relaxed CSP header
+-                    responseHeaders['content-security-policy'] = [newCSP];
+-                    callback({ responseHeaders });
+-                }
+-                else {
+-                    callback({ responseHeaders: details.responseHeaders });
+-                }
+-            });
+-            // Simplified window creation without preload scripts
+-            const testWindow = new electron_1.BrowserWindow({
+-                width: 800,
+-                height: 600,
+-                show: false, // Hidden validation
+-                webPreferences: {
+-                    session: profileSession,
+-                    nodeIntegration: false,
+-                    contextIsolation: false,
+-                    webSecurity: true,
+-                    allowRunningInsecureContent: false,
+-                },
+-            });
+-            const timeout = setTimeout(() => {
++        finally {
++            if (!testWindow.isDestroyed()) {
+                 testWindow.close();
+-                reject(new Error('Validation timeout - Target may be experiencing slowness or limiting requests'));
+-            }, 20000); // 20 second timeout to handle slower responses from Target
+-            testWindow.webContents.once('did-finish-load', async () => {
+-                try {
+-                    // Check if we're redirected to login page
+-                    const currentUrl = testWindow.webContents.getURL();
+-                    if (currentUrl.includes('signin') || currentUrl.includes('login')) {
+-                        clearTimeout(timeout);
+-                        testWindow.close();
+-                        reject(new Error('Redirected to Target login page'));
+-                        return;
+-                    }
+-                    // Check if we can see order elements on the orders page
+-                    // Use a more robust and comprehensive check for logged-in state
+-                    const validationScript = `
+-            // Check for common logged-in indicators in the page text
+-            (document.body.textContent || '').includes('Your Orders') ||
+-            (document.body.textContent || '').includes('Order History') ||
+-            (document.body.textContent || '').includes('Past Orders') ||
+-            (document.body.textContent || '').includes('Order Details') ||
+-            (document.body.textContent || '').includes('Track Order') ||
+-            (document.body.textContent || '').includes('My Account') ||
+-            (document.body.textContent || '').includes('Sign Out') ||
+-
+-            // Check for common logged-in selectors
+-            document.querySelector('.AccountHeader') !== null ||
+-            document.querySelector('[data-test="orderHistoryList"]') !== null ||
+-            document.querySelector('[data-test="orderHistory"]') !== null ||
+-            document.querySelector('[data-test="myaccount"]') !== null ||
+-            document.querySelector('[data-test="accountNav"]') !== null ||
+-            document.querySelector('[data-test="accountMenu"]') !== null ||
+-
+-            // Check for any account navigation elements
+-            document.querySelector('.AccountNav') !== null ||
+-            document.querySelector('.account-header') !== null ||
+-            document.querySelector('.user-greeting') !== null ||
+-
+-            // Check for sign-out link which is usually only present when logged in
+-            document.querySelector('a[href*="logout"]') !== null ||
+-            document.querySelector('a[href*="sign-out"]') !== null ||
+-
+-            // Check if we're not on the login page (negative indicator)
+-            !(document.querySelector('input[name="username"]') !== null &&
+-              document.querySelector('input[name="password"]') !== null)
+-          `;
+-                    const hasValidElements = await testWindow.webContents.executeJavaScript(validationScript);
+-                    clearTimeout(timeout);
+-                    testWindow.close();
+-                    if (hasValidElements) {
+-                        resolve();
+-                    }
+-                    else {
+-                        // Get current URL to help with debugging
+-                        const currentUrl = await testWindow.webContents.executeJavaScript('window.location.href');
+-                        // Capture page title for additional context
+-                        const pageTitle = await testWindow.webContents.executeJavaScript('document.title');
+-                        reject(new Error(`Target session validation failed: Could not detect logged-in state elements. URL: ${currentUrl}, Title: ${pageTitle}`));
+-                    }
+-                }
+-                catch (error) {
+-                    clearTimeout(timeout);
+-                    testWindow.close();
+-                    reject(error);
+-                }
+-            });
+-            testWindow.webContents.once('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+-                clearTimeout(timeout);
+-                testWindow.close();
+-                console.log(`Failed to load Target page (${errorCode}): ${errorDescription} - URL: ${validatedURL}`);
+-                // Special handling for certain error codes
+-                if (errorCode === -102) {
+-                    // Connection refused - could be offline or Target blocking us
+-                    reject(new Error(`Connection to Target refused - may be offline or temporary block`));
+-                }
+-                else if (errorCode === -106) {
+-                    // Internet disconnected
+-                    reject(new Error(`Internet connection error - check network connectivity`));
+-                }
+-                else {
+-                    reject(new Error(`Failed to load Target page (${errorCode}): ${errorDescription}`));
+-                }
+-            });
+-            // Load the orders page using the correct URL format
+-            testWindow.loadURL('https://www.target.com/orders?lnk=acct_nav_my_account');
+-        });
++            }
++        }
+     }
+     /**
+      * Import Target cookies from user input
+@@ -471,248 +362,6 @@
+         }
+     }
+     /**
+-     * Validate imported Target session
+-     */
+-    async validateImportedTargetSession(profileId) {
+-        return new Promise(resolve => {
+-            try {
+-                console.log('Validating Target session for profile ' + profileId);
+-                // Get the Target session
+-                const targetSession = this.getProfileSession(profileId);
+-                // Create a hidden window to test the session - no preload needed
+-                const window = new electron_1.BrowserWindow({
+-                    width: 800,
+-                    height: 600,
+-                    show: false, // Hidden validation window
+-                    webPreferences: {
+-                        session: targetSession,
+-                        nodeIntegration: false,
+-                        contextIsolation: false,
+-                        webSecurity: true,
+-                        allowRunningInsecureContent: false,
+-                    },
+-                });
+-                // Set a timeout - using a longer timeout for Target's validation
+-                // since Target may apply rate limiting or anti-bot measures
+-                const timeoutId = setTimeout(() => {
+-                    if (!window.isDestroyed()) {
+-                        window.destroy();
+-                    }
+-                    console.log('Target session validation timed out for profile ' + profileId);
+-                    // Despite timeout, if we already found auth cookies earlier, consider it valid
+-                    // The validation is mostly a visual confirmation
+-                    resolve(true);
+-                }, 25000); // 25 second timeout
+-                // Listen for navigation
+-                window.webContents.on('did-navigate', async (event, url) => {
+-                    console.log('Target validation navigated to: ' + url);
+-                    // If redirected to login, session is invalid
+-                    if (url.includes('/login')) {
+-                        clearTimeout(timeoutId);
+-                        if (!window.isDestroyed()) {
+-                            window.destroy();
+-                        }
+-                        console.log('Target session validation failed - redirected to login');
+-                        resolve(false);
+-                    }
+-                    // If we made it to the orders page, session is valid
+-                    else if (url.includes('/orders')) {
+-                        // Delay a bit to ensure page loads
+-                        setTimeout(async () => {
+-                            try {
+-                                // More robust and comprehensive check for login status
+-                                const isLoggedIn = await window.webContents.executeJavaScript(`
+-                  (function() {
+-                    try {
+-                      // Debug info about the current page
+-                      const url = window.location.href;
+-                      const pageTitle = document.title;
+-                      console.log("Current page: " + url + " / Title: " + pageTitle);
+-
+-                      // Get page content and log the first 100 chars for debugging
+-                      const pageContent = document.body.textContent || '';
+-                      console.log("Page content starts with: " + pageContent.substring(0, 100).replace(/\\s+/g, ' '));
+-
+-                      // Enhanced and more comprehensive checks for Target authentication
+-                      const accountIndicators = [
+-                        // Text content checks
+-                        { type: 'text', value: 'My Account', found: pageContent.includes('My Account') },
+-                        { type: 'text', value: 'Profile', found: pageContent.includes('Profile') },
+-                        { type: 'text', value: 'Orders', found: pageContent.includes('Orders') },
+-                        { type: 'text', value: 'Order History', found: pageContent.includes('Order History') },
+-                        { type: 'text', value: 'Past Orders', found: pageContent.includes('Past Orders') },
+-                        { type: 'text', value: 'Sign Out', found: pageContent.includes('Sign Out') },
+-                        { type: 'text', value: 'Log Out', found: pageContent.includes('Log Out') },
+-                        { type: 'text', value: 'Order Details', found: pageContent.includes('Order Details') },
+-                        { type: 'text', value: 'Track Order', found: pageContent.includes('Track Order') },
+-                        { type: 'text', value: 'Account Settings', found: pageContent.includes('Account Settings') },
+-
+-                        // CSS selector checks
+-                        { type: 'selector', value: '.AccountHeader', found: document.querySelector('.AccountHeader') !== null },
+-                        { type: 'selector', value: '[data-test="@web/AccountHeader"]', found: document.querySelector('[data-test="@web/AccountHeader"]') !== null },
+-                        { type: 'selector', value: '[data-test="@web/AccountLink"]', found: document.querySelector('[data-test="@web/AccountLink"]') !== null },
+-                        { type: 'selector', value: '[data-test="orderHistoryList"]', found: document.querySelector('[data-test="orderHistoryList"]') !== null },
+-                        { type: 'selector', value: '[data-test="orderHistory"]', found: document.querySelector('[data-test="orderHistory"]') !== null },
+-                        { type: 'selector', value: '.accountMenu', found: document.querySelector('.accountMenu') !== null },
+-                        { type: 'selector', value: '[data-test="accountNav"]', found: document.querySelector('[data-test="accountNav"]') !== null },
+-                        { type: 'selector', value: '[data-test="accountMenu"]', found: document.querySelector('[data-test="accountMenu"]') !== null },
+-                        { type: 'selector', value: '.AccountNav', found: document.querySelector('.AccountNav') !== null },
+-                        { type: 'selector', value: '.account-header', found: document.querySelector('.account-header') !== null },
+-                        { type: 'selector', value: '.user-greeting', found: document.querySelector('.user-greeting') !== null },
+-                        { type: 'selector', value: 'a[href*="logout"]', found: document.querySelector('a[href*="logout"]') !== null },
+-                        { type: 'selector', value: 'a[href*="sign-out"]', found: document.querySelector('a[href*="sign-out"]') !== null },
+-                      ];
+-
+-                      // Count found indicators
+-                      const foundIndicators = accountIndicators.filter(i => i.found);
+-
+-                      // Allow some login elements as Target's account page might include some
+-                      // interactive form elements that look like login forms
+-                      const loginElements = [
+-                        { element: 'input[name="username"]', found: document.querySelector('input[name="username"]') !== null },
+-                        { element: 'input[name="password"]', found: document.querySelector('input[name="password"]') !== null },
+-                        { element: 'form[action*="login"]', found: document.querySelector('form[action*="login"]') !== null },
+-                        { element: 'form[action*="signin"]', found: document.querySelector('form[action*="signin"]') !== null },
+-                        { element: '.login-form', found: document.querySelector('.login-form') !== null },
+-                        { element: '.signin-form', found: document.querySelector('.signin-form') !== null },
+-                      ];
+-
+-                      // Count found login elements
+-                      const foundLoginElements = loginElements.filter(i => i.found);
+-                      const loginElementCount = foundLoginElements.length;
+-                      const isOnLoginPage = loginElementCount >= 2;
+-
+-                      // Check for response type
+-                      const isJson = pageContent.includes('"responseType":"json"');
+-                      const isOnOrdersPage = url.includes('/orders');
+-                      const isOnHomePage = url === 'https://www.target.com/' || url === 'https://www.target.com';
+-
+-                      // Accept any of these conditions as validation of being logged in:
+-                      // 1. We're on the orders page and have at least one account indicator
+-                      // 2. We're on the home page and have at least 2 account indicators
+-                      // 3. We're on any page with 3+ account indicators and not on a login page
+-                      const isLoggedIn = (
+-                        (isOnOrdersPage && foundIndicators.length > 0) ||
+-                        (isOnHomePage && foundIndicators.length >= 2) ||
+-                        (foundIndicators.length >= 3 && !isOnLoginPage)
+-                      );
+-
+-                      // Additional debug data
+-                      const headers = {};
+-                      try {
+-                        // Try to get csrf token as an extra verification
+-                        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+-                        if (csrfMeta) {
+-                          headers['csrf-token'] = csrfMeta.getAttribute('content');
+-                        }
+-                      } catch (e) {
+-                        console.error("Error getting CSRF token:", e);
+-                      }
+-
+-                      // Comprehensive result
+-                      const result = {
+-                        isLoggedIn,
+-                        hasLoginForm: isOnLoginPage,
+-                        debug: {
+-                          url,
+-                          pageTitle,
+-                          foundIndicators,
+-                          foundLoginElements,
+-                          loginElementCount,
+-                          isOnOrdersPage,
+-                          isOnHomePage,
+-                          isOnLoginPage,
+-                          isJson,
+-                          headers,
+-                          indicatorsFound: foundIndicators.length,
+-                          loginElementsFound: loginElementCount
+-                        }
+-                      };
+-
+-                      console.log("Enhanced login detection result:", JSON.stringify(result));
+-                      return result;
+-                    } catch(err) {
+-                      console.error("Error in login detection:", err);
+-                      return {
+-                        isLoggedIn: false,
+-                        hasLoginForm: false,
+-                        error: err.message
+-                      };
+-                    }
+-                  })()
+-                `);
+-                                clearTimeout(timeoutId);
+-                                if (!window.isDestroyed()) {
+-                                    window.destroy();
+-                                }
+-                                console.log('Login check debug info:', JSON.stringify(isLoggedIn.debug || {}));
+-                                // Log detailed debug info
+-                                console.log('Login detection debug info:', JSON.stringify({
+-                                    isLoggedIn: isLoggedIn.isLoggedIn,
+-                                    hasLoginForm: isLoggedIn.hasLoginForm,
+-                                    url: isLoggedIn.debug?.url,
+-                                    pageTitle: isLoggedIn.debug?.pageTitle,
+-                                    indicatorsFound: isLoggedIn.debug?.indicatorsFound || 0,
+-                                    loginElementsFound: isLoggedIn.debug?.loginElementsFound || 0,
+-                                }));
+-                                // We'll be extremely lenient with validation - any indication of success is good enough
+-                                // because Target's anti-bot measures may sometimes interfere with accurate detection
+-                                const successIndicators = [
+-                                    // Primary check - is_logged_in flag from our comprehensive checks
+-                                    isLoggedIn.isLoggedIn,
+-                                    // Secondary check - if we have multiple account indicators but no login form
+-                                    isLoggedIn.debug?.indicatorsFound >= 1 &&
+-                                        !isLoggedIn.hasLoginForm,
+-                                    // If we're on the orders page and not on a login page (based on URL only)
+-                                    isLoggedIn.debug?.isOnOrdersPage &&
+-                                        !isLoggedIn.debug?.isOnLoginPage,
+-                                    // If we have auth cookies (from prior check) and are not on a login page
+-                                    !isLoggedIn.hasLoginForm &&
+-                                        isLoggedIn.debug?.loginElementsFound < 2,
+-                                ];
+-                                // If ANY of our success indicators are true, consider it a success
+-                                if (successIndicators.some(indicator => indicator)) {
+-                                    console.log('Target session validation successful - detected logged-in state based on one or more indicators');
+-                                    console.log('Success indicators:', JSON.stringify(successIndicators));
+-                                    resolve(true);
+-                                }
+-                                else {
+-                                    console.log('Target session validation failed - no success indicators detected');
+-                                    console.log('Failed indicators:', JSON.stringify(successIndicators));
+-                                    resolve(false);
+-                                }
+-                            }
+-                            catch (error) {
+-                                console.error('Error during Target session validation check:', error);
+-                                clearTimeout(timeoutId);
+-                                if (!window.isDestroyed()) {
+-                                    window.destroy();
+-                                }
+-                                resolve(false);
+-                            }
+-                        }, 2000);
+-                    }
+-                });
+-                // Handle load errors
+-                window.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+-                    clearTimeout(timeoutId);
+-                    if (!window.isDestroyed()) {
+-                        window.destroy();
+-                    }
+-                    console.log(`Target session validation failed - page failed to load (${errorCode}): ${errorDescription} - URL: ${validatedURL}`);
+-                    // Return false for any load error - we consider the session invalid if we can't load the page
+-                    resolve(false);
+-                });
+-                // Load the orders page which should redirect to login if not authenticated
+-                window.loadURL('https://www.target.com/orders?lnk=acct_nav_my_account');
+-            }
+-            catch (error) {
+-                console.error('Error validating Target session:', error);
+-                resolve(false);
+-            }
+-        });
+-    }
+-    /**
+      * Create a browser window for Target website
+      */
+     async createTargetWebsiteWindow(profileId, profile, url = 'https://www.target.com', showWindow = false) {
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/types/costco.js /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/types/costco.js
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/dist-electron/types/costco.js	1970-01-01 00:00:00.000000000 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/dist-electron/types/costco.js	2026-04-12 00:24:29.530355807 +0000
+@@ -0,0 +1,3 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++//# sourceMappingURL=costco.js.map
+\ No newline at end of file
+
+--- /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.10.0/mac-arm64_code/package.json	2026-04-12 00:24:11.182195226 +0000
++++ /home/runner/work/buyingaio-bgtracker-copy/buyingaio-bgtracker-copy/releases/v1.20.1/mac-arm64_code/package.json	2026-04-12 00:24:29.533355833 +0000
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.10.0",
++  "version": "1.20.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {

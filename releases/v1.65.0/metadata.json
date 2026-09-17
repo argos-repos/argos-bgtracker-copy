@@ -1,0 +1,69 @@
+{
+  "tag": "v1.65.0",
+  "name": "1.65.0",
+  "published_at": "2026-06-26T04:48:11Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.65.0",
+  "body": "- update bfmr example address filter + zip example\r\n- fix tool tip being covered into window top bar\r\n- updated deal finder to detect 10%, 15%, 20% cashback\r\n- improve deal find auto checkout\r\n",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 121522315,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126617,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 116973478,
+      "download_count": 10
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 121301,
+      "download_count": 7
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 128008601,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 134834,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 123419348,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 131144,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 96109159,
+      "download_count": 14
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 101663,
+      "download_count": 13
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 15
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 49
+    }
+  ]
+}
