@@ -1,0 +1,69 @@
+{
+  "tag": "v1.7.2",
+  "name": "1.7.2",
+  "published_at": "2025-12-27T21:18:24Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.7.2",
+  "body": "Ever been **incorrectly paid out by BG**?\r\nWrong commit, bad commit, or no commit at all?\r\nWant to **maximize profit** without manually checking every single order?\r\n\r\nSay no more :eyes:\r\n\r\n### :mag: **New Payout Variance Feature**\r\n\r\nYou can now **instantly compare payouts** and see exactly where money was gained or lost.\r\n\r\nWith this update, you can:\r\n\r\n* :white_check_mark: Quickly spot **underpaid orders**\r\n* :chart_with_downwards_trend: Identify items paid **less than expected**\r\n* :chart_with_upwards_trend: See items that were paid **more than before**\r\n* :detective: Catch even those **small, sneaky discrepancies** (yes, even a few dollars)\r\n\r\nAs you scale, manual checking becomes tedious and error-prone. This feature does the heavy lifting for you\u2014**no missed orders, no lost money**.\r\n\r\n:moneybag: Every dollar counts in this economy.\r\nAnd hey\u2026 those recovered dollars might just pay for your **BGTracker subscription** :wink:\r\n*Spend money to make money.*\r\n\r\nAs the year comes to a close, this feature helps you feel confident and secure:\r\n\r\n* No dollars missed\r\n* No stones unturned\r\n* Just clean data and optimized payouts",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119757346,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126360,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115376877,
+      "download_count": 17
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120453,
+      "download_count": 15
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126263657,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132725,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121822779,
+      "download_count": 4
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129814,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94842120,
+      "download_count": 42
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99655,
+      "download_count": 31
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 44
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 144
+    }
+  ]
+}

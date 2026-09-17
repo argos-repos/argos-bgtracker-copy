@@ -1,0 +1,69 @@
+{
+  "tag": "v1.8.0",
+  "name": "1.8.0",
+  "published_at": "2026-01-03T00:25:58Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.8.0",
+  "body": "### :sparkles: Improvements & New Features\r\n\r\n* Reworked **Deals Page** for easier browsing and shopping:\r\n\r\n  * Add items to cart per profile\r\n  * Checkout all items per profile at once\r\n  * Quick checkout option\r\n  * Performance improvements\r\n* Added direct URLs on the Deals page\r\n* New **Dark Theme**  easier on the eyes for long browsing sessions :crescent_moon:\r\n* Added tracking numbers to UPC payout details\r\n* Amazon order history export/import (almost complete)\r\n\r\n### :tools: Fixes\r\n\r\n* Fixed Amazon duplicate order issue\r\n* Fixed New Year bug that prevented importing new orders\r\n* Ignored orders no longer sync payouts\r\n* Improved update notifications\r\n* Cleaned up Orders Dashboard text\r\n* Check if retail profiles are logged in before import/sync\r\n* Various UI fixes and improvements",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119785740,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 128046,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115405535,
+      "download_count": 12
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120645,
+      "download_count": 7
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126256348,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132976,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121851403,
+      "download_count": 3
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129847,
+      "download_count": 0
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94865597,
+      "download_count": 14
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99826,
+      "download_count": 11
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 15
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 25
+    }
+  ]
+}

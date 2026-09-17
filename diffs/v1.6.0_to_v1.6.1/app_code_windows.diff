@@ -1,0 +1,2171 @@
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/amazon-eligibility-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/amazon-eligibility-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/amazon-eligibility-manager.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/amazon-eligibility-manager.js	2026-01-04 20:38:39
+@@ -21,8 +21,6 @@
+     activeWindows = new Set();
+     // Price tolerance for matching (5% difference allowed)
+     PRICE_TOLERANCE = 0.05;
+-    // Max ASINs per cart add request
+-    CART_BATCH_SIZE = 10;
+     // Timeout for eligibility check (45 seconds like Puppeteer version)
+     ELIGIBILITY_TIMEOUT = 45000;
+     /**
+@@ -168,84 +166,70 @@
+                 }
+                 return { failedResults, passedDeals };
+             }
+-            // Create window once, reuse for all batches
++            // Create window for cart check
+             window = this.createEligibilityWindow(checkProfileId);
+-            // Split deals into batches of CART_BATCH_SIZE
+-            const batches = [];
+-            for (let i = 0; i < deals.length; i += this.CART_BATCH_SIZE) {
+-                batches.push(deals.slice(i, i + this.CART_BATCH_SIZE));
++            const asins = deals.map(d => d.asin);
++            const cartUrl = this.buildCartAddUrl(asins);
++            logger_1.default.info(`Stock check: ${deals.length} item(s)`);
++            // Load the cart add URL
++            await Promise.race([
++                window.loadURL(cartUrl),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('Cart page load timeout')), 30000)),
++            ]);
++            // Wait for page to render
++            await new Promise(resolve => setTimeout(resolve, 3000));
++            // Parse the cart page
++            const script = this.buildCartParserScript();
++            const cartResult = await window.webContents.executeJavaScript(script);
++            logger_1.default.info(`Cart parse: success=${cartResult.success}, items=${cartResult.items?.length || 0}`);
++            if (!cartResult.success) {
++                logger_1.default.warn(`Cart parse failed: ${cartResult.error}`);
++                // Return error for all deals
++                for (const deal of deals) {
++                    failedResults.set(deal.dealId, this.createFailedResult('error', null, deal.expectedPrice, cartResult.error || 'Failed to parse cart'));
++                }
++                return { failedResults, passedDeals };
+             }
+-            logger_1.default.info(`Batch stock check: ${deals.length} items in ${batches.length} batch(es) of up to ${this.CART_BATCH_SIZE}`);
+-            // Process each batch
+-            for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+-                const batch = batches[batchIndex];
+-                const asins = batch.map(d => d.asin);
+-                const cartUrl = this.buildCartAddUrl(asins);
+-                logger_1.default.info(`Processing batch ${batchIndex + 1}/${batches.length}: ${asins.length} item(s).`);
+-                // Load the cart add URL
+-                await Promise.race([
+-                    window.loadURL(cartUrl),
+-                    new Promise((_, reject) => setTimeout(() => reject(new Error('Cart page load timeout')), 30000)),
+-                ]);
+-                // Wait for page to render
+-                await new Promise(resolve => setTimeout(resolve, 3000));
+-                // Parse the cart page
+-                const script = this.buildCartParserScript();
+-                const cartResult = await window.webContents.executeJavaScript(script);
+-                logger_1.default.info(`  Cart parse: success=${cartResult.success}, items=${cartResult.items?.length || 0}`);
+-                if (!cartResult.success) {
+-                    logger_1.default.warn(`  Cart parse failed: ${cartResult.error}`);
+-                    // Return error for this batch's deals
+-                    for (const deal of batch) {
+-                        failedResults.set(deal.dealId, this.createFailedResult('error', null, deal.expectedPrice, cartResult.error || 'Failed to parse cart'));
+-                    }
+-                    continue; // Move to next batch
++            // Create a map of ASIN to cart item for quick lookup
++            const cartItemMap = new Map();
++            for (const item of cartResult.items) {
++                cartItemMap.set(item.asin, {
++                    price: item.price,
++                    priceValue: item.priceValue,
++                    inStock: item.inStock,
++                });
++                logger_1.default.info(`  ${item.asin}: $${item.priceValue} - ${item.inStock ? 'in stock' : 'out of stock'}`);
++            }
++            // Process each deal
++            for (const deal of deals) {
++                const cartItem = cartItemMap.get(deal.asin);
++                if (!cartItem) {
++                    // Item not in cart - likely out of stock or invalid ASIN
++                    logger_1.default.info(`  ${deal.asin} not found in cart - treating as out of stock`);
++                    failedResults.set(deal.dealId, this.createFailedResult('out_of_stock', null, deal.expectedPrice, 'Item not added to cart - may be out of stock'));
++                    continue;
+                 }
+-                // Create a map of ASIN to cart item for quick lookup
+-                const cartItemMap = new Map();
+-                for (const item of cartResult.items) {
+-                    cartItemMap.set(item.asin, {
+-                        price: item.price,
+-                        priceValue: item.priceValue,
+-                        inStock: item.inStock,
+-                    });
+-                    logger_1.default.info(`    ${item.asin}: $${item.priceValue} - ${item.inStock ? 'in stock' : 'out of stock'}`);
++                // Check stock status
++                if (!cartItem.inStock) {
++                    failedResults.set(deal.dealId, this.createFailedResult('out_of_stock', cartItem.price, deal.expectedPrice, 'Item is out of stock'));
++                    continue;
+                 }
+-                // Process each deal in this batch
+-                for (const deal of batch) {
+-                    const cartItem = cartItemMap.get(deal.asin);
+-                    if (!cartItem) {
+-                        // Item not in cart - likely out of stock or invalid ASIN
+-                        logger_1.default.info(`    ${deal.asin} not found in cart - treating as out of stock`);
+-                        failedResults.set(deal.dealId, this.createFailedResult('out_of_stock', null, deal.expectedPrice, 'Item not added to cart - may be out of stock'));
++                // Check price if expected price provided
++                if (deal.expectedPrice && cartItem.priceValue) {
++                    const { matches, difference } = this.pricesMatch(cartItem.priceValue, deal.expectedPrice);
++                    logger_1.default.info(`  ${deal.asin}: $${cartItem.priceValue} vs expected $${deal.expectedPrice} (${difference.toFixed(1)}% diff) - ${matches ? 'MATCH' : 'MISMATCH'}`);
++                    if (!matches) {
++                        failedResults.set(deal.dealId, this.createFailedResult('price_mismatch', cartItem.price, deal.expectedPrice, `Price mismatch: $${cartItem.priceValue} vs expected $${deal.expectedPrice} (${difference.toFixed(1)}% difference)`));
+                         continue;
+                     }
+-                    // Check stock status
+-                    if (!cartItem.inStock) {
+-                        failedResults.set(deal.dealId, this.createFailedResult('out_of_stock', cartItem.price, deal.expectedPrice, 'Item is out of stock'));
+-                        continue;
+-                    }
+-                    // Check price if expected price provided
+-                    if (deal.expectedPrice && cartItem.priceValue) {
+-                        const { matches, difference } = this.pricesMatch(cartItem.priceValue, deal.expectedPrice);
+-                        logger_1.default.info(`    ${deal.asin}: $${cartItem.priceValue} vs expected $${deal.expectedPrice} (${difference.toFixed(1)}% diff) - ${matches ? 'MATCH' : 'MISMATCH'}`);
+-                        if (!matches) {
+-                            failedResults.set(deal.dealId, this.createFailedResult('price_mismatch', cartItem.price, deal.expectedPrice, `Price mismatch: $${cartItem.priceValue} vs expected $${deal.expectedPrice} (${difference.toFixed(1)}% difference)`));
+-                            continue;
+-                        }
+-                    }
+-                    // Item passed stock/price check - add to passed deals
+-                    passedDeals.push({
+-                        asin: deal.asin,
+-                        dealId: deal.dealId,
+-                        expectedPrice: deal.expectedPrice,
+-                        currentPrice: cartItem.price || undefined,
+-                    });
+                 }
+-                // Small delay between batches to avoid rate limiting
+-                if (batchIndex < batches.length - 1) {
+-                    await new Promise(resolve => setTimeout(resolve, 500));
+-                }
++                // Item passed stock/price check - add to passed deals
++                passedDeals.push({
++                    asin: deal.asin,
++                    dealId: deal.dealId,
++                    expectedPrice: deal.expectedPrice,
++                    currentPrice: cartItem.price || undefined,
++                });
+             }
+             // Log summary
+             logger_1.default.info(`Batch stock check complete: ${passedDeals.length} passed, ${failedResults.size} failed`);
+@@ -424,6 +408,167 @@
+             if (win && !win.isDestroyed()) {
+                 win.close();
+             }
++        }
++    }
++    /**
++     * Open a visible browser window with profile session and navigate to checkout
++     * Opens the product page, sets max quantity, and clicks Buy Now
++     */
++    async openCheckout(profileId, asin, quantity) {
++        try {
++            // Check if profile exists
++            const profileResult = await profile_manager_1.profileManager.getProfilesToScrape(profileId);
++            if (!profileResult.success || !profileResult.profiles) {
++                return {
++                    success: false,
++                    error: profileResult.error || 'Profile not found',
++                };
++            }
++            const profile = profileResult.profiles.find(p => p.retailer === 'amazon');
++            if (!profile) {
++                return {
++                    success: false,
++                    error: 'Amazon profile not found',
++                };
++            }
++            logger_1.default.info(`Opening checkout for ASIN ${asin} with profile ${profile.name}, qty=${quantity || 'max'}`);
++            // Create a HIDDEN window initially
++            const profileSession = this.getProfileSession(profileId);
++            const window = new electron_1.BrowserWindow({
++                width: 1200,
++                height: 800,
++                show: false, // Start hidden
++                webPreferences: {
++                    session: profileSession,
++                },
++            });
++            const url = `https://www.amazon.com/dp/${asin}`;
++            // Load the product page
++            await Promise.race([
++                window.loadURL(url),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('Page load timeout')), 30000)),
++            ]);
++            // Wait for page to render
++            await new Promise(resolve => setTimeout(resolve, 2000));
++            // Build script to set quantity and click Buy Now
++            const targetQty = quantity || 999; // Default to max if not specified
++            const checkoutScript = `
++        (async function() {
++          const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
++
++          try {
++            // Wait for page to be ready
++            await delay(500);
++
++            // Try SELECT dropdown first
++            const quantityDropdown = document.querySelector('#quantity');
++            if (quantityDropdown && quantityDropdown.tagName === 'SELECT') {
++              const options = Array.from(quantityDropdown.options);
++              const quantities = options
++                .map(opt => parseInt(opt.value))
++                .filter(val => !isNaN(val) && val > 0);
++
++              if (quantities.length > 0) {
++                const maxQty = Math.max(...quantities);
++                const targetValue = Math.min(${targetQty}, maxQty);
++                quantityDropdown.value = targetValue.toString();
++                quantityDropdown.dispatchEvent(new Event('change', { bubbles: true }));
++                await delay(500);
++              }
++            } else {
++              // Try span-based quantity selector (click to open dropdown)
++              const quantitySpan = document.querySelector('#a-autoid-0-announce, span.a-dropdown-prompt');
++              if (quantitySpan) {
++                quantitySpan.click();
++                await delay(500);
++
++                // Find all quantity options in the dropdown
++                const dropdownItems = document.querySelectorAll('.a-popover-wrapper li a, #quantity-dropdown li a');
++                if (dropdownItems.length > 0) {
++                  // Find the target quantity or closest available
++                  let targetItem = null;
++                  for (const item of dropdownItems) {
++                    const qtyValue = parseInt(item.textContent?.trim() || '0');
++                    if (qtyValue === ${targetQty}) {
++                      targetItem = item;
++                      break;
++                    }
++                  }
++                  // If exact qty not found, use max available
++                  if (!targetItem) {
++                    targetItem = dropdownItems[dropdownItems.length - 1];
++                  }
++                  if (targetItem) {
++                    targetItem.click();
++                    await delay(500);
++                  }
++                }
++              } else {
++                // Try input field
++                const quantityInput = document.querySelector('input[name="quantity"]');
++                if (quantityInput) {
++                  const max = parseInt(quantityInput.getAttribute('max') || '999');
++                  const targetValue = Math.min(${targetQty}, max);
++                  quantityInput.value = targetValue.toString();
++                  quantityInput.dispatchEvent(new Event('input', { bubbles: true }));
++                  quantityInput.dispatchEvent(new Event('change', { bubbles: true }));
++                  await delay(500);
++                }
++              }
++            }
++
++            // Click Buy Now button
++            await delay(300);
++            const buyNowButton = document.getElementById('buy-now-button');
++            if (buyNowButton && !buyNowButton.disabled) {
++              buyNowButton.click();
++              return { success: true, buyNowClicked: true };
++            } else {
++              // Try alternative selectors
++              const altBuyNow = document.querySelector('#one-click-button, input[name="submit.buy-now"]');
++              if (altBuyNow) {
++                altBuyNow.click();
++                return { success: true, buyNowClicked: true };
++              }
++            }
++
++            return { success: false, buyNowClicked: false, error: 'Buy Now button not found' };
++          } catch (error) {
++            return { success: false, error: error.message };
++          }
++        })()
++      `;
++            // Execute the script
++            const scriptResult = await window.webContents.executeJavaScript(checkoutScript);
++            if (!scriptResult.buyNowClicked) {
++                logger_1.default.warn(`Could not click Buy Now for ${asin}: ${scriptResult.error}`);
++                window.show(); // Show window anyway so user can see what happened
++                return {
++                    success: false,
++                    error: scriptResult.error || 'Could not click Buy Now',
++                };
++            }
++            // Wait for navigation to checkout page
++            logger_1.default.info(`Waiting for checkout page navigation...`);
++            await new Promise(resolve => setTimeout(resolve, 3000));
++            // Check if we're on checkout page
++            const currentUrl = window.webContents.getURL();
++            const isCheckoutPage = currentUrl.includes('/checkout/') ||
++                currentUrl.includes('/gp/buy/') ||
++                currentUrl.includes('/gp/checkout/');
++            logger_1.default.info(`Current URL: ${currentUrl}, isCheckout: ${isCheckoutPage}`);
++            // Show the window now that we're at checkout (or close to it)
++            window.show();
++            window.focus();
++            logger_1.default.info(`Checkout window shown for ${asin} with profile ${profile.name}`);
++            return { success: true };
++        }
++        catch (error) {
++            logger_1.default.error(`Error opening checkout for ${asin}:`, error);
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
+         }
+     }
+     /**
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/amazon-order-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/amazon-order-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/amazon-order-manager.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/amazon-order-manager.js	2026-01-04 20:38:39
+@@ -69,158 +69,6 @@
+         }
+         return result;
+     }
+-    // Helper: Match scraped order to database record
+-    matchScrapedOrder(record, matchingOrders) {
+-        let scrapedOrder = null;
+-        // Priority 1: Match by shipment_id
+-        if (record.shipment_id) {
+-            scrapedOrder = matchingOrders.find((order) => order.shipment_id === record.shipment_id);
+-            if (scrapedOrder) {
+-                console.log(`Matched order by shipment_id: ${record.shipment_id}`);
+-                return scrapedOrder;
+-            }
+-        }
+-        // Priority 2: Match by ASIN + units
+-        if (record.asin) {
+-            scrapedOrder = matchingOrders.find((order) => order.asin === record.asin && order.units === record.units);
+-            if (scrapedOrder) {
+-                console.log(`Matched order by ASIN + units: ${record.asin} (${record.units} units)`);
+-                return scrapedOrder;
+-            }
+-        }
+-        // Priority 3: Match by item name similarity
+-        scrapedOrder = matchingOrders.find((order) => {
+-            const dbItem = (record.item || '').toLowerCase();
+-            const scrapedItem = (order.item || '').toLowerCase();
+-            return (dbItem.includes(scrapedItem.substring(0, 20)) ||
+-                scrapedItem.includes(dbItem.substring(0, 20)));
+-        });
+-        if (scrapedOrder) {
+-            console.log(`Matched order by item name similarity`);
+-            return scrapedOrder;
+-        }
+-        // Fallback: Use first match
+-        if (matchingOrders.length > 0) {
+-            console.log(`Using first available match (${matchingOrders.length} total items in order)`);
+-            return matchingOrders[0];
+-        }
+-        return null;
+-    }
+-    // Helper: Detect and handle shipment split
+-    detectShipmentSplit(record, matchingOrders) {
+-        if (!record.shipment_id && record.asin && record.units > 1) {
+-            const asinMatches = matchingOrders.filter((order) => order.asin === record.asin && order.shipment_id);
+-            if (asinMatches.length > 1) {
+-                const totalScrapedUnits = asinMatches.reduce((sum, order) => sum + order.units, 0);
+-                if (totalScrapedUnits === record.units) {
+-                    console.log(`Detected shipment split: ${record.units} units split into ${asinMatches.length} shipments`);
+-                    return { isSplit: true, splitOrders: asinMatches };
+-                }
+-            }
+-        }
+-        return { isSplit: false };
+-    }
+-    // Helper: Handle shipment split by creating new records
+-    handleShipmentSplit(record, splitOrders) {
+-        // Delete the original record
+-        database_1.orderDatabase.deleteOrderById(record.id);
+-        console.log(`Deleted original record ${record.id}`);
+-        // Create new records for each shipment
+-        const newRecords = [];
+-        for (const splitOrder of splitOrders) {
+-            const newOrderData = {
+-                date: record.date,
+-                order_number: record.order_number,
+-                archive: record.archive,
+-                item: record.item,
+-                url: record.url,
+-                unit_price: record.unit_price,
+-                cost: `$${(parseFloat(record.unit_price.replace(/[^0-9.]/g, '')) * splitOrder.units).toFixed(2)}`,
+-                tracking: splitOrder.tracking,
+-                payout: null,
+-                profit: null,
+-                cashback: record.cashback,
+-                address: record.address,
+-                asin: record.asin,
+-                upc: record.upc,
+-                units: splitOrder.units,
+-                shipment_status: splitOrder.shipment_status,
+-                shipment_date: splitOrder.shipment_date,
+-                shipment_id: splitOrder.shipment_id,
+-                integration_id: record.integration_id,
+-            };
+-            database_1.orderDatabase.insertOrders([newOrderData], record.profile_id);
+-            newRecords.push({
+-                units: splitOrder.units,
+-                shipment_id: splitOrder.shipment_id,
+-                tracking: splitOrder.tracking,
+-                status: splitOrder.shipment_status,
+-            });
+-            console.log(`Created new record for shipment ${splitOrder.shipment_id} with ${splitOrder.units} units`);
+-        }
+-        return { newRecords };
+-    }
+-    // Helper: Handle UUID shipment_id replacement
+-    handleShipmentIdReplacement(record, scrapedOrder) {
+-        if (record.shipment_id &&
+-            this.isUUID(record.shipment_id) &&
+-            scrapedOrder.shipment_id &&
+-            record.shipment_id !== scrapedOrder.shipment_id) {
+-            console.log(`Record ${record.id} has UUID shipment_id but scraped data has different shipment_id. Replacing record.`);
+-            // Delete the old record
+-            database_1.orderDatabase.deleteOrderById(record.id);
+-            // Create new record with scraped data
+-            const newOrderData = {
+-                date: record.date,
+-                order_number: record.order_number,
+-                archive: record.archive,
+-                item: record.item,
+-                url: record.url,
+-                unit_price: record.unit_price,
+-                cost: record.cost,
+-                tracking: scrapedOrder.tracking,
+-                payout: record.payout,
+-                profit: record.profit,
+-                cashback: record.cashback,
+-                address: record.address,
+-                asin: record.asin,
+-                upc: record.upc,
+-                units: record.units,
+-                shipment_status: scrapedOrder.shipment_status,
+-                shipment_date: scrapedOrder.shipment_date,
+-                shipment_id: scrapedOrder.shipment_id,
+-                integration_id: record.integration_id,
+-            };
+-            database_1.orderDatabase.insertOrders([newOrderData], record.profile_id);
+-            console.log(`Replaced record ${record.id} (UUID ${record.shipment_id}) with new shipment_id ${scrapedOrder.shipment_id}`);
+-            return true;
+-        }
+-        return false;
+-    }
+-    // Helper: Update order tracking if changed
+-    updateOrderTrackingIfChanged(record, scrapedOrder) {
+-        const trackingChanged = scrapedOrder.tracking !== record.tracking;
+-        const statusChanged = scrapedOrder.shipment_status !== record.shipment_status;
+-        const dateChanged = scrapedOrder.shipment_date !== record.shipment_date;
+-        if (trackingChanged || statusChanged || dateChanged) {
+-            database_1.orderDatabase.updateOrderTracking(record.id, scrapedOrder.tracking, scrapedOrder.shipment_status, scrapedOrder.shipment_date);
+-            const updatedFields = [];
+-            if (trackingChanged) {
+-                updatedFields.push('tracking');
+-                console.log(`Updated tracking: ${record.tracking} -> ${scrapedOrder.tracking}`);
+-            }
+-            if (statusChanged) {
+-                updatedFields.push('shipment status');
+-                console.log(`Updated shipment status: ${record.shipment_status} -> ${scrapedOrder.shipment_status}`);
+-            }
+-            if (dateChanged) {
+-                updatedFields.push('shipment date');
+-                console.log(`Updated shipment date: ${record.shipment_date} -> ${scrapedOrder.shipment_date}`);
+-            }
+-            return { updated: true, updatedFields };
+-        }
+-        return { updated: false, updatedFields: [] };
+-    }
+     // Public methods that can be called from handlers
+     async openOrderWindow(body) {
+         const { profileId, orderNumber } = body;
+@@ -265,7 +113,7 @@
+             // Execute scraping for this specific order
+             const { orders } = await this.executeScraping(window, [record.order_number], undefined, undefined, undefined, profile.isBusinessProfile || false);
+             window.close();
+-            console.log('Scarpe Result');
++            console.log('Scrape Result:');
+             console.log(orders);
+             if (!orders || orders.length === 0) {
+                 return {
+@@ -273,76 +121,27 @@
+                     error: 'No order data found during rescraping',
+                 };
+             }
+-            // Find the scraped orders that match our database record
+-            const matchingOrders = orders.filter((order) => order.order_number === record.order_number);
+-            if (matchingOrders.length === 0) {
+-                return {
+-                    success: false,
+-                    error: 'Order not found in scraped results',
+-                };
+-            }
+-            // Check for shipment split scenario
+-            const splitResult = this.detectShipmentSplit(record, matchingOrders);
+-            if (splitResult.isSplit && splitResult.splitOrders) {
+-                const { newRecords } = this.handleShipmentSplit(record, splitResult.splitOrders);
+-                return {
+-                    success: true,
+-                    updated: true,
+-                    splitDetected: true,
+-                    message: `Order split into ${splitResult.splitOrders.length} separate shipments`,
+-                    originalRecord: recordId,
+-                    newRecords,
+-                    deletedOriginal: true,
+-                };
+-            }
+-            // Match scraped order to database record
+-            const scrapedOrder = this.matchScrapedOrder(record, matchingOrders);
+-            if (!scrapedOrder) {
+-                return {
+-                    success: false,
+-                    error: 'Could not match order in scraped results',
+-                };
+-            }
+-            // Check if record has UUID shipment_id and needs replacement
+-            if (this.handleShipmentIdReplacement(record, scrapedOrder)) {
+-                return {
+-                    success: true,
+-                    updated: true,
+-                    replacedRecord: true,
+-                    message: 'Replaced record with new shipment_id',
+-                    oldShipmentId: record.shipment_id,
+-                    newShipmentId: scrapedOrder.shipment_id,
+-                    oldData: {
+-                        tracking: record.tracking,
+-                        shipment_status: record.shipment_status,
+-                        shipment_date: record.shipment_date,
+-                    },
+-                    newData: {
+-                        tracking: scrapedOrder.tracking,
+-                        shipment_status: scrapedOrder.shipment_status,
+-                        shipment_date: scrapedOrder.shipment_date,
+-                    },
+-                };
+-            }
+-            // Standard update logic for existing records
+-            const { updated, updatedFields } = this.updateOrderTrackingIfChanged(record, scrapedOrder);
+-            console.log(`Rescraping complete for order ${record.order_number}: ${updated ? `Updated ${updatedFields.join(', ')}` : 'No changes needed'}`);
++            // Snapshot approach: Delete all unlocked items, insert current state
++            const result = database_1.orderDatabase.insertAmazonOrders(orders, record.profile_id, 'amazon', true // isRefresh = true
++            );
++            console.log(`✅ Refresh complete for order ${record.order_number}:`, result);
+             return {
+                 success: true,
+-                updated,
+-                message: updated
+-                    ? `Updated ${updatedFields.join(', ')}`
+-                    : 'Order data is already up to date',
+-                oldData: {
+-                    tracking: record.tracking,
+-                    shipment_status: record.shipment_status,
+-                    shipment_date: record.shipment_date,
++                message: `Refreshed order ${record.order_number}`,
++                orderNumber: record.order_number,
++                stats: {
++                    deleted: result.deleted,
++                    inserted: result.inserted,
++                    updated: result.updated,
++                    total: orders.length,
+                 },
+-                newData: {
+-                    tracking: scrapedOrder.tracking,
+-                    shipment_status: scrapedOrder.shipment_status,
+-                    shipment_date: scrapedOrder.shipment_date,
+-                },
++                items: orders.map((o) => ({
++                    units: o.units,
++                    tracking: o.tracking,
++                    status: o.shipment_status,
++                    shipment_id: o.shipment_id,
++                    isLocked: !!(o.shipment_id && !this.isUUID(o.shipment_id)),
++                })),
+             };
+         }
+         catch (error) {
+@@ -420,91 +219,30 @@
+                     }
+                     continue;
+                 }
+-                // Now process each order's records against the scraped results
++                // Delete all floating state items and insert current state
++                const insertResult = database_1.orderDatabase.insertAmazonOrders(orders, profileId, 'amazon', true // isRefresh = true
++                );
++                totalUpdated +=
++                    insertResult.deleted + insertResult.inserted + insertResult.updated;
++                totalProcessed += profileRecords.length;
++                // Create result summary for each processed order number
+                 for (const [orderNumber, orderRecords] of Object.entries(ordersByNumber)) {
+-                    // Process each database record against the scraped results
+-                    for (const record of orderRecords) {
+-                        totalProcessed++;
+-                        // Skip delivered orders
+-                        if (record.shipment_status === 'Delivered') {
+-                            results.push({
+-                                orderId: record.id,
+-                                orderNumber: record.order_number,
+-                                updated: false,
+-                                message: 'Skipped - already delivered',
+-                            });
+-                            continue;
+-                        }
+-                        const matchingOrders = orders.filter((order) => order.order_number === record.order_number);
+-                        // Check for shipment split scenario first
+-                        const splitResult = this.detectShipmentSplit(record, matchingOrders);
+-                        if (splitResult.isSplit && splitResult.splitOrders) {
+-                            const { newRecords } = this.handleShipmentSplit(record, splitResult.splitOrders);
+-                            totalUpdated++;
+-                            results.push({
+-                                orderId: record.id,
+-                                orderNumber: record.order_number,
+-                                updated: true,
+-                                splitDetected: true,
+-                                changes: `Split into ${splitResult.splitOrders.length} shipments`,
+-                                newRecords: newRecords.length,
+-                            });
+-                            continue; // Skip normal processing for this record
+-                        }
+-                        // Match scraped order to database record
+-                        const scrapedOrder = this.matchScrapedOrder(record, matchingOrders);
+-                        if (scrapedOrder) {
+-                            // Check if record has UUID shipment_id and needs replacement
+-                            if (this.handleShipmentIdReplacement(record, scrapedOrder)) {
+-                                totalUpdated++;
+-                                results.push({
+-                                    orderId: record.id,
+-                                    orderNumber: record.order_number,
+-                                    updated: true,
+-                                    replacedRecord: true,
+-                                    changes: 'Replaced record with new shipment_id',
+-                                    oldShipmentId: record.shipment_id,
+-                                    newShipmentId: scrapedOrder.shipment_id,
+-                                    oldTracking: record.tracking,
+-                                    newTracking: scrapedOrder.tracking,
+-                                });
+-                                continue;
+-                            }
+-                            // Standard update logic for existing records
+-                            const { updated, updatedFields } = this.updateOrderTrackingIfChanged(record, scrapedOrder);
+-                            if (updated) {
+-                                totalUpdated++;
+-                                results.push({
+-                                    orderId: record.id,
+-                                    orderNumber: record.order_number,
+-                                    updated: true,
+-                                    changes: updatedFields.join(', '),
+-                                    oldTracking: record.tracking,
+-                                    newTracking: scrapedOrder.tracking,
+-                                    oldStatus: record.shipment_status,
+-                                    newStatus: scrapedOrder.shipment_status,
+-                                });
+-                                console.log(`Updated order ${record.id}: ${updatedFields.join(', ')}`);
+-                            }
+-                            else {
+-                                results.push({
+-                                    orderId: record.id,
+-                                    orderNumber: record.order_number,
+-                                    updated: false,
+-                                    message: 'No changes needed',
+-                                });
+-                            }
+-                        }
+-                        else {
+-                            results.push({
+-                                orderId: record.id,
+-                                orderNumber: record.order_number,
+-                                updated: false,
+-                                error: 'Could not match order in scraped results',
+-                            });
+-                        }
+-                    }
++                    const orderItems = orders.filter((o) => o.order_number === orderNumber);
++                    results.push({
++                        orderNumber,
++                        recordIds: orderRecords.map((r) => r.id),
++                        updated: true,
++                        itemCount: orderItems.length,
++                        items: orderItems.map((o) => ({
++                            units: o.units,
++                            tracking: o.tracking,
++                            status: o.shipment_status,
++                            shipment_id: o.shipment_id,
++                            isLocked: !!(o.shipment_id && !this.isUUID(o.shipment_id)),
++                        })),
++                    });
+                 }
++                console.log(`✅ Bulk sync complete for profile ${profile.name}:`, insertResult);
+             }
+             catch (error) {
+                 console.error(`Error during batch scraping for profile ${profileId}:`, error);
+@@ -578,7 +316,7 @@
+                     if (orders && orders.length > 0) {
+                         console.log(`Profile ${profile.name}: Saving ${orders.length} orders to database...`);
+                         try {
+-                            const result = database_1.orderDatabase.insertOrders(orders, profile.id);
++                            const result = database_1.orderDatabase.insertAmazonOrders(orders, profile.id);
+                             console.log(`Profile ${profile.name}: Database save results:`, result);
+                             // Update profile with database stats
+                             await profile_manager_1.profileManager.updateProfileStats(profile.id);
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/amazon-scraper.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/amazon-scraper.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/amazon-scraper.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/amazon-scraper.js	2026-01-04 20:38:39
+@@ -29,9 +29,18 @@
+                             let mismatchFound = false;
+                             let hasMatchingOrders = false;
+                             orders.forEach(order => {
+-                                const statusElement = order.querySelector('span.a-size-medium.delivery-box__primary-text.delivery-box__primary-text--text-normal.a-text-bold');
+-                                const isCancelled = statusElement?.textContent?.trim().toLowerCase() ===
+-                                    'cancelled';
++                                // Check if order is cancelled by looking for absence of "Total" field
++                                // Cancelled orders only show "Order placed" but not "Total" or "Ship to"
++                                const orderHeader = order.querySelector('.order-header');
++                                const headerColumn = orderHeader?.querySelectorAll('.a-column');
++                                let hasTotal = false;
++                                headerColumn?.forEach((column) => {
++                                    const label = column.querySelector('.a-color-secondary');
++                                    if (label?.textContent?.trim() === 'Total') {
++                                        hasTotal = true;
++                                    }
++                                });
++                                const isCancelled = !hasTotal;
+                                 if (isCancelled)
+                                     return;
+                                 const orderIdElement = order.querySelector('.yohtmlc-order-id span.a-color-secondary[dir="ltr"]');
+@@ -155,11 +164,17 @@
+                             let mismatchFound = false;
+                             let hasMatchingOrders = false;
+                             orderCards.forEach((orderCard) => {
+-                                // Check for cancelled status in delivery box
+-                                const deliveryBox = orderCard.querySelector('#orderCardDeliveryBox');
+-                                const statusElement = deliveryBox?.querySelector('span.a-color-base.a-text-bold');
+-                                const isCancelled = statusElement?.textContent?.trim().toLowerCase() ===
+-                                    'cancelled';
++                                // Check if order is cancelled by looking for absence of "Ship to" field
++                                // Cancelled orders have Total=$0.00 but no "Ship to" section
++                                const headerColumn = orderCard.querySelectorAll('#orderCardHeader .a-column');
++                                let hasShipTo = false;
++                                headerColumn.forEach((column) => {
++                                    const label = column.querySelector('.a-color-secondary');
++                                    if (label?.textContent?.trim() === 'Ship to') {
++                                        hasShipTo = true;
++                                    }
++                                });
++                                const isCancelled = !hasShipTo;
+                                 if (isCancelled)
+                                     return;
+                                 // Extract order ID from #orderIdField
+@@ -169,7 +184,7 @@
+                                 // Extract date from first column with "Order placed" label
+                                 const columns = orderCard.querySelectorAll('#orderCardHeader .a-column');
+                                 let orderDateText = '';
+-                                columns.forEach((column) => {
++                                headerColumn.forEach((column) => {
+                                     const label = column.querySelector('.a-color-secondary');
+                                     if (label?.textContent?.trim() === 'Order placed') {
+                                         const dateValue = column.querySelector('.a-size-base');
+@@ -400,8 +415,12 @@
+                     const dateString = hasNoNumbers(trackingDate)
+                         ? getNextWeekdayDate(trackingDate)
+                         : trackingDate;
++                    // Append current year if not present (tracking dates are always recent)
++                    const dateWithYear = dateString.match(/\d{4}/)
++                        ? dateString
++                        : `${dateString}, ${new Date().getFullYear()}`;
+                     // Convert to ISO date format for database storage
+-                    const parsed = new Date(dateString);
++                    const parsed = new Date(dateWithYear);
+                     numericDate = isNaN(parsed.getTime())
+                         ? null
+                         : parsed.toISOString().split('T')[0];
+@@ -449,8 +468,6 @@
+         const targetMonth = month ?? now.getMonth(); // Use 0-indexed months (0-11)
+         const targetYear = year ?? now.getFullYear();
+         let scrapedOrderInfo;
+-        // For testing specific order numbers
+-        // orderNumbers = ['114-5380690-9734638']
+         // Use provided order numbers or scrape from pages
+         if (orderNumbers && orderNumbers.length > 0) {
+             // Convert string array to ScrapedOrderInfo array
+@@ -500,7 +517,7 @@
+                         const doc = iframe.contentDocument || iframe.contentWindow?.document;
+                         if (!doc)
+                             return resolve([]);
+-                        const items = await extractOrderDetails(doc, newMappings);
++                        const items = await extractOrderDetails(doc, newMappings, order.id);
+                         resolve(items);
+                     }
+                     catch (err) {
+@@ -520,11 +537,43 @@
+         console.log('New ASIN to UPC mappings found:', newMappings);
+         return { orders: results, newMappings };
+     };
+-    async function extractOrderDetails(doc, newMappings) {
++    async function extractOrderDetails(doc, newMappings, knownOrderNumber) {
+         const items = [];
+-        const orderNumber = doc
+-            .querySelector('div[data-component="orderId"] span')
+-            ?.textContent?.trim() || 'N/A';
++        // Use provided order number if available, otherwise try to extract from page
++        const orderNumber = knownOrderNumber ||
++            doc
++                .querySelector('div[data-component="orderId"] span')
++                ?.textContent?.trim() ||
++            'N/A';
++        // Check if order is cancelled by looking for the cancelled order banner
++        const cancelledBanner = doc.querySelector('div[data-component="cancelledOrderBanner"]');
++        if (cancelledBanner) {
++            console.log(`⚠️  Order ${orderNumber} is CANCELLED - will be deleted during refresh`);
++            // Return marker record for deletion - cancelled pages don't have shipment details
++            return [
++                {
++                    date: new Date().toISOString().split('T')[0],
++                    order_number: orderNumber,
++                    archive: null,
++                    item: 'CANCELLED_ORDER',
++                    url: null,
++                    unit_price: '$0.00',
++                    cost: '$0.00',
++                    tracking: 'CANCELLED',
++                    payout: null,
++                    profit: null,
++                    cashback: 0,
++                    address: '',
++                    asin: null,
++                    upc: null,
++                    units: 0,
++                    shipment_status: 'Cancelled',
++                    shipment_date: null,
++                    shipment_id: '__CANCELLED__',
++                    integration_id: '__CANCELLED__',
++                },
++            ];
++        }
+         const shipmentsNodeList = doc
+             .querySelector('div[data-component="shipments"]')
+             ?.querySelectorAll('.a-box-group .a-box');
+@@ -582,6 +631,21 @@
+                     : 'N/A';
+                 const asin = extractASIN(itemUrl);
+                 let upc = asin ? asinToUpcMap[asin] : undefined;
++                // If UPC not found in map and ASIN hasn't been checked before, try to extract from product page
++                if (!upc && asin && !(asin in asinToUpcMap) && itemUrl !== 'N/A') {
++                    const extractedUpc = await getProductUPCFromURL(itemUrl);
++                    if (extractedUpc &&
++                        extractedUpc !== 'N/A' &&
++                        !extractedUpc.includes('Error')) {
++                        upc = extractedUpc;
++                        // Store in newMappings for future use
++                        newMappings[asin] = extractedUpc;
++                    }
++                    else if (extractedUpc === 'N/A') {
++                        // Store undefined to avoid re-fetching
++                        newMappings[asin] = undefined;
++                    }
++                }
+                 const unitPrice = product
+                     .querySelector('[data-component="unitPrice"] .a-offscreen')
+                     ?.textContent?.trim() || 'N/A';
+@@ -591,9 +655,9 @@
+                 items.push({
+                     date: orderDate,
+                     order_number: orderNumber,
+-                    archive: archiveLink,
++                    archive: null,
+                     item: itemName,
+-                    url: itemUrl,
++                    url: null,
+                     unit_price: unitPrice,
+                     cost: `$${shipmentPrice.toFixed(2)}`,
+                     tracking: tracking.number,
+@@ -617,9 +681,13 @@
+     function deduplicateItems(items) {
+         const itemMap = new Map();
+         for (const item of items) {
++            // Assign UUID if no shipment_id (temporary identifier until Amazon assigns real one)
++            if (!item.shipment_id) {
++                item.shipment_id = crypto.randomUUID();
++            }
+             // Create key based on order_number, asin, tracking, and shipment_id
+             // This ensures items with different tracking numbers are not merged
+-            const key = `${item.order_number}-${item.asin}-${item.tracking}-${item.shipment_id ?? Math.random()}`;
++            const key = `${item.order_number}-${item.asin}-${item.tracking}-${item.shipment_id}`;
+             if (itemMap.has(key)) {
+                 const existing = itemMap.get(key);
+                 // Only sum quantities and costs
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/database.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/database.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/database.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/database.js	2026-01-04 20:38:39
+@@ -69,33 +69,33 @@
+     }
+     initializeSchema() {
+         // Create orders table
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS orders (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        profile_id TEXT NOT NULL,
+-        retailer TEXT NOT NULL DEFAULT 'amazon',
+-        date DATE NOT NULL,
+-        order_number TEXT NOT NULL,
+-        archive TEXT,
+-        item TEXT NOT NULL,
+-        url TEXT,
+-        unit_price TEXT,
+-        cost TEXT,
+-        tracking TEXT,
+-        payout REAL,
+-        profit REAL,
+-        cashback INTEGER DEFAULT 1,
+-        address TEXT,
+-        asin TEXT,
+-        upc TEXT,
+-        units INTEGER DEFAULT 1,
+-        shipment_status TEXT,
+-        shipment_date DATE,
+-        shipment_id TEXT,
+-        scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS orders (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        profile_id TEXT NOT NULL,
++        retailer TEXT NOT NULL DEFAULT 'amazon',
++        date DATE NOT NULL,
++        order_number TEXT NOT NULL,
++        archive TEXT,
++        item TEXT NOT NULL,
++        url TEXT,
++        unit_price TEXT,
++        cost TEXT,
++        tracking TEXT,
++        payout REAL,
++        profit REAL,
++        cashback INTEGER DEFAULT 1,
++        address TEXT,
++        asin TEXT,
++        upc TEXT,
++        units INTEGER DEFAULT 1,
++        shipment_status TEXT,
++        shipment_date DATE,
++        shipment_id TEXT,
++        scraped_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Add retailer column if it doesn't exist (migration for existing databases)
+         try {
+@@ -106,73 +106,73 @@
+             // Column already exists, ignore
+         }
+         // Create indexes for better query performance
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_orders_profile_id ON orders(profile_id);
+-      CREATE INDEX IF NOT EXISTS idx_orders_retailer ON orders(retailer);
+-      CREATE INDEX IF NOT EXISTS idx_orders_date ON orders(date);
+-      CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
+-      CREATE INDEX IF NOT EXISTS idx_orders_asin ON orders(asin);
+-      DROP INDEX IF EXISTS idx_orders_composite_unique;
+-      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, retailer, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_orders_profile_id ON orders(profile_id);
++      CREATE INDEX IF NOT EXISTS idx_orders_retailer ON orders(retailer);
++      CREATE INDEX IF NOT EXISTS idx_orders_date ON orders(date);
++      CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number);
++      CREATE INDEX IF NOT EXISTS idx_orders_asin ON orders(asin);
++      DROP INDEX IF EXISTS idx_orders_composite_unique;
++      CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_composite_unique ON orders(profile_id, retailer, order_number, COALESCE(asin, ''), units, COALESCE(tracking, ''), COALESCE(shipment_id, ''));
+     `);
+         // Drop old table if it exists
+         this.db.exec(`DROP TABLE IF EXISTS dropoff_orders`);
+         // Create drop-off shipments table (one row per tracking number)
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS dropoff_shipments (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        profile_id TEXT,
+-        tracking TEXT NOT NULL UNIQUE,
+-        shipment_status TEXT DEFAULT 'Drop-off',
+-        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS dropoff_shipments (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        profile_id TEXT,
++        tracking TEXT NOT NULL UNIQUE,
++        shipment_status TEXT DEFAULT 'Drop-off',
++        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Create drop-off serials table (one row per item/serial)
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS dropoff_serials (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        shipment_id INTEGER NOT NULL,
+-        upc TEXT NOT NULL,
+-        serial TEXT,
+-        item_name TEXT,
+-        cost TEXT,
+-        payout REAL,
+-        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+-        FOREIGN KEY (shipment_id) REFERENCES dropoff_shipments(id) ON DELETE CASCADE
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS dropoff_serials (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        shipment_id INTEGER NOT NULL,
++        upc TEXT NOT NULL,
++        serial TEXT,
++        item_name TEXT,
++        cost TEXT,
++        payout REAL,
++        scanned_at DATETIME DEFAULT CURRENT_TIMESTAMP,
++        FOREIGN KEY (shipment_id) REFERENCES dropoff_shipments(id) ON DELETE CASCADE
++      )
+     `);
+         // Create indexes for drop-off tables
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_profile_id ON dropoff_shipments(profile_id);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_tracking ON dropoff_shipments(tracking);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_scanned_at ON dropoff_shipments(scanned_at);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_shipment_id ON dropoff_serials(shipment_id);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_upc ON dropoff_serials(upc);
+-      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_serial ON dropoff_serials(serial);
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_profile_id ON dropoff_shipments(profile_id);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_tracking ON dropoff_shipments(tracking);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_shipments_scanned_at ON dropoff_shipments(scanned_at);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_shipment_id ON dropoff_serials(shipment_id);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_upc ON dropoff_serials(upc);
++      CREATE INDEX IF NOT EXISTS idx_dropoff_serials_serial ON dropoff_serials(serial);
+     `);
+         // Create ignored_orders table
+-        this.db.exec(`
+-      CREATE TABLE IF NOT EXISTS ignored_orders (
+-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+-        order_number TEXT NOT NULL UNIQUE,
+-        retailer TEXT NOT NULL DEFAULT 'amazon',
+-        reason TEXT,
+-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+-      )
++        this.db.exec(`
++      CREATE TABLE IF NOT EXISTS ignored_orders (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        order_number TEXT NOT NULL UNIQUE,
++        retailer TEXT NOT NULL DEFAULT 'amazon',
++        reason TEXT,
++        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
++      )
+     `);
+         // Create index for ignored_orders
+-        this.db.exec(`
+-      CREATE INDEX IF NOT EXISTS idx_ignored_orders_order_number ON ignored_orders(order_number);
+-      CREATE INDEX IF NOT EXISTS idx_ignored_orders_retailer ON ignored_orders(retailer);
++        this.db.exec(`
++      CREATE INDEX IF NOT EXISTS idx_ignored_orders_order_number ON ignored_orders(order_number);
++      CREATE INDEX IF NOT EXISTS idx_ignored_orders_retailer ON ignored_orders(retailer);
+     `);
+         console.log('Database schema initialized successfully');
+     }
+     /**
+      * Insert a batch of orders from scraping
+      */
+-    insertOrders(orders, profileId, retailer = 'amazon') {
++    insertAmazonOrders(orders, profileId, retailer = 'amazon', isRefresh = false) {
+         // Get ignored order numbers once for efficient lookup
+         const ignoredOrderNumbers = this.getIgnoredOrderNumbers();
+         // Filter out ignored orders before processing
+@@ -184,23 +184,67 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, archive, item, url, unit_price, cost,
+-        tracking, payout, cashback, address, asin, upc,
+-        units, shipment_status, shipment_date, shipment_id, scraped_at, integration_id
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, archive, item, url, unit_price, cost,
++        tracking, payout, cashback, address, asin, upc,
++        units, shipment_status, shipment_date, shipment_id, scraped_at, integration_id
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+-            let inserted = 0, updated = 0, skipped = 0;
++            let inserted = 0, updated = 0, skipped = 0, deleted = 0;
++            // Snapshot refresh mode: Delete all unlocked items for these order numbers
++            if (isRefresh) {
++                const uniqueOrderNumbers = [...new Set(orders.map(o => o.order_number))];
++                // Check for cancelled orders and delete ALL records (including locked ones)
++                const cancelledOrders = orders.filter(o => o.shipment_id === '__CANCELLED__');
++                const cancelledOrderNumbers = new Set(cancelledOrders.map(o => o.order_number));
++                if (cancelledOrders.length > 0) {
++                    const deleteAllStmt = this.db.prepare(`
++            DELETE FROM orders
++            WHERE profile_id = ?
++              AND retailer = ?
++              AND order_number = ?
++          `);
++                    for (const cancelledOrder of cancelledOrders) {
++                        const result = deleteAllStmt.run(profileId, retailer, cancelledOrder.order_number);
++                        deleted += result.changes;
++                        console.log(`❌ Deleted ${result.changes} items for CANCELLED order ${cancelledOrder.order_number}`);
++                    }
++                    // Remove cancelled orders from the list to prevent insertion
++                    orders = orders.filter(o => o.shipment_id !== '__CANCELLED__');
++                }
++                // Delete unlocked items for non-cancelled orders
++                const deleteStmt = this.db.prepare(`
++          DELETE FROM orders
++          WHERE profile_id = ?
++            AND retailer = ?
++            AND order_number = ?
++            AND (
++              shipment_id IS NULL
++              OR shipment_id GLOB '????????-????-????-????-????????????'
++            )
++        `);
++                for (const orderNumber of uniqueOrderNumbers) {
++                    // Skip cancelled orders (already handled above)
++                    if (cancelledOrderNumbers.has(orderNumber)) {
++                        continue;
++                    }
++                    const result = deleteStmt.run(profileId, retailer, orderNumber);
++                    deleted += result.changes;
++                    if (result.changes > 0) {
++                        console.log(`🗑️  Deleted ${result.changes} unlocked items for order ${orderNumber}`);
++                    }
++                }
++            }
+             for (const order of orders) {
+                 try {
+-                    // Check if record already exists
+-                    const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ? AND COALESCE(asin, '') = ?
+-            AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
++                    // Check if record already exists and get full record for comparison
++                    const existingRecord = this.db
++                        .prepare(`
++            SELECT * FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ? AND COALESCE(asin, '') = ?
++            AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, retailer, order.order_number, order.asin || '', typeof order.units === 'number'
+                         ? order.units
+@@ -214,9 +258,9 @@
+                         ? order.units
+                         : parseInt(String(order.units)) || 1, order.shipment_status, order.shipment_date, order.shipment_id, new Date().toISOString(), order.integration_id);
+                     if (result.changes > 0) {
+-                        if (existingCheck) {
++                        if (existingRecord) {
+                             updated++;
+-                            console.log(`Updated order: ${order.order_number} - ${order.item.substring(0, 50)}... - $${order.unit_price} [ID: ${existingCheck?.id}]`);
++                            console.log(`Updated order: ${order.order_number} - ${order.item.substring(0, 50)}... - $${order.unit_price} [ID: ${existingRecord.id}]`);
+                         }
+                         else {
+                             inserted++;
+@@ -238,13 +282,13 @@
+                     }
+                 }
+             }
+-            return { inserted, updated, skipped };
++            return { inserted, updated, skipped, deleted };
+         });
+         const result = transaction(filteredOrders);
+         // Add ignored orders to the skipped count
+         result.skipped += skippedByIgnore;
+         // Add final verification
+-        console.log(`Database operation summary: ${result.inserted} inserted, ${result.updated} updated, ${result.skipped} skipped (${skippedByIgnore} ignored)`);
++        console.log(`Database operation summary: ${result.inserted} inserted, ${result.updated} updated, ${result.skipped} skipped (${skippedByIgnore} ignored), ${result.deleted} deleted`);
+         // Verify actual count in database for this profile
+         const actualCount = this.db
+             .prepare('SELECT COUNT(*) as count FROM orders WHERE profile_id = ?')
+@@ -267,12 +311,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, upc, asin,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, upc, asin,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -280,10 +324,10 @@
+                 try {
+                     // Check if record already exists using unique_key as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
+           `)
+                         .get(profileId, 'target', order.order_number, order.unique_id);
+                     // Format shipping address as JSON string
+@@ -345,12 +389,12 @@
+             return true;
+         });
+         const skippedByIgnore = orders.length - filteredOrders.length;
+-        const insertStmt = this.db.prepare(`
+-      INSERT OR REPLACE INTO orders (
+-        profile_id, retailer, date, order_number, item, asin, upc,
+-        unit_price, cost, units, tracking, shipment_status, shipment_date,
+-        shipment_id, address, scraped_at, integration_id
+-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+             let inserted = 0, updated = 0, skipped = 0;
+@@ -358,12 +402,12 @@
+                 try {
+                     // Check if record already exists using displayId + shipment_id + asin + units as unique identifier
+                     const existingCheck = this.db
+-                        .prepare(`
+-            SELECT id FROM orders
+-            WHERE profile_id = ? AND retailer = ? AND order_number = ?
+-            AND COALESCE(shipment_id, '') = ?
+-            AND asin = ?
+-            AND units = ?
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
++            AND asin = ?
++            AND units = ?
+           `)
+                         .get(profileId, 'walmart', order.displayId, order.groupId, order.usItemId, order.quantity);
+                     // Format order date to YYYY-MM-DD
+@@ -428,16 +472,16 @@
+      * Get all orders for a specific profile
+      */
+     getOrdersByProfile(profileId, retailer = 'amazon') {
+-        const stmt = this.db.prepare(`
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE profile_id = ? AND retailer = ?
+-      ORDER BY date DESC, created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE profile_id = ? AND retailer = ?
++      ORDER BY date DESC, created_at DESC
+     `);
+         return stmt.all(profileId, retailer);
+     }
+@@ -445,15 +489,15 @@
+      * Get orders within a date range
+      */
+     getOrdersByDateRange(startDate, endDate, profileId, retailer = 'amazon') {
+-        let query = `
+-      SELECT *,
+-        CASE
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL
+-        END as calculated_profit
+-      FROM orders
+-      WHERE date BETWEEN ? AND ? AND retailer = ?
++        let query = `
++      SELECT *,
++        CASE
++          WHEN payout IS NOT NULL AND cost IS NOT NULL
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL
++        END as calculated_profit
++      FROM orders
++      WHERE date BETWEEN ? AND ? AND retailer = ?
+     `;
+         const params = [startDate, endDate, retailer];
+         if (profileId) {
+@@ -468,14 +512,14 @@
+      * Get orders by ASIN
+      */
+     getOrdersByASIN(asin, profileId) {
+-        let query = `
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders WHERE asin = ?
++        let query = `
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders WHERE asin = ?
+     `;
+         const params = [asin];
+         if (profileId) {
+@@ -490,14 +534,14 @@
+      * Search orders by item name
+      */
+     searchOrders(searchTerm, profileId) {
+-        let query = `
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders WHERE item LIKE ?
++        let query = `
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders WHERE item LIKE ?
+     `;
+         const params = [`%${searchTerm}%`];
+         if (profileId) {
+@@ -512,22 +556,22 @@
+      * Get order statistics for a profile
+      */
+     getOrderStats(profileId) {
+-        const statsStmt = this.db.prepare(`
+-      SELECT 
+-        COUNT(*) as totalOrders,
+-        COALESCE(SUM(
+-          CASE 
+-            WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-            THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-            ELSE 0 
+-          END
+-        ), 0) as totalProfit,
+-        COALESCE(SUM(cashback), 0) as totalCashback,
+-        COUNT(DISTINCT asin) as uniqueASINs,
+-        MIN(date) as startDate,
+-        MAX(date) as endDate
+-      FROM orders 
+-      WHERE profile_id = ?
++        const statsStmt = this.db.prepare(`
++      SELECT 
++        COUNT(*) as totalOrders,
++        COALESCE(SUM(
++          CASE 
++            WHEN payout IS NOT NULL AND cost IS NOT NULL 
++            THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++            ELSE 0 
++          END
++        ), 0) as totalProfit,
++        COALESCE(SUM(cashback), 0) as totalCashback,
++        COUNT(DISTINCT asin) as uniqueASINs,
++        MIN(date) as startDate,
++        MAX(date) as endDate
++      FROM orders 
++      WHERE profile_id = ?
+     `);
+         const result = statsStmt.get(profileId);
+         return {
+@@ -544,15 +588,15 @@
+      * Get a single order by its ID
+      */
+     getOrderById(orderId) {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      WHERE id = ?
+     `);
+         const result = stmt.get(orderId);
+         return result || null;
+@@ -581,10 +625,10 @@
+             return false; // No updates to perform
+         }
+         updates.push('updated_at = CURRENT_TIMESTAMP');
+-        const stmt = this.db.prepare(`
+-      UPDATE orders
+-      SET ${updates.join(', ')}
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders
++      SET ${updates.join(', ')}
++      WHERE id = ?
+     `);
+         values.push(orderId);
+         const result = stmt.run(...values);
+@@ -614,10 +658,10 @@
+         }
+         updates.push('updated_at = CURRENT_TIMESTAMP');
+         try {
+-            const stmt = this.db.prepare(`
+-        UPDATE orders
+-        SET ${updates.join(', ')}
+-        WHERE id = ?
++            const stmt = this.db.prepare(`
++        UPDATE orders
++        SET ${updates.join(', ')}
++        WHERE id = ?
+       `);
+             values.push(orderId);
+             const result = stmt.run(...values);
+@@ -660,8 +704,8 @@
+             return 0;
+         // First, find order numbers that have at least one item with no tracking
+         const placeholders = orderNumbers.map(() => '?').join(',');
+-        const findStmt = this.db.prepare(`SELECT DISTINCT order_number FROM orders
+-       WHERE (tracking IS NULL OR tracking = '')
++        const findStmt = this.db.prepare(`SELECT DISTINCT order_number FROM orders
++       WHERE (tracking IS NULL OR tracking = '')
+        AND order_number IN (${placeholders})`);
+         const ordersToDelete = findStmt.all(...orderNumbers);
+         if (ordersToDelete.length === 0)
+@@ -799,16 +843,16 @@
+      * Get recent orders across all profiles
+      */
+     getRecentOrders(limit = 50) {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      ORDER BY created_at DESC 
+-      LIMIT ?
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      ORDER BY created_at DESC 
++      LIMIT ?
+     `);
+         return stmt.all(limit);
+     }
+@@ -816,15 +860,15 @@
+      * Get all orders across all profiles (no limit)
+      */
+     getAllOrders() {
+-        const stmt = this.db.prepare(`
+-      SELECT *, 
+-        CASE 
+-          WHEN payout IS NOT NULL AND cost IS NOT NULL 
+-          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
+-          ELSE NULL 
+-        END as calculated_profit
+-      FROM orders 
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *, 
++        CASE 
++          WHEN payout IS NOT NULL AND cost IS NOT NULL 
++          THEN payout - CAST(REPLACE(REPLACE(cost, '$', ''), ',', '') AS REAL)
++          ELSE NULL 
++        END as calculated_profit
++      FROM orders 
++      ORDER BY created_at DESC
+     `);
+         return stmt.all();
+     }
+@@ -841,14 +885,14 @@
+      * Returns orders with "No tracking found" that match the provided criteria
+      */
+     findMatchingOrdersForTracking(orderNumber, item, cost) {
+-        const stmt = this.db.prepare(`
+-      SELECT *
+-      FROM orders 
+-      WHERE order_number = ? 
+-        AND item LIKE ? 
+-        AND cost = ? 
+-        AND (tracking IS NULL OR tracking = '' OR tracking = 'No tracking found')
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT *
++      FROM orders 
++      WHERE order_number = ? 
++        AND item LIKE ? 
++        AND cost = ? 
++        AND (tracking IS NULL OR tracking = '' OR tracking = 'No tracking found')
++      ORDER BY created_at DESC
+     `);
+         // Use LIKE for item matching to handle slight variations
+         const itemPattern = `%${item.trim()}%`;
+@@ -859,10 +903,10 @@
+      */
+     bulkUpdateTracking(updates) {
+         let updatedCount = 0;
+-        const stmt = this.db.prepare(`
+-      UPDATE orders 
+-      SET tracking = ?, updated_at = CURRENT_TIMESTAMP, shipment_status = 'Delivered'
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders 
++      SET tracking = ?, updated_at = CURRENT_TIMESTAMP, shipment_status = 'Delivered'
++      WHERE id = ?
+     `);
+         // Use transaction for better performance and atomicity
+         const updateMany = this.db.transaction((updates) => {
+@@ -880,13 +924,13 @@
+      * Get all records where UPC is null/undefined/empty/N/A but ASIN exists
+      */
+     getRecordsWithNullUpc() {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM orders
+-      WHERE (upc IS NULL OR upc = '' OR upc = 'undefined' OR upc = 'N/A')
+-        AND asin IS NOT NULL
+-        AND asin != ''
+-        AND asin != 'undefined'
+-      ORDER BY created_at DESC
++        const stmt = this.db.prepare(`
++      SELECT * FROM orders
++      WHERE (upc IS NULL OR upc = '' OR upc = 'undefined' OR upc = 'N/A')
++        AND asin IS NOT NULL
++        AND asin != ''
++        AND asin != 'undefined'
++      ORDER BY created_at DESC
+     `);
+         return stmt.all();
+     }
+@@ -894,19 +938,19 @@
+      * Debug method to check UPC values in database
+      */
+     debugUpcValues() {
+-        const stmt = this.db.prepare(`
+-      SELECT id, asin, upc,
+-        CASE
+-          WHEN upc IS NULL THEN 'NULL'
+-          WHEN upc = '' THEN 'EMPTY_STRING'
+-          WHEN upc = 'undefined' THEN 'STRING_UNDEFINED'
+-          ELSE 'HAS_VALUE'
+-        END as upc_status,
+-        LENGTH(upc) as upc_length
+-      FROM orders
+-      WHERE asin IS NOT NULL AND asin != ''
+-      ORDER BY created_at DESC
+-      LIMIT 20
++        const stmt = this.db.prepare(`
++      SELECT id, asin, upc,
++        CASE
++          WHEN upc IS NULL THEN 'NULL'
++          WHEN upc = '' THEN 'EMPTY_STRING'
++          WHEN upc = 'undefined' THEN 'STRING_UNDEFINED'
++          ELSE 'HAS_VALUE'
++        END as upc_status,
++        LENGTH(upc) as upc_length
++      FROM orders
++      WHERE asin IS NOT NULL AND asin != ''
++      ORDER BY created_at DESC
++      LIMIT 20
+     `);
+         return stmt.all();
+     }
+@@ -914,10 +958,10 @@
+      * Update UPC for a specific order
+      */
+     updateOrderUpc(orderId, upc) {
+-        const stmt = this.db.prepare(`
+-      UPDATE orders
+-      SET upc = ?, updated_at = CURRENT_TIMESTAMP
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE orders
++      SET upc = ?, updated_at = CURRENT_TIMESTAMP
++      WHERE id = ?
+     `);
+         const result = stmt.run(upc, orderId);
+         return result.changes > 0;
+@@ -932,19 +976,19 @@
+             // Get current local timestamp
+             const now = new Date().toISOString();
+             // Insert or get existing shipment
+-            const shipmentStmt = this.db.prepare(`
+-        INSERT INTO dropoff_shipments (profile_id, tracking, scanned_at, created_at, updated_at)
+-        VALUES (?, ?, ?, ?, ?)
+-        ON CONFLICT(tracking) DO UPDATE SET updated_at = ?
+-        RETURNING id
++            const shipmentStmt = this.db.prepare(`
++        INSERT INTO dropoff_shipments (profile_id, tracking, scanned_at, created_at, updated_at)
++        VALUES (?, ?, ?, ?, ?)
++        ON CONFLICT(tracking) DO UPDATE SET updated_at = ?
++        RETURNING id
+       `);
+             const shipmentResult = shipmentStmt.get(shipmentData.profileId || null, // Use null if profileId is not provided
+             shipmentData.tracking, now, now, now, now);
+             const shipmentId = shipmentResult.id;
+             // Insert all serials
+-            const serialStmt = this.db.prepare(`
+-        INSERT INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
+-        VALUES (?, ?, ?, ?, ?, ?, ?)
++            const serialStmt = this.db.prepare(`
++        INSERT INTO dropoff_serials (shipment_id, upc, serial, item_name, cost, payout, scanned_at)
++        VALUES (?, ?, ?, ?, ?, ?, ?)
+       `);
+             const serialIds = [];
+             for (const item of shipmentData.serials) {
+@@ -960,10 +1004,10 @@
+      */
+     getDropOffShipmentsByProfile(profileId) {
+         const shipments = this.db
+-            .prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE profile_id = ?
+-      ORDER BY scanned_at DESC
++            .prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE profile_id = ?
++      ORDER BY scanned_at DESC
+     `)
+             .all(profileId);
+         return shipments.map(shipment => ({
+@@ -976,9 +1020,9 @@
+      */
+     getAllDropOffShipments() {
+         const shipments = this.db
+-            .prepare(`
+-      SELECT * FROM dropoff_shipments
+-      ORDER BY scanned_at DESC
++            .prepare(`
++      SELECT * FROM dropoff_shipments
++      ORDER BY scanned_at DESC
+     `)
+             .all();
+         return shipments.map(shipment => ({
+@@ -990,10 +1034,10 @@
+      * Get serials for a specific shipment
+      */
+     getSerialsByShipmentId(shipmentId) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_serials
+-      WHERE shipment_id = ?
+-      ORDER BY scanned_at ASC
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_serials
++      WHERE shipment_id = ?
++      ORDER BY scanned_at ASC
+     `);
+         return stmt.all(shipmentId);
+     }
+@@ -1001,9 +1045,9 @@
+      * Get a single shipment by ID with its serials
+      */
+     getDropOffShipmentById(shipmentId) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE id = ?
+     `);
+         const shipment = stmt.get(shipmentId);
+         if (!shipment)
+@@ -1017,9 +1061,9 @@
+      * Get a shipment by tracking number with its serials
+      */
+     getDropOffShipmentByTracking(tracking) {
+-        const stmt = this.db.prepare(`
+-      SELECT * FROM dropoff_shipments
+-      WHERE tracking = ?
++        const stmt = this.db.prepare(`
++      SELECT * FROM dropoff_shipments
++      WHERE tracking = ?
+     `);
+         const shipment = stmt.get(tracking);
+         if (!shipment)
+@@ -1046,10 +1090,10 @@
+         if (updates.length === 0) {
+             return false;
+         }
+-        const stmt = this.db.prepare(`
+-      UPDATE dropoff_serials
+-      SET ${updates.join(', ')}
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE dropoff_serials
++      SET ${updates.join(', ')}
++      WHERE id = ?
+     `);
+         values.push(serialId);
+         const result = stmt.run(...values);
+@@ -1059,10 +1103,10 @@
+      * Update shipment status
+      */
+     updateDropOffShipmentStatus(shipmentId, status) {
+-        const stmt = this.db.prepare(`
+-      UPDATE dropoff_shipments
+-      SET shipment_status = ?, updated_at = CURRENT_TIMESTAMP
+-      WHERE id = ?
++        const stmt = this.db.prepare(`
++      UPDATE dropoff_shipments
++      SET shipment_status = ?, updated_at = CURRENT_TIMESTAMP
++      WHERE id = ?
+     `);
+         const result = stmt.run(status, shipmentId);
+         return result.changes > 0;
+@@ -1095,10 +1139,10 @@
+      * Get drop-off item count (total serials) for a profile
+      */
+     getDropOffItemCount(profileId) {
+-        let sql = `
+-      SELECT COUNT(s.id) as count
+-      FROM dropoff_serials s
+-      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
++        let sql = `
++      SELECT COUNT(s.id) as count
++      FROM dropoff_serials s
++      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
+     `;
+         const params = [];
+         if (profileId) {
+@@ -1127,12 +1171,12 @@
+      * Check if a serial number already exists in the database
+      */
+     checkSerialExists(serial) {
+-        const stmt = this.db.prepare(`
+-      SELECT sh.tracking, s.upc
+-      FROM dropoff_serials s
+-      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
+-      WHERE s.serial = ?
+-      LIMIT 1
++        const stmt = this.db.prepare(`
++      SELECT sh.tracking, s.upc
++      FROM dropoff_serials s
++      JOIN dropoff_shipments sh ON s.shipment_id = sh.id
++      WHERE s.serial = ?
++      LIMIT 1
+     `);
+         const result = stmt.get(serial);
+         if (result) {
+@@ -1150,13 +1194,13 @@
+     lookupProductNameByUpc(upc) {
+         try {
+             const result = this.db
+-                .prepare(`
+-          SELECT item
+-          FROM orders
+-          WHERE upc = ?
+-          AND item IS NOT NULL
+-          AND item != ''
+-          LIMIT 1
++                .prepare(`
++          SELECT item
++          FROM orders
++          WHERE upc = ?
++          AND item IS NOT NULL
++          AND item != ''
++          LIMIT 1
+         `)
+                 .get(upc);
+             if (result?.item) {
+@@ -1175,12 +1219,12 @@
+     getUniqueProductNames() {
+         try {
+             return this.db
+-                .prepare(`
+-          SELECT DISTINCT upc, item
+-          FROM orders
+-          WHERE upc IS NOT NULL
+-          AND item IS NOT NULL
+-          AND item != ''
++                .prepare(`
++          SELECT DISTINCT upc, item
++          FROM orders
++          WHERE upc IS NOT NULL
++          AND item IS NOT NULL
++          AND item != ''
+         `)
+                 .all();
+         }
+@@ -1194,9 +1238,9 @@
+      */
+     addToIgnoreList(orderNumber, retailer = 'amazon', reason) {
+         try {
+-            const stmt = this.db.prepare(`
+-        INSERT INTO ignored_orders (order_number, retailer, reason)
+-        VALUES (?, ?, ?)
++            const stmt = this.db.prepare(`
++        INSERT INTO ignored_orders (order_number, retailer, reason)
++        VALUES (?, ?, ?)
+       `);
+             stmt.run(orderNumber, retailer, reason || null);
+             return {
+@@ -1220,8 +1264,8 @@
+      */
+     removeFromIgnoreList(orderNumber) {
+         try {
+-            const stmt = this.db.prepare(`
+-        DELETE FROM ignored_orders WHERE order_number = ?
++            const stmt = this.db.prepare(`
++        DELETE FROM ignored_orders WHERE order_number = ?
+       `);
+             const result = stmt.run(orderNumber);
+             if (result.changes > 0) {
+@@ -1248,8 +1292,8 @@
+      */
+     isOrderIgnored(orderNumber) {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT 1 FROM ignored_orders WHERE order_number = ? LIMIT 1
++            const stmt = this.db.prepare(`
++        SELECT 1 FROM ignored_orders WHERE order_number = ? LIMIT 1
+       `);
+             const result = stmt.get(orderNumber);
+             return !!result;
+@@ -1264,8 +1308,8 @@
+      */
+     getIgnoredOrderNumbers() {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT order_number FROM ignored_orders
++            const stmt = this.db.prepare(`
++        SELECT order_number FROM ignored_orders
+       `);
+             const results = stmt.all();
+             return new Set(results.map(r => r.order_number));
+@@ -1280,10 +1324,10 @@
+      */
+     getIgnoredOrders() {
+         try {
+-            const stmt = this.db.prepare(`
+-        SELECT id, order_number, retailer, reason, created_at
+-        FROM ignored_orders
+-        ORDER BY created_at DESC
++            const stmt = this.db.prepare(`
++        SELECT id, order_number, retailer, reason, created_at
++        FROM ignored_orders
++        ORDER BY created_at DESC
+       `);
+             return stmt.all();
+         }
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/handlers/eligibility-handler.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/handlers/eligibility-handler.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/handlers/eligibility-handler.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/handlers/eligibility-handler.js	2026-01-04 20:38:39
+@@ -4,7 +4,7 @@
+  * Handles Amazon product eligibility checking across profiles
+  */
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.handleCheckEligibility = void 0;
++exports.handleOpenCheckout = exports.handleCheckEligibility = void 0;
+ const amazon_eligibility_manager_1 = require("../amazon-eligibility-manager");
+ /**
+  * Check eligibility for deals
+@@ -33,4 +33,35 @@
+     }
+ };
+ exports.handleCheckEligibility = handleCheckEligibility;
++/**
++ * Open checkout page with profile session
++ * POST /eligibility/open-checkout
++ * Body: { profileId: string, asin: string, quantity?: number }
++ */
++const handleOpenCheckout = async (req) => {
++    try {
++        const { profileId, asin, quantity } = req.body || {};
++        if (!profileId) {
++            return {
++                success: false,
++                error: 'profileId is required',
++            };
++        }
++        if (!asin) {
++            return {
++                success: false,
++                error: 'asin is required',
++            };
++        }
++        const result = await amazon_eligibility_manager_1.amazonEligibilityManager.openCheckout(profileId, asin, quantity);
++        return result;
++    }
++    catch (error) {
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Failed to open checkout',
++        };
++    }
++};
++exports.handleOpenCheckout = handleOpenCheckout;
+ //# sourceMappingURL=eligibility-handler.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/retailers/walmart-retailer.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/retailers/walmart-retailer.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/retailers/walmart-retailer.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/retailers/walmart-retailer.js	2026-01-04 20:38:39
+@@ -145,22 +145,22 @@
+                         return;
+                     }
+                     // Check if we can see order elements or account elements
+-                    const validationScript = `
+-            (function() {
+-              // First check if there's a sign-in button (means NOT logged in)
+-              const hasSignInButton = document.querySelector('[data-automation-id="account-sign-in-button"]') !== null;
+-              if (hasSignInButton) {
+-                return false;
+-              }
+-
+-              // Then check for logged-in indicators
+-              return document.querySelector('[data-automation-id="order-card"]') !== null ||
+-                     document.querySelector('.order-card') !== null ||
+-                     document.querySelector('[data-testid="order-card"]') !== null ||
+-                     document.body.textContent.includes('My items') ||
+-                     document.body.textContent.includes('Purchase history') ||
+-                     document.querySelector('[data-automation-id="account-menu"]') !== null;
+-            })()
++                    const validationScript = `
++            (function() {
++              // First check if there's a sign-in button (means NOT logged in)
++              const hasSignInButton = document.querySelector('[data-automation-id="account-sign-in-button"]') !== null;
++              if (hasSignInButton) {
++                return false;
++              }
++
++              // Then check for logged-in indicators
++              return document.querySelector('[data-automation-id="order-card"]') !== null ||
++                     document.querySelector('.order-card') !== null ||
++                     document.querySelector('[data-testid="order-card"]') !== null ||
++                     document.body.textContent.includes('My items') ||
++                     document.body.textContent.includes('Purchase history') ||
++                     document.querySelector('[data-automation-id="account-menu"]') !== null;
++            })()
+           `;
+                     const hasValidElements = await testWindow.webContents.executeJavaScript(validationScript);
+                     clearTimeout(timeout);
+@@ -208,65 +208,65 @@
+                     await new Promise(resolve => setTimeout(resolve, 2000));
+                     if (window.isDestroyed())
+                         return;
+-                    const isLoggedIn = await window.webContents.executeJavaScript(`
+-            (function() {
+-              try {
+-                const checks = {
+-                  hasOrders: document.querySelector('[data-automation-id="order-card"]') !== null ||
+-                             document.querySelector('.order-card') !== null ||
+-                             document.querySelector('[data-testid="order-card"]') !== null,
+-                  hasLoginForm: document.querySelector('input[name="email"], input[name="password"]') !== null,
+-                  hasSignInButton: document.querySelector('[data-automation-id="account-sign-in-button"]') !== null,
+-                  hasSignInText: document.body.textContent.toLowerCase().includes('sign in'),
+-                  hasOrdersText: document.body.textContent.includes('My items') ||
+-                                 document.body.textContent.includes('Purchase history'),
+-                  hasAccountNav: document.querySelector('[data-automation-id="account-menu"]') !== null
+-                };
+-
+-                // If we see the "Sign in or create account" button, we're NOT logged in
+-                if (checks.hasSignInButton) {
+-                  console.log('Walmart login check: Found sign-in button, NOT logged in');
+-                  return false;
+-                }
+-
+-                const loggedIn = checks.hasOrders ||
+-                                (checks.hasOrdersText && !checks.hasLoginForm) ||
+-                                (checks.hasAccountNav && !checks.hasLoginForm);
+-
+-                console.log('Walmart login check:', checks, 'Result:', loggedIn);
+-
+-                if (loggedIn) {
+-                  try {
+-                    const div = document.createElement('div');
+-                    div.innerHTML = '✅ Successfully logged in! Window will automatically close.';
+-                    div.style.cssText = 'position:fixed;top:20px;right:20px;background:#4CAF50;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
+-                    document.body.appendChild(div);
+-                    setTimeout(() => {
+-                      try { div.remove(); } catch(e) {}
+-                    }, 8000);
+-                  } catch(e) {
+-                    console.log('Error showing success message:', e);
+-                  }
+-                } else if (checks.hasLoginForm) {
+-                  try {
+-                    const div = document.createElement('div');
+-                    div.innerHTML = 'ℹ️ Please sign in with your Walmart account to continue.';
+-                    div.style.cssText = 'position:fixed;top:20px;right:20px;background:#2196F3;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
+-                    document.body.appendChild(div);
+-                    setTimeout(() => {
+-                      try { div.remove(); } catch(e) {}
+-                    }, 5000);
+-                  } catch(e) {
+-                    console.log('Error showing login message:', e);
+-                  }
+-                }
+-
+-                return loggedIn;
+-              } catch(error) {
+-                console.log('Login check error:', error);
+-                return false;
+-              }
+-            })();
++                    const isLoggedIn = await window.webContents.executeJavaScript(`
++            (function() {
++              try {
++                const checks = {
++                  hasOrders: document.querySelector('[data-automation-id="order-card"]') !== null ||
++                             document.querySelector('.order-card') !== null ||
++                             document.querySelector('[data-testid="order-card"]') !== null,
++                  hasLoginForm: document.querySelector('input[name="email"], input[name="password"]') !== null,
++                  hasSignInButton: document.querySelector('[data-automation-id="account-sign-in-button"]') !== null,
++                  hasSignInText: document.body.textContent.toLowerCase().includes('sign in'),
++                  hasOrdersText: document.body.textContent.includes('My items') ||
++                                 document.body.textContent.includes('Purchase history'),
++                  hasAccountNav: document.querySelector('[data-automation-id="account-menu"]') !== null
++                };
++
++                // If we see the "Sign in or create account" button, we're NOT logged in
++                if (checks.hasSignInButton) {
++                  console.log('Walmart login check: Found sign-in button, NOT logged in');
++                  return false;
++                }
++
++                const loggedIn = checks.hasOrders ||
++                                (checks.hasOrdersText && !checks.hasLoginForm) ||
++                                (checks.hasAccountNav && !checks.hasLoginForm);
++
++                console.log('Walmart login check:', checks, 'Result:', loggedIn);
++
++                if (loggedIn) {
++                  try {
++                    const div = document.createElement('div');
++                    div.innerHTML = '✅ Successfully logged in! Window will automatically close.';
++                    div.style.cssText = 'position:fixed;top:20px;right:20px;background:#4CAF50;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
++                    document.body.appendChild(div);
++                    setTimeout(() => {
++                      try { div.remove(); } catch(e) {}
++                    }, 8000);
++                  } catch(e) {
++                    console.log('Error showing success message:', e);
++                  }
++                } else if (checks.hasLoginForm) {
++                  try {
++                    const div = document.createElement('div');
++                    div.innerHTML = 'ℹ️ Please sign in with your Walmart account to continue.';
++                    div.style.cssText = 'position:fixed;top:20px;right:20px;background:#2196F3;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
++                    document.body.appendChild(div);
++                    setTimeout(() => {
++                      try { div.remove(); } catch(e) {}
++                    }, 5000);
++                  } catch(e) {
++                    console.log('Error showing login message:', e);
++                  }
++                }
++
++                return loggedIn;
++              } catch(error) {
++                console.log('Login check error:', error);
++                return false;
++              }
++            })();
+           `);
+                     if (isLoggedIn) {
+                         profile.sessionActive = true;
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/target-order-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/target-order-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/target-order-manager.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/target-order-manager.js	2026-01-04 20:38:39
+@@ -485,15 +485,15 @@
+         });
+         console.log(integrationFilters);
+         // integrationFilters now contains all enabled filters ready for use
+-        return `
+-        (${target_scraper_1.targetOrderScraper.toString()})(
+-          ${JSON.stringify(asinUpcLookup)},
+-          ${orderNumbers ? JSON.stringify(orderNumbers) : 'undefined'},
+-          ${targetMonth ?? 'undefined'},
+-          ${targetYear ?? 'undefined'},
+-          ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
+-          ${JSON.stringify(integrationFilters)}
+-        )()
++        return `
++        (${target_scraper_1.targetOrderScraper.toString()})(
++          ${JSON.stringify(asinUpcLookup)},
++          ${orderNumbers ? JSON.stringify(orderNumbers) : 'undefined'},
++          ${targetMonth ?? 'undefined'},
++          ${targetYear ?? 'undefined'},
++          ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
++          ${JSON.stringify(integrationFilters)}
++        )()
+       `;
+     }
+ }
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/walmart-order-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/walmart-order-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/dist-electron/walmart-order-manager.js	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/dist-electron/walmart-order-manager.js	2026-01-04 20:38:39
+@@ -500,14 +500,14 @@
+     // Helper: Build scraper injection script
+     buildScraperScript(orderNumbers, targetMonth, targetYear, existingOrderNumbers) {
+         const itemIdUpcLookup = (0, upc_util_1.getItemIdToUpcMap)();
+-        return `
+-          (${walmart_scraper_1.walmartOrderScraper.toString()})(
+-            ${JSON.stringify(itemIdUpcLookup)},
+-            ${orderNumbers ? JSON.stringify(orderNumbers.map(num => num.replace(/-/g, ''))) : 'undefined'},
+-            ${targetMonth ?? 'undefined'},
+-            ${targetYear ?? 'undefined'},
+-            ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
+-          )()
++        return `
++          (${walmart_scraper_1.walmartOrderScraper.toString()})(
++            ${JSON.stringify(itemIdUpcLookup)},
++            ${orderNumbers ? JSON.stringify(orderNumbers.map(num => num.replace(/-/g, ''))) : 'undefined'},
++            ${targetMonth ?? 'undefined'},
++            ${targetYear ?? 'undefined'},
++            ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
++          )()
+         `;
+     }
+ }
+
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/windows_code/package.json	2026-01-04 20:38:20
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/windows_code/package.json	2026-01-04 20:38:39
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.6.0",
++  "version": "1.6.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
+\ No newline at end of file

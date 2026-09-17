@@ -1,0 +1,25 @@
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/amazon-eligibility-checker.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.1/mac-x64_code/dist-electron/amazon-eligibility-checker.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/amazon-eligibility-checker.js	2026-01-04 20:38:50
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.1/mac-x64_code/dist-electron/amazon-eligibility-checker.js	2026-01-04 20:39:09
+@@ -250,7 +250,8 @@
+         // Check for purchase limit error
+         if (pageText.includes('reached the purchase limit') ||
+             pageText.includes('purchase limit for this item') ||
+-            pageText.includes('exceeded the quantity limit')) {
++            pageText.includes('exceeded the quantity limit') ||
++            pageText.includes('limited purchase quantity')) {
+             return {
+                 hasError: true,
+                 type: 'quantity_limit',
+
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/package.json	2026-01-04 20:38:50
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.1/mac-x64_code/package.json	2026-01-04 20:39:09
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.7.0",
++  "version": "1.7.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
+\ No newline at end of file

@@ -1,0 +1,69 @@
+{
+  "tag": "v1.7.1",
+  "name": "1.7.1",
+  "published_at": "2025-12-27T19:21:18Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.7.1",
+  "body": "- fix amazon business eligibility check",
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 119769442,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 126455,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 115374202,
+      "download_count": 5
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 120516,
+      "download_count": 2
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 126250360,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 132400,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 121820084,
+      "download_count": 5
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 129594,
+      "download_count": 1
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 94840167,
+      "download_count": 7
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 99709,
+      "download_count": 7
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 799,
+      "download_count": 1
+    },
+    {
+      "name": "latest.yml",
+      "size": 334,
+      "download_count": 7
+    }
+  ]
+}

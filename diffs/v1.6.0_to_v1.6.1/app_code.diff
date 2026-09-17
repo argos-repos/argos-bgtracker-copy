@@ -1,0 +1,701 @@
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/amazon-order-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/amazon-order-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/amazon-order-manager.js	2026-01-04 20:38:07
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/amazon-order-manager.js	2026-01-04 20:38:26
+@@ -69,158 +69,6 @@
+         }
+         return result;
+     }
+-    // Helper: Match scraped order to database record
+-    matchScrapedOrder(record, matchingOrders) {
+-        let scrapedOrder = null;
+-        // Priority 1: Match by shipment_id
+-        if (record.shipment_id) {
+-            scrapedOrder = matchingOrders.find((order) => order.shipment_id === record.shipment_id);
+-            if (scrapedOrder) {
+-                console.log(`Matched order by shipment_id: ${record.shipment_id}`);
+-                return scrapedOrder;
+-            }
+-        }
+-        // Priority 2: Match by ASIN + units
+-        if (record.asin) {
+-            scrapedOrder = matchingOrders.find((order) => order.asin === record.asin && order.units === record.units);
+-            if (scrapedOrder) {
+-                console.log(`Matched order by ASIN + units: ${record.asin} (${record.units} units)`);
+-                return scrapedOrder;
+-            }
+-        }
+-        // Priority 3: Match by item name similarity
+-        scrapedOrder = matchingOrders.find((order) => {
+-            const dbItem = (record.item || '').toLowerCase();
+-            const scrapedItem = (order.item || '').toLowerCase();
+-            return (dbItem.includes(scrapedItem.substring(0, 20)) ||
+-                scrapedItem.includes(dbItem.substring(0, 20)));
+-        });
+-        if (scrapedOrder) {
+-            console.log(`Matched order by item name similarity`);
+-            return scrapedOrder;
+-        }
+-        // Fallback: Use first match
+-        if (matchingOrders.length > 0) {
+-            console.log(`Using first available match (${matchingOrders.length} total items in order)`);
+-            return matchingOrders[0];
+-        }
+-        return null;
+-    }
+-    // Helper: Detect and handle shipment split
+-    detectShipmentSplit(record, matchingOrders) {
+-        if (!record.shipment_id && record.asin && record.units > 1) {
+-            const asinMatches = matchingOrders.filter((order) => order.asin === record.asin && order.shipment_id);
+-            if (asinMatches.length > 1) {
+-                const totalScrapedUnits = asinMatches.reduce((sum, order) => sum + order.units, 0);
+-                if (totalScrapedUnits === record.units) {
+-                    console.log(`Detected shipment split: ${record.units} units split into ${asinMatches.length} shipments`);
+-                    return { isSplit: true, splitOrders: asinMatches };
+-                }
+-            }
+-        }
+-        return { isSplit: false };
+-    }
+-    // Helper: Handle shipment split by creating new records
+-    handleShipmentSplit(record, splitOrders) {
+-        // Delete the original record
+-        database_1.orderDatabase.deleteOrderById(record.id);
+-        console.log(`Deleted original record ${record.id}`);
+-        // Create new records for each shipment
+-        const newRecords = [];
+-        for (const splitOrder of splitOrders) {
+-            const newOrderData = {
+-                date: record.date,
+-                order_number: record.order_number,
+-                archive: record.archive,
+-                item: record.item,
+-                url: record.url,
+-                unit_price: record.unit_price,
+-                cost: `$${(parseFloat(record.unit_price.replace(/[^0-9.]/g, '')) * splitOrder.units).toFixed(2)}`,
+-                tracking: splitOrder.tracking,
+-                payout: null,
+-                profit: null,
+-                cashback: record.cashback,
+-                address: record.address,
+-                asin: record.asin,
+-                upc: record.upc,
+-                units: splitOrder.units,
+-                shipment_status: splitOrder.shipment_status,
+-                shipment_date: splitOrder.shipment_date,
+-                shipment_id: splitOrder.shipment_id,
+-                integration_id: record.integration_id,
+-            };
+-            database_1.orderDatabase.insertOrders([newOrderData], record.profile_id);
+-            newRecords.push({
+-                units: splitOrder.units,
+-                shipment_id: splitOrder.shipment_id,
+-                tracking: splitOrder.tracking,
+-                status: splitOrder.shipment_status,
+-            });
+-            console.log(`Created new record for shipment ${splitOrder.shipment_id} with ${splitOrder.units} units`);
+-        }
+-        return { newRecords };
+-    }
+-    // Helper: Handle UUID shipment_id replacement
+-    handleShipmentIdReplacement(record, scrapedOrder) {
+-        if (record.shipment_id &&
+-            this.isUUID(record.shipment_id) &&
+-            scrapedOrder.shipment_id &&
+-            record.shipment_id !== scrapedOrder.shipment_id) {
+-            console.log(`Record ${record.id} has UUID shipment_id but scraped data has different shipment_id. Replacing record.`);
+-            // Delete the old record
+-            database_1.orderDatabase.deleteOrderById(record.id);
+-            // Create new record with scraped data
+-            const newOrderData = {
+-                date: record.date,
+-                order_number: record.order_number,
+-                archive: record.archive,
+-                item: record.item,
+-                url: record.url,
+-                unit_price: record.unit_price,
+-                cost: record.cost,
+-                tracking: scrapedOrder.tracking,
+-                payout: record.payout,
+-                profit: record.profit,
+-                cashback: record.cashback,
+-                address: record.address,
+-                asin: record.asin,
+-                upc: record.upc,
+-                units: record.units,
+-                shipment_status: scrapedOrder.shipment_status,
+-                shipment_date: scrapedOrder.shipment_date,
+-                shipment_id: scrapedOrder.shipment_id,
+-                integration_id: record.integration_id,
+-            };
+-            database_1.orderDatabase.insertOrders([newOrderData], record.profile_id);
+-            console.log(`Replaced record ${record.id} (UUID ${record.shipment_id}) with new shipment_id ${scrapedOrder.shipment_id}`);
+-            return true;
+-        }
+-        return false;
+-    }
+-    // Helper: Update order tracking if changed
+-    updateOrderTrackingIfChanged(record, scrapedOrder) {
+-        const trackingChanged = scrapedOrder.tracking !== record.tracking;
+-        const statusChanged = scrapedOrder.shipment_status !== record.shipment_status;
+-        const dateChanged = scrapedOrder.shipment_date !== record.shipment_date;
+-        if (trackingChanged || statusChanged || dateChanged) {
+-            database_1.orderDatabase.updateOrderTracking(record.id, scrapedOrder.tracking, scrapedOrder.shipment_status, scrapedOrder.shipment_date);
+-            const updatedFields = [];
+-            if (trackingChanged) {
+-                updatedFields.push('tracking');
+-                console.log(`Updated tracking: ${record.tracking} -> ${scrapedOrder.tracking}`);
+-            }
+-            if (statusChanged) {
+-                updatedFields.push('shipment status');
+-                console.log(`Updated shipment status: ${record.shipment_status} -> ${scrapedOrder.shipment_status}`);
+-            }
+-            if (dateChanged) {
+-                updatedFields.push('shipment date');
+-                console.log(`Updated shipment date: ${record.shipment_date} -> ${scrapedOrder.shipment_date}`);
+-            }
+-            return { updated: true, updatedFields };
+-        }
+-        return { updated: false, updatedFields: [] };
+-    }
+     // Public methods that can be called from handlers
+     async openOrderWindow(body) {
+         const { profileId, orderNumber } = body;
+@@ -265,7 +113,7 @@
+             // Execute scraping for this specific order
+             const { orders } = await this.executeScraping(window, [record.order_number], undefined, undefined, undefined, profile.isBusinessProfile || false);
+             window.close();
+-            console.log('Scarpe Result');
++            console.log('Scrape Result:');
+             console.log(orders);
+             if (!orders || orders.length === 0) {
+                 return {
+@@ -273,76 +121,27 @@
+                     error: 'No order data found during rescraping',
+                 };
+             }
+-            // Find the scraped orders that match our database record
+-            const matchingOrders = orders.filter((order) => order.order_number === record.order_number);
+-            if (matchingOrders.length === 0) {
+-                return {
+-                    success: false,
+-                    error: 'Order not found in scraped results',
+-                };
+-            }
+-            // Check for shipment split scenario
+-            const splitResult = this.detectShipmentSplit(record, matchingOrders);
+-            if (splitResult.isSplit && splitResult.splitOrders) {
+-                const { newRecords } = this.handleShipmentSplit(record, splitResult.splitOrders);
+-                return {
+-                    success: true,
+-                    updated: true,
+-                    splitDetected: true,
+-                    message: `Order split into ${splitResult.splitOrders.length} separate shipments`,
+-                    originalRecord: recordId,
+-                    newRecords,
+-                    deletedOriginal: true,
+-                };
+-            }
+-            // Match scraped order to database record
+-            const scrapedOrder = this.matchScrapedOrder(record, matchingOrders);
+-            if (!scrapedOrder) {
+-                return {
+-                    success: false,
+-                    error: 'Could not match order in scraped results',
+-                };
+-            }
+-            // Check if record has UUID shipment_id and needs replacement
+-            if (this.handleShipmentIdReplacement(record, scrapedOrder)) {
+-                return {
+-                    success: true,
+-                    updated: true,
+-                    replacedRecord: true,
+-                    message: 'Replaced record with new shipment_id',
+-                    oldShipmentId: record.shipment_id,
+-                    newShipmentId: scrapedOrder.shipment_id,
+-                    oldData: {
+-                        tracking: record.tracking,
+-                        shipment_status: record.shipment_status,
+-                        shipment_date: record.shipment_date,
+-                    },
+-                    newData: {
+-                        tracking: scrapedOrder.tracking,
+-                        shipment_status: scrapedOrder.shipment_status,
+-                        shipment_date: scrapedOrder.shipment_date,
+-                    },
+-                };
+-            }
+-            // Standard update logic for existing records
+-            const { updated, updatedFields } = this.updateOrderTrackingIfChanged(record, scrapedOrder);
+-            console.log(`Rescraping complete for order ${record.order_number}: ${updated ? `Updated ${updatedFields.join(', ')}` : 'No changes needed'}`);
++            // Snapshot approach: Delete all unlocked items, insert current state
++            const result = database_1.orderDatabase.insertAmazonOrders(orders, record.profile_id, 'amazon', true // isRefresh = true
++            );
++            console.log(`✅ Refresh complete for order ${record.order_number}:`, result);
+             return {
+                 success: true,
+-                updated,
+-                message: updated
+-                    ? `Updated ${updatedFields.join(', ')}`
+-                    : 'Order data is already up to date',
+-                oldData: {
+-                    tracking: record.tracking,
+-                    shipment_status: record.shipment_status,
+-                    shipment_date: record.shipment_date,
++                message: `Refreshed order ${record.order_number}`,
++                orderNumber: record.order_number,
++                stats: {
++                    deleted: result.deleted,
++                    inserted: result.inserted,
++                    updated: result.updated,
++                    total: orders.length,
+                 },
+-                newData: {
+-                    tracking: scrapedOrder.tracking,
+-                    shipment_status: scrapedOrder.shipment_status,
+-                    shipment_date: scrapedOrder.shipment_date,
+-                },
++                items: orders.map((o) => ({
++                    units: o.units,
++                    tracking: o.tracking,
++                    status: o.shipment_status,
++                    shipment_id: o.shipment_id,
++                    isLocked: !!(o.shipment_id && !this.isUUID(o.shipment_id)),
++                })),
+             };
+         }
+         catch (error) {
+@@ -420,91 +219,30 @@
+                     }
+                     continue;
+                 }
+-                // Now process each order's records against the scraped results
++                // Delete all floating state items and insert current state
++                const insertResult = database_1.orderDatabase.insertAmazonOrders(orders, profileId, 'amazon', true // isRefresh = true
++                );
++                totalUpdated +=
++                    insertResult.deleted + insertResult.inserted + insertResult.updated;
++                totalProcessed += profileRecords.length;
++                // Create result summary for each processed order number
+                 for (const [orderNumber, orderRecords] of Object.entries(ordersByNumber)) {
+-                    // Process each database record against the scraped results
+-                    for (const record of orderRecords) {
+-                        totalProcessed++;
+-                        // Skip delivered orders
+-                        if (record.shipment_status === 'Delivered') {
+-                            results.push({
+-                                orderId: record.id,
+-                                orderNumber: record.order_number,
+-                                updated: false,
+-                                message: 'Skipped - already delivered',
+-                            });
+-                            continue;
+-                        }
+-                        const matchingOrders = orders.filter((order) => order.order_number === record.order_number);
+-                        // Check for shipment split scenario first
+-                        const splitResult = this.detectShipmentSplit(record, matchingOrders);
+-                        if (splitResult.isSplit && splitResult.splitOrders) {
+-                            const { newRecords } = this.handleShipmentSplit(record, splitResult.splitOrders);
+-                            totalUpdated++;
+-                            results.push({
+-                                orderId: record.id,
+-                                orderNumber: record.order_number,
+-                                updated: true,
+-                                splitDetected: true,
+-                                changes: `Split into ${splitResult.splitOrders.length} shipments`,
+-                                newRecords: newRecords.length,
+-                            });
+-                            continue; // Skip normal processing for this record
+-                        }
+-                        // Match scraped order to database record
+-                        const scrapedOrder = this.matchScrapedOrder(record, matchingOrders);
+-                        if (scrapedOrder) {
+-                            // Check if record has UUID shipment_id and needs replacement
+-                            if (this.handleShipmentIdReplacement(record, scrapedOrder)) {
+-                                totalUpdated++;
+-                                results.push({
+-                                    orderId: record.id,
+-                                    orderNumber: record.order_number,
+-                                    updated: true,
+-                                    replacedRecord: true,
+-                                    changes: 'Replaced record with new shipment_id',
+-                                    oldShipmentId: record.shipment_id,
+-                                    newShipmentId: scrapedOrder.shipment_id,
+-                                    oldTracking: record.tracking,
+-                                    newTracking: scrapedOrder.tracking,
+-                                });
+-                                continue;
+-                            }
+-                            // Standard update logic for existing records
+-                            const { updated, updatedFields } = this.updateOrderTrackingIfChanged(record, scrapedOrder);
+-                            if (updated) {
+-                                totalUpdated++;
+-                                results.push({
+-                                    orderId: record.id,
+-                                    orderNumber: record.order_number,
+-                                    updated: true,
+-                                    changes: updatedFields.join(', '),
+-                                    oldTracking: record.tracking,
+-                                    newTracking: scrapedOrder.tracking,
+-                                    oldStatus: record.shipment_status,
+-                                    newStatus: scrapedOrder.shipment_status,
+-                                });
+-                                console.log(`Updated order ${record.id}: ${updatedFields.join(', ')}`);
+-                            }
+-                            else {
+-                                results.push({
+-                                    orderId: record.id,
+-                                    orderNumber: record.order_number,
+-                                    updated: false,
+-                                    message: 'No changes needed',
+-                                });
+-                            }
+-                        }
+-                        else {
+-                            results.push({
+-                                orderId: record.id,
+-                                orderNumber: record.order_number,
+-                                updated: false,
+-                                error: 'Could not match order in scraped results',
+-                            });
+-                        }
+-                    }
++                    const orderItems = orders.filter((o) => o.order_number === orderNumber);
++                    results.push({
++                        orderNumber,
++                        recordIds: orderRecords.map((r) => r.id),
++                        updated: true,
++                        itemCount: orderItems.length,
++                        items: orderItems.map((o) => ({
++                            units: o.units,
++                            tracking: o.tracking,
++                            status: o.shipment_status,
++                            shipment_id: o.shipment_id,
++                            isLocked: !!(o.shipment_id && !this.isUUID(o.shipment_id)),
++                        })),
++                    });
+                 }
++                console.log(`✅ Bulk sync complete for profile ${profile.name}:`, insertResult);
+             }
+             catch (error) {
+                 console.error(`Error during batch scraping for profile ${profileId}:`, error);
+@@ -578,7 +316,7 @@
+                     if (orders && orders.length > 0) {
+                         console.log(`Profile ${profile.name}: Saving ${orders.length} orders to database...`);
+                         try {
+-                            const result = database_1.orderDatabase.insertOrders(orders, profile.id);
++                            const result = database_1.orderDatabase.insertAmazonOrders(orders, profile.id);
+                             console.log(`Profile ${profile.name}: Database save results:`, result);
+                             // Update profile with database stats
+                             await profile_manager_1.profileManager.updateProfileStats(profile.id);
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/amazon-scraper.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/amazon-scraper.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/amazon-scraper.js	2026-01-04 20:38:07
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/amazon-scraper.js	2026-01-04 20:38:26
+@@ -29,9 +29,18 @@
+                             let mismatchFound = false;
+                             let hasMatchingOrders = false;
+                             orders.forEach(order => {
+-                                const statusElement = order.querySelector('span.a-size-medium.delivery-box__primary-text.delivery-box__primary-text--text-normal.a-text-bold');
+-                                const isCancelled = statusElement?.textContent?.trim().toLowerCase() ===
+-                                    'cancelled';
++                                // Check if order is cancelled by looking for absence of "Total" field
++                                // Cancelled orders only show "Order placed" but not "Total" or "Ship to"
++                                const orderHeader = order.querySelector('.order-header');
++                                const headerColumn = orderHeader?.querySelectorAll('.a-column');
++                                let hasTotal = false;
++                                headerColumn?.forEach((column) => {
++                                    const label = column.querySelector('.a-color-secondary');
++                                    if (label?.textContent?.trim() === 'Total') {
++                                        hasTotal = true;
++                                    }
++                                });
++                                const isCancelled = !hasTotal;
+                                 if (isCancelled)
+                                     return;
+                                 const orderIdElement = order.querySelector('.yohtmlc-order-id span.a-color-secondary[dir="ltr"]');
+@@ -155,11 +164,17 @@
+                             let mismatchFound = false;
+                             let hasMatchingOrders = false;
+                             orderCards.forEach((orderCard) => {
+-                                // Check for cancelled status in delivery box
+-                                const deliveryBox = orderCard.querySelector('#orderCardDeliveryBox');
+-                                const statusElement = deliveryBox?.querySelector('span.a-color-base.a-text-bold');
+-                                const isCancelled = statusElement?.textContent?.trim().toLowerCase() ===
+-                                    'cancelled';
++                                // Check if order is cancelled by looking for absence of "Ship to" field
++                                // Cancelled orders have Total=$0.00 but no "Ship to" section
++                                const headerColumn = orderCard.querySelectorAll('#orderCardHeader .a-column');
++                                let hasShipTo = false;
++                                headerColumn.forEach((column) => {
++                                    const label = column.querySelector('.a-color-secondary');
++                                    if (label?.textContent?.trim() === 'Ship to') {
++                                        hasShipTo = true;
++                                    }
++                                });
++                                const isCancelled = !hasShipTo;
+                                 if (isCancelled)
+                                     return;
+                                 // Extract order ID from #orderIdField
+@@ -169,7 +184,7 @@
+                                 // Extract date from first column with "Order placed" label
+                                 const columns = orderCard.querySelectorAll('#orderCardHeader .a-column');
+                                 let orderDateText = '';
+-                                columns.forEach((column) => {
++                                headerColumn.forEach((column) => {
+                                     const label = column.querySelector('.a-color-secondary');
+                                     if (label?.textContent?.trim() === 'Order placed') {
+                                         const dateValue = column.querySelector('.a-size-base');
+@@ -400,8 +415,12 @@
+                     const dateString = hasNoNumbers(trackingDate)
+                         ? getNextWeekdayDate(trackingDate)
+                         : trackingDate;
++                    // Append current year if not present (tracking dates are always recent)
++                    const dateWithYear = dateString.match(/\d{4}/)
++                        ? dateString
++                        : `${dateString}, ${new Date().getFullYear()}`;
+                     // Convert to ISO date format for database storage
+-                    const parsed = new Date(dateString);
++                    const parsed = new Date(dateWithYear);
+                     numericDate = isNaN(parsed.getTime())
+                         ? null
+                         : parsed.toISOString().split('T')[0];
+@@ -449,8 +468,6 @@
+         const targetMonth = month ?? now.getMonth(); // Use 0-indexed months (0-11)
+         const targetYear = year ?? now.getFullYear();
+         let scrapedOrderInfo;
+-        // For testing specific order numbers
+-        // orderNumbers = ['114-5380690-9734638']
+         // Use provided order numbers or scrape from pages
+         if (orderNumbers && orderNumbers.length > 0) {
+             // Convert string array to ScrapedOrderInfo array
+@@ -500,7 +517,7 @@
+                         const doc = iframe.contentDocument || iframe.contentWindow?.document;
+                         if (!doc)
+                             return resolve([]);
+-                        const items = await extractOrderDetails(doc, newMappings);
++                        const items = await extractOrderDetails(doc, newMappings, order.id);
+                         resolve(items);
+                     }
+                     catch (err) {
+@@ -520,11 +537,43 @@
+         console.log('New ASIN to UPC mappings found:', newMappings);
+         return { orders: results, newMappings };
+     };
+-    async function extractOrderDetails(doc, newMappings) {
++    async function extractOrderDetails(doc, newMappings, knownOrderNumber) {
+         const items = [];
+-        const orderNumber = doc
+-            .querySelector('div[data-component="orderId"] span')
+-            ?.textContent?.trim() || 'N/A';
++        // Use provided order number if available, otherwise try to extract from page
++        const orderNumber = knownOrderNumber ||
++            doc
++                .querySelector('div[data-component="orderId"] span')
++                ?.textContent?.trim() ||
++            'N/A';
++        // Check if order is cancelled by looking for the cancelled order banner
++        const cancelledBanner = doc.querySelector('div[data-component="cancelledOrderBanner"]');
++        if (cancelledBanner) {
++            console.log(`⚠️  Order ${orderNumber} is CANCELLED - will be deleted during refresh`);
++            // Return marker record for deletion - cancelled pages don't have shipment details
++            return [
++                {
++                    date: new Date().toISOString().split('T')[0],
++                    order_number: orderNumber,
++                    archive: null,
++                    item: 'CANCELLED_ORDER',
++                    url: null,
++                    unit_price: '$0.00',
++                    cost: '$0.00',
++                    tracking: 'CANCELLED',
++                    payout: null,
++                    profit: null,
++                    cashback: 0,
++                    address: '',
++                    asin: null,
++                    upc: null,
++                    units: 0,
++                    shipment_status: 'Cancelled',
++                    shipment_date: null,
++                    shipment_id: '__CANCELLED__',
++                    integration_id: '__CANCELLED__',
++                },
++            ];
++        }
+         const shipmentsNodeList = doc
+             .querySelector('div[data-component="shipments"]')
+             ?.querySelectorAll('.a-box-group .a-box');
+@@ -582,6 +631,21 @@
+                     : 'N/A';
+                 const asin = extractASIN(itemUrl);
+                 let upc = asin ? asinToUpcMap[asin] : undefined;
++                // If UPC not found in map and ASIN hasn't been checked before, try to extract from product page
++                if (!upc && asin && !(asin in asinToUpcMap) && itemUrl !== 'N/A') {
++                    const extractedUpc = await getProductUPCFromURL(itemUrl);
++                    if (extractedUpc &&
++                        extractedUpc !== 'N/A' &&
++                        !extractedUpc.includes('Error')) {
++                        upc = extractedUpc;
++                        // Store in newMappings for future use
++                        newMappings[asin] = extractedUpc;
++                    }
++                    else if (extractedUpc === 'N/A') {
++                        // Store undefined to avoid re-fetching
++                        newMappings[asin] = undefined;
++                    }
++                }
+                 const unitPrice = product
+                     .querySelector('[data-component="unitPrice"] .a-offscreen')
+                     ?.textContent?.trim() || 'N/A';
+@@ -591,9 +655,9 @@
+                 items.push({
+                     date: orderDate,
+                     order_number: orderNumber,
+-                    archive: archiveLink,
++                    archive: null,
+                     item: itemName,
+-                    url: itemUrl,
++                    url: null,
+                     unit_price: unitPrice,
+                     cost: `$${shipmentPrice.toFixed(2)}`,
+                     tracking: tracking.number,
+@@ -617,9 +681,13 @@
+     function deduplicateItems(items) {
+         const itemMap = new Map();
+         for (const item of items) {
++            // Assign UUID if no shipment_id (temporary identifier until Amazon assigns real one)
++            if (!item.shipment_id) {
++                item.shipment_id = crypto.randomUUID();
++            }
+             // Create key based on order_number, asin, tracking, and shipment_id
+             // This ensures items with different tracking numbers are not merged
+-            const key = `${item.order_number}-${item.asin}-${item.tracking}-${item.shipment_id ?? Math.random()}`;
++            const key = `${item.order_number}-${item.asin}-${item.tracking}-${item.shipment_id}`;
+             if (itemMap.has(key)) {
+                 const existing = itemMap.get(key);
+                 // Only sum quantities and costs
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/database.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/database.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/database.js	2026-01-04 20:38:07
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/database.js	2026-01-04 20:38:26
+@@ -172,7 +172,7 @@
+     /**
+      * Insert a batch of orders from scraping
+      */
+-    insertOrders(orders, profileId, retailer = 'amazon') {
++    insertAmazonOrders(orders, profileId, retailer = 'amazon', isRefresh = false) {
+         // Get ignored order numbers once for efficient lookup
+         const ignoredOrderNumbers = this.getIgnoredOrderNumbers();
+         // Filter out ignored orders before processing
+@@ -192,13 +192,57 @@
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     `);
+         const transaction = this.db.transaction((orders) => {
+-            let inserted = 0, updated = 0, skipped = 0;
++            let inserted = 0, updated = 0, skipped = 0, deleted = 0;
++            // Snapshot refresh mode: Delete all unlocked items for these order numbers
++            if (isRefresh) {
++                const uniqueOrderNumbers = [...new Set(orders.map(o => o.order_number))];
++                // Check for cancelled orders and delete ALL records (including locked ones)
++                const cancelledOrders = orders.filter(o => o.shipment_id === '__CANCELLED__');
++                const cancelledOrderNumbers = new Set(cancelledOrders.map(o => o.order_number));
++                if (cancelledOrders.length > 0) {
++                    const deleteAllStmt = this.db.prepare(`
++            DELETE FROM orders
++            WHERE profile_id = ?
++              AND retailer = ?
++              AND order_number = ?
++          `);
++                    for (const cancelledOrder of cancelledOrders) {
++                        const result = deleteAllStmt.run(profileId, retailer, cancelledOrder.order_number);
++                        deleted += result.changes;
++                        console.log(`❌ Deleted ${result.changes} items for CANCELLED order ${cancelledOrder.order_number}`);
++                    }
++                    // Remove cancelled orders from the list to prevent insertion
++                    orders = orders.filter(o => o.shipment_id !== '__CANCELLED__');
++                }
++                // Delete unlocked items for non-cancelled orders
++                const deleteStmt = this.db.prepare(`
++          DELETE FROM orders
++          WHERE profile_id = ?
++            AND retailer = ?
++            AND order_number = ?
++            AND (
++              shipment_id IS NULL
++              OR shipment_id GLOB '????????-????-????-????-????????????'
++            )
++        `);
++                for (const orderNumber of uniqueOrderNumbers) {
++                    // Skip cancelled orders (already handled above)
++                    if (cancelledOrderNumbers.has(orderNumber)) {
++                        continue;
++                    }
++                    const result = deleteStmt.run(profileId, retailer, orderNumber);
++                    deleted += result.changes;
++                    if (result.changes > 0) {
++                        console.log(`🗑️  Deleted ${result.changes} unlocked items for order ${orderNumber}`);
++                    }
++                }
++            }
+             for (const order of orders) {
+                 try {
+-                    // Check if record already exists
+-                    const existingCheck = this.db
++                    // Check if record already exists and get full record for comparison
++                    const existingRecord = this.db
+                         .prepare(`
+-            SELECT id FROM orders
++            SELECT * FROM orders
+             WHERE profile_id = ? AND retailer = ? AND order_number = ? AND COALESCE(asin, '') = ?
+             AND units = ? AND COALESCE(tracking, '') = ? AND COALESCE(shipment_id, '') = ?
+           `)
+@@ -214,9 +258,9 @@
+                         ? order.units
+                         : parseInt(String(order.units)) || 1, order.shipment_status, order.shipment_date, order.shipment_id, new Date().toISOString(), order.integration_id);
+                     if (result.changes > 0) {
+-                        if (existingCheck) {
++                        if (existingRecord) {
+                             updated++;
+-                            console.log(`Updated order: ${order.order_number} - ${order.item.substring(0, 50)}... - $${order.unit_price} [ID: ${existingCheck?.id}]`);
++                            console.log(`Updated order: ${order.order_number} - ${order.item.substring(0, 50)}... - $${order.unit_price} [ID: ${existingRecord.id}]`);
+                         }
+                         else {
+                             inserted++;
+@@ -238,13 +282,13 @@
+                     }
+                 }
+             }
+-            return { inserted, updated, skipped };
++            return { inserted, updated, skipped, deleted };
+         });
+         const result = transaction(filteredOrders);
+         // Add ignored orders to the skipped count
+         result.skipped += skippedByIgnore;
+         // Add final verification
+-        console.log(`Database operation summary: ${result.inserted} inserted, ${result.updated} updated, ${result.skipped} skipped (${skippedByIgnore} ignored)`);
++        console.log(`Database operation summary: ${result.inserted} inserted, ${result.updated} updated, ${result.skipped} skipped (${skippedByIgnore} ignored), ${result.deleted} deleted`);
+         // Verify actual count in database for this profile
+         const actualCount = this.db
+             .prepare('SELECT COUNT(*) as count FROM orders WHERE profile_id = ?')
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/main.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/main.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/main.js	2026-01-04 20:38:07
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/dist-electron/main.js	2026-01-04 20:38:26
+@@ -42,7 +42,7 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
+-const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker' : 'profithub');
++const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'profithub2' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ const ipc_router_1 = require("./ipc-router");
+ const settingsHandlers = __importStar(require("./handlers/settings-handler"));
+
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/package.json	2026-01-04 20:38:07
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-arm64_code/package.json	2026-01-04 20:38:26
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.6.0",
++  "version": "1.6.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
+\ No newline at end of file

@@ -1,0 +1,1565 @@
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/amazon-eligibility-checker.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/amazon-eligibility-checker.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/amazon-eligibility-checker.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/amazon-eligibility-checker.js	2026-01-04 20:38:50
+@@ -0,0 +1,476 @@
++"use strict";
++/**
++ * Amazon Eligibility Checker
++ * Based on proven Puppeteer implementation patterns
++ * This function is serialized and injected into BrowserWindow
++ *
++ * IMPORTANT: All constants must be defined INSIDE the function
++ * because they need to be available when the function is serialized
++ */
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.amazonProductPageScript = amazonProductPageScript;
++exports.amazonEligibilityChecker = amazonEligibilityChecker;
++exports.amazonCheckoutErrorChecker = amazonCheckoutErrorChecker;
++exports.amazonCashbackChecker = amazonCashbackChecker;
++exports.amazonCartParser = amazonCartParser;
++exports.amazonCartClearer = amazonCartClearer;
++/**
++ * Product page script - sets max quantity and clicks Buy Now
++ * Returns product info and whether Buy Now was clicked successfully
++ */
++function amazonProductPageScript() {
++    // Helper: delay
++    function delay(ms) {
++        return new Promise(resolve => setTimeout(resolve, ms));
++    }
++    // Check if logged in
++    function checkLoggedIn() {
++        const accountLink = document.querySelector('#nav-link-accountList');
++        if (accountLink) {
++            const text = accountLink.textContent?.toLowerCase() || '';
++            if (text.includes('sign in') || text.includes('hello, sign in')) {
++                return false;
++            }
++        }
++        return true;
++    }
++    // Extract price
++    function extractPrice() {
++        const priceSelectors = [
++            '#priceblock_ourprice',
++            '#priceblock_dealprice',
++            '.a-price .a-offscreen',
++            '#corePrice_feature_div .a-offscreen',
++            '#corePriceDisplay_desktop_feature_div .a-offscreen',
++        ];
++        for (const selector of priceSelectors) {
++            const priceEl = document.querySelector(selector);
++            if (priceEl && priceEl.textContent?.trim()) {
++                const price = priceEl.textContent.trim();
++                if (price.startsWith('$') || price.match(/^\d/)) {
++                    return price;
++                }
++            }
++        }
++        return null;
++    }
++    // Get max quantity and set it
++    async function setMaxQuantity() {
++        // Try to find the quantity dropdown trigger
++        const quantityDropdown = document.querySelector('#quantity');
++        if (quantityDropdown && quantityDropdown.tagName === 'SELECT') {
++            // It's a select dropdown
++            const options = Array.from(quantityDropdown.options);
++            const quantities = options
++                .map(opt => parseInt(opt.value))
++                .filter(val => !isNaN(val) && val > 0);
++            if (quantities.length > 0) {
++                const maxQty = Math.max(...quantities);
++                quantityDropdown.value = maxQty.toString();
++                quantityDropdown.dispatchEvent(new Event('change', { bubbles: true }));
++                await delay(500);
++                return { maxQuantity: maxQty, success: true };
++            }
++        }
++        // Try the span-based quantity selector (clicks to open dropdown)
++        const quantitySpan = document.querySelector('#a-autoid-0-announce, span.a-dropdown-prompt');
++        if (quantitySpan) {
++            // Click to open dropdown
++            ;
++            quantitySpan.click();
++            await delay(500);
++            // Find all quantity options in the dropdown
++            const dropdownItems = document.querySelectorAll('.a-popover-wrapper li a, #quantity-dropdown li a');
++            if (dropdownItems.length > 0) {
++                // Get the last (highest) quantity option
++                const lastItem = dropdownItems[dropdownItems.length - 1];
++                const qtyText = lastItem.textContent?.trim() || '';
++                const maxQty = parseInt(qtyText) || 1;
++                // Click the max quantity option
++                lastItem.click();
++                await delay(500);
++                return { maxQuantity: maxQty, success: true };
++            }
++        }
++        // Try input field
++        const quantityInput = document.querySelector('input[name="quantity"]');
++        if (quantityInput) {
++            const max = parseInt(quantityInput.getAttribute('max') || '1');
++            quantityInput.value = max.toString();
++            quantityInput.dispatchEvent(new Event('input', { bubbles: true }));
++            quantityInput.dispatchEvent(new Event('change', { bubbles: true }));
++            await delay(500);
++            return { maxQuantity: max, success: true };
++        }
++        return { maxQuantity: 1, success: false };
++    }
++    // Click Buy Now button
++    async function clickBuyNow() {
++        const buyNowBtn = document.querySelector('#buy-now-button');
++        if (buyNowBtn && !buyNowBtn.disabled) {
++            buyNowBtn.click();
++            return true;
++        }
++        // Try alternative buy now selectors
++        const altBuyNow = document.querySelector('#one-click-button, input[name="submit.buy-now"]');
++        if (altBuyNow) {
++            altBuyNow.click();
++            return true;
++        }
++        return false;
++    }
++    // Main function
++    async function run() {
++        try {
++            // Check login
++            if (!checkLoggedIn()) {
++                return {
++                    success: false,
++                    price: null,
++                    maxQuantity: 0,
++                    quantitySet: false,
++                    buyNowClicked: false,
++                    error: 'Not logged in',
++                };
++            }
++            // Wait for page elements
++            await delay(1000);
++            // Get price
++            const price = extractPrice();
++            // Set max quantity
++            const { maxQuantity, success: quantitySet } = await setMaxQuantity();
++            // Click Buy Now
++            const buyNowClicked = await clickBuyNow();
++            return {
++                success: buyNowClicked,
++                price,
++                maxQuantity,
++                quantitySet,
++                buyNowClicked,
++                error: buyNowClicked ? undefined : 'Could not click Buy Now button',
++            };
++        }
++        catch (error) {
++            return {
++                success: false,
++                price: null,
++                maxQuantity: 0,
++                quantitySet: false,
++                buyNowClicked: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    return run();
++}
++/**
++ * Legacy eligibility checker - kept for compatibility
++ */
++function amazonEligibilityChecker() {
++    function checkLoggedIn() {
++        const accountLink = document.querySelector('#nav-link-accountList');
++        if (accountLink) {
++            const text = accountLink.textContent?.toLowerCase() || '';
++            if (text.includes('sign in') || text.includes('hello, sign in')) {
++                return false;
++            }
++        }
++        return true;
++    }
++    function extractPrice() {
++        const selectors = [
++            '.a-price .a-offscreen',
++            '#corePrice_feature_div .a-offscreen',
++            '#priceblock_ourprice',
++        ];
++        for (const sel of selectors) {
++            const el = document.querySelector(sel);
++            if (el?.textContent?.trim())
++                return el.textContent.trim();
++        }
++        return null;
++    }
++    function getMaxQuantity() {
++        const dropdown = document.querySelector('#quantity');
++        if (dropdown?.options) {
++            const qtys = Array.from(dropdown.options)
++                .map(o => parseInt(o.value))
++                .filter(n => !isNaN(n) && n > 0);
++            if (qtys.length)
++                return Math.max(...qtys);
++        }
++        return 1;
++    }
++    function check() {
++        if (!checkLoggedIn()) {
++            return {
++                eligible: false,
++                reason: 'login_required',
++                checkedAt: new Date().toISOString(),
++            };
++        }
++        const pageText = document.body.innerText?.toLowerCase() || '';
++        const price = extractPrice() || undefined;
++        const maxQuantity = getMaxQuantity();
++        if (pageText.includes('currently unavailable') ||
++            pageText.includes('out of stock')) {
++            return {
++                eligible: false,
++                reason: 'out_of_stock',
++                price,
++                checkedAt: new Date().toISOString(),
++            };
++        }
++        const buyNow = document.querySelector('#buy-now-button');
++        if (!buyNow || buyNow.disabled) {
++            return {
++                eligible: false,
++                reason: 'no_purchase_buttons',
++                price,
++                checkedAt: new Date().toISOString(),
++            };
++        }
++        return {
++            eligible: true,
++            reason: 'available',
++            price,
++            maxQuantity,
++            checkedAt: new Date().toISOString(),
++        };
++    }
++    return check();
++}
++/**
++ * Checkout error checker - detects purchase limits and other errors
++ * Runs on checkout page after clicking Buy Now
++ */
++function amazonCheckoutErrorChecker() {
++    function checkForErrors() {
++        const pageText = document.body.innerText?.toLowerCase() || '';
++        // Check for purchase limit error
++        if (pageText.includes('reached the purchase limit') ||
++            pageText.includes('purchase limit for this item') ||
++            pageText.includes('exceeded the quantity limit')) {
++            return {
++                hasError: true,
++                type: 'quantity_limit',
++                message: 'Purchase limit reached',
++            };
++        }
++        // Check for out of stock on checkout
++        if (pageText.includes('no longer available') ||
++            pageText.includes('item is no longer available')) {
++            return {
++                hasError: true,
++                type: 'out_of_stock',
++                message: 'Item no longer available',
++            };
++        }
++        // Check for address/payment issues
++        if (pageText.includes('problem with your order') ||
++            pageText.includes('payment method was declined')) {
++            return { hasError: true, type: 'error', message: 'Checkout error' };
++        }
++        return { hasError: false };
++    }
++    return checkForErrors();
++}
++/**
++ * Cashback checker - requires navigating to checkout
++ * This runs in a separate context after clicking Buy Now
++ */
++function amazonCashbackChecker() {
++    function extractShippingOptions() {
++        const shippingOptions = [];
++        // Find the delivery group container
++        const deliveryGroup = document.querySelector('#col-delivery-group') ||
++            document.querySelector('[class*="delivery-group"]') ||
++            document.querySelector('fieldset');
++        if (!deliveryGroup) {
++            return shippingOptions;
++        }
++        // Find each shipping option radio div
++        // These are the div.a-radio elements with class 'edg-option-in-tango'
++        const optionRows = deliveryGroup.querySelectorAll('div.a-radio.edg-option-in-tango, div.a-radio[data-a-input-name], div.rcx-checkout-delivery-option-a-control-row-new');
++        optionRows.forEach((row, index) => {
++            let deliveryType = null;
++            let deliveryDate = null;
++            let deliveryPrice = null;
++            let cashback = null;
++            // Extract delivery type (e.g., "Standard", "No-Rush") from span.a-text-bold in .col-delivery-message
++            const deliveryTypeEl = row.querySelector('.col-delivery-message span.a-text-bold');
++            if (deliveryTypeEl) {
++                deliveryType = deliveryTypeEl.textContent?.trim() || null;
++            }
++            // Extract delivery date from .col-delivery-message
++            // The date is in a span that's NOT bold (sibling to the bold type span)
++            const deliveryMessageEl = row.querySelector('.col-delivery-message');
++            if (deliveryMessageEl) {
++                const spans = deliveryMessageEl.querySelectorAll('span:not(.a-text-bold)');
++                spans.forEach(span => {
++                    const text = span.textContent?.trim() || '';
++                    // Check if it looks like a date (contains day of week or month)
++                    if (text &&
++                        /(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i.test(text)) {
++                        deliveryDate = text;
++                    }
++                });
++            }
++            // Extract delivery price from .col-delivery-price
++            const priceEl = row.querySelector('.col-delivery-price span');
++            if (priceEl) {
++                deliveryPrice = priceEl.textContent?.trim() || null;
++            }
++            // Extract cashback percentage - look for "X% back" pattern in the entire row
++            const rowText = row.innerText || row.textContent || '';
++            const cashbackMatch = rowText.match(/(\d+)%\s*back/i);
++            if (cashbackMatch) {
++                cashback = `${cashbackMatch[1]}%`;
++            }
++            // Only add if we found delivery date (at minimum)
++            if (deliveryDate || deliveryType) {
++                shippingOptions.push({
++                    index: index + 1,
++                    type: deliveryType || 'Unknown',
++                    deliveryDate: deliveryDate || 'N/A',
++                    price: deliveryPrice || 'N/A',
++                    cashback: cashback || 'N/A',
++                });
++            }
++        });
++        return shippingOptions;
++    }
++    return extractShippingOptions();
++}
++/**
++ * Cart page parser - extracts item info from Amazon cart page
++ * Used after navigating to the cart add endpoint
++ * This function is serialized and injected into BrowserWindow
++ */
++function amazonCartParser() {
++    function parseCart() {
++        try {
++            const items = [];
++            // Find all cart items - they're in the active items list
++            const cartItemContainers = document.querySelectorAll('[data-asin], .sc-list-item, .a-section.sc-list-item-content');
++            cartItemContainers.forEach(container => {
++                // Try to get ASIN from data attribute or from links
++                let asin = container.getAttribute('data-asin') ||
++                    container.getAttribute('data-item-id');
++                if (!asin) {
++                    // Try to find ASIN in product links
++                    const productLink = container.querySelector('a[href*="/dp/"], a[href*="/gp/product/"]');
++                    if (productLink) {
++                        const href = productLink.getAttribute('href') || '';
++                        const asinMatch = href.match(/\/dp\/([A-Z0-9]{10})|\/gp\/product\/([A-Z0-9]{10})/);
++                        if (asinMatch) {
++                            asin = asinMatch[1] || asinMatch[2];
++                        }
++                    }
++                }
++                if (!asin)
++                    return; // Skip if no ASIN found
++                // Get title
++                const titleEl = container.querySelector('.sc-product-title, .a-truncate-cut, .a-list-item a span');
++                const title = titleEl?.textContent?.trim() || 'Unknown';
++                // Get price - look for various price selectors
++                let price = null;
++                let priceValue = null;
++                const priceSelectors = [
++                    '.sc-product-price',
++                    '.sc-price',
++                    '.a-price .a-offscreen',
++                    '.a-color-price',
++                    'span[data-a-color="price"]',
++                ];
++                for (const selector of priceSelectors) {
++                    const priceEl = container.querySelector(selector);
++                    if (priceEl) {
++                        price = priceEl.textContent?.trim() || null;
++                        if (price) {
++                            // Extract numeric value
++                            const numMatch = price.replace(/[^0-9.]/g, '');
++                            priceValue = parseFloat(numMatch) || null;
++                            break;
++                        }
++                    }
++                }
++                // Check if item is in stock / available
++                const containerText = container.textContent?.toLowerCase() || '';
++                const inStock = !containerText.includes('out of stock') &&
++                    !containerText.includes('unavailable') &&
++                    !containerText.includes('no longer available') &&
++                    !containerText.includes("can't be shipped");
++                // Get quantity
++                const quantityInput = container.querySelector('input[name*="quantity"], select[name*="quantity"]');
++                const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
++                items.push({
++                    asin,
++                    title,
++                    price,
++                    priceValue,
++                    quantity,
++                    inStock,
++                });
++            });
++            // Also check for items that failed to add (shown in a separate section)
++            const unavailableItems = document.querySelectorAll('.sc-your-amazon-cart-is-empty, [data-name="Unavailable"]');
++            // Check the page for any error messages about items
++            const pageText = document.body.innerText || '';
++            // Look for "added to cart" confirmation or cart content
++            const hasCartItems = items.length > 0;
++            const isEmptyCart = pageText.includes('Your Amazon Cart is empty') ||
++                pageText.includes('Your Shopping Cart is empty');
++            if (isEmptyCart && items.length === 0) {
++                return {
++                    success: false,
++                    items: [],
++                    error: 'Cart is empty - items may be out of stock',
++                };
++            }
++            return {
++                success: true,
++                items,
++            };
++        }
++        catch (error) {
++            return {
++                success: false,
++                items: [],
++                error: error instanceof Error ? error.message : 'Failed to parse cart',
++            };
++        }
++    }
++    return parseCart();
++}
++/**
++ * Cart clearer - removes all items from Amazon cart
++ * This function is serialized and injected into BrowserWindow
++ */
++function amazonCartClearer() {
++    async function clearCart() {
++        try {
++            let deletedCount = 0;
++            while (true) {
++                const deleteButtons = document.querySelectorAll('input[data-action="delete-active"]');
++                if (deleteButtons.length === 0) {
++                    break;
++                }
++                ;
++                deleteButtons[0].click();
++                deletedCount++;
++                await new Promise(resolve => setTimeout(resolve, 2000));
++            }
++            return { success: true, deletedCount };
++        }
++        catch (error) {
++            return {
++                success: false,
++                deletedCount: 0,
++                error: error instanceof Error ? error.message : 'Failed to clear cart',
++            };
++        }
++    }
++    return clearCart();
++}
++//# sourceMappingURL=amazon-eligibility-checker.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/amazon-eligibility-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/amazon-eligibility-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/amazon-eligibility-manager.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/amazon-eligibility-manager.js	2026-01-04 20:38:50
+@@ -0,0 +1,682 @@
++"use strict";
++/**
++ * Amazon Eligibility Manager
++ * Checks if products are eligible for purchase across multiple Amazon profiles
++ * Supports cashback checking via checkout page navigation
++ */
++var __importDefault = (this && this.__importDefault) || function (mod) {
++    return (mod && mod.__esModule) ? mod : { "default": mod };
++};
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.amazonEligibilityManager = void 0;
++const electron_1 = require("electron");
++const amazon_eligibility_checker_1 = require("./amazon-eligibility-checker");
++const profile_manager_1 = require("./profile-manager");
++const logger_1 = __importDefault(require("./logger"));
++// Default cashback value when not checking or unavailable
++const DEFAULT_CASHBACK = '5%';
++class AmazonEligibilityManager {
++    // Rate limiting
++    MAX_CONCURRENT_WINDOWS = 18;
++    activeWindows = new Set();
++    // Price tolerance for matching (5% difference allowed)
++    PRICE_TOLERANCE = 0.05;
++    // Timeout for eligibility check (45 seconds like Puppeteer version)
++    ELIGIBILITY_TIMEOUT = 45000;
++    /**
++     * Check if two prices match within tolerance
++     */
++    pricesMatch(currentPrice, expectedPrice) {
++        const difference = Math.abs(currentPrice - expectedPrice) / expectedPrice;
++        return {
++            matches: difference <= this.PRICE_TOLERANCE,
++            difference: difference * 100, // percentage
++        };
++    }
++    /**
++     * Get a profile session
++     */
++    getProfileSession(profileId) {
++        return electron_1.session.fromPartition(`persist:${profileId}`);
++    }
++    /**
++     * Create a hidden window for eligibility checking
++     */
++    createEligibilityWindow(profileId) {
++        const profileSession = this.getProfileSession(profileId);
++        const win = new electron_1.BrowserWindow({
++            width: 1200,
++            height: 800,
++            show: false,
++            webPreferences: {
++                session: profileSession,
++            },
++        });
++        return win;
++    }
++    /**
++     * Build the product page script for injection (sets max qty and clicks Buy Now)
++     */
++    buildProductPageScript() {
++        return `(${amazon_eligibility_checker_1.amazonProductPageScript.toString()})()`;
++    }
++    /**
++     * Build the checkout error checker script for injection
++     */
++    buildCheckoutErrorScript() {
++        return `(${amazon_eligibility_checker_1.amazonCheckoutErrorChecker.toString()})()`;
++    }
++    /**
++     * Build the cashback checker script for injection
++     */
++    buildCashbackScript() {
++        return `(${amazon_eligibility_checker_1.amazonCashbackChecker.toString()})()`;
++    }
++    /**
++     * Build the cart parser script for injection
++     */
++    buildCartParserScript() {
++        return `(${amazon_eligibility_checker_1.amazonCartParser.toString()})()`;
++    }
++    /**
++     * Build the cart clearer script for injection
++     */
++    buildCartClearerScript() {
++        return `(${amazon_eligibility_checker_1.amazonCartClearer.toString()})()`;
++    }
++    /**
++     * Empty the cart for a specific profile
++     */
++    async emptyCart(profileId) {
++        let window = null;
++        try {
++            window = this.createEligibilityWindow(profileId);
++            await Promise.race([
++                window.loadURL('https://www.amazon.com/gp/cart/view.html'),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('Cart page load timeout')), 15000)),
++            ]);
++            await new Promise(resolve => setTimeout(resolve, 2000));
++            const script = this.buildCartClearerScript();
++            const result = await window.webContents.executeJavaScript(script);
++            if (result.deletedCount > 0) {
++                logger_1.default.info(`Emptied cart for profile ${profileId}: removed ${result.deletedCount} item(s)`);
++                await new Promise(resolve => setTimeout(resolve, 1500));
++            }
++            else {
++                logger_1.default.info(`Cart already empty for profile ${profileId}`);
++            }
++        }
++        catch (error) {
++            logger_1.default.warn(`Could not empty cart for profile ${profileId}: ${error}`);
++        }
++        finally {
++            if (window && !window.isDestroyed()) {
++                window.close();
++            }
++        }
++    }
++    /**
++     * Build cart add URL for batch price/stock checking
++     * URL format: https://www.amazon.com/gp/aws/cart/add.html?ASIN.1=xxx&Quantity.1=1&ASIN.2=yyy&Quantity.2=1
++     */
++    buildCartAddUrl(asins) {
++        const params = asins
++            .map((asin, index) => `ASIN.${index + 1}=${asin}&Quantity.${index + 1}=1`)
++            .join('&');
++        return `https://www.amazon.com/gp/aws/cart/add.html?tag=bgtracker&${params}`;
++    }
++    /**
++     * Stock check result for a single deal
++     */
++    createFailedResult(reason, price, expectedPrice, error) {
++        return {
++            eligible: false,
++            reason,
++            price: price || undefined,
++            expectedPrice: expectedPrice?.toString(),
++            priceMatches: false,
++            checkedAt: new Date().toISOString(),
++            error,
++        };
++    }
++    /**
++     * Batch stock/price check using cart add endpoint
++     * Returns failed results directly as EligibilityResult and passed deals for profile checking
++     */
++    async doBatchStockPriceCheck(deals, profileId) {
++        const failedResults = new Map();
++        const passedDeals = [];
++        let window = null;
++        try {
++            // Use provided profile or get the first available one
++            let checkProfileId = profileId;
++            if (!checkProfileId) {
++                const profileResult = await profile_manager_1.profileManager.getProfilesToScrape();
++                if (profileResult.success && profileResult.profiles) {
++                    const amazonProfile = profileResult.profiles.find(p => p.retailer === 'amazon');
++                    if (amazonProfile) {
++                        checkProfileId = amazonProfile.id;
++                    }
++                }
++            }
++            if (!checkProfileId) {
++                // No profile available, return error for all deals
++                for (const deal of deals) {
++                    failedResults.set(deal.dealId, this.createFailedResult('error', null, deal.expectedPrice, 'No Amazon profile available for stock check'));
++                }
++                return { failedResults, passedDeals };
++            }
++            // Create window for cart check
++            window = this.createEligibilityWindow(checkProfileId);
++            const asins = deals.map(d => d.asin);
++            const cartUrl = this.buildCartAddUrl(asins);
++            logger_1.default.info(`Stock check: ${deals.length} item(s)`);
++            // Load the cart add URL
++            await Promise.race([
++                window.loadURL(cartUrl),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('Cart page load timeout')), 30000)),
++            ]);
++            // Wait for page to render
++            await new Promise(resolve => setTimeout(resolve, 3000));
++            // Parse the cart page
++            const script = this.buildCartParserScript();
++            const cartResult = await window.webContents.executeJavaScript(script);
++            logger_1.default.info(`Cart parse: success=${cartResult.success}, items=${cartResult.items?.length || 0}`);
++            if (!cartResult.success) {
++                logger_1.default.warn(`Cart parse failed: ${cartResult.error}`);
++                // Return error for all deals
++                for (const deal of deals) {
++                    failedResults.set(deal.dealId, this.createFailedResult('error', null, deal.expectedPrice, cartResult.error || 'Failed to parse cart'));
++                }
++                return { failedResults, passedDeals };
++            }
++            // Create a map of ASIN to cart item for quick lookup
++            const cartItemMap = new Map();
++            for (const item of cartResult.items) {
++                cartItemMap.set(item.asin, {
++                    price: item.price,
++                    priceValue: item.priceValue,
++                    inStock: item.inStock,
++                });
++                logger_1.default.info(`  ${item.asin}: $${item.priceValue} - ${item.inStock ? 'in stock' : 'out of stock'}`);
++            }
++            // Process each deal
++            for (const deal of deals) {
++                const cartItem = cartItemMap.get(deal.asin);
++                if (!cartItem) {
++                    // Item not in cart - likely out of stock or invalid ASIN
++                    logger_1.default.info(`  ${deal.asin} not found in cart - treating as out of stock`);
++                    failedResults.set(deal.dealId, this.createFailedResult('out_of_stock', null, deal.expectedPrice, 'Item not added to cart - may be out of stock'));
++                    continue;
++                }
++                // Check stock status
++                if (!cartItem.inStock) {
++                    failedResults.set(deal.dealId, this.createFailedResult('out_of_stock', cartItem.price, deal.expectedPrice, 'Item is out of stock'));
++                    continue;
++                }
++                // Check price if expected price provided
++                if (deal.expectedPrice && cartItem.priceValue) {
++                    const { matches, difference } = this.pricesMatch(cartItem.priceValue, deal.expectedPrice);
++                    logger_1.default.info(`  ${deal.asin}: $${cartItem.priceValue} vs expected $${deal.expectedPrice} (${difference.toFixed(1)}% diff) - ${matches ? 'MATCH' : 'MISMATCH'}`);
++                    if (!matches) {
++                        failedResults.set(deal.dealId, this.createFailedResult('price_mismatch', cartItem.price, deal.expectedPrice, `Price mismatch: $${cartItem.priceValue} vs expected $${deal.expectedPrice} (${difference.toFixed(1)}% difference)`));
++                        continue;
++                    }
++                }
++                // Item passed stock/price check - add to passed deals
++                passedDeals.push({
++                    asin: deal.asin,
++                    dealId: deal.dealId,
++                    expectedPrice: deal.expectedPrice,
++                    currentPrice: cartItem.price || undefined,
++                });
++            }
++            // Log summary
++            logger_1.default.info(`Batch stock check complete: ${passedDeals.length} passed, ${failedResults.size} failed`);
++            return { failedResults, passedDeals };
++        }
++        catch (error) {
++            logger_1.default.error('Batch stock check error:', error);
++            // Return error for all deals not yet processed
++            for (const deal of deals) {
++                if (!failedResults.has(deal.dealId) &&
++                    !passedDeals.some(d => d.dealId === deal.dealId)) {
++                    failedResults.set(deal.dealId, this.createFailedResult('error', null, deal.expectedPrice, error instanceof Error ? error.message : 'Unknown error'));
++                }
++            }
++            return { failedResults, passedDeals };
++        }
++        finally {
++            if (window && !window.isDestroyed()) {
++                window.close();
++            }
++        }
++    }
++    /**
++     * Wait until a slot is available for a new window
++     */
++    async waitForSlot() {
++        while (this.activeWindows.size >= this.MAX_CONCURRENT_WINDOWS) {
++            await new Promise(resolve => setTimeout(resolve, 100));
++        }
++    }
++    /**
++     * Create a timeout result
++     */
++    createTimeoutResult() {
++        return {
++            eligible: false,
++            reason: 'error',
++            checkedAt: new Date().toISOString(),
++            error: 'Eligibility check timed out after 45 seconds',
++        };
++    }
++    /**
++     * Check eligibility for a single profile/ASIN combination
++     * Simplified flow: product page → set max qty → click Buy Now → checkout → parse shipping options
++     */
++    async checkSingleEligibility(profileId, asin) {
++        // Check if profile exists and has active session
++        const profileResult = await profile_manager_1.profileManager.getProfilesToScrape(profileId);
++        if (!profileResult.success || !profileResult.profiles) {
++            return {
++                eligible: false,
++                reason: 'error',
++                checkedAt: new Date().toISOString(),
++                error: profileResult.error || 'Profile not found',
++            };
++        }
++        const profile = profileResult.profiles.find(p => p.retailer === 'amazon');
++        if (!profile) {
++            return {
++                eligible: false,
++                reason: 'login_required',
++                checkedAt: new Date().toISOString(),
++            };
++        }
++        // Wait for a slot
++        await this.waitForSlot();
++        const windowId = `${profileId}:${asin}:${Date.now()}`;
++        this.activeWindows.add(windowId);
++        let window = null;
++        // Wrap entire eligibility check in a cancellable timeout
++        let timeoutId = null;
++        let completed = false;
++        const timeoutPromise = new Promise(resolve => {
++            timeoutId = setTimeout(() => {
++                if (!completed) {
++                    logger_1.default.warn(`Eligibility check timed out for ${asin} after ${this.ELIGIBILITY_TIMEOUT}ms`);
++                    resolve(this.createTimeoutResult());
++                }
++            }, this.ELIGIBILITY_TIMEOUT);
++        });
++        const checkPromise = (async () => {
++            try {
++                window = this.createEligibilityWindow(profileId);
++                const url = `https://www.amazon.com/dp/${asin}`;
++                logger_1.default.info(`Checking eligibility for ${asin} with profile ${profile.name}`);
++                // Step 1: Load the product page
++                await Promise.race([
++                    window.loadURL(url),
++                    new Promise((_, reject) => setTimeout(() => reject(new Error('Page load timeout')), 30000)),
++                ]);
++                // Wait for page to render
++                await new Promise(resolve => setTimeout(resolve, 2000));
++                // Step 2: Run product page script (sets max qty and clicks Buy Now)
++                const productPageScript = this.buildProductPageScript();
++                logger_1.default.info(`Executing product page script for ${asin} for profile ${profile.name}...`);
++                const productResult = await window.webContents.executeJavaScript(productPageScript);
++                logger_1.default.info(`Product page result: profile=${profile.name}, success=${productResult.success}, price=${productResult.price}, maxQty=${productResult.maxQuantity}, buyNowClicked=${productResult.buyNowClicked}`);
++                // If Buy Now wasn't clicked, item is not available for purchase
++                if (!productResult.buyNowClicked) {
++                    return {
++                        eligible: false,
++                        reason: productResult.error === 'Not logged in'
++                            ? 'login_required'
++                            : 'no_purchase_buttons',
++                        price: productResult.price || undefined,
++                        maxQuantity: productResult.maxQuantity,
++                        checkedAt: new Date().toISOString(),
++                        error: productResult.error,
++                    };
++                }
++                // Step 3: Wait for navigation to checkout page
++                logger_1.default.info(`profile=${profile.name} Waiting for checkout page navigation...`);
++                await new Promise(resolve => setTimeout(resolve, 3000));
++                // Step 4: Check for checkout errors (purchase limit, etc.)
++                const checkoutErrorScript = this.buildCheckoutErrorScript();
++                const checkoutError = await window.webContents.executeJavaScript(checkoutErrorScript);
++                if (checkoutError.hasError) {
++                    logger_1.default.warn(`profile=${profile.name} Checkout error: ${checkoutError.message}`);
++                    return {
++                        eligible: false,
++                        reason: checkoutError.type,
++                        price: productResult.price || undefined,
++                        maxQuantity: productResult.maxQuantity,
++                        checkedAt: new Date().toISOString(),
++                        error: checkoutError.message,
++                    };
++                }
++                // Step 5: Parse shipping options from checkout page
++                logger_1.default.info(`profile=${profile.name} Parsing shipping options from checkout page...`);
++                const cashbackScript = this.buildCashbackScript();
++                const shippingOptions = await window.webContents.executeJavaScript(cashbackScript);
++                logger_1.default.info(`profile=${profile.name} Found ${shippingOptions.length} shipping option(s)`);
++                shippingOptions.forEach(opt => {
++                    logger_1.default.info(`  ${opt.type}: ${opt.deliveryDate} | ${opt.price} | Cashback: ${opt.cashback}`);
++                });
++                // Get best cashback (highest percentage)
++                const cashbackValues = shippingOptions
++                    .filter(opt => opt.cashback !== 'N/A')
++                    .map(opt => parseInt(opt.cashback))
++                    .filter(val => !isNaN(val));
++                const bestCashback = cashbackValues.length > 0
++                    ? `${Math.max(...cashbackValues)}%`
++                    : DEFAULT_CASHBACK;
++                return {
++                    eligible: true,
++                    reason: 'available',
++                    price: productResult.price || undefined,
++                    maxQuantity: productResult.maxQuantity,
++                    cashback: bestCashback,
++                    shippingOptions,
++                    checkedAt: new Date().toISOString(),
++                };
++            }
++            catch (error) {
++                logger_1.default.error(`Error checking eligibility for ${asin}:`, error);
++                return {
++                    eligible: false,
++                    reason: 'error',
++                    checkedAt: new Date().toISOString(),
++                    error: error instanceof Error ? error.message : 'Unknown error',
++                };
++            }
++        })();
++        try {
++            // Race between the check and timeout
++            const result = await Promise.race([checkPromise, timeoutPromise]);
++            completed = true;
++            if (timeoutId) {
++                clearTimeout(timeoutId);
++            }
++            return result;
++        }
++        finally {
++            this.activeWindows.delete(windowId);
++            const win = window;
++            if (win && !win.isDestroyed()) {
++                win.close();
++            }
++        }
++    }
++    /**
++     * Open a visible browser window with profile session and navigate to checkout
++     * Opens the product page, sets max quantity, and clicks Buy Now
++     */
++    async openCheckout(profileId, asin, quantity) {
++        try {
++            // Check if profile exists
++            const profileResult = await profile_manager_1.profileManager.getProfilesToScrape(profileId);
++            if (!profileResult.success || !profileResult.profiles) {
++                return {
++                    success: false,
++                    error: profileResult.error || 'Profile not found',
++                };
++            }
++            const profile = profileResult.profiles.find(p => p.retailer === 'amazon');
++            if (!profile) {
++                return {
++                    success: false,
++                    error: 'Amazon profile not found',
++                };
++            }
++            logger_1.default.info(`Opening checkout for ASIN ${asin} with profile ${profile.name}, qty=${quantity || 'max'}`);
++            // Create a HIDDEN window initially
++            const profileSession = this.getProfileSession(profileId);
++            const window = new electron_1.BrowserWindow({
++                width: 1200,
++                height: 800,
++                show: false, // Start hidden
++                webPreferences: {
++                    session: profileSession,
++                },
++            });
++            const url = `https://www.amazon.com/dp/${asin}`;
++            // Load the product page
++            await Promise.race([
++                window.loadURL(url),
++                new Promise((_, reject) => setTimeout(() => reject(new Error('Page load timeout')), 30000)),
++            ]);
++            // Wait for page to render
++            await new Promise(resolve => setTimeout(resolve, 2000));
++            // Build script to set quantity and click Buy Now
++            const targetQty = quantity || 999; // Default to max if not specified
++            const checkoutScript = `
++        (async function() {
++          const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
++
++          try {
++            // Wait for page to be ready
++            await delay(500);
++
++            // Try SELECT dropdown first
++            const quantityDropdown = document.querySelector('#quantity');
++            if (quantityDropdown && quantityDropdown.tagName === 'SELECT') {
++              const options = Array.from(quantityDropdown.options);
++              const quantities = options
++                .map(opt => parseInt(opt.value))
++                .filter(val => !isNaN(val) && val > 0);
++
++              if (quantities.length > 0) {
++                const maxQty = Math.max(...quantities);
++                const targetValue = Math.min(${targetQty}, maxQty);
++                quantityDropdown.value = targetValue.toString();
++                quantityDropdown.dispatchEvent(new Event('change', { bubbles: true }));
++                await delay(500);
++              }
++            } else {
++              // Try span-based quantity selector (click to open dropdown)
++              const quantitySpan = document.querySelector('#a-autoid-0-announce, span.a-dropdown-prompt');
++              if (quantitySpan) {
++                quantitySpan.click();
++                await delay(500);
++
++                // Find all quantity options in the dropdown
++                const dropdownItems = document.querySelectorAll('.a-popover-wrapper li a, #quantity-dropdown li a');
++                if (dropdownItems.length > 0) {
++                  // Find the target quantity or closest available
++                  let targetItem = null;
++                  for (const item of dropdownItems) {
++                    const qtyValue = parseInt(item.textContent?.trim() || '0');
++                    if (qtyValue === ${targetQty}) {
++                      targetItem = item;
++                      break;
++                    }
++                  }
++                  // If exact qty not found, use max available
++                  if (!targetItem) {
++                    targetItem = dropdownItems[dropdownItems.length - 1];
++                  }
++                  if (targetItem) {
++                    targetItem.click();
++                    await delay(500);
++                  }
++                }
++              } else {
++                // Try input field
++                const quantityInput = document.querySelector('input[name="quantity"]');
++                if (quantityInput) {
++                  const max = parseInt(quantityInput.getAttribute('max') || '999');
++                  const targetValue = Math.min(${targetQty}, max);
++                  quantityInput.value = targetValue.toString();
++                  quantityInput.dispatchEvent(new Event('input', { bubbles: true }));
++                  quantityInput.dispatchEvent(new Event('change', { bubbles: true }));
++                  await delay(500);
++                }
++              }
++            }
++
++            // Click Buy Now button
++            await delay(300);
++            const buyNowButton = document.getElementById('buy-now-button');
++            if (buyNowButton && !buyNowButton.disabled) {
++              buyNowButton.click();
++              return { success: true, buyNowClicked: true };
++            } else {
++              // Try alternative selectors
++              const altBuyNow = document.querySelector('#one-click-button, input[name="submit.buy-now"]');
++              if (altBuyNow) {
++                altBuyNow.click();
++                return { success: true, buyNowClicked: true };
++              }
++            }
++
++            return { success: false, buyNowClicked: false, error: 'Buy Now button not found' };
++          } catch (error) {
++            return { success: false, error: error.message };
++          }
++        })()
++      `;
++            // Execute the script
++            const scriptResult = await window.webContents.executeJavaScript(checkoutScript);
++            if (!scriptResult.buyNowClicked) {
++                logger_1.default.warn(`Could not click Buy Now for ${asin}: ${scriptResult.error}`);
++                window.show(); // Show window anyway so user can see what happened
++                return {
++                    success: false,
++                    error: scriptResult.error || 'Could not click Buy Now',
++                };
++            }
++            // Wait for navigation to checkout page
++            logger_1.default.info(`Waiting for checkout page navigation...`);
++            await new Promise(resolve => setTimeout(resolve, 3000));
++            // Check if we're on checkout page
++            const currentUrl = window.webContents.getURL();
++            const isCheckoutPage = currentUrl.includes('/checkout/') ||
++                currentUrl.includes('/gp/buy/') ||
++                currentUrl.includes('/gp/checkout/');
++            logger_1.default.info(`Current URL: ${currentUrl}, isCheckout: ${isCheckoutPage}`);
++            // Show the window now that we're at checkout (or close to it)
++            window.show();
++            window.focus();
++            logger_1.default.info(`Checkout window shown for ${asin} with profile ${profile.name}`);
++            return { success: true };
++        }
++        catch (error) {
++            logger_1.default.error(`Error opening checkout for ${asin}:`, error);
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    /**
++     * Check eligibility for multiple deals (batch)
++     * First does a batch stock/price check via cart add endpoint,
++     * then only checks individual profiles for items that pass
++     */
++    async checkEligibilityBatch(deals, profileIds) {
++        try {
++            const results = {};
++            // Get Amazon profiles
++            const profileResult = await profile_manager_1.profileManager.getProfilesToScrape();
++            if (!profileResult.success || !profileResult.profiles) {
++                return {
++                    success: false,
++                    results: {},
++                    error: profileResult.error || 'No profiles found',
++                };
++            }
++            const amazonProfiles = profileResult.profiles.filter(p => p.retailer === 'amazon');
++            const profilesToCheck = profileIds
++                ? amazonProfiles.filter(p => profileIds.includes(p.id))
++                : amazonProfiles;
++            if (profilesToCheck.length === 0) {
++                return {
++                    success: false,
++                    results: {},
++                    error: 'No Amazon profiles found',
++                };
++            }
++            // Step 1: Do batch stock/price check via cart add endpoint
++            logger_1.default.info(`Starting batch stock/price check for ${deals.length} deals`);
++            const { failedResults, passedDeals } = await this.doBatchStockPriceCheck(deals, profilesToCheck[0].id);
++            // Add failed results to all profiles
++            for (const [dealId, eligibilityResult] of failedResults) {
++                results[dealId] = {};
++                for (const profile of profilesToCheck) {
++                    results[dealId][profile.id] = eligibilityResult;
++                }
++            }
++            logger_1.default.info(`Stock check complete: ${passedDeals.length} passed, ${failedResults.size} failed`);
++            // Step 2: Empty carts for all profiles before checking eligibility
++            if (passedDeals.length > 0) {
++                logger_1.default.info(`Emptying carts for ${profilesToCheck.length} profile(s)...`);
++                await Promise.all(profilesToCheck.map(profile => this.emptyCart(profile.id)));
++            }
++            // Step 3: Check individual profiles for deals that passed stock/price check
++            if (passedDeals.length > 0) {
++                // Build list of all checks to perform
++                const checksToPerform = [];
++                for (const deal of passedDeals) {
++                    results[deal.dealId] = {}; // Initialize result object for each deal
++                    for (const profile of profilesToCheck) {
++                        checksToPerform.push({
++                            dealId: deal.dealId,
++                            deal,
++                            profileId: profile.id,
++                        });
++                    }
++                }
++                logger_1.default.info(`Starting ${checksToPerform.length} profile eligibility checks (${passedDeals.length} deals x ${profilesToCheck.length} profiles) with max ${this.MAX_CONCURRENT_WINDOWS} concurrent`);
++                // Process checks in parallel with concurrency limit
++                const processCheck = async (check) => {
++                    const result = await this.checkSingleEligibility(check.profileId, check.deal.asin);
++                    // Add price info from stock check
++                    if (check.deal.currentPrice) {
++                        result.price = check.deal.currentPrice;
++                    }
++                    if (check.deal.expectedPrice) {
++                        result.expectedPrice = check.deal.expectedPrice.toString();
++                        result.priceMatches = true; // Already validated in stock check
++                    }
++                    results[check.dealId][check.profileId] = result;
++                };
++                // Run with concurrency limit
++                const runWithConcurrency = async (items, fn, concurrency) => {
++                    const queue = [...items];
++                    const running = [];
++                    while (queue.length > 0 || running.length > 0) {
++                        while (running.length < concurrency && queue.length > 0) {
++                            const item = queue.shift();
++                            const promise = fn(item).then(() => {
++                                running.splice(running.indexOf(promise), 1);
++                            });
++                            running.push(promise);
++                        }
++                        if (running.length > 0) {
++                            await Promise.race(running);
++                        }
++                    }
++                };
++                await runWithConcurrency(checksToPerform, processCheck, this.MAX_CONCURRENT_WINDOWS);
++                logger_1.default.info(`Profile eligibility checks complete`);
++            }
++            return {
++                success: true,
++                results,
++            };
++        }
++        catch (error) {
++            logger_1.default.error('Error in checkEligibilityBatch:', error);
++            return {
++                success: false,
++                results: {},
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++}
++exports.amazonEligibilityManager = new AmazonEligibilityManager();
++//# sourceMappingURL=amazon-eligibility-manager.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/buying-group.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/buying-group.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/buying-group.js	2026-01-04 20:38:31
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/buying-group.js	2026-01-04 20:38:50
+@@ -616,13 +616,9 @@
+                 asinMatch = amazonUrl.match(/\/([A-Z0-9]{10})(?:\/|\?|$)/i);
+             }
+             const asin = asinMatch ? asinMatch[1] : null;
+-            if (asin) {
+-                logger_1.default.info('Extracted ASIN:', asin, 'from:', amazonUrl);
+-            }
+-            else {
++            if (!asin) {
+                 logger_1.default.info('No ASIN found in:', amazonUrl);
+             }
+-            logger_1.default.info('ASIN: ' + asin);
+             return asin;
+         }
+         catch (error) {
+@@ -755,6 +751,83 @@
+         }
+         logger_1.default.info(`Successfully mapped ${Object.keys(asinToUpc).length} ASINs to UPCs`);
+         return asinToUpc;
++    }
++    /**
++     * Get commitments for a deal
++     * @param dealId The deal ID to get commitments for
++     * @returns GetCommitmentsResponse with commitment data
++     * @throws BuyingGroupError on failure
++     */
++    async getCommitments(dealId) {
++        await this.ensureAuth();
++        const form = new FormData();
++        form.append('deal_id', dealId);
++        logger_1.default.info(`Getting commitments for deal: ${dealId}`);
++        return this.request(`${this.config.baseUrl}/v1/commitment/get_commitments`, {
++            method: 'POST',
++            headers: {
++                accept: 'application/json',
++                authorization: `Bearer ${this.accessToken}`,
++            },
++            body: form,
++        });
++    }
++    /**
++     * Get commitment items for a deal
++     * @param deal The deal key to get commitment items for
++     * @returns Response with commitment items
++     * @throws BuyingGroupError on failure
++     */
++    async getCommitmentItems(deal) {
++        await this.ensureAuth();
++        const form = new FormData();
++        form.append('deal', deal);
++        const url = `${this.config.baseUrl}/v1/commitment/get_commitment_items`;
++        const response = await this.request(url, {
++            method: 'POST',
++            headers: {
++                accept: 'application/json',
++                authorization: `Bearer ${this.accessToken}`,
++            },
++            body: form,
++        });
++        logger_1.default.info(`[getCommitmentItems] Response: ${JSON.stringify(response)}`);
++        return response;
++    }
++    /**
++     * Save a new commitment
++     * @param commitments Array of commitment items to save
++     * @returns Response from the commitment endpoint
++     * @throws BuyingGroupError on failure
++     */
++    async saveCommitment(dealId, commitments) {
++        await this.ensureAuth();
++        const url = `${this.config.baseUrl}/v1/commitment/save_commitment`;
++        const commitmentsJson = JSON.stringify(commitments);
++        const form = new FormData();
++        form.append('deal_id', dealId);
++        form.append('commitments', commitmentsJson);
++        form.append('user_id', 'undefined');
++        const response = await this.request(url, {
++            method: 'POST',
++            headers: {
++                accept: 'application/json',
++                authorization: `Bearer ${this.accessToken}`,
++            },
++            body: form,
++        });
++        return response;
++    }
++    /**
++     * Edit an existing commitment
++     * @param commitmentId The commitment ID to edit
++     * @param updates The updates to apply
++     * @returns Response from the commitment endpoint
++     * @throws BuyingGroupError on failure
++     */
++    async editCommitment(commitmentId, updates) {
++        // TODO: Implement
++        throw new BuyingGroupError('Not implemented');
+     }
+     // Authentication status check
+     isAuthenticated() {
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js	2026-01-04 20:38:31
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/handlers/buyinggroup-handler.js	2026-01-04 20:38:50
+@@ -4,12 +4,15 @@
+ exports.handleSyncAllDeliveredOrders = handleSyncAllDeliveredOrders;
+ exports.handleSyncFilteredDeliveredOrders = handleSyncFilteredDeliveredOrders;
+ exports.handleUpcLibraryRefresh = handleUpcLibraryRefresh;
++exports.handleSaveCommitment = handleSaveCommitment;
++exports.handleGetCommitments = handleGetCommitments;
+ exports.handleGetDeals = handleGetDeals;
+ const buying_group_1 = require("../buying-group");
+ const database_1 = require("../database");
+ const fuzzy_matching_1 = require("../fuzzy-matching");
+ const util_1 = require("../util");
+ const upc_util_1 = require("../upc-util");
++const profile_access_guard_1 = require("../utils/profile-access-guard");
+ // Helper functions
+ function processAddTrackingResponse(submittedTrackingList, addResult) {
+     // Get unique list of submitted tracking numbers
+@@ -466,8 +469,112 @@
+         console.error('Error updating null UPC records:', error);
+     }
+ }
++async function handleSaveCommitment(req) {
++    try {
++        const { commitments } = req.body;
++        if (!commitments ||
++            !Array.isArray(commitments) ||
++            commitments.length === 0) {
++            return {
++                success: false,
++                error: 'Commitments array is required',
++            };
++        }
++        console.log(`Saving ${commitments.length} commitment(s)...`);
++        const { client, error, needsReauth } = await (0, buying_group_1.validateCredentialsAndCreateClient)();
++        if (error || !client) {
++            return {
++                success: false,
++                error: error || 'Failed to create client',
++                needsReauth: needsReauth || false,
++            };
++        }
++        // First get commitment items to get the correct deal_item key
++        console.log(`Getting commitment items for dealKey ${commitments[0].key}...`);
++        const commitmentItemsResponse = await client.getCommitmentItems(commitments[0].key);
++        console.log('Get commitment items response:', commitmentItemsResponse);
++        if (commitmentItemsResponse.status !== 'SUCCESS' ||
++            !commitmentItemsResponse.payload?.commitment_items?.length) {
++            return {
++                success: false,
++                error: commitmentItemsResponse.message ||
++                    'Failed to get commitment items for deal',
++                response: commitmentItemsResponse,
++            };
++        }
++        // Use the key from commitment_items as deal_item
++        const dealItemKey = commitmentItemsResponse.payload.commitment_items[0].key;
++        const updatedCommitments = commitments.map((c) => ({
++            ...c,
++            deal_item: dealItemKey,
++            key: dealItemKey,
++        }));
++        console.log('Saving commitment with deal_item key:', updatedCommitments);
++        const response = await client.saveCommitment(commitments[0].key, updatedCommitments);
++        return {
++            success: true,
++            response,
++        };
++    }
++    catch (error) {
++        console.error('Error saving commitment:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++}
++async function handleGetCommitments(req) {
++    try {
++        const { dealId } = req.body;
++        if (!dealId) {
++            return {
++                success: false,
++                error: 'dealId is required',
++            };
++        }
++        console.log(`Fetching commitments for deal: ${dealId}`);
++        const { client, error, needsReauth } = await (0, buying_group_1.validateCredentialsAndCreateClient)();
++        if (error || !client) {
++            return {
++                success: false,
++                error: error || 'Failed to create client',
++                needsReauth: needsReauth || false,
++            };
++        }
++        const response = await client.getCommitments(dealId);
++        if (response.status === 'SUCCESS') {
++            return {
++                success: true,
++                commitments: response.payload.commitments,
++            };
++        }
++        else {
++            return {
++                success: false,
++                error: response.message || 'Failed to fetch commitments',
++            };
++        }
++    }
++    catch (error) {
++        console.error('Error fetching commitments:', error);
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Unknown error',
++        };
++    }
++}
+ async function handleGetDeals(req) {
+     try {
++        // Check profile access guard
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('FETCH_DEALS');
++        if (!guard.allowed) {
++            return {
++                success: false,
++                error: guard.error,
++                limitInfo: guard.limitInfo,
++            };
++        }
+         const options = req.body || {};
+         console.log(`Fetching deals: page ${options.page || 1}, size ${options.pageSize || 999}, type ${options.dataType || 'active'}`);
+         const { client, error, needsReauth } = await (0, buying_group_1.validateCredentialsAndCreateClient)();
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/handlers/eligibility-handler.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/handlers/eligibility-handler.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/handlers/eligibility-handler.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/handlers/eligibility-handler.js	2026-01-04 20:38:50
+@@ -0,0 +1,78 @@
++"use strict";
++/**
++ * Eligibility Check IPC Handlers
++ * Handles Amazon product eligibility checking across profiles
++ */
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.handleOpenCheckout = exports.handleCheckEligibility = void 0;
++const amazon_eligibility_manager_1 = require("../amazon-eligibility-manager");
++const profile_access_guard_1 = require("../utils/profile-access-guard");
++/**
++ * Check eligibility for deals
++ * POST /eligibility/check
++ * Body: { deals: { asin: string, dealId: string, expectedPrice?: number }[], profileIds?: string[] }
++ */
++const handleCheckEligibility = async (req) => {
++    try {
++        // Check profile access guard
++        const guard = (0, profile_access_guard_1.validateProfileAccess)('CHECK_ELIGIBILITY');
++        if (!guard.allowed) {
++            return {
++                success: false,
++                error: guard.error,
++                limitInfo: guard.limitInfo,
++                results: {},
++            };
++        }
++        const { deals, profileIds } = req.body || {};
++        if (!deals || !Array.isArray(deals) || deals.length === 0) {
++            return {
++                success: false,
++                error: 'Deals array is required',
++                results: {},
++            };
++        }
++        const result = await amazon_eligibility_manager_1.amazonEligibilityManager.checkEligibilityBatch(deals, profileIds);
++        return result;
++    }
++    catch (error) {
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Failed to check eligibility',
++            results: {},
++        };
++    }
++};
++exports.handleCheckEligibility = handleCheckEligibility;
++/**
++ * Open checkout page with profile session
++ * POST /eligibility/open-checkout
++ * Body: { profileId: string, asin: string, quantity?: number }
++ */
++const handleOpenCheckout = async (req) => {
++    try {
++        const { profileId, asin, quantity } = req.body || {};
++        if (!profileId) {
++            return {
++                success: false,
++                error: 'profileId is required',
++            };
++        }
++        if (!asin) {
++            return {
++                success: false,
++                error: 'asin is required',
++            };
++        }
++        const result = await amazon_eligibility_manager_1.amazonEligibilityManager.openCheckout(profileId, asin, quantity);
++        return result;
++    }
++    catch (error) {
++        return {
++            success: false,
++            error: error instanceof Error ? error.message : 'Failed to open checkout',
++        };
++    }
++};
++exports.handleOpenCheckout = handleOpenCheckout;
++//# sourceMappingURL=eligibility-handler.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/main.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/main.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/main.js	2026-01-04 20:38:31
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/main.js	2026-01-04 20:38:50
+@@ -57,6 +57,7 @@
+ const bfmrHandlers = __importStar(require("./handlers/bfmr-handler"));
+ const productLookupHandlers = __importStar(require("./handlers/product-lookup-handler"));
+ const targetCookieHandlers = __importStar(require("./handlers/target-cookie-handler"));
++const eligibilityHandlers = __importStar(require("./handlers/eligibility-handler"));
+ const supabase_session_store_1 = require("./supabase-session-store");
+ const window_state_manager_1 = require("./utils/window-state-manager");
+ const migration_runner_1 = require("./migration-runner"); // Import migration runner
+@@ -293,6 +294,8 @@
+ router.post('/buyinggroup/sync-filtered-delivered', buyingGroupHandlers.handleSyncFilteredDeliveredOrders);
+ router.post('buyinggroup/update-upc-library', buyingGroupHandlers.handleUpcLibraryRefresh);
+ router.post('/buyinggroup/deals', buyingGroupHandlers.handleGetDeals);
++router.post('/buyinggroup/save-commitment', buyingGroupHandlers.handleSaveCommitment);
++router.post('/buyinggroup/get-commitments', buyingGroupHandlers.handleGetCommitments);
+ // Drop-off Shipments routes (scanning/management)
+ router
+     .post('/dropoff/shipment/create', dropoffHandlers.handleCreateDropOffShipment)
+@@ -316,6 +319,9 @@
+ // BFMR routes
+ router.post('/bfmr/sync-processed-shipments', bfmrHandlers.handleProcessedShipments);
+ router.post('/bfmr/sync-order', bfmrHandlers.handleSyncOrder);
++// Eligibility check routes
++router.post('/eligibility/check', eligibilityHandlers.handleCheckEligibility);
++router.post('/eligibility/open-checkout', eligibilityHandlers.handleOpenCheckout);
+ // IPC handlers for flexible API calls
+ electron_1.ipcMain.handle('api-call', async (event, config) => {
+     const { url, method = 'GET', body } = config;
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/types/eligibility.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/types/eligibility.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/types/eligibility.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/types/eligibility.js	2026-01-04 20:38:50
+@@ -0,0 +1,3 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++//# sourceMappingURL=eligibility.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/utils/profile-access-guard.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/utils/profile-access-guard.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/dist-electron/utils/profile-access-guard.js	2026-01-04 20:38:31
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/dist-electron/utils/profile-access-guard.js	2026-01-04 20:38:50
+@@ -108,6 +108,26 @@
+                 };
+             }
+             break;
++        case 'CHECK_ELIGIBILITY':
++            // STRICT: Block eligibility checks if over limit
++            if (limitInfo.isOverLimit) {
++                return {
++                    allowed: false,
++                    error: `Cannot check deal eligibility while over profile limit. You have ${limitInfo.currentCount} profiles but your ${limitInfo.planTier} plan allows ${limitInfo.maxAllowed}. Delete ${limitInfo.currentCount - limitInfo.maxAllowed} profile(s) or upgrade to continue.`,
++                    limitInfo,
++                };
++            }
++            break;
++        case 'FETCH_DEALS':
++            // STRICT: Block fetching deals if over limit
++            if (limitInfo.isOverLimit) {
++                return {
++                    allowed: false,
++                    error: `Cannot fetch deals while over profile limit. You have ${limitInfo.currentCount} profiles but your ${limitInfo.planTier} plan allows ${limitInfo.maxAllowed}. Delete ${limitInfo.currentCount - limitInfo.maxAllowed} profile(s) or upgrade to continue.`,
++                    limitInfo,
++                };
++            }
++            break;
+         case 'DELETE_PROFILE':
+             // ALWAYS ALLOW - users need to be able to delete profiles to get back under limit
+             return { allowed: true };
+
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.1/mac-x64_code/package.json	2026-01-04 20:38:31
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.0/mac-x64_code/package.json	2026-01-04 20:38:50
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.6.1",
++  "version": "1.7.0",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
+\ No newline at end of file

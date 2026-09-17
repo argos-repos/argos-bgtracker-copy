@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DiffChain",
+  "description": "Schema for diff_chain.json - defines ordered version chain for programmatic reconstruction",
+  "type": "object",
+  "required": ["base_version", "base_path", "architectures", "primary_architecture", "versions", "diff_files"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "base_version": {
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The earliest tracked version (starting point for reconstruction)"
+    },
+    "base_path": {
+      "type": "string",
+      "description": "Relative path to base version source code"
+    },
+    "architectures": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of tracked architectures"
+    },
+    "primary_architecture": {
+      "type": "string",
+      "description": "Primary architecture used for main diff file"
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "published_at", "source_path"],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_path": {
+            "type": "string",
+            "description": "Relative path to extracted source code"
+          },
+          "is_base": {
+            "type": "boolean",
+            "description": "True if this is the base version (no previous version)"
+          },
+          "previous_version": {
+            "type": "string",
+            "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+            "description": "Version this was derived from"
+          },
+          "diff_path": {
+            "type": "string",
+            "description": "Relative path to diff directory"
+          }
+        }
+      },
+      "description": "Ordered list of versions from oldest to newest"
+    },
+    "diff_files": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Mapping of architecture name to diff filename"
+    }
+  }
+}
+

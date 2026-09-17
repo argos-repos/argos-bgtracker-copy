@@ -1,0 +1,81 @@
+{
+  "$schema": "./diff_chain.schema.json",
+  "description": "Ordered chain of diffs for programmatic version reconstruction",
+  "base_version": "v1.5.0",
+  "base_path": "releases/v1.5.0",
+  "architectures": [
+    "mac-arm64",
+    "mac-x64",
+    "windows"
+  ],
+  "primary_architecture": "mac-arm64",
+  "versions": [
+    {
+      "version": "v1.5.0",
+      "published_at": "2025-12-15T19:12:08Z",
+      "source_path": "releases/v1.5.0",
+      "is_base": true
+    },
+    {
+      "version": "v1.6.0",
+      "published_at": "2025-12-23T23:14:22Z",
+      "source_path": "releases/v1.6.0",
+      "previous_version": "v1.5.0",
+      "diff_path": "diffs/v1.5.0_to_v1.6.0"
+    },
+    {
+      "version": "v1.6.1",
+      "published_at": "2025-12-24T21:57:59Z",
+      "source_path": "releases/v1.6.1",
+      "previous_version": "v1.6.0",
+      "diff_path": "diffs/v1.6.0_to_v1.6.1"
+    },
+    {
+      "version": "v1.7.0",
+      "published_at": "2025-12-26T23:44:25Z",
+      "source_path": "releases/v1.7.0",
+      "previous_version": "v1.6.1",
+      "diff_path": "diffs/v1.6.1_to_v1.7.0"
+    },
+    {
+      "version": "v1.7.1",
+      "published_at": "2025-12-27T19:21:18Z",
+      "source_path": "releases/v1.7.1",
+      "previous_version": "v1.7.0",
+      "diff_path": "diffs/v1.7.0_to_v1.7.1"
+    },
+    {
+      "version": "v1.7.2",
+      "published_at": "2025-12-27T21:18:24Z",
+      "source_path": "releases/v1.7.2",
+      "previous_version": "v1.7.1",
+      "diff_path": "diffs/v1.7.1_to_v1.7.2"
+    },
+    {
+      "version": "v1.8.0",
+      "published_at": "2026-01-03T00:25:58Z",
+      "source_path": "releases/v1.8.0",
+      "previous_version": "v1.7.2",
+      "diff_path": "diffs/v1.7.2_to_v1.8.0"
+    },
+    {
+      "version": "v1.8.1",
+      "published_at": "2026-01-12T19:16:07Z",
+      "source_path": "releases/v1.8.1",
+      "previous_version": "v1.8.0",
+      "diff_path": "diffs/v1.8.0_to_v1.8.1"
+    },
+    {
+      "version": "v1.9.0",
+      "published_at": "2026-01-27T01:17:07Z",
+      "source_path": "releases/v1.9.0",
+      "previous_version": "v1.8.1",
+      "diff_path": "diffs/v1.8.1_to_v1.9.0"
+    }
+  ],
+  "diff_files": {
+    "mac-arm64": "app_code.diff",
+    "mac-x64": "app_code_mac-x64.diff",
+    "windows": "app_code_windows.diff"
+  }
+}

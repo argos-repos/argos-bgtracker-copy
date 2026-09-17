@@ -1,0 +1,981 @@
+#!/usr/bin/env python3
+"""
+BGTracker Release Tracker
+
+Polls the GitHub releases API and tracks diffs between versions.
+Extracts Electron app bundles and generates code diffs.
+
+Lean mode: Downloads all architectures, extracts code, then cleans up binaries.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import zipfile
+import shutil
+from datetime import datetime
+from pathlib import Path
+from typing import Optional
+
+import requests
+from dateutil import parser as date_parser
+
+
+class ReleaseTracker:
+    def __init__(self, config_path: str = "config.json"):
+        self.base_dir = Path(__file__).parent.resolve()
+        self.config = self._load_config(config_path)
+        self.releases_dir = self.base_dir / self.config["releases_dir"]
+        self.diffs_dir = self.base_dir / self.config["diffs_dir"]
+        self.tracked_file = self.base_dir / self.config["tracked_releases_file"]
+        self.tracked_releases = self._load_tracked_releases()
+        
+        # Cleanup settings
+        self.cleanup_config = self.config.get("cleanup", {})
+        self.delete_binary = self.cleanup_config.get("delete_binary_after_extraction", True)
+        self.delete_extracted_bundle = self.cleanup_config.get("delete_extracted_bundle_after_extraction", True)
+        
+        # Directory filtering - only retain these directories from extracted code
+        self.retain_directories = self.config.get("retain_directories", None)  # None = keep all
+        self.diff_include_directories = self.config.get("diff_include_directories", None)  # None = diff all
+        
+        # Architectures to process
+        self.architectures = self.config.get("architectures", [])
+        self.primary_arch = self.config.get("primary_architecture", "mac-arm64")
+        
+        # Create directories
+        self.releases_dir.mkdir(exist_ok=True)
+        self.diffs_dir.mkdir(exist_ok=True)
+
+    def _load_config(self, config_path: str) -> dict:
+        config_file = self.base_dir / config_path
+        with open(config_file) as f:
+            return json.load(f)
+
+    def _load_tracked_releases(self) -> dict:
+        if self.tracked_file.exists():
+            with open(self.tracked_file) as f:
+                return json.load(f)
+        return {"releases": [], "last_check": None}
+
+    def _save_tracked_releases(self):
+        with open(self.tracked_file, "w") as f:
+            json.dump(self.tracked_releases, f, indent=2, default=str)
+
+    def fetch_releases(self) -> list:
+        """Fetch all releases from GitHub API."""
+        url = f"{self.config['github_api_base']}/repos/{self.config['repository']}/releases"
+        headers = {"Accept": "application/vnd.github.v3+json"}
+        
+        # Use GitHub token if available (for higher rate limits)
+        github_token = os.environ.get("GITHUB_TOKEN")
+        if github_token:
+            headers["Authorization"] = f"token {github_token}"
+        
+        all_releases = []
+        page = 1
+        
+        while True:
+            response = requests.get(url, headers=headers, params={"page": page, "per_page": 100})
+            response.raise_for_status()
+            releases = response.json()
+            
+            if not releases:
+                break
+            
+            all_releases.extend(releases)
+            page += 1
+        
+        return all_releases
+
+    def _check_7zip_available(self) -> bool:
+        """Check if 7zip is available for Windows extraction."""
+        for cmd in ["7z", "7za", "7zz"]:
+            try:
+                result = subprocess.run([cmd, "--help"], capture_output=True, timeout=10)
+                if result.returncode == 0:
+                    self._7zip_cmd = cmd
+                    return True
+            except (FileNotFoundError, subprocess.TimeoutExpired):
+                continue
+        return False
+
+    def filter_extracted_code(self, code_dir: Path) -> bool:
+        """Filter extracted code to only retain specified directories.
+        
+        If retain_directories is configured, delete everything except those directories.
+        This significantly reduces storage by removing minified frontend bundles.
+        """
+        if not self.retain_directories or not code_dir.exists():
+            return True
+        
+        print(f"    Filtering to only retain: {', '.join(self.retain_directories)}")
+        
+        try:
+            # Get list of all top-level items in the code directory
+            items_to_delete = []
+            for item in code_dir.iterdir():
+                # Check if this item should be retained
+                should_retain = False
+                for retain_dir in self.retain_directories:
+                    # Match directory name or file name
+                    if item.name == retain_dir or item.name.startswith(retain_dir + "/"):
+                        should_retain = True
+                        break
+                    # Also check if retain_dir is a file pattern
+                    if retain_dir.endswith(item.suffix) if item.suffix else False:
+                        should_retain = True
+                        break
+                
+                # Always retain package.json for reference
+                if item.name == "package.json":
+                    should_retain = True
+                
+                if not should_retain:
+                    items_to_delete.append(item)
+            
+            # Delete items not in retain list
+            for item in items_to_delete:
+                if item.is_dir():
+                    shutil.rmtree(item)
+                else:
+                    item.unlink()
+            
+            if items_to_delete:
+                print(f"    Removed {len(items_to_delete)} items not in retain list")
+            
+            return True
+        except Exception as e:
+            print(f"    Warning: Error filtering code directory: {e}")
+            return False
+
+    def extract_asar(self, asar_path: Path, output_dir: Path) -> bool:
+        """Extract an asar archive using npx asar."""
+        if output_dir.exists():
+            print(f"    Asar already extracted: {output_dir.name}")
+            return True
+        
+        output_dir.mkdir(parents=True, exist_ok=True)
+        
+        try:
+            print(f"    Extracting asar: {asar_path.name}...")
+            result = subprocess.run(
+                ["npx", "--yes", "@electron/asar", "extract", str(asar_path), str(output_dir)],
+                capture_output=True,
+                text=True,
+                timeout=300
+            )
+            if result.returncode == 0:
+                print(f"    Successfully extracted asar")
+                return True
+            else:
+                print(f"    Asar extraction failed: {result.stderr}")
+                # Try alternate asar package
+                result = subprocess.run(
+                    ["npx", "--yes", "asar", "extract", str(asar_path), str(output_dir)],
+                    capture_output=True,
+                    text=True,
+                    timeout=300
+                )
+                if result.returncode == 0:
+                    print(f"    Successfully extracted asar (alternate)")
+                    return True
+                return False
+        except subprocess.TimeoutExpired:
+            print(f"    Asar extraction timed out")
+            return False
+        except FileNotFoundError:
+            print(f"    npx not found, skipping asar extraction")
+            return False
+        except Exception as e:
+            print(f"    Error extracting asar: {e}")
+            return False
+
+    def extract_mac_app(self, zip_path: Path, version_dir: Path, arch_name: str) -> Optional[Path]:
+        """Extract a macOS app bundle and its asar contents."""
+        extract_dir = version_dir / f"{arch_name}_extracted"
+        app_code_dir = version_dir / f"{arch_name}_code"
+        
+        if app_code_dir.exists():
+            print(f"    App code already extracted for {arch_name}")
+            return app_code_dir
+        
+        if not zip_path.exists():
+            return None
+        
+        # Extract the zip if not already done
+        if not extract_dir.exists():
+            print(f"    Extracting zip: {zip_path.name}...")
+            extract_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                with zipfile.ZipFile(zip_path, "r") as zf:
+                    zf.extractall(extract_dir)
+            except Exception as e:
+                print(f"    Error extracting zip: {e}")
+                return None
+        
+        # Find the app.asar file
+        asar_path = None
+        for app_path in extract_dir.rglob("*.app"):
+            potential_asar = app_path / "Contents" / "Resources" / "app.asar"
+            if potential_asar.exists():
+                asar_path = potential_asar
+                break
+        
+        if not asar_path:
+            # Try direct path
+            asar_path = extract_dir / "BGTracker.app" / "Contents" / "Resources" / "app.asar"
+        
+        if asar_path and asar_path.exists():
+            if self.extract_asar(asar_path, app_code_dir):
+                # Filter to only retain specified directories
+                self.filter_extracted_code(app_code_dir)
+                return app_code_dir
+        
+        print(f"    Could not find app.asar in {arch_name}")
+        return None
+
+    def extract_windows_exe(self, exe_path: Path, version_dir: Path, arch_name: str) -> Optional[Path]:
+        """Extract a Windows NSIS installer and its asar contents."""
+        extract_dir = version_dir / f"{arch_name}_extracted"
+        app_code_dir = version_dir / f"{arch_name}_code"
+        
+        if app_code_dir.exists():
+            print(f"    App code already extracted for {arch_name}")
+            return app_code_dir
+        
+        if not exe_path.exists():
+            return None
+        
+        # Check if 7zip is available
+        if not self._check_7zip_available():
+            print(f"    7zip not found, skipping Windows extraction")
+            print(f"    Install with: brew install p7zip (macOS) or apt install p7zip-full (Linux)")
+            return None
+        
+        # Extract the NSIS installer using 7zip
+        if not extract_dir.exists():
+            print(f"    Extracting Windows installer: {exe_path.name}...")
+            extract_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                result = subprocess.run(
+                    [self._7zip_cmd, "x", "-y", f"-o{extract_dir}", str(exe_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=300
+                )
+                if result.returncode != 0:
+                    print(f"    7zip extraction failed: {result.stderr}")
+                    return None
+            except subprocess.TimeoutExpired:
+                print(f"    7zip extraction timed out")
+                return None
+            except Exception as e:
+                print(f"    Error extracting exe: {e}")
+                return None
+        
+        # Find the app.asar file in the extracted contents
+        # NSIS installers typically have: $PLUGINSDIR/app-64.7z or similar
+        asar_path = None
+        
+        # Look for app.asar directly
+        for potential in extract_dir.rglob("app.asar"):
+            asar_path = potential
+            break
+        
+        # If not found, look for nested archives (NSIS often packs app in a 7z)
+        if not asar_path:
+            for nested_archive in extract_dir.rglob("*.7z"):
+                nested_dir = nested_archive.parent / nested_archive.stem
+                if not nested_dir.exists():
+                    nested_dir.mkdir(parents=True, exist_ok=True)
+                    try:
+                        subprocess.run(
+                            [self._7zip_cmd, "x", "-y", f"-o{nested_dir}", str(nested_archive)],
+                            capture_output=True,
+                            text=True,
+                            timeout=300
+                        )
+                    except Exception:
+                        continue
+                
+                for potential in nested_dir.rglob("app.asar"):
+                    asar_path = potential
+                    break
+                
+                if asar_path:
+                    break
+        
+        # Also check resources folder (portable Electron apps)
+        if not asar_path:
+            resources_asar = extract_dir / "resources" / "app.asar"
+            if resources_asar.exists():
+                asar_path = resources_asar
+        
+        if asar_path and asar_path.exists():
+            if self.extract_asar(asar_path, app_code_dir):
+                # Filter to only retain specified directories
+                self.filter_extracted_code(app_code_dir)
+                return app_code_dir
+        
+        print(f"    Could not find app.asar in Windows installer")
+        return None
+
+    def download_and_extract_all(self, release: dict) -> dict:
+        """Download binaries for all architectures, extract code, then clean up.
+        
+        Downloads each architecture, extracts the asar code, then deletes
+        the binary and extracted bundle to save space.
+        """
+        tag = release["tag_name"]
+        version_dir = self.releases_dir / tag
+        version_dir.mkdir(parents=True, exist_ok=True)
+        
+        results = {}
+        
+        for arch_config in self.architectures:
+            arch_name = arch_config["name"]
+            pattern = arch_config["pattern"]
+            arch_type = arch_config.get("type", "mac-zip")
+            
+            print(f"  Processing {arch_name}...")
+            
+            result = {
+                "downloaded": False,
+                "code_extracted": False,
+                "cleaned_up": False
+            }
+            
+            # Find matching asset
+            asset = None
+            for a in release.get("assets", []):
+                if a["name"] == pattern:
+                    asset = a
+                    break
+            
+            if not asset:
+                print(f"    Asset not found: {pattern}")
+                results[arch_name] = result
+                continue
+            
+            binary_path = version_dir / asset["name"]
+            extract_dir = version_dir / f"{arch_name}_extracted"
+            code_dir = version_dir / f"{arch_name}_code"
+            
+            # Skip if code already extracted and cleaned
+            if code_dir.exists():
+                print(f"    Code already extracted for {arch_name}")
+                result["code_extracted"] = True
+                result["cleaned_up"] = True
+                results[arch_name] = result
+                continue
+            
+            # Download if needed
+            if not binary_path.exists():
+                print(f"    Downloading {asset['name']}...")
+                headers = {"Accept": "application/octet-stream"}
+                github_token = os.environ.get("GITHUB_TOKEN")
+                if github_token:
+                    headers["Authorization"] = f"token {github_token}"
+                
+                try:
+                    response = requests.get(asset["browser_download_url"], headers=headers, stream=True)
+                    response.raise_for_status()
+                    
+                    with open(binary_path, "wb") as f:
+                        for chunk in response.iter_content(chunk_size=8192):
+                            f.write(chunk)
+                    result["downloaded"] = True
+                except Exception as e:
+                    print(f"    Error downloading: {e}")
+                    results[arch_name] = result
+                    continue
+            else:
+                print(f"    Binary already exists: {asset['name']}")
+                result["downloaded"] = True
+            
+            # Extract code based on architecture type
+            extracted_code_dir = None
+            if arch_type == "mac-zip":
+                extracted_code_dir = self.extract_mac_app(binary_path, version_dir, arch_name)
+            elif arch_type == "windows-nsis":
+                extracted_code_dir = self.extract_windows_exe(binary_path, version_dir, arch_name)
+            else:
+                print(f"    Unknown architecture type: {arch_type}")
+            
+            if extracted_code_dir:
+                result["code_extracted"] = True
+            
+            # Cleanup: delete binary and extracted bundle after code extraction
+            if result["code_extracted"]:
+                if self.delete_binary and binary_path.exists():
+                    print(f"    Cleaning up: Deleting binary...")
+                    try:
+                        binary_path.unlink()
+                    except Exception as e:
+                        print(f"    Warning: Could not delete binary: {e}")
+                
+                if self.delete_extracted_bundle and extract_dir.exists():
+                    print(f"    Cleaning up: Deleting extracted bundle...")
+                    try:
+                        shutil.rmtree(extract_dir)
+                    except Exception as e:
+                        print(f"    Warning: Could not delete extracted bundle: {e}")
+                
+                result["cleaned_up"] = True
+            
+            results[arch_name] = result
+        
+        return results
+
+    def generate_diff(self, old_tag: str, new_tag: str) -> Optional[Path]:
+        """Generate diff between two versions using extracted app code."""
+        old_version_dir = self.releases_dir / old_tag
+        new_version_dir = self.releases_dir / new_tag
+        
+        diff_name = f"{old_tag}_to_{new_tag}"
+        diff_dir = self.diffs_dir / diff_name
+        
+        # Remove old diff if exists
+        if diff_dir.exists():
+            shutil.rmtree(diff_dir)
+        diff_dir.mkdir(parents=True, exist_ok=True)
+        
+        summary_file = diff_dir / "summary.md"
+        
+        total_lines_added = 0
+        total_lines_removed = 0
+        all_files_changed = set()
+        diff_sections = []
+        
+        # Generate diff for primary architecture first
+        primary_done = False
+        arch_order = [self.primary_arch] + [a["name"] for a in self.architectures if a["name"] != self.primary_arch]
+        
+        for arch_name in arch_order:
+            old_code = old_version_dir / f"{arch_name}_code"
+            new_code = new_version_dir / f"{arch_name}_code"
+            
+            if old_code.exists() and new_code.exists():
+                print(f"  Generating diff for {arch_name}: {old_tag} -> {new_tag}...")
+                
+                # Use different filenames for each arch
+                if arch_name == self.primary_arch:
+                    diff_file = diff_dir / "app_code.diff"
+                else:
+                    diff_file = diff_dir / f"app_code_{arch_name}.diff"
+                
+                # Determine directories to include in diff
+                include_dirs = self.diff_include_directories
+                
+                lines_added, lines_removed, files_changed = self._generate_diff_file(
+                    old_code, new_code, diff_file,
+                    exclude_patterns=["node_modules", "*.node", "*.map", "*.woff", "*.woff2", "*.ttf", "*.eot", "*.png", "*.jpg", "*.gif", "*.ico", "*.icns"],
+                    include_directories=include_dirs
+                )
+                
+                if not primary_done:
+                    total_lines_added = lines_added
+                    total_lines_removed = lines_removed
+                    all_files_changed = files_changed
+                    primary_done = True
+                
+                if files_changed:
+                    diff_sections.append((f"Application Code ({arch_name})", diff_file.name, files_changed))
+        
+        if not diff_sections:
+            print(f"  No code directories found for diff between {old_tag} and {new_tag}")
+        
+        # Get release notes
+        new_notes = ""
+        new_meta = new_version_dir / "metadata.json"
+        if new_meta.exists():
+            with open(new_meta) as f:
+                new_notes = json.load(f).get("body", "")
+        
+        # Write summary
+        with open(summary_file, "w") as f:
+            f.write(f"# Diff Summary: {old_tag} → {new_tag}\n\n")
+            f.write(f"**Generated:** {datetime.now().isoformat()}\n\n")
+            
+            f.write("## Release Notes\n\n")
+            if new_notes:
+                f.write(f"```\n{new_notes}\n```\n\n")
+            else:
+                f.write("No release notes available.\n\n")
+            
+            f.write("## Statistics\n\n")
+            f.write(f"- **Files Changed:** {len(all_files_changed)}\n")
+            f.write(f"- **Lines Added:** {total_lines_added}\n")
+            f.write(f"- **Lines Removed:** {total_lines_removed}\n\n")
+            
+            if diff_sections:
+                f.write("## Diff Files\n\n")
+                for section_name, diff_file_name, files in diff_sections:
+                    f.write(f"### {section_name}\n\n")
+                    f.write(f"[View Full Diff](./{diff_file_name})\n\n")
+                    if section_name.startswith("Application Code (mac-arm64"):
+                        f.write("**Changed Files:**\n\n")
+                        for file in sorted(files)[:100]:
+                            f.write(f"- `{file}`\n")
+                        if len(files) > 100:
+                            f.write(f"- ... and {len(files) - 100} more files\n")
+                        f.write("\n")
+            else:
+                f.write("## Notes\n\n")
+                f.write("Could not extract application code for diff comparison.\n")
+                f.write("This may be because:\n")
+                f.write("- The assets haven't been downloaded yet\n")
+                f.write("- The asar extraction failed (requires Node.js/npx)\n")
+                f.write("- Windows extraction failed (requires 7zip)\n")
+        
+        return diff_dir
+
+    def _generate_diff_file(self, old_dir: Path, new_dir: Path, diff_file: Path, 
+                           exclude_patterns: list = None,
+                           include_directories: list = None) -> tuple:
+        """Generate a diff file between two directories.
+        
+        Args:
+            old_dir: Old version directory
+            new_dir: New version directory  
+            diff_file: Output diff file path
+            exclude_patterns: Patterns to exclude from diff
+            include_directories: If specified, only diff these subdirectories
+        """
+        try:
+            all_diff_content = []
+            total_lines_added = 0
+            total_lines_removed = 0
+            all_files_changed = set()
+            
+            # If include_directories is specified, only diff those subdirectories
+            if include_directories:
+                dirs_to_diff = []
+                for subdir in include_directories:
+                    old_subdir = old_dir / subdir
+                    new_subdir = new_dir / subdir
+                    if old_subdir.exists() or new_subdir.exists():
+                        dirs_to_diff.append((old_subdir, new_subdir, subdir))
+                
+                # Also always include package.json if it exists
+                old_pkg = old_dir / "package.json"
+                new_pkg = new_dir / "package.json"
+                if old_pkg.exists() or new_pkg.exists():
+                    dirs_to_diff.append((old_pkg, new_pkg, "package.json"))
+            else:
+                dirs_to_diff = [(old_dir, new_dir, "")]
+            
+            for old_path, new_path, subdir_name in dirs_to_diff:
+                cmd = ["diff", "-ruN"]
+                
+                if exclude_patterns:
+                    for pattern in exclude_patterns:
+                        cmd.extend(["--exclude", pattern])
+                
+                cmd.extend([str(old_path), str(new_path)])
+                
+                result = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+                
+                if result.stdout.strip():
+                    all_diff_content.append(result.stdout)
+                
+                # Parse diff for statistics
+                for line in result.stdout.split("\n"):
+                    if line.startswith("diff "):
+                        # Extract filename from diff header
+                        parts = line.split()
+                        if len(parts) >= 4:
+                            new_file = parts[-1]
+                            # Extract just the filename relative to the code directory
+                            # Path looks like: .../releases/v1.4.8/mac-arm64_code/dist-electron/file.js
+                            if "_code/" in new_file:
+                                rel_path = new_file.split("_code/", 1)[-1]
+                                all_files_changed.add(rel_path)
+                            elif "/" in new_file:
+                                rel_path = new_file.split("/")[-1]
+                                all_files_changed.add(rel_path)
+                    elif line.startswith("+") and not line.startswith("+++"):
+                        total_lines_added += 1
+                    elif line.startswith("-") and not line.startswith("---"):
+                        total_lines_removed += 1
+            
+            # Write combined diff content
+            with open(diff_file, "w") as f:
+                f.write("\n".join(all_diff_content))
+            
+            return total_lines_added, total_lines_removed, all_files_changed
+            
+        except Exception as e:
+            print(f"  Error generating diff: {e}")
+            return 0, 0, set()
+
+    def process_release(self, release: dict) -> dict:
+        """Process a single release."""
+        tag = release["tag_name"]
+        print(f"\nProcessing release: {tag}")
+        
+        result = {
+            "tag": tag,
+            "name": release.get("name", tag),
+            "published_at": release.get("published_at"),
+            "html_url": release.get("html_url"),
+            "body": release.get("body", ""),
+            "architectures": {},
+            "diff_generated": None,
+            "processed_at": datetime.now().isoformat()
+        }
+        
+        # Download and extract code for all architectures (lean mode)
+        extract_results = self.download_and_extract_all(release)
+        result["architectures"] = {
+            arch: {"code_extracted": r["code_extracted"]}
+            for arch, r in extract_results.items()
+        }
+        
+        # Save release metadata
+        version_dir = self.releases_dir / tag
+        version_dir.mkdir(parents=True, exist_ok=True)
+        metadata_file = version_dir / "metadata.json"
+        with open(metadata_file, "w") as f:
+            json.dump({
+                "tag": tag,
+                "name": release.get("name", tag),
+                "published_at": release.get("published_at"),
+                "html_url": release.get("html_url"),
+                "body": release.get("body", ""),
+                "assets": [{"name": a["name"], "size": a["size"], "download_count": a["download_count"]} 
+                          for a in release.get("assets", [])]
+            }, f, indent=2)
+        
+        return result
+
+    def update_master_index(self):
+        """Update the master index of all releases and diffs."""
+        index_file = self.base_dir / "INDEX.md"
+        
+        releases = sorted(
+            self.tracked_releases["releases"],
+            key=lambda r: r.get("published_at", ""),
+            reverse=True
+        )
+        
+        with open(index_file, "w") as f:
+            f.write("# BGTracker Release Tracker\n\n")
+            f.write(f"**Repository:** [{self.config['repository']}](https://github.com/{self.config['repository']})\n\n")
+            f.write(f"**Last Updated:** {datetime.now().isoformat()}\n\n")
+            f.write(f"**Total Releases Tracked:** {len(releases)}\n\n")
+            
+            f.write("## Releases\n\n")
+            f.write("| Version | Published | mac-arm64 | mac-x64 | windows | Diff |\n")
+            f.write("|---------|-----------|-----------|---------|---------|------|\n")
+            
+            for release in releases:
+                tag = release["tag"]
+                published = release.get("published_at", "N/A")
+                if published and published != "N/A":
+                    try:
+                        published = date_parser.parse(published).strftime("%Y-%m-%d")
+                    except:
+                        pass
+                
+                # Handle both old and new format
+                archs = release.get("architectures", {})
+                if not archs and release.get("code_extracted"):
+                    # Old format compatibility
+                    old_extracted = release.get("code_extracted", {})
+                    if isinstance(old_extracted, dict):
+                        archs = {k: {"code_extracted": True} for k in old_extracted.keys()}
+                    elif old_extracted:
+                        archs = {"mac-arm64": {"code_extracted": True}}
+                
+                arm64 = "✅" if archs.get("mac-arm64", {}).get("code_extracted") else "❌"
+                x64 = "✅" if archs.get("mac-x64", {}).get("code_extracted") else "❌"
+                windows = "✅" if archs.get("windows", {}).get("code_extracted") else "❌"
+                
+                diff_link = "N/A"
+                if release.get("diff_generated"):
+                    diff_link = f"[View]({release['diff_generated']})"
+                
+                f.write(f"| [{tag}](releases/{tag}/) | {published} | {arm64} | {x64} | {windows} | {diff_link} |\n")
+            
+            f.write("\n## Diffs\n\n")
+            
+            if self.diffs_dir.exists():
+                diffs = sorted(self.diffs_dir.iterdir(), reverse=True)
+                for diff_dir in diffs:
+                    if diff_dir.is_dir():
+                        summary_file = diff_dir / "summary.md"
+                        if summary_file.exists():
+                            f.write(f"- [{diff_dir.name}](diffs/{diff_dir.name}/summary.md)\n")
+
+    def update_readme(self):
+        """Update the status section in README.md."""
+        readme_file = self.base_dir / "README.md"
+        
+        if not readme_file.exists():
+            return
+        
+        releases = sorted(
+            self.tracked_releases["releases"],
+            key=lambda r: r.get("published_at", ""),
+            reverse=True
+        )
+        
+        latest = releases[0] if releases else None
+        latest_tag = latest["tag"] if latest else "N/A"
+        latest_date = latest.get("published_at", "N/A")[:10] if latest else "N/A"
+        
+        # Generate status section
+        status_section = f"""<!-- STATUS:START - Do not remove or modify this section -->
+## 📊 Status
+
+| Metric | Value |
+|--------|-------|
+| **Total Releases Tracked** | {len(releases)} |
+| **Latest Version** | [{latest_tag}](releases/{latest_tag}/) |
+| **Latest Release Date** | {latest_date} |
+| **Last Checked** | {datetime.now().strftime('%Y-%m-%d %H:%M UTC')} |
+
+👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
+<!-- STATUS:END -->"""
+        
+        content = readme_file.read_text()
+        
+        # Replace existing status section or insert after first heading
+        status_pattern = r'<!-- STATUS:START.*?<!-- STATUS:END -->'
+        
+        if re.search(status_pattern, content, re.DOTALL):
+            content = re.sub(status_pattern, status_section, content, flags=re.DOTALL)
+        else:
+            # Insert after the first line (title) and badge
+            lines = content.split('\n')
+            insert_idx = 1
+            for i, line in enumerate(lines):
+                if line.startswith('[![') or line.strip() == '':
+                    insert_idx = i + 1
+                elif line.startswith('##') or (line.startswith('Automated') and i > 2):
+                    insert_idx = i
+                    break
+            lines.insert(insert_idx, '\n' + status_section + '\n')
+            content = '\n'.join(lines)
+        
+        readme_file.write_text(content)
+    
+    def update_diff_chain(self):
+        """Update the diff_chain.json file for programmatic diff application."""
+        chain_file = self.base_dir / "diff_chain.json"
+        
+        releases = sorted(
+            self.tracked_releases["releases"],
+            key=lambda r: r.get("published_at", ""),
+        )
+        
+        if not releases:
+            return
+        
+        base_version = releases[0]["tag"]
+        
+        versions = []
+        for i, release in enumerate(releases):
+            version_entry = {
+                "version": release["tag"],
+                "published_at": release.get("published_at", ""),
+                "source_path": f"releases/{release['tag']}",
+            }
+            
+            if i == 0:
+                version_entry["is_base"] = True
+            else:
+                prev_release = releases[i - 1]
+                version_entry["previous_version"] = prev_release["tag"]
+                version_entry["diff_path"] = f"diffs/{prev_release['tag']}_to_{release['tag']}"
+            
+            versions.append(version_entry)
+        
+        # Build diff files mapping
+        diff_files = {}
+        for arch in self.architectures:
+            arch_name = arch["name"]
+            if arch_name == self.primary_arch:
+                diff_files[arch_name] = "app_code.diff"
+            else:
+                diff_files[arch_name] = f"app_code_{arch_name}.diff"
+        
+        chain = {
+            "$schema": "./diff_chain.schema.json",
+            "description": "Ordered chain of diffs for programmatic version reconstruction",
+            "base_version": base_version,
+            "base_path": f"releases/{base_version}",
+            "architectures": [a["name"] for a in self.architectures],
+            "primary_architecture": self.primary_arch,
+            "versions": versions,
+            "diff_files": diff_files,
+        }
+        
+        with open(chain_file, "w") as f:
+            json.dump(chain, f, indent=2)
+        
+        print(f"Updated diff_chain.json with {len(versions)} versions")
+    
+    def run_once(self):
+        """Run a single check for new releases."""
+        print(f"Checking for new releases at {datetime.now().isoformat()}")
+        arch_names = [a["name"] for a in self.architectures]
+        print(f"Mode: Lean multi-arch ({', '.join(arch_names)})")
+        print(f"Cleanup: binary={self.delete_binary}, bundle={self.delete_extracted_bundle}")
+        
+        releases = self.fetch_releases()
+        print(f"Found {len(releases)} releases on GitHub")
+        
+        # Sort by published date (oldest first)
+        releases.sort(key=lambda r: r.get("published_at", ""))
+        
+        # Track which tags we already have
+        tracked_tags = {r["tag"] for r in self.tracked_releases["releases"]}
+        
+        new_releases = []
+        previous_tag = None
+        
+        # Find the most recent tracked release
+        if self.tracked_releases["releases"]:
+            sorted_tracked = sorted(
+                self.tracked_releases["releases"],
+                key=lambda r: r.get("published_at", ""),
+            )
+            previous_tag = sorted_tracked[-1]["tag"] if sorted_tracked else None
+        
+        for release in releases:
+            tag = release["tag_name"]
+            
+            if tag in tracked_tags:
+                previous_tag = tag
+                continue
+            
+            # Process new release
+            result = self.process_release(release)
+            
+            # Generate diff with previous version
+            if previous_tag:
+                diff_dir = self.generate_diff(previous_tag, tag)
+                if diff_dir:
+                    result["diff_generated"] = f"diffs/{diff_dir.name}/summary.md"
+            
+            self.tracked_releases["releases"].append(result)
+            new_releases.append(result)
+            previous_tag = tag
+        
+        # Update tracking
+        self.tracked_releases["last_check"] = datetime.now().isoformat()
+        self._save_tracked_releases()
+        
+        # Update index, README, and diff chain
+        self.update_master_index()
+        self.update_readme()
+        self.update_diff_chain()
+        
+        if new_releases:
+            print(f"\nProcessed {len(new_releases)} new release(s):")
+            for r in new_releases:
+                print(f"  - {r['tag']}")
+        else:
+            print("\nNo new releases found.")
+        
+        return new_releases
+
+    def run_polling(self, interval_minutes: Optional[int] = None):
+        """Run continuous polling for new releases."""
+        interval = interval_minutes or self.config["poll_interval_minutes"]
+        print(f"Starting release tracker (polling every {interval} minutes)")
+        print("Press Ctrl+C to stop\n")
+        
+        while True:
+            try:
+                self.run_once()
+            except Exception as e:
+                print(f"Error during check: {e}")
+            
+            print(f"\nNext check in {interval} minutes...")
+            time.sleep(interval * 60)
+
+    def regenerate_all_diffs(self):
+        """Regenerate all diffs from existing extracted code directories."""
+        print("Regenerating all diffs from existing code...")
+        if self.diff_include_directories:
+            print(f"Including only: {', '.join(self.diff_include_directories)}")
+        
+        # Sort releases by date
+        releases = sorted(
+            self.tracked_releases["releases"],
+            key=lambda r: r.get("published_at", ""),
+        )
+        
+        if len(releases) < 2:
+            print("Need at least 2 releases to generate diffs")
+            return
+        
+        # Regenerate diffs between consecutive versions
+        for i in range(1, len(releases)):
+            old_release = releases[i - 1]
+            new_release = releases[i]
+            old_tag = old_release["tag"]
+            new_tag = new_release["tag"]
+            
+            print(f"\nGenerating diff: {old_tag} -> {new_tag}")
+            
+            diff_dir = self.generate_diff(old_tag, new_tag)
+            if diff_dir:
+                # Update the tracked release record
+                new_release["diff_generated"] = f"diffs/{diff_dir.name}/summary.md"
+        
+        # Save updated tracking data
+        self._save_tracked_releases()
+        
+        # Update index and diff chain
+        self.update_master_index()
+        self.update_readme()
+        self.update_diff_chain()
+        
+        print("\nDiff regeneration complete!")
+
+
+def main():
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="BGTracker Release Tracker")
+    parser.add_argument("--once", action="store_true", help="Run once and exit")
+    parser.add_argument("--interval", type=int, help="Polling interval in minutes")
+    parser.add_argument("--config", default="config.json", help="Path to config file")
+    parser.add_argument("--reprocess", action="store_true", help="Reprocess all releases")
+    parser.add_argument("--keep-binaries", action="store_true", help="Keep binaries after extraction (override config)")
+    parser.add_argument("--regenerate-diffs", action="store_true", help="Regenerate all diffs from existing code")
+    
+    args = parser.parse_args()
+    
+    tracker = ReleaseTracker(config_path=args.config)
+    
+    # Override cleanup settings if requested
+    if args.keep_binaries:
+        tracker.delete_binary = False
+        tracker.delete_extracted_bundle = False
+    
+    if args.regenerate_diffs:
+        tracker.regenerate_all_diffs()
+        return
+    
+    if args.reprocess:
+        tracker.tracked_releases = {"releases": [], "last_check": None}
+        tracker._save_tracked_releases()
+        print("Cleared tracked releases, reprocessing all...")
+    
+    if args.once or args.reprocess:
+        tracker.run_once()
+    else:
+        tracker.run_polling(interval_minutes=args.interval)
+
+
+if __name__ == "__main__":
+    main()

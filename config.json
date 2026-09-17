@@ -1,0 +1,32 @@
+{
+  "repository": "twann503/bgtracker",
+  "github_api_base": "https://api.github.com",
+  "poll_interval_minutes": 60,
+  "releases_dir": "releases",
+  "diffs_dir": "diffs",
+  "tracked_releases_file": "tracked_releases.json",
+  "architectures": [
+    {
+      "name": "mac-arm64",
+      "pattern": "BGTracker-mac-arm64.zip",
+      "type": "mac-zip"
+    },
+    {
+      "name": "mac-x64",
+      "pattern": "BGTracker-mac-x64.zip",
+      "type": "mac-zip"
+    },
+    {
+      "name": "windows",
+      "pattern": "BGTracker-Setup.exe",
+      "type": "windows-nsis"
+    }
+  ],
+  "primary_architecture": "mac-arm64",
+  "retain_directories": ["dist-electron"],
+  "diff_include_directories": ["dist-electron"],
+  "cleanup": {
+    "delete_binary_after_extraction": true,
+    "delete_extracted_bundle_after_extraction": true
+  }
+}

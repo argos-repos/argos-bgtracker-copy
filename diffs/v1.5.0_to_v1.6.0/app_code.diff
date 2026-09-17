@@ -1,0 +1,2446 @@
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/amazon-order-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/amazon-order-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/amazon-order-manager.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/amazon-order-manager.js	2026-01-04 20:38:07
+@@ -540,8 +540,8 @@
+                 .map(order => order.order_number);
+             console.log(`Starting amazon import for ${targetMonth !== undefined ? `month ${targetMonth}/${targetYear}` : 'current month'}...`);
+             console.log(`Found ${existingOrderNumbers.length} existing orders to filter out`);
+-            // Get profiles to scrape from
+-            const profilesToScrape = await profile_manager_1.profileManager.getProfilesToScrape(profileId);
++            // Get profiles to scrape from (only Amazon profiles)
++            const profilesToScrape = await profile_manager_1.profileManager.getProfilesToScrape(profileId, 'amazon');
+             if (!profilesToScrape.success) {
+                 return profilesToScrape; // Return error
+             }
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/asinToUpc.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/asinToUpc.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/asinToUpc.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/asinToUpc.js	2026-01-04 20:38:07
+@@ -290,6 +290,10 @@
+     B0FWD6SKL6: ['195950488999'],
+     B0932QJ2JZ: ['190199320260', '195949686641'],
+     B0FQ66D53B: ['199271114858'],
++    B0FQFT6WVB: ['195950460759'],
++    B0FQFBSB5W: ['195950460186'],
++    B0CD1JTBSC: ['815820024071'],
++    B0DGJGYT94: ['195949646072'],
+ };
+ exports.default = asinToUpc;
+ //# sourceMappingURL=asinToUpc.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/database.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/database.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/database.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/database.js	2026-01-04 20:38:07
+@@ -331,6 +331,100 @@
+         return result;
+     }
+     /**
++     * Insert Walmart orders into database
++     */
++    insertWalmartOrders(orders, profileId) {
++        // Get ignored order numbers once for efficient lookup
++        const ignoredOrderNumbers = this.getIgnoredOrderNumbers();
++        // Filter out ignored orders before processing
++        const filteredOrders = orders.filter(order => {
++            if (ignoredOrderNumbers.has(order.displayId)) {
++                console.log(`Skipping ignored order: ${order.displayId} (${order.itemName})`);
++                return false;
++            }
++            return true;
++        });
++        const skippedByIgnore = orders.length - filteredOrders.length;
++        const insertStmt = this.db.prepare(`
++      INSERT OR REPLACE INTO orders (
++        profile_id, retailer, date, order_number, item, asin, upc,
++        unit_price, cost, units, tracking, shipment_status, shipment_date,
++        shipment_id, address, scraped_at, integration_id
++      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++    `);
++        const transaction = this.db.transaction((orders) => {
++            let inserted = 0, updated = 0, skipped = 0;
++            for (const order of orders) {
++                try {
++                    // Check if record already exists using displayId + shipment_id + asin + units as unique identifier
++                    const existingCheck = this.db
++                        .prepare(`
++            SELECT id FROM orders
++            WHERE profile_id = ? AND retailer = ? AND order_number = ?
++            AND COALESCE(shipment_id, '') = ?
++            AND asin = ?
++            AND units = ?
++          `)
++                        .get(profileId, 'walmart', order.displayId, order.groupId, order.usItemId, order.quantity);
++                    // Format order date to YYYY-MM-DD
++                    const orderDate = new Date(order.orderDate)
++                        .toISOString()
++                        .split('T')[0];
++                    // Format delivery date to YYYY-MM-DD
++                    const deliveryDate = order.deliveryDate
++                        ? new Date(order.deliveryDate).toISOString().split('T')[0]
++                        : null;
++                    // Format status: first letter uppercase, rest lowercase
++                    const formattedStatus = order.status
++                        ? order.status.charAt(0).toUpperCase() +
++                            order.status.slice(1).toLowerCase()
++                        : null;
++                    // If status is Delivered and no tracking number, use order number without dashes
++                    const trackingNumber = order.trackingNumber ||
++                        (formattedStatus === 'Delivered'
++                            ? order.displayId.replace(/-/g, '')
++                            : null);
++                    const result = insertStmt.run(profileId, 'walmart', orderDate, order.displayId, order.itemName, order.usItemId, // Store usItemId
++                    order.upc, order.itemPrice.toFixed(2), `$${order.linePrice.toFixed(2)}`, // Format cost with dollar sign to match Amazon format
++                    order.quantity, trackingNumber, formattedStatus, deliveryDate, order.groupId, order.address.addressLineOne, new Date().toISOString(), order.integration_id || 'buyinggroup');
++                    if (result.changes > 0) {
++                        if (existingCheck) {
++                            updated++;
++                            console.log(`Updated Walmart order: ${order.displayId} - ${order.itemName.substring(0, 50)}... - ${order.itemPriceDisplay} [ID: ${existingCheck?.id}]`);
++                        }
++                        else {
++                            inserted++;
++                            console.log(`Inserted Walmart order: ${order.displayId} - ${order.itemName.substring(0, 50)}... - ${order.itemPriceDisplay} [NEW]`);
++                        }
++                    }
++                    else {
++                        console.log(`No changes for Walmart order: ${order.displayId} - ${order.itemName.substring(0, 50)}... - ${order.itemPriceDisplay}`);
++                    }
++                }
++                catch (error) {
++                    // Handle unique constraint violations
++                    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
++                        skipped++;
++                    }
++                    else {
++                        console.error('Error inserting Walmart order:', error);
++                        throw error;
++                    }
++                }
++            }
++            return { inserted, updated, skipped };
++        });
++        const result = transaction(filteredOrders);
++        // Add ignored orders to the skipped count
++        result.skipped += skippedByIgnore;
++        console.log(`Walmart database operation summary: ${result.inserted} inserted, ${result.updated} updated, ${result.skipped} skipped (${skippedByIgnore} ignored)`);
++        const actualCount = this.db
++            .prepare("SELECT COUNT(*) as count FROM orders WHERE profile_id = ? AND retailer = 'walmart'")
++            .get(profileId);
++        console.log(`Total Walmart records in database for profile ${profileId}: ${actualCount.count}`);
++        return result;
++    }
++    /**
+      * Get all orders for a specific profile
+      */
+     getOrdersByProfile(profileId, retailer = 'amazon') {
+@@ -558,14 +652,25 @@
+     }
+     /**
+      * Delete unshipped orders for specific order numbers
+-     * Unshipped orders have shipment_id ending with ':UNSHIPPED'
++     * If any item in an order has no tracking number, delete ALL items for that order
++     * This ensures we delete entire orders (all groups/shipments) when rescaping
+      */
+     deleteUnshippedOrdersByOrderNumbers(orderNumbers) {
+         if (orderNumbers.length === 0)
+             return 0;
++        // First, find order numbers that have at least one item with no tracking
+         const placeholders = orderNumbers.map(() => '?').join(',');
+-        const stmt = this.db.prepare(`DELETE FROM orders WHERE shipment_id LIKE '%:UNSHIPPED' AND order_number IN (${placeholders})`);
+-        const result = stmt.run(...orderNumbers);
++        const findStmt = this.db.prepare(`SELECT DISTINCT order_number FROM orders
++       WHERE (tracking IS NULL OR tracking = '')
++       AND order_number IN (${placeholders})`);
++        const ordersToDelete = findStmt.all(...orderNumbers);
++        if (ordersToDelete.length === 0)
++            return 0;
++        // Delete ALL items for those order numbers (including ones with tracking)
++        const deleteOrderNumbers = ordersToDelete.map(row => row.order_number);
++        const deletePlaceholders = deleteOrderNumbers.map(() => '?').join(',');
++        const deleteStmt = this.db.prepare(`DELETE FROM orders WHERE order_number IN (${deletePlaceholders})`);
++        const result = deleteStmt.run(...deleteOrderNumbers);
+         return result.changes;
+     }
+     /**
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/handlers/amazon-handler.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/handlers/amazon-handler.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/handlers/amazon-handler.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/handlers/amazon-handler.js	2026-01-04 20:38:07
+@@ -8,6 +8,12 @@
+ const amazon_order_manager_1 = require("../amazon-order-manager");
+ const profile_access_guard_1 = require("../utils/profile-access-guard");
+ const target_order_manager_1 = require("../target-order-manager");
++const walmart_order_manager_1 = require("../walmart-order-manager");
++const orderManagers = {
++    amazon: amazon_order_manager_1.amazonOrderManager,
++    target: target_order_manager_1.targetOrderManager,
++    walmart: walmart_order_manager_1.walmartOrderManager,
++};
+ const handleOpenOrderWindow = async (req) => {
+     try {
+         // Validate that the order's profile is accessible
+@@ -21,17 +27,9 @@
+                 limitInfo: guard.limitInfo,
+             };
+         }
+-        const retailer = req.body?.retailer || 'amazon';
+-        // Route to appropriate order manager based on retailer
+-        if (retailer === 'target') {
+-            const result = await target_order_manager_1.targetOrderManager.openOrderWindow(req.body);
+-            return result;
+-        }
+-        else {
+-            // Default to Amazon
+-            const result = await amazon_order_manager_1.amazonOrderManager.openOrderWindow(req.body);
+-            return result;
+-        }
++        const retailer = (req.body?.retailer || 'amazon');
++        const manager = orderManagers[retailer];
++        return await manager.openOrderWindow(req.body);
+     }
+     catch (error) {
+         return {
+@@ -54,18 +52,10 @@
+                 limitInfo: guard.limitInfo,
+             };
+         }
+-        const retailer = req.body?.retailer || 'amazon';
++        const retailer = (req.body?.retailer || 'amazon');
+         console.log('Rescraping order for retailer:', retailer);
+-        // Route to appropriate order manager based on retailer
+-        if (retailer === 'target') {
+-            const result = await target_order_manager_1.targetOrderManager.rescrapeOrder(req.body);
+-            return result;
+-        }
+-        else {
+-            // Default to Amazon
+-            const result = await amazon_order_manager_1.amazonOrderManager.rescrapeOrder(req.body);
+-            return result;
+-        }
++        const manager = orderManagers[retailer];
++        return await manager.rescrapeOrder(req.body);
+     }
+     catch (error) {
+         return {
+@@ -96,13 +86,8 @@
+             };
+         }
+         console.log(`Syncing ${recordIds.length} ${retailer} orders`);
+-        // Route to appropriate order manager based on retailer
+-        if (retailer === 'target') {
+-            return await target_order_manager_1.targetOrderManager.syncOrdersBulk({ recordIds });
+-        }
+-        else {
+-            return await amazon_order_manager_1.amazonOrderManager.syncOrdersBulk({ recordIds });
+-        }
++        const manager = orderManagers[retailer];
++        return await manager.syncOrdersBulk({ recordIds });
+     }
+     catch (error) {
+         return {
+@@ -118,7 +103,7 @@
+         const guard = (0, profile_access_guard_1.validateProfileAccess)('IMPORT_ORDERS', {
+             profileId: req.body?.profileId,
+         });
+-        const retailer = req.body?.retailer || 'amazon';
++        const retailer = (req.body?.retailer || 'amazon');
+         if (!guard.allowed) {
+             return {
+                 success: false,
+@@ -126,12 +111,8 @@
+                 limitInfo: guard.limitInfo,
+             };
+         }
+-        if (retailer === 'target') {
+-            return await target_order_manager_1.targetOrderManager.importOrders(req.body);
+-        }
+-        else {
+-            return await amazon_order_manager_1.amazonOrderManager.importOrders(req.body);
+-        }
++        const manager = orderManagers[retailer];
++        return await manager.importOrders(req.body);
+     }
+     catch (error) {
+         return {
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/handlers/profile-handler.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/handlers/profile-handler.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/handlers/profile-handler.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/handlers/profile-handler.js	2026-01-04 20:38:07
+@@ -4,7 +4,7 @@
+  * Handles Amazon profile management and session validation
+  */
+ Object.defineProperty(exports, "__esModule", { value: true });
+-exports.handleOpenAmazonWebsite = exports.handleValidateAllSessions = exports.handleOpenLoginWindow = exports.handleValidateProfileSessions = exports.handleManageProfiles = void 0;
++exports.handleOpenWalmartWebsite = exports.handleOpenAmazonWebsite = exports.handleValidateAllSessions = exports.handleOpenLoginWindow = exports.handleValidateProfileSessions = exports.handleManageProfiles = void 0;
+ const database_1 = require("../database");
+ const profile_manager_1 = require("../profile-manager");
+ const profile_access_guard_1 = require("../utils/profile-access-guard");
+@@ -156,4 +156,39 @@
+     }
+ };
+ exports.handleOpenAmazonWebsite = handleOpenAmazonWebsite;
++const handleOpenWalmartWebsite = async (req) => {
++    try {
++        const { profileId, url } = req.body;
++        if (!profileId) {
++            return {
++                success: false,
++                error: 'Missing required parameter: profileId',
++            };
++        }
++        const result = await profile_manager_1.profileManager.openWalmartWebsite({
++            profileId,
++            url: url || 'https://www.walmart.com/orders',
++        });
++        if (!result.success) {
++            return {
++                success: false,
++                error: result.error || 'Failed to open Walmart website',
++            };
++        }
++        return {
++            success: true,
++            message: 'Walmart website opened successfully',
++        };
++    }
++    catch (error) {
++        console.error('Failed to open Walmart website:', error);
++        return {
++            success: false,
++            error: error instanceof Error
++                ? error.message
++                : 'Unknown error opening Walmart website',
++        };
++    }
++};
++exports.handleOpenWalmartWebsite = handleOpenWalmartWebsite;
+ //# sourceMappingURL=profile-handler.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/itemIdToUpc.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/itemIdToUpc.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/itemIdToUpc.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/itemIdToUpc.js	2026-01-04 20:38:07
+@@ -0,0 +1,23 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++const itemIdToUpc = {
++    '50801831': ['889526012724'],
++    '609040889': ['194252048955'],
++    '715596133': ['194252048986'],
++    '757344521': ['076812148186'],
++    '1924288816': ['194253387442'],
++    '2098137179': ['633472602269'],
++    '16422361549': ['045496885595'],
++    '16528002857': ['195133305235'],
++    '17963105552': ['199642828001'],
++    '13987763030': ['198990088228'],
++    '5127015143': ['195949133626'],
++    '16756317367': ['199291127494'],
++    '13698855020': ['198828914491'],
++    '11381374703': ['195949688522'],
++    '5396499207': ['195949686634'],
++    '11378168919': ['195949560910'],
++    '11384707978': ['195949689604'],
++};
++exports.default = itemIdToUpc;
++//# sourceMappingURL=itemIdToUpc.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/main.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/main.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/main.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/main.js	2026-01-04 20:38:07
+@@ -42,7 +42,7 @@
+ const isDev = process.env.NODE_ENV === 'development';
+ // CRITICAL: Set userData path BEFORE any imports that use app.getPath('userData')
+ // This must happen before profile-manager and other modules are loaded
+-const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker2' : 'profithub');
++const localUserData = path.join(electron_1.app.getPath('appData'), isDev ? 'bgtracker' : 'profithub');
+ electron_1.app.setPath('userData', localUserData);
+ const ipc_router_1 = require("./ipc-router");
+ const settingsHandlers = __importStar(require("./handlers/settings-handler"));
+@@ -265,7 +265,8 @@
+     .post('/profiles/import-target-cookies', targetCookieHandlers.handleImportTargetCookies)
+     .post('/profiles/validate-target-session', targetCookieHandlers.handleValidateTargetSession)
+     .post('/profiles/open-target-site', targetCookieHandlers.handleOpenTargetWebsite)
+-    .post('/profiles/open-amazon-site', profileHandlers.handleOpenAmazonWebsite);
++    .post('/profiles/open-amazon-site', profileHandlers.handleOpenAmazonWebsite)
++    .post('/profiles/open-walmart-site', profileHandlers.handleOpenWalmartWebsite);
+ // Amazon order operations routes
+ router
+     .post('/orders/view', amazonHandlers.handleOpenOrderWindow)
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/profile-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/profile-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/profile-manager.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/profile-manager.js	2026-01-04 20:38:07
+@@ -8,6 +8,7 @@
+ const database_1 = require("./database");
+ const amazon_retailer_1 = require("./retailers/amazon-retailer");
+ const target_retailer_1 = require("./retailers/target-retailer");
++const walmart_retailer_1 = require("./retailers/walmart-retailer");
+ class ProfileManager {
+     profiles = [];
+     profileWindows = new Map();
+@@ -37,6 +38,7 @@
+         // Add retailer implementations
+         this.retailers.set('amazon', new amazon_retailer_1.AmazonRetailer());
+         this.retailers.set('target', new target_retailer_1.TargetRetailer());
++        this.retailers.set('walmart', new walmart_retailer_1.WalmartRetailer());
+         // You can easily add more retailers here in the future
+     }
+     /**
+@@ -332,6 +334,46 @@
+         }
+     }
+     /**
++     * Open Walmart website in a window
++     */
++    async openWalmartWebsite(body) {
++        try {
++            const { profileId, url } = body;
++            const profile = this.profiles.find(p => p.id === profileId);
++            if (!profile) {
++                return { success: false, error: 'Profile not found' };
++            }
++            const walmartRetailer = this.retailers.get('walmart');
++            if (!walmartRetailer) {
++                return {
++                    success: false,
++                    error: 'Walmart retailer implementation not found',
++                };
++            }
++            const walmartUrl = url || 'https://www.walmart.com/orders';
++            // Create a window for the Walmart website
++            const window = walmartRetailer.createProfileWindow(profileId, `Walmart Orders - ${profile.name}`, { show: true });
++            // Load the URL
++            await window.loadURL(walmartUrl);
++            // Track the window
++            const windowKey = `${profileId}-walmart-window`;
++            this.profileWindows.set(windowKey, window);
++            // Handle window closed
++            window.on('closed', () => {
++                this.profileWindows.delete(windowKey);
++                console.log(`Walmart window closed for profile: ${profile.name}`);
++            });
++            return { success: true };
++        }
++        catch (error) {
++            console.error('Error opening Walmart website:', error);
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    /**
+      * Validate all sessions on startup
+      */
+     async validateAllSessions(body) {
+@@ -587,7 +629,7 @@
+     /**
+      * Create import window
+      */
+-    async createImportWindow(profileId) {
++    async createImportWindow(profileId, showWindow = false) {
+         const profile = this.profiles.find(p => p.id === profileId);
+         if (!profile) {
+             throw new Error('Profile not found');
+@@ -600,7 +642,7 @@
+         const window = new electron_1.BrowserWindow({
+             width: 1200,
+             height: 800,
+-            show: false,
++            show: showWindow,
+             title: `Importing Orders - ${profile.name}`,
+             webPreferences: {
+                 session: retailer.getProfileSession(profileId),
+@@ -611,7 +653,7 @@
+     /**
+      * Get profiles to scrape
+      */
+-    async getProfilesToScrape(profileId) {
++    async getProfilesToScrape(profileId, retailer) {
+         if (profileId && profileId !== 'all') {
+             const profile = this.profiles.find(p => p.id === profileId);
+             if (!profile) {
+@@ -629,11 +671,18 @@
+             return { success: true, profiles: [profile] };
+         }
+         else {
+-            const profiles = this.profiles.filter(p => p.sessionActive);
++            let profiles = this.profiles.filter(p => p.sessionActive);
++            // Filter by retailer if specified
++            if (retailer) {
++                profiles = profiles.filter(p => p.retailer === retailer);
++            }
+             if (profiles.length === 0) {
++                const errorMsg = retailer
++                    ? `No logged-in ${retailer} profiles found. Please log into at least one ${retailer} account first.`
++                    : 'No logged-in profiles found. Please log into at least one retailer account first.';
+                 return {
+                     success: false,
+-                    error: 'No logged-in profiles found. Please log into at least one retailer account first.',
++                    error: errorMsg,
+                 };
+             }
+             return { success: true, profiles };
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/retailers/walmart-retailer.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/retailers/walmart-retailer.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/retailers/walmart-retailer.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/retailers/walmart-retailer.js	2026-01-04 20:38:07
+@@ -0,0 +1,315 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.WalmartRetailer = void 0;
++const electron_1 = require("electron");
++const base_retailer_1 = require("./base-retailer");
++const window_menu_1 = require("../utils/window-menu");
++class WalmartRetailer extends base_retailer_1.BaseRetailer {
++    name = 'walmart';
++    /**
++     * Open Walmart login window
++     */
++    async openLoginWindow(profileId, profile) {
++        try {
++            const window = await this.openWalmartLogin(profileId, profile);
++            return { success: true, window };
++        }
++        catch (error) {
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    /**
++     * Create a window to view a specific order
++     */
++    async createViewOrderDetailWindow(profileId, orderNumber, showWindow = true, profile) {
++        if (!profile) {
++            throw new Error('Profile not found');
++        }
++        // For Walmart, open the specific order page
++        const orderUrl = `https://www.walmart.com/orders/${orderNumber}`;
++        return this.createWalmartWebsiteWindow(profileId, profile, orderUrl, showWindow);
++    }
++    /**
++     * Create a browser window for Target website
++     */
++    async createWalmartWebsiteWindow(profileId, profile, url = 'https://www.walmart.com', showWindow = true) {
++        console.log(`Opening Walmart.com for profile ${profileId}...`);
++        // Get the session for this profile
++        const walmartSession = this.getProfileSession(profileId);
++        // Create a window with the Walmart session
++        const window = new electron_1.BrowserWindow({
++            width: 1200,
++            height: 800,
++            show: showWindow,
++            title: `Walmart - ${profile.name}`,
++            webPreferences: {
++                session: walmartSession,
++                nodeIntegration: false,
++                contextIsolation: true,
++            },
++        });
++        // Add navigation menu
++        (0, window_menu_1.addNavigationMenu)(window);
++        // Load the Walmart website
++        await window.loadURL(url);
++        console.log(`Successfully opened Walmart.com for profile ${profile.name}`);
++        return { profile, window };
++    }
++    /**
++     * Create a window for scraping orders
++     */
++    async createScrapingWindow(profileId, profile) {
++        if (!profile) {
++            throw new Error('Profile not found');
++        }
++        if (!profile.sessionActive) {
++            throw new Error(`Profile ${profile.name} not logged in`);
++        }
++        const window = this.createProfileWindow(profileId, `Batch Syncing Orders - ${profile.name}`, { show: true });
++        return { profile, window };
++    }
++    /**
++     * Validate Walmart session
++     */
++    async validateSession(profile) {
++        console.log(`Validating Walmart session for profile ${profile.name}...`);
++        const profileSession = this.getProfileSession(profile.id);
++        const cookies = await profileSession.cookies.get({
++            url: 'https://www.walmart.com',
++            domain: '.walmart.com',
++        });
++        // Look for key Walmart session cookies
++        const sessionCookies = cookies.filter(cookie => {
++            const name = cookie.name.toLowerCase();
++            return ((name.includes('session') ||
++                name.includes('auth') ||
++                name.includes('token') ||
++                name === 'auth' ||
++                name === 'bm_sv' ||
++                name === 'vtc') &&
++                cookie.value.length > 5);
++        });
++        console.log(`Profile ${profile.name} has ${cookies.length} Walmart cookies (${sessionCookies.length} session cookies)`);
++        if (sessionCookies.length === 0) {
++            console.log(`Profile ${profile.name} has no valid session cookies`);
++            profile.sessionActive = false;
++            profile.status = 'idle';
++            throw new Error('No valid Walmart session cookies found');
++        }
++        // Visual validation: try to load Walmart page and check if logged in
++        try {
++            await this.validateSessionWithQuickCheck(profile.id);
++            console.log(`Profile ${profile.name} Walmart session validated successfully`);
++            profile.sessionActive = true;
++            profile.status = 'logged-in';
++        }
++        catch (error) {
++            console.log(`Profile ${profile.name} validation failed:`, error instanceof Error ? error.message : String(error));
++            profile.sessionActive = false;
++            profile.status = 'idle';
++            throw error;
++        }
++    }
++    /**
++     * Validate session with a quick check
++     */
++    async validateSessionWithQuickCheck(profileId) {
++        return new Promise((resolve, reject) => {
++            const profileSession = this.getProfileSession(profileId);
++            const testWindow = new electron_1.BrowserWindow({
++                width: 800,
++                height: 600,
++                show: false,
++                webPreferences: {
++                    session: profileSession,
++                    nodeIntegration: false,
++                    contextIsolation: false,
++                },
++            });
++            const timeout = setTimeout(() => {
++                testWindow.close();
++                reject(new Error('Validation timeout'));
++            }, 10000);
++            testWindow.webContents.once('did-finish-load', async () => {
++                try {
++                    const currentUrl = testWindow.webContents.getURL();
++                    // Check if we're redirected to login page
++                    if (currentUrl.includes('signin') ||
++                        currentUrl.includes('/account/login')) {
++                        clearTimeout(timeout);
++                        testWindow.close();
++                        reject(new Error('Redirected to Walmart login page'));
++                        return;
++                    }
++                    // Check if we can see order elements or account elements
++                    const validationScript = `
++            (function() {
++              // First check if there's a sign-in button (means NOT logged in)
++              const hasSignInButton = document.querySelector('[data-automation-id="account-sign-in-button"]') !== null;
++              if (hasSignInButton) {
++                return false;
++              }
++
++              // Then check for logged-in indicators
++              return document.querySelector('[data-automation-id="order-card"]') !== null ||
++                     document.querySelector('.order-card') !== null ||
++                     document.querySelector('[data-testid="order-card"]') !== null ||
++                     document.body.textContent.includes('My items') ||
++                     document.body.textContent.includes('Purchase history') ||
++                     document.querySelector('[data-automation-id="account-menu"]') !== null;
++            })()
++          `;
++                    const hasValidElements = await testWindow.webContents.executeJavaScript(validationScript);
++                    clearTimeout(timeout);
++                    testWindow.close();
++                    if (hasValidElements) {
++                        resolve();
++                    }
++                    else {
++                        reject(new Error('No valid elements found for Walmart - likely not logged in'));
++                    }
++                }
++                catch (error) {
++                    clearTimeout(timeout);
++                    testWindow.close();
++                    reject(error);
++                }
++            });
++            testWindow.webContents.once('did-fail-load', () => {
++                clearTimeout(timeout);
++                testWindow.close();
++                reject(new Error('Failed to load Walmart page'));
++            });
++            testWindow.loadURL('https://www.walmart.com/orders');
++        });
++    }
++    /**
++     * Walmart login implementation
++     */
++    async openWalmartLogin(profileId, profile) {
++        const window = this.createProfileWindow(profileId, `Walmart Login - ${profile.name}`, { show: true });
++        window.on('closed', () => {
++            // Window cleanup handled by ProfileManager
++        });
++        // Monitor page navigation to detect successful login
++        const handleNavigation = async (event, url) => {
++            try {
++                if (window.isDestroyed())
++                    return;
++                console.log(`Profile ${profileId} navigated to:`, url);
++                const isLoginPage = url.includes('/account/login') ||
++                    url.includes('/account/signup') ||
++                    url.includes('/signin');
++                // If we're on the orders page, check if we can see orders (logged in)
++                if (url.includes('walmart.com/orders')) {
++                    await new Promise(resolve => setTimeout(resolve, 2000));
++                    if (window.isDestroyed())
++                        return;
++                    const isLoggedIn = await window.webContents.executeJavaScript(`
++            (function() {
++              try {
++                const checks = {
++                  hasOrders: document.querySelector('[data-automation-id="order-card"]') !== null ||
++                             document.querySelector('.order-card') !== null ||
++                             document.querySelector('[data-testid="order-card"]') !== null,
++                  hasLoginForm: document.querySelector('input[name="email"], input[name="password"]') !== null,
++                  hasSignInButton: document.querySelector('[data-automation-id="account-sign-in-button"]') !== null,
++                  hasSignInText: document.body.textContent.toLowerCase().includes('sign in'),
++                  hasOrdersText: document.body.textContent.includes('My items') ||
++                                 document.body.textContent.includes('Purchase history'),
++                  hasAccountNav: document.querySelector('[data-automation-id="account-menu"]') !== null
++                };
++
++                // If we see the "Sign in or create account" button, we're NOT logged in
++                if (checks.hasSignInButton) {
++                  console.log('Walmart login check: Found sign-in button, NOT logged in');
++                  return false;
++                }
++
++                const loggedIn = checks.hasOrders ||
++                                (checks.hasOrdersText && !checks.hasLoginForm) ||
++                                (checks.hasAccountNav && !checks.hasLoginForm);
++
++                console.log('Walmart login check:', checks, 'Result:', loggedIn);
++
++                if (loggedIn) {
++                  try {
++                    const div = document.createElement('div');
++                    div.innerHTML = '✅ Successfully logged in! Window will automatically close.';
++                    div.style.cssText = 'position:fixed;top:20px;right:20px;background:#4CAF50;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
++                    document.body.appendChild(div);
++                    setTimeout(() => {
++                      try { div.remove(); } catch(e) {}
++                    }, 8000);
++                  } catch(e) {
++                    console.log('Error showing success message:', e);
++                  }
++                } else if (checks.hasLoginForm) {
++                  try {
++                    const div = document.createElement('div');
++                    div.innerHTML = 'ℹ️ Please sign in with your Walmart account to continue.';
++                    div.style.cssText = 'position:fixed;top:20px;right:20px;background:#2196F3;color:white;padding:15px 20px;border-radius:8px;z-index:9999;font-family:Arial;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.3);';
++                    document.body.appendChild(div);
++                    setTimeout(() => {
++                      try { div.remove(); } catch(e) {}
++                    }, 5000);
++                  } catch(e) {
++                    console.log('Error showing login message:', e);
++                  }
++                }
++
++                return loggedIn;
++              } catch(error) {
++                console.log('Login check error:', error);
++                return false;
++              }
++            })();
++          `);
++                    if (isLoggedIn) {
++                        profile.sessionActive = true;
++                        profile.status = 'logged-in';
++                        console.log(`Profile ${profile.name} successfully logged in - session marked as active`);
++                        // Save cookies
++                        setTimeout(async () => {
++                            try {
++                                const profileSession = this.getProfileSession(profileId);
++                                const cookies = await profileSession.cookies.get({
++                                    url: 'https://www.walmart.com',
++                                });
++                                console.log(`Profile ${profile.name} now has ${cookies.length} cookies saved`);
++                                await profileSession.flushStorageData();
++                                console.log(`Profile ${profile.name} session data flushed to disk`);
++                            }
++                            catch (error) {
++                                console.error('Error checking saved cookies:', error);
++                            }
++                        }, 1000);
++                        // Auto-close window
++                        setTimeout(() => {
++                            try {
++                                if (!window.isDestroyed()) {
++                                    console.log(`Auto-closing login window for profile ${profile.name}`);
++                                    window.close();
++                                }
++                            }
++                            catch (error) {
++                                console.error('Error auto-closing window:', error);
++                            }
++                        }, 1500);
++                    }
++                }
++            }
++            catch (error) {
++                console.error('Error checking login status:', error);
++            }
++        };
++        window.webContents.on('did-navigate', handleNavigation);
++        await window.loadURL('https://www.walmart.com/orders?');
++        return window;
++    }
++}
++exports.WalmartRetailer = WalmartRetailer;
++//# sourceMappingURL=walmart-retailer.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/target-order-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/target-order-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/target-order-manager.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/target-order-manager.js	2026-01-04 20:38:07
+@@ -105,8 +105,8 @@
+                 .map(order => order.order_number);
+             console.log(`Starting target import for ${targetMonth !== undefined ? `month ${targetMonth}/${targetYear}` : 'current month'}...`);
+             console.log(`Found ${existingOrderNumbers.length} existing orders to filter out`);
+-            // Get profiles to scrape from
+-            const profilesToScrape = await profile_manager_1.profileManager.getProfilesToScrape(profileId);
++            // Get profiles to scrape from (only Target profiles)
++            const profilesToScrape = await profile_manager_1.profileManager.getProfilesToScrape(profileId, 'target');
+             if (!profilesToScrape.success) {
+                 return profilesToScrape; // Return error
+             }
+@@ -353,7 +353,7 @@
+                 await window.loadURL('https://www.target.com/orders?lnk=acct_nav_my_account');
+                 // Execute bulk scraping for all order numbers
+                 const rawOrders = await this.executeScraping(window, orderNumbers, undefined, undefined, undefined);
+-                // window.close()
++                window.close();
+                 if (!rawOrders || rawOrders.length === 0) {
+                     for (const orderRecords of Object.values(ordersByNumber)) {
+                         for (const record of orderRecords) {
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/types/walmart-order-details.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/types/walmart-order-details.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/types/walmart-order-details.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/types/walmart-order-details.js	2026-01-04 20:38:07
+@@ -0,0 +1,3 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++//# sourceMappingURL=walmart-order-details.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/types/walmart.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/types/walmart.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/types/walmart.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/types/walmart.js	2026-01-04 20:38:07
+@@ -0,0 +1,3 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++//# sourceMappingURL=walmart.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/upc-util.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/upc-util.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/upc-util.js	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/upc-util.js	2026-01-04 20:38:07
+@@ -40,13 +40,18 @@
+ exports.getUpcFromAsin = getUpcFromAsin;
+ exports.getAsinToUpcMap = getAsinToUpcMap;
+ exports.updateAsinToUpcFromBFMR = updateAsinToUpcFromBFMR;
++exports.saveItemIdToUpc = saveItemIdToUpc;
++exports.getUpcFromItemId = getUpcFromItemId;
++exports.getItemIdToUpcMap = getItemIdToUpcMap;
+ const path = __importStar(require("path"));
+ const fs = __importStar(require("fs"));
+ const electron_1 = require("electron");
+ const asinToUpc_1 = __importDefault(require("./asinToUpc"));
++const itemIdToUpc_1 = __importDefault(require("./itemIdToUpc"));
+ const logger_1 = __importDefault(require("./logger"));
+ const DATA_DIR = path.join(electron_1.app.getPath('userData'), 'data');
+ const FILE_PATH = path.resolve(DATA_DIR, 'asinToUpc.json');
++const ITEMID_FILE_PATH = path.resolve(DATA_DIR, 'itemIdToUpc.json');
+ /**
+  * Ensure the JSON file exists. If not, create an empty one.
+  */
+@@ -248,5 +253,133 @@
+     };
+     logger_1.default.info(`ASIN-to-UPC update complete: Added ${added} new ASINs, updated ${updated} existing ASINs, skipped ${skipped} duplicates. Total mappings: ${stats.totalMappings}`);
+     return stats;
++}
++// ==================== Walmart Item ID to UPC Functions ====================
++/**
++ * Ensure the ItemId to UPC JSON file exists. If not, create an empty one.
++ */
++function ensureItemIdToUpcFile() {
++    // Ensure data directory exists
++    if (!fs.existsSync(DATA_DIR)) {
++        fs.mkdirSync(DATA_DIR, { recursive: true });
++    }
++    if (!fs.existsSync(ITEMID_FILE_PATH)) {
++        fs.writeFileSync(ITEMID_FILE_PATH, JSON.stringify({}, null, 2), 'utf-8');
++        console.log('Created itemIdToUpc.json');
++    }
++}
++/**
++ * Save an Item ID → UPC pair to the JSON file.
++ */
++function saveItemIdToUpc(itemId, upc) {
++    if (!itemId || !upc)
++        return;
++    // Handle case where upc is passed as an array
++    const upcsToSave = Array.isArray(upc) ? upc : [upc];
++    ensureItemIdToUpcFile();
++    let data = {};
++    try {
++        data = JSON.parse(fs.readFileSync(ITEMID_FILE_PATH, 'utf-8'));
++    }
++    catch {
++        console.error('Corrupted JSON, resetting itemIdToUpc.json');
++    }
++    // Get existing UPCs for this itemId
++    const existing = data[itemId];
++    const currentUpcs = Array.isArray(existing) ? existing : [];
++    let addedCount = 0;
++    for (const upcValue of upcsToSave) {
++        // Skip if UPC already exists
++        if (currentUpcs.includes(upcValue)) {
++            console.log(`Skipped ${itemId} → ${upcValue} (already exists)`);
++            continue;
++        }
++        // Add new UPC
++        currentUpcs.push(upcValue);
++        addedCount++;
++        console.log(`Saved ${itemId} → ${upcValue}`);
++    }
++    // Only write to file if we added new UPCs
++    if (addedCount > 0) {
++        data[itemId] = currentUpcs;
++        fs.writeFileSync(ITEMID_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
++    }
++}
++/**
++ * Get the UPC for a given Walmart Item ID, checking itemIdToUpc.ts first, then the JSON file.
++ */
++function getUpcFromItemId(itemId) {
++    // First check the imported itemIdToUpc.ts data
++    const staticData = itemIdToUpc_1.default;
++    if (staticData[itemId]) {
++        const upc = staticData[itemId];
++        return Array.isArray(upc)
++            ? upc
++            : typeof upc === 'string'
++                ? upc.trim().split(/\s+/)
++                : [];
++    }
++    // Fallback to JSON file
++    ensureItemIdToUpcFile();
++    try {
++        const data = JSON.parse(fs.readFileSync(ITEMID_FILE_PATH, 'utf-8'));
++        const upc = data[itemId];
++        if (!upc)
++            return null;
++        return Array.isArray(upc)
++            ? upc
++            : typeof upc === 'string'
++                ? upc.trim().split(/\s+/)
++                : [];
++    }
++    catch (e) {
++        console.error('Error reading itemIdToUpc.json:', e);
++        return null;
++    }
++}
++/**
++ * Get the complete Walmart Item ID to UPC mapping from both static and dynamic sources.
++ * @returns A Record mapping Walmart Item IDs to arrays of UPCs, or null if error occurs
++ */
++function getItemIdToUpcMap() {
++    try {
++        // Start with the imported itemIdToUpc.ts data
++        const staticData = itemIdToUpc_1.default;
++        const combinedData = {};
++        // Normalize static data to arrays
++        for (const [itemId, upc] of Object.entries(staticData)) {
++            combinedData[itemId] = Array.isArray(upc)
++                ? upc
++                : typeof upc === 'string'
++                    ? upc.trim().split(/\s+/)
++                    : [];
++        }
++        // Merge with JSON file data
++        ensureItemIdToUpcFile();
++        const fileData = JSON.parse(fs.readFileSync(ITEMID_FILE_PATH, 'utf-8'));
++        // Normalize file data to arrays and merge (file data takes precedence)
++        for (const [itemId, upc] of Object.entries(fileData)) {
++            combinedData[itemId] = Array.isArray(upc)
++                ? upc
++                : typeof upc === 'string'
++                    ? upc.trim().split(/\s+/)
++                    : [];
++        }
++        return combinedData;
++    }
++    catch (e) {
++        console.error('Error reading itemIdToUpc data:', e);
++        // Fallback to just the imported data, but normalize to arrays
++        const staticData = itemIdToUpc_1.default;
++        const normalizedData = {};
++        for (const [itemId, upc] of Object.entries(staticData)) {
++            normalizedData[itemId] = Array.isArray(upc)
++                ? upc
++                : typeof upc === 'string'
++                    ? upc.trim().split(/\s+/)
++                    : [];
++        }
++        return normalizedData;
++    }
+ }
+ //# sourceMappingURL=upc-util.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/walmart-order-manager.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/walmart-order-manager.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/walmart-order-manager.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/walmart-order-manager.js	2026-01-04 20:38:07
+@@ -0,0 +1,515 @@
++"use strict";
++var __importDefault = (this && this.__importDefault) || function (mod) {
++    return (mod && mod.__esModule) ? mod : { "default": mod };
++};
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.walmartOrderManager = void 0;
++const database_1 = require("./database");
++const profile_manager_1 = require("./profile-manager");
++const settings_manager_1 = require("./settings-manager");
++const upc_util_1 = require("./upc-util");
++const walmart_order_transformer_1 = require("./walmart-order-transformer");
++const walmart_scraper_1 = require("./walmart-scraper");
++const logger_1 = __importDefault(require("./logger"));
++class WalmartOrderManager {
++    // Helper: Execute scraping on a window
++    async executeScraping(window, orderNumbers, targetMonth, targetYear, existingOrderNumbers) {
++        const script = this.buildScraperScript(orderNumbers, targetMonth, targetYear, existingOrderNumbers);
++        const result = await window.webContents.executeJavaScript(script);
++        return result;
++    }
++    // Helper: Match scraped order to database record
++    matchScrapedOrder(record, scrapedOrders) {
++        // For Walmart, match by groupId (which is the unique shipment identifier)
++        if (record.shipment_id) {
++            const matchedOrder = scrapedOrders.find((order) => order.groupId === record.shipment_id);
++            if (matchedOrder) {
++                console.log(`Matched Walmart order by groupId: ${record.shipment_id}`);
++                return matchedOrder;
++            }
++        }
++        console.warn(`Could not match Walmart order record ${record.id} - no matching groupId found`);
++        return null;
++    }
++    // Helper: Update order tracking if changed
++    updateOrderTrackingIfChanged(record, scrapedOrder) {
++        // Normalize null/undefined to null for comparison
++        const normalize = (value) => value ?? null;
++        const trackingChanged = normalize(scrapedOrder.trackingNumber) !== normalize(record.tracking);
++        const statusChanged = normalize(scrapedOrder.status) !== normalize(record.shipment_status);
++        const dateChanged = normalize(scrapedOrder.deliveryDate) !== normalize(record.shipment_date);
++        if (trackingChanged || statusChanged || dateChanged) {
++            database_1.orderDatabase.updateOrderTracking(record.id, scrapedOrder.trackingNumber, scrapedOrder.status, scrapedOrder.deliveryDate);
++            const updatedFields = [];
++            if (trackingChanged) {
++                updatedFields.push('tracking');
++                console.log(`Updated tracking: ${record.tracking} -> ${scrapedOrder.trackingNumber}`);
++            }
++            if (statusChanged) {
++                updatedFields.push('shipment status');
++                console.log(`Updated shipment status: ${record.shipment_status} -> ${scrapedOrder.status}`);
++            }
++            if (dateChanged) {
++                updatedFields.push('shipment date');
++                console.log(`Updated shipment date: ${record.shipment_date} -> ${scrapedOrder.deliveryDate}`);
++            }
++            return { updated: true, updatedFields };
++        }
++        return { updated: false, updatedFields: [] };
++    }
++    generateIntegrationFilter() {
++        // Get all integration enabled states
++        const enabledStates = settings_manager_1.settingsManager.getAllIntegrationEnabledStates();
++        // Get all integration address filters
++        const allAddressFilters = settings_manager_1.settingsManager.getAllIntegrationAddressFilters();
++        // Create a structured object that maps integration IDs to their filters
++        // Only include enabled integrations
++        const integrationFilters = {};
++        console.log(allAddressFilters);
++        // Add filters from enabled integrations
++        Object.keys(allAddressFilters).forEach(integrationId => {
++            // Only include if integration is enabled
++            if (enabledStates[integrationId] !== false) {
++                integrationFilters[integrationId] =
++                    allAddressFilters[integrationId] || [];
++            }
++        });
++        return integrationFilters;
++    }
++    addressContainsFilterNumbers(address, filterNumbers) {
++        // If no filter is set, include all orders
++        if (!filterNumbers || filterNumbers.length === 0) {
++            return true;
++        }
++        // If filter is set but no address, exclude this order
++        if (!address) {
++            return false;
++        }
++        // Normalize address: make sure we split between non-alphanumerics, like '.' and '-'
++        const addressTokens = address.split(/[^a-zA-Z0-9]+/).filter(Boolean);
++        // Extract all numeric-leading tokens (e.g., 13, 13A, 13130)
++        const addressNumbers = addressTokens.filter(token => /^\d+/.test(token));
++        // Match if any address number starts with a filter number
++        return filterNumbers.some(filterNum => addressNumbers.some(addressNum => new RegExp(`^${filterNum}(?!\\d)`).test(addressNum)));
++    }
++    async openOrderWindow(body) {
++        const { profileId, orderNumber } = body;
++        try {
++            // createOrderWindow now handles navigating to the specific order URL
++            await profile_manager_1.profileManager.viewOrderDetailWindow(profileId, orderNumber.replace('-', ''));
++            return { success: true };
++        }
++        catch (error) {
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    async importOrders(body) {
++        const { targetMonth, targetYear, profileId } = body;
++        try {
++            // Get all existing Target order numbers to filter out duplicates
++            const existingOrders = database_1.orderDatabase.getAllOrders();
++            const existingOrderNumbers = existingOrders
++                .filter(order => order.retailer === 'walmart')
++                .map(order => order.order_number.replace(/-/g, ''));
++            console.log(`Starting walmart import for ${targetMonth !== undefined ? `month ${targetMonth}/${targetYear}` : 'current month'}...`);
++            console.log(`Found ${existingOrderNumbers.length} existing orders to filter out`);
++            // Get profiles to scrape from (only Walmart profiles)
++            const profilesToScrape = await profile_manager_1.profileManager.getProfilesToScrape(profileId, 'walmart');
++            if (!profilesToScrape.success) {
++                return profilesToScrape; // Return error
++            }
++            const profiles = profilesToScrape.profiles;
++            console.log(`Will scrape from ${profiles.length} profile(s): ${profiles.map(p => p.name).join(', ')}`);
++            let totalNewOrders = 0;
++            const results = [];
++            // Loop through each profile to scrape
++            for (const profile of profiles) {
++                try {
++                    console.log(`\n--- Starting import for profile: ${profile.name} ---`);
++                    const { window } = await profile_manager_1.profileManager.createImportWindow(profile.id);
++                    await window.loadURL('https://www.walmart.com/');
++                    // create our script with parameters
++                    const script = this.buildScraperScript(undefined, targetMonth, targetYear, existingOrderNumbers);
++                    const result = (await window.webContents.executeJavaScript(script));
++                    window.close();
++                    // Transform orders - flattens each item into separate records
++                    const transformedOrders = (0, walmart_order_transformer_1.transformWalmartOrders)(result);
++                    console.log(`Profile ${profile.name}: ${transformedOrders.length} transformed orders to save`);
++                    // Save any new ItemId to UPC mappings found during scraping
++                    let savedMappings = 0;
++                    for (const order of transformedOrders) {
++                        if (order.usItemId && order.upc) {
++                            (0, upc_util_1.saveItemIdToUpc)(order.usItemId, order.upc);
++                            savedMappings++;
++                        }
++                    }
++                    if (savedMappings > 0) {
++                        logger_1.default.info(`Saved ${savedMappings} new ItemId to UPC mappings`);
++                    }
++                    // Filter orders based on integration
++                    const filteredOrders = [];
++                    const integrationFilters = this.generateIntegrationFilter();
++                    for (const order of transformedOrders) {
++                        let matchedIntegration = null;
++                        for (const [integrationId, filters] of Object.entries(integrationFilters)) {
++                            // Skip if no filters for this integration
++                            if (!filters || filters.length === 0)
++                                continue;
++                            // check address against filters (use addressLineOne from Walmart address)
++                            if (this.addressContainsFilterNumbers(order.address?.addressLineOne || null, filters)) {
++                                matchedIntegration = integrationId;
++                                order.integration_id = integrationId;
++                                filteredOrders.push(order);
++                                break;
++                            }
++                        }
++                    }
++                    // Save orders to database
++                    if (filteredOrders && filteredOrders.length > 0) {
++                        console.log(`Profile ${profile.name}: Saving ${filteredOrders.length} orders to database...`);
++                        try {
++                            // console.log(filteredOrders)
++                            database_1.orderDatabase.insertWalmartOrders(filteredOrders, profile.id);
++                            // Update profile with database stats
++                            await profile_manager_1.profileManager.updateProfileStats(profile.id);
++                            totalNewOrders += filteredOrders.length;
++                        }
++                        catch (error) {
++                            console.error(`Profile ${profile.name}: Error saving orders to database:`, error);
++                        }
++                    }
++                    // Update profile status back to logged-in
++                    await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
++                    results.push({
++                        profileId: profile.id,
++                        profileName: profile.name,
++                        ordersFound: filteredOrders.length,
++                        success: true,
++                    });
++                    // Update existing order numbers list with newly found orders to avoid duplicates in subsequent profiles
++                    existingOrderNumbers.push(...filteredOrders.map((order) => order.displayId));
++                }
++                catch (error) {
++                    console.error(`Profile ${profile.name}: Import error:`, error);
++                    await profile_manager_1.profileManager.updateProfileStatus(profile.id, 'logged-in');
++                    results.push({
++                        profileId: profile.id,
++                        profileName: profile.name,
++                        ordersFound: 0,
++                        success: false,
++                        error: error instanceof Error ? error.message : 'Unknown error',
++                    });
++                }
++            }
++            console.log(`\n=== Import Summary ===`);
++            console.log(`Total profiles scraped: ${profiles.length}`);
++            console.log(`Total new orders imported: ${totalNewOrders}`);
++            return {
++                success: true,
++                totalNew: totalNewOrders,
++                profileResults: results,
++                message: `Successfully imported ${totalNewOrders} new orders from ${profiles.length} profile(s)`,
++            };
++        }
++        catch (error) {
++            console.error('Import orders error:', error);
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown error',
++            };
++        }
++    }
++    async rescrapeOrder(body) {
++        const { recordId } = body;
++        try {
++            // Get the order record from database
++            const record = database_1.orderDatabase.getOrderById(recordId);
++            if (!record) {
++                return {
++                    success: false,
++                    error: 'Order record not found in local database',
++                };
++            }
++            // Don't allow rescraping of delivered orders
++            if (record.shipment_status === 'Delivered') {
++                return {
++                    success: false,
++                    error: 'Cannot rescrape delivered orders - tracking data is final',
++                };
++            }
++            // Validate profile and get window
++            const { profile, window } = await profile_manager_1.profileManager.viewOrderDetailWindow(record.profile_id, record.order_number, false);
++            console.log(`Rescaping Walmart order ${record.order_number} for profile ${profile.name}`);
++            await window.loadURL('https://www.walmart.com/');
++            // Execute scraping for this specific order
++            const rawOrders = await this.executeScraping(window, [record.order_number], undefined, undefined, undefined);
++            window.close();
++            console.log('Scrape Result');
++            console.log(rawOrders);
++            if (!rawOrders || rawOrders.length === 0) {
++                return {
++                    success: false,
++                    error: 'No order data found during rescraping',
++                };
++            }
++            // Transform orders to match database format
++            const transformedOrders = (0, walmart_order_transformer_1.transformWalmartOrders)(rawOrders);
++            if (transformedOrders.length === 0) {
++                return {
++                    success: false,
++                    error: 'Order not found in scraped results',
++                };
++            }
++            // Delete all unshipped orders for this order number and re-insert fresh
++            const deletedCount = database_1.orderDatabase.deleteUnshippedOrdersByOrderNumbers([
++                record.order_number,
++            ]);
++            if (deletedCount > 0) {
++                console.log(`Deleted ${deletedCount} unshipped orders for ${record.order_number} (will re-insert current state)`);
++            }
++            // Apply integration filters to add integration_id to matching orders
++            const integrationFilters = this.generateIntegrationFilter();
++            for (const order of transformedOrders) {
++                for (const [integrationId, filters] of Object.entries(integrationFilters)) {
++                    // Skip if no filters for this integration
++                    if (!filters || filters.length === 0)
++                        continue;
++                    // Check address against filters
++                    if (this.addressContainsFilterNumbers(order.address?.addressLineOne || null, filters)) {
++                        order.integration_id = integrationId;
++                        break; // Stop after first match
++                    }
++                }
++            }
++            // Insert/update all orders (both shipped and unshipped)
++            // Database will update if groupId matches, insert if new
++            console.log(`Updating ${transformedOrders.length} orders for ${record.order_number}`);
++            database_1.orderDatabase.insertWalmartOrders(transformedOrders, record.profile_id);
++            // Find the matching order item
++            const scrapedOrder = this.matchScrapedOrder(record, transformedOrders);
++            if (!scrapedOrder) {
++                return {
++                    success: false,
++                    error: 'Could not match order in scraped results',
++                };
++            }
++            // Update tracking if changed
++            const { updated, updatedFields } = this.updateOrderTrackingIfChanged(record, scrapedOrder);
++            console.log(`Rescraping complete for Walmart order ${record.order_number}: ${updated ? `Updated ${updatedFields.join(', ')}` : 'No changes needed'}`);
++            return {
++                success: true,
++                updated,
++                message: updated
++                    ? `Updated ${updatedFields.join(', ')}`
++                    : 'Order data is already up to date',
++                oldData: {
++                    tracking: record.tracking,
++                    shipment_status: record.shipment_status,
++                    shipment_date: record.shipment_date,
++                },
++                newData: {
++                    tracking: scrapedOrder.trackingNumber,
++                    shipment_status: scrapedOrder.status,
++                    shipment_date: scrapedOrder.deliveryDate,
++                },
++            };
++        }
++        catch (error) {
++            return {
++                success: false,
++                error: error instanceof Error ? error.message : 'Unknown scraping error',
++            };
++        }
++    }
++    async syncOrdersBulk(body) {
++        const { recordIds } = body;
++        if (!recordIds || recordIds.length === 0) {
++            return {
++                success: false,
++                error: 'No record IDs provided',
++            };
++        }
++        logger_1.default.info(`Starting bulk Walmart sync for ${recordIds.length} orders`);
++        // Get all records from database
++        const records = recordIds
++            .map((id) => database_1.orderDatabase.getOrderById(id))
++            .filter(Boolean);
++        if (records.length === 0) {
++            return {
++                success: false,
++                error: 'No valid records found for provided IDs',
++            };
++        }
++        // Group records by profile_id for efficient processing
++        const recordsByProfile = {};
++        for (const record of records) {
++            if (record) {
++                if (!recordsByProfile[record.profile_id]) {
++                    recordsByProfile[record.profile_id] = [];
++                }
++                recordsByProfile[record.profile_id].push(record);
++            }
++        }
++        const results = [];
++        let totalUpdated = 0;
++        let totalProcessed = 0;
++        // Process each profile's orders
++        for (const [profileId, profileRecords] of Object.entries(recordsByProfile)) {
++            try {
++                // Group orders by order_number to avoid duplicate requests
++                const ordersByNumber = {};
++                for (const record of profileRecords) {
++                    if (!ordersByNumber[record.order_number]) {
++                        ordersByNumber[record.order_number] = [];
++                    }
++                    ordersByNumber[record.order_number].push(record);
++                }
++                // Collect all unique order numbers for batch scraping
++                const orderNumbers = Object.keys(ordersByNumber);
++                const { window } = await profile_manager_1.profileManager.createScrapingWindow(profileId);
++                await window.loadURL('https://www.walmart.com/');
++                // Execute bulk scraping for all order numbers
++                const rawOrders = await this.executeScraping(window, orderNumbers, undefined, undefined, undefined);
++                window.close();
++                if (!rawOrders || rawOrders.length === 0) {
++                    for (const orderRecords of Object.values(ordersByNumber)) {
++                        for (const record of orderRecords) {
++                            results.push({
++                                orderId: record.id,
++                                orderNumber: record.order_number,
++                                updated: false,
++                                error: 'No order data found during batch scraping',
++                            });
++                            totalProcessed++;
++                        }
++                    }
++                    continue;
++                }
++                // Transform orders to match database format
++                const transformedOrders = (0, walmart_order_transformer_1.transformWalmartOrders)(rawOrders);
++                console.log('Transformed Orders from Bulk Scrape:');
++                console.log(transformedOrders);
++                // Delete unshipped orders for the scraped order numbers
++                // Unshipped orders are re-inserted fresh on each refresh
++                const scrapedOrderNumbers = Array.from(new Set(transformedOrders.map(order => order.displayId)));
++                const deletedCount = database_1.orderDatabase.deleteUnshippedOrdersByOrderNumbers(scrapedOrderNumbers);
++                if (deletedCount > 0) {
++                    console.log(`Deleted ${deletedCount} unshipped orders for refresh (will re-insert current state)`);
++                }
++                // Insert/update all orders (both shipped and unshipped) with current state
++                if (transformedOrders.length > 0) {
++                    console.log(`Inserting/updating ${transformedOrders.length} orders with current state`);
++                    // Apply integration filters to add integration_id to matching orders
++                    const integrationFilters = this.generateIntegrationFilter();
++                    for (const order of transformedOrders) {
++                        for (const [integrationId, filters] of Object.entries(integrationFilters)) {
++                            // Skip if no filters for this integration
++                            if (!filters || filters.length === 0)
++                                continue;
++                            // Check address against filters
++                            if (this.addressContainsFilterNumbers(order.address?.addressLineOne || null, filters)) {
++                                order.integration_id = integrationId;
++                                break; // Stop after first match
++                            }
++                        }
++                    }
++                    database_1.orderDatabase.insertWalmartOrders(transformedOrders, profileId);
++                }
++                // Now process each order's records against the scraped results
++                for (const [orderNumber, orderRecords] of Object.entries(ordersByNumber)) {
++                    // Process each database record against the scraped results
++                    for (const record of orderRecords) {
++                        totalProcessed++;
++                        // Skip delivered orders
++                        if (record.shipment_status === 'Delivered') {
++                            results.push({
++                                orderId: record.id,
++                                orderNumber: record.order_number,
++                                updated: false,
++                                message: 'Skipped - already delivered',
++                            });
++                            continue;
++                        }
++                        const matchingOrders = transformedOrders.filter((order) => order.displayId === record.order_number);
++                        // Match scraped order to database record
++                        const scrapedOrder = this.matchScrapedOrder(record, matchingOrders);
++                        if (scrapedOrder) {
++                            // Update tracking if changed
++                            const { updated, updatedFields } = this.updateOrderTrackingIfChanged(record, scrapedOrder);
++                            if (updated) {
++                                totalUpdated++;
++                                results.push({
++                                    orderId: record.id,
++                                    orderNumber: record.order_number,
++                                    updated: true,
++                                    changes: updatedFields.join(', '),
++                                    oldTracking: record.tracking,
++                                    newTracking: scrapedOrder.trackingNumber,
++                                    oldStatus: record.shipment_status,
++                                    newStatus: scrapedOrder.status,
++                                });
++                                console.log(`Updated Walmart order ${record.id}: ${updatedFields.join(', ')}`);
++                            }
++                            else {
++                                results.push({
++                                    orderId: record.id,
++                                    orderNumber: record.order_number,
++                                    updated: false,
++                                    message: 'No changes needed',
++                                });
++                            }
++                        }
++                        else {
++                            results.push({
++                                orderId: record.id,
++                                orderNumber: record.order_number,
++                                updated: false,
++                                error: 'Could not match order in scraped results',
++                            });
++                        }
++                    }
++                }
++            }
++            catch (error) {
++                console.error(`Error during batch scraping for Walmart profile ${profileId}:`, error);
++                for (const record of profileRecords) {
++                    results.push({
++                        orderId: record.id,
++                        orderNumber: record.order_number,
++                        updated: false,
++                        error: error instanceof Error
++                            ? error.message
++                            : 'Unknown batch scraping error',
++                    });
++                    totalProcessed++;
++                }
++            }
++        }
++        console.log(`Bulk Walmart sync complete: Updated ${totalUpdated} out of ${totalProcessed} orders`);
++        return {
++            success: true,
++            totalProcessed,
++            totalUpdated,
++            results,
++            message: `Successfully synced ${totalUpdated} out of ${totalProcessed} Walmart orders`,
++        };
++    }
++    // Helper: Build scraper injection script
++    buildScraperScript(orderNumbers, targetMonth, targetYear, existingOrderNumbers) {
++        const itemIdUpcLookup = (0, upc_util_1.getItemIdToUpcMap)();
++        return `
++          (${walmart_scraper_1.walmartOrderScraper.toString()})(
++            ${JSON.stringify(itemIdUpcLookup)},
++            ${orderNumbers ? JSON.stringify(orderNumbers.map(num => num.replace(/-/g, ''))) : 'undefined'},
++            ${targetMonth ?? 'undefined'},
++            ${targetYear ?? 'undefined'},
++            ${existingOrderNumbers ? JSON.stringify(existingOrderNumbers) : 'undefined'},
++          )()
++        `;
++    }
++}
++exports.walmartOrderManager = new WalmartOrderManager();
++//# sourceMappingURL=walmart-order-manager.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/walmart-order-transformer.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/walmart-order-transformer.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/walmart-order-transformer.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/walmart-order-transformer.js	2026-01-04 20:38:07
+@@ -0,0 +1,69 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.transformWalmartOrders = transformWalmartOrders;
++/**
++ * Transform nested Walmart orders into flat item-level records
++ * Each item becomes a separate record with order and group context
++ * @param orders - Array of transformed Walmart orders from scraper
++ * @returns Array of flattened item records
++ */
++function transformWalmartOrders(orders) {
++    const flattenedItems = [];
++    for (const order of orders) {
++        // Extract order-level data
++        const orderData = {
++            orderId: order.orderId,
++            displayId: order.displayId,
++            orderDate: order.orderDate,
++            customerFirstName: order.customer.firstName,
++            customerLastName: order.customer.lastName,
++            customerEmail: order.customer.email,
++            orderTotal: order.priceDetails.total,
++            orderTotalDisplay: order.priceDetails.totalDisplay,
++            orderSubtotal: order.priceDetails.subtotal,
++            orderSubtotalDisplay: order.priceDetails.subtotalDisplay,
++            orderTax: order.priceDetails.tax,
++            orderTaxDisplay: order.priceDetails.taxDisplay,
++            paymentMethod: order.paymentMethod,
++        };
++        // Process each group in the order
++        for (const group of order.groups) {
++            // Extract group-level data
++            const groupData = {
++                address: group.address,
++                groupId: group.groupId,
++                fulfillmentType: group.fulfillmentType,
++                deliveryType: group.deliveryType,
++                status: group.status,
++                statusMessage: group.statusMessage,
++                deliveryDate: group.deliveryDate,
++                trackingNumber: group.trackingNumber,
++                trackingUrl: group.trackingUrl,
++                purchaseOrderId: group.purchaseOrderId,
++                groupSubtotal: group.subtotal,
++                groupSubtotalDisplay: group.subtotalDisplay,
++            };
++            // Process each item in the group
++            for (const item of group.items) {
++                // Create a flattened record combining order + group + item data
++                flattenedItems.push({
++                    ...orderData,
++                    ...groupData,
++                    itemId: item.id,
++                    usItemId: item.usItemId,
++                    itemName: item.name,
++                    quantity: item.quantity,
++                    itemPrice: item.itemPrice,
++                    itemPriceDisplay: item.itemPriceDisplay,
++                    upc: item.upc ?? null,
++                    linePrice: item.linePrice,
++                    linePriceDisplay: item.linePriceDisplay,
++                    imageUrl: item.imageUrl,
++                    offerId: item.offerId,
++                });
++            }
++        }
++    }
++    return flattenedItems;
++}
++//# sourceMappingURL=walmart-order-transformer.js.map
+\ No newline at end of file
+diff -ruN --exclude node_modules --exclude *.node --exclude *.map --exclude *.woff --exclude *.woff2 --exclude *.ttf --exclude *.eot --exclude *.png --exclude *.jpg --exclude *.gif --exclude *.ico --exclude *.icns /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/walmart-scraper.js /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/walmart-scraper.js
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/dist-electron/walmart-scraper.js	1969-12-31 19:00:00
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/dist-electron/walmart-scraper.js	2026-01-04 20:38:07
+@@ -0,0 +1,841 @@
++"use strict";
++Object.defineProperty(exports, "__esModule", { value: true });
++exports.walmartOrderScraper = walmartOrderScraper;
++function walmartOrderScraper(itemIdToUpcMap, orderNumbers, month, year, existingOrderNumbers) {
++    const GRAPHQL_OPERATION = 'PurchaseHistoryV3';
++    /**
++     * Extract and flatten Walmart order data from GraphQL response
++     */
++    function extractWalmartOrders(response) {
++        const orders = response.data?.purchaseHistory?.orders || [];
++        const pageInfo = response.data?.purchaseHistory?.pageInfo || {
++            nextPageCursor: null,
++            prevPageCursor: null,
++        };
++        const flattenedOrders = [];
++        for (const order of orders) {
++            // Each order can have multiple groups (different shipments/fulfillments)
++            for (const group of order.groups || []) {
++                const flatOrder = flattenOrderGroup(order, group);
++                flattenedOrders.push(flatOrder);
++            }
++        }
++        return {
++            orders: flattenedOrders,
++            hasNextPage: !!pageInfo.nextPageCursor,
++            nextCursor: pageInfo.nextPageCursor,
++        };
++    }
++    /**
++     * Flatten a single order group into the database schema
++     */
++    function flattenOrderGroup(order, group) {
++        const totalGroups = order.groups?.length || 1;
++        const totalItems = order.itemCount || 0;
++        return {
++            // Order IDs
++            orderId: order.id,
++            displayOrderId: order.displayId,
++            groupId: group.groupId,
++            purchaseOrderId: group.purchaseOrderId || null,
++            // Dates
++            orderDate: order.orderDate,
++            deliveredDate: group.deliveredDate || null,
++            // Tracking
++            trackingNumber: group.shipment?.trackingNumber || null,
++            trackingUrl: group.shipment?.trackingUrl || null,
++            // Status
++            status: group.status.statusType,
++            statusMessage: group.status.message?.parts?.[0]?.text || '',
++            statusTracker: group.status.statusTracker || [],
++            // Items in this group
++            items: (group.items || []).map(item => ({
++                id: item.id,
++                name: item.name,
++                quantity: item.quantity,
++                imageUrl: item.imageInfo?.thumbnailUrl || '',
++                isUnavailable: item.isUnavailable,
++            })),
++            // Pricing - NOTE: This is ENTIRE ORDER total, not per-group
++            // Walmart API does not provide per-group or per-item pricing
++            orderTotalAmount: order.priceDetails?.orderTotal?.value || 0,
++            orderTotalDisplay: order.priceDetails?.orderTotal?.displayValue || '',
++            totalGroupsInOrder: totalGroups, // Use to calculate estimated group cost
++            totalItemsInOrder: totalItems,
++        };
++    }
++    /**
++     * Setup network request interceptor (for browser-based scraping)
++     * User navigates walmart.com/orders naturally, we intercept the responses
++     */
++    function setupNetworkInterceptor(callback) {
++        const originalFetch = window.fetch;
++        // Override fetch to intercept
++        window.fetch = async function (...args) {
++            const response = await originalFetch(...args);
++            // Check if this is a PurchaseHistoryV3 request
++            const url = typeof args[0] === 'string' ? args[0] : args[0].url;
++            if (url.includes(GRAPHQL_OPERATION)) {
++                console.log('🎯 Intercepted Walmart GraphQL request');
++                // Clone response so we can read it
++                const clone = response.clone();
++                const data = await clone.json();
++                // Extract and callback
++                const extracted = extractWalmartOrders(data);
++                callback(extracted);
++            }
++            return response;
++        };
++        console.log('✅ Walmart network interceptor installed!');
++        console.log('👉 Navigate walmart.com/orders to capture data');
++        // Return cleanup function
++        return () => {
++            window.fetch = originalFetch;
++            console.log('🔄 Walmart network interceptor removed');
++        };
++    }
++    /**
++     * Find and click the "Purchase History" link to navigate to orders page
++     * Returns true if link found and clicked, false otherwise
++     */
++    function clickPurchaseHistory() {
++        const link = document.querySelector('a[link-identifier="Purchase History"], a[href="/orders"]');
++        if (!link) {
++            console.log('⚠️ Purchase History link not found');
++            return false;
++        }
++        console.log('🛒 Clicking Purchase History...');
++        link.click();
++        return true;
++    }
++    /**
++     * Poll for the "Purchase History" link and click it when ready
++     * @param {number} maxAttempts - Maximum number of poll attempts
++     * @param {number} intervalMs - Time between poll attempts
++     * @returns {Promise<boolean>} - True if clicked, false if timed out
++     */
++    async function pollAndClickPurchaseHistory(maxAttempts = 40, intervalMs = 250) {
++        return new Promise(resolve => {
++            let attempts = 0;
++            const pollInterval = setInterval(() => {
++                attempts++;
++                const clicked = clickPurchaseHistory();
++                if (clicked) {
++                    clearInterval(pollInterval);
++                    resolve(true);
++                    return;
++                }
++                if (attempts >= maxAttempts) {
++                    clearInterval(pollInterval);
++                    console.log(`⚠️ Gave up waiting for Purchase History link after ${attempts} attempts`);
++                    resolve(false);
++                }
++            }, intervalMs);
++        });
++    }
++    /**
++     * Find and click the "Next" button to navigate to next page
++     * Returns true if button found and clicked, false otherwise
++     */
++    function clickNextPage() {
++        const button = document.querySelector('button[data-automation-id="next-pages-button"]');
++        if (!button) {
++            console.log('⚠️ Next button not found');
++            return false;
++        }
++        if (button.disabled || button.hasAttribute('disabled')) {
++            console.log('⚠️ Next button is disabled (last page)');
++            return false;
++        }
++        console.log('📄 Clicking next page...');
++        button.click();
++        return true;
++    }
++    /**
++     * Poll for the "Next" button and click it when ready
++     * @param {number} maxAttempts - Maximum number of poll attempts
++     * @param {number} intervalMs - Time between poll attempts
++     * @returns {Promise<boolean>} - True if clicked, false if timed out
++     */
++    async function pollAndClickNextPage(maxAttempts = 40, intervalMs = 250) {
++        return new Promise(resolve => {
++            let attempts = 0;
++            const pollInterval = setInterval(() => {
++                attempts++;
++                const clicked = clickNextPage();
++                if (clicked) {
++                    clearInterval(pollInterval);
++                    resolve(true);
++                    return;
++                }
++                if (attempts >= maxAttempts) {
++                    clearInterval(pollInterval);
++                    console.log(`⚠️ Gave up waiting for next button after ${attempts} attempts`);
++                    resolve(false);
++                }
++            }, intervalMs);
++        });
++    }
++    /**
++     * Automatically scrape all pages by navigating through pagination
++     * Can be called from walmart.com homepage or orders page
++     * @param {number} targetMonth - Target month (0-11, where 0=January)
++     * @param {number} targetYear - Target year (e.g., 2024)
++     */
++    async function scrapeAllPages(targetMonth, targetYear) {
++        // Check if we're on walmart.com
++        if (!window.location.href.includes('walmart.com')) {
++            console.error('❌ Error: Must be on walmart.com');
++            console.log('👉 Please navigate to walmart.com first');
++            return Promise.reject(new Error('Not on walmart.com'));
++        }
++        // Helper to check if an order matches target month/year
++        const matchesTargetDate = orderDate => {
++            if (targetMonth === undefined || targetYear === undefined) {
++                return true; // No filter, include all orders
++            }
++            const date = new Date(orderDate);
++            const month = date.getMonth(); // 0-indexed: 0 = January, 11 = December
++            const year = date.getFullYear();
++            return month === targetMonth && year === targetYear;
++        };
++        const allOrders = [];
++        let currentPage = 0;
++        let hasMore = true;
++        let cleanup = null;
++        let hasFoundMatchingOrders = false; // Track if we've ever found matching orders
++        return new Promise((resolve, reject) => {
++            // Setup interceptor
++            cleanup = setupNetworkInterceptor(result => {
++                console.log(`📦 Page ${currentPage + 1}: Captured ${result.orders.length} orders`);
++                // Filter orders that match the target month/year
++                const matchingOrders = result.orders.filter(order => matchesTargetDate(order.orderDate));
++                if (matchingOrders.length > 0) {
++                    hasFoundMatchingOrders = true;
++                    allOrders.push(...matchingOrders);
++                    console.log(`✅ ${matchingOrders.length}/${result.orders.length} orders match target date. Total collected: ${allOrders.length}`);
++                }
++                else if (result.orders.length > 0) {
++                    console.log(`⚠️ ${result.orders.length} orders on page but none match target date`);
++                }
++                hasMore = result.hasNextPage;
++                currentPage++;
++                // Stop conditions:
++                // 1. No more pages
++                // 2. Previously found matching orders AND current page has no matches (orders are now too old)
++                if (!hasMore) {
++                    console.log('✅ No more pages - scraping complete!');
++                    cleanup();
++                    resolve(allOrders);
++                    return;
++                }
++                if (targetMonth !== undefined &&
++                    targetYear !== undefined &&
++                    hasFoundMatchingOrders &&
++                    matchingOrders.length === 0 &&
++                    result.orders.length > 0) {
++                    console.log(`✅ Previously found matching orders, but current page has no matches. Orders are now older than target date. Stopping.`);
++                    cleanup();
++                    resolve(allOrders);
++                    return;
++                }
++                // Navigate to next page - poll for button instead of blind wait
++                pollAndClickNextPage(40, 250).then(clicked => {
++                    if (!clicked) {
++                        console.log('⚠️ Could not find next button - stopping');
++                        cleanup();
++                        resolve(allOrders);
++                    }
++                });
++            });
++            console.log('🚀 Starting automatic pagination...');
++            if (targetMonth !== undefined && targetYear !== undefined) {
++                console.log(`📊 Target: ${targetMonth + 1}/${targetYear}`);
++            }
++            // If not on orders page, click Purchase History link
++            if (!window.location.href.includes('walmart.com/orders')) {
++                console.log('📍 Not on orders page, polling for Purchase History link...');
++                pollAndClickPurchaseHistory(40, 250).then(clicked => {
++                    if (!clicked) {
++                        console.error('❌ Could not find Purchase History link after polling');
++                        cleanup();
++                        reject(new Error('Purchase History link not found'));
++                    }
++                    else {
++                        console.log('⏳ Waiting for orders page to load...');
++                    }
++                });
++            }
++            else {
++                console.log('⏳ Already on orders page, waiting for data to load...');
++            }
++        });
++    }
++    /**
++     * Retry a function with exponential backoff
++     * @param {Function} fn - The async function to retry
++     * @param {number} maxRetries - Maximum number of retry attempts
++     * @param {number} baseDelay - Base delay in ms for exponential backoff
++     * @returns {Promise<any>} - Result of the function
++     */
++    async function retryWithBackoff(fn, maxRetries = 3, baseDelay = 1000) {
++        let lastError;
++        for (let attempt = 0; attempt <= maxRetries; attempt++) {
++            try {
++                return await fn();
++            }
++            catch (error) {
++                lastError = error;
++                if (attempt === maxRetries) {
++                    console.log(`❌ Max retries (${maxRetries}) reached. Giving up.`);
++                    throw lastError;
++                }
++                // Calculate exponential backoff: baseDelay * 2^attempt
++                const delay = baseDelay * Math.pow(2, attempt);
++                const jitter = Math.random() * 1000; // Add random jitter up to 1 second
++                const totalDelay = delay + jitter;
++                console.log(`⚠️ Attempt ${attempt + 1} failed: ${lastError.message}`);
++                console.log(`🔄 Retrying in ${Math.round(totalDelay)}ms... (${maxRetries - attempt} retries left)`);
++                await new Promise(resolve => setTimeout(resolve, totalDelay));
++            }
++        }
++        throw lastError;
++    }
++    /**
++     * Transform the large GraphQL response into a smaller, essential format
++     * @param {WalmartOrderDetailsResponse} response - The full getOrder GraphQL response
++     * @returns {TransformedWalmartOrder | null} - Transformed order data with only essential fields
++     */
++    function transformOrderDetails(response) {
++        const order = response?.data?.order;
++        if (!order) {
++            return null;
++        }
++        // Extract groups and transform them
++        const groups = (order.groups_2101 || []).map((group) => {
++            // Flatten items from categories that represent fulfilled orders
++            // Exclude returned/cancelled categories (type: 'RETURNED', 'CANCELLED', 'REFUNDED')
++            const excludedCategoryTypes = ['RETURNED', 'CANCELLED', 'REFUNDED'];
++            const allItems = (group.categories || [])
++                .filter((category) => !excludedCategoryTypes.includes(category.type))
++                .flatMap((category) => (category.items || []).map((item) => ({
++                id: item.id,
++                usItemId: item.productInfo?.usItemId,
++                upc: null, // Will be filled by scraping product pages
++                name: item.productInfo?.name,
++                quantity: item.quantity,
++                itemPrice: item.priceInfo?.itemPrice?.value || 0,
++                itemPriceDisplay: item.priceInfo?.itemPrice?.displayValue || '',
++                linePrice: item.priceInfo?.linePrice?.value || 0,
++                linePriceDisplay: item.priceInfo?.linePrice?.displayValue || '',
++                imageUrl: item.productInfo?.imageInfo?.thumbnailUrl || '',
++                offerId: item.productInfo?.offerId,
++            })));
++            // Deduplicate items by usItemId and merge quantities
++            // Walmart API sometimes returns the same item multiple times instead of one item with correct quantity
++            // const itemMap = new Map<string, any>()
++            // for (const item of rawItems) {
++            //   const key = item.usItemId
++            //   if (itemMap.has(key)) {
++            //     // Merge duplicate item: sum quantity and linePrice
++            //     const existing = itemMap.get(key)
++            //     existing.quantity += item.quantity
++            //     existing.linePrice += item.linePrice
++            //     existing.linePriceDisplay = `$${existing.linePrice.toFixed(2)}`
++            //   } else {
++            //     itemMap.set(key, item)
++            //   }
++            // }
++            // const allItems = Array.from(itemMap.values())
++            return {
++                groupId: group.id,
++                fulfillmentType: group.fulfillmentType,
++                deliveryType: group.detailedGroupType,
++                status: group.status?.statusType,
++                statusMessage: group.status?.message?.parts?.[0]?.text || '',
++                deliveryDate: group.deliveryDate,
++                trackingNumber: group.shipment?.trackingNumber || null,
++                trackingUrl: group.shipment?.trackingUrl || null,
++                purchaseOrderId: group.shipment?.purchaseOrderId || null,
++                subtotal: group.subtotal?.value || 0,
++                subtotalDisplay: group.subtotal?.displayValue || '',
++                address: group.deliveryAddress?.address || null,
++                items: allItems,
++            };
++        });
++        // Calculate total from groups if not available
++        const calculatedTotal = groups.reduce((sum, group) => sum + (group.subtotal || 0), 0);
++        return {
++            orderId: order.id,
++            displayId: order.displayId,
++            orderDate: order.orderDate,
++            itemCount: order.itemCount,
++            customer: {
++                firstName: order.customer?.firstName,
++                lastName: order.customer?.lastName,
++                email: order.customer?.email,
++            },
++            priceDetails: {
++                total: order.priceDetails?.grandTotal?.value || calculatedTotal,
++                totalDisplay: order.priceDetails?.grandTotal?.displayValue || '',
++                subtotal: order.priceDetails?.subTotal?.value || 0,
++                subtotalDisplay: order.priceDetails?.subTotal?.displayValue || '',
++                tax: order.priceDetails?.taxTotal?.value || 0,
++                taxDisplay: order.priceDetails?.taxTotal?.displayValue || '',
++            },
++            paymentMethod: order.paymentMethods?.[0]?.paymentType || null,
++            groups,
++        };
++    }
++    /**
++     * Navigate to order detail page in an iframe and click "View details" button
++     * @param {string} orderId - The order ID to view
++     * @returns {Promise<any>} - Promise that resolves with the order detail response
++     */
++    async function scrapeOrderInIframe(orderId) {
++        return new Promise((resolve, reject) => {
++            console.log(`🔍 Creating iframe for order ${orderId}...`);
++            // Create iframe element (hidden, minimize GPU usage)
++            const iframe = document.createElement('iframe');
++            iframe.style.width = '1px'; // Minimize size to reduce GPU load
++            iframe.style.height = '1px';
++            iframe.style.border = 'none';
++            iframe.style.position = 'fixed';
++            iframe.style.top = '-9999px';
++            iframe.style.left = '-9999px';
++            iframe.style.opacity = '0';
++            iframe.style.pointerEvents = 'none';
++            iframe.style.visibility = 'hidden'; // Additional hint to browser
++            iframe.src = `https://www.walmart.com/orders?searchTerm=${orderId}`;
++            document.body.appendChild(iframe);
++            let intercepted = false;
++            let timeout;
++            let clickInterval = null;
++            // Helper function to cleanup iframe and intervals
++            const cleanup = () => {
++                try {
++                    if (clickInterval) {
++                        clearInterval(clickInterval);
++                    }
++                    if (timeout) {
++                        clearTimeout(timeout);
++                    }
++                    if (iframe && iframe.parentNode) {
++                        document.body.removeChild(iframe);
++                    }
++                }
++                catch (e) {
++                    // Ignore cleanup errors
++                }
++            };
++            // Wait for iframe to load and inject interceptor
++            iframe.onload = () => {
++                console.log(`✅ Iframe loaded for order ${orderId}`);
++                try {
++                    const iframeWindow = iframe.contentWindow;
++                    if (!iframeWindow) {
++                        console.log(`❌ Failed to access iframe window for order ${orderId}`);
++                        cleanup();
++                        reject(new Error('Failed to access iframe window'));
++                        return;
++                    }
++                    // Inject network interceptor into the iframe IMMEDIATELY
++                    const originalFetch = iframeWindow.fetch;
++                    iframeWindow.fetch = async function (...args) {
++                        const response = await originalFetch.apply(this, args);
++                        const url = typeof args[0] === 'string' ? args[0] : args[0].url;
++                        // Check if this is a getOrder request for our orderId
++                        if (url.includes('getOrder') && url.includes(orderId)) {
++                            console.log(`🎯 Intercepted getOrder GraphQL request for ${orderId}`);
++                            // Clone response so we can read it
++                            const clone = response.clone();
++                            const data = await clone.json();
++                            // Transform the large response into essential data only
++                            const transformedData = transformOrderDetails(data);
++                            intercepted = true;
++                            // Cleanup immediately - no need to wait
++                            cleanup();
++                            console.log(`🗑️ Cleaned up iframe for order ${orderId}`);
++                            resolve(transformedData);
++                        }
++                        return response;
++                    };
++                    console.log(`🔧 Network interceptor installed in iframe`);
++                    let checkCount = 0;
++                    // Now find and click the "View details" button - faster polling
++                    clickInterval = setInterval(() => {
++                        try {
++                            checkCount++;
++                            const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
++                            if (!iframeDoc) {
++                                if (clickInterval)
++                                    clearInterval(clickInterval);
++                                return;
++                            }
++                            const button = iframeDoc.querySelector(`button[data-automation-id="view-order-details-link-${orderId}"]`);
++                            if (button) {
++                                if (clickInterval)
++                                    clearInterval(clickInterval);
++                                console.log(`✅ Found "View details" button for order ${orderId} after ${checkCount} checks`);
++                                button.click();
++                            }
++                            else {
++                                // Debug logging every 5 checks
++                                if (checkCount % 5 === 0) {
++                                    const allButtons = iframeDoc.querySelectorAll('button');
++                                    console.log(`🔍 Check ${checkCount} for order ${orderId}: Found ${allButtons.length} buttons in page, looking for data-automation-id="view-order-details-link-${orderId}"`);
++                                    // Check if there are any view-order-details buttons
++                                    const viewDetailsButtons = iframeDoc.querySelectorAll('button[data-automation-id*="view-order-details"]');
++                                    if (viewDetailsButtons.length > 0) {
++                                        console.log(`📋 Found ${viewDetailsButtons.length} view-order-details buttons:`);
++                                        viewDetailsButtons.forEach((btn, idx) => {
++                                            console.log(`  ${idx + 1}. ${btn.getAttribute('data-automation-id')}`);
++                                        });
++                                    }
++                                }
++                            }
++                        }
++                        catch (error) {
++                            // Iframe might be removed or cross-origin issue
++                            console.log(`❌ Error checking for button: ${error}`);
++                            if (clickInterval)
++                                clearInterval(clickInterval);
++                        }
++                    }, 250); // Poll every 250ms (4x per second)
++                    // Timeout for clicking button
++                    setTimeout(() => {
++                        if (clickInterval)
++                            clearInterval(clickInterval);
++                        if (!intercepted) {
++                            console.log(`⚠️ Timeout: Could not find "View details" button for order ${orderId} after ${checkCount} checks`);
++                        }
++                    }, 45000);
++                }
++                catch (error) {
++                    console.error(`❌ Error setting up iframe for order ${orderId}:`, error);
++                    cleanup();
++                    reject(error);
++                }
++            };
++            // Overall timeout (slightly longer than button timeout for safety)
++            timeout = setTimeout(() => {
++                if (!intercepted) {
++                    console.log(`⚠️ Overall timeout: Did not complete scraping for order ${orderId}`);
++                    cleanup();
++                    reject(new Error(`Timeout waiting for order details: ${orderId}`));
++                }
++            }, 50000);
++        });
++    }
++    /**
++     * Scrape UPC code from a Walmart product page using iframe (bot-detection safe)
++     * @param {string} usItemId - The Walmart product ID
++     * @returns {Promise<string | null>} - The UPC code or null if not found
++     */
++    async function scrapeUpcInIframe(usItemId) {
++        return new Promise((resolve, reject) => {
++            const startTime = Date.now();
++            // Create iframe element (hidden, minimize GPU usage)
++            const iframe = document.createElement('iframe');
++            iframe.style.width = '1px';
++            iframe.style.height = '1px';
++            iframe.style.border = 'none';
++            iframe.style.position = 'fixed';
++            iframe.style.top = '-9999px';
++            iframe.style.left = '-9999px';
++            iframe.style.opacity = '0';
++            iframe.style.pointerEvents = 'none';
++            iframe.style.visibility = 'hidden';
++            iframe.src = `https://www.walmart.com/ip/${usItemId}`;
++            document.body.appendChild(iframe);
++            let timeout;
++            let checkInterval = null;
++            const cleanup = () => {
++                try {
++                    if (checkInterval) {
++                        clearInterval(checkInterval);
++                    }
++                    if (timeout) {
++                        clearTimeout(timeout);
++                    }
++                    if (iframe && iframe.parentNode) {
++                        document.body.removeChild(iframe);
++                    }
++                }
++                catch (e) {
++                    // Ignore cleanup errors
++                }
++            };
++            iframe.onload = () => {
++                const loadTime = Date.now();
++                // Clear the initial timeout and set a new one from onload
++                // This gives each iframe 15s from when it actually loads, not from creation
++                if (timeout) {
++                    clearTimeout(timeout);
++                }
++                timeout = setTimeout(() => {
++                    cleanup();
++                    resolve(null);
++                }, 15000);
++                try {
++                    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
++                    if (!iframeDoc) {
++                        cleanup();
++                        reject(new Error('Failed to access iframe document'));
++                        return;
++                    }
++                    // Helper function to check for UPC in JSON-LD scripts
++                    const checkForUpc = () => {
++                        const scripts = Array.from(iframeDoc.querySelectorAll('script[type="application/ld+json"]'));
++                        for (const script of scripts) {
++                            try {
++                                const data = JSON.parse(script.textContent || '');
++                                const items = Array.isArray(data) ? data : [data];
++                                for (const item of items) {
++                                    if (item['@type'] === 'Product') {
++                                        // Check for gtin13 first, then fallback to upc
++                                        const upcValue = item.gtin13 || item.upc;
++                                        if (upcValue) {
++                                            return { upc: upcValue, scriptsFound: scripts.length };
++                                        }
++                                    }
++                                }
++                            }
++                            catch (_) {
++                                // Failed to parse this script, continue to next
++                            }
++                        }
++                        return { upc: null, scriptsFound: scripts.length };
++                    };
++                    // Wait a bit for scripts to be available (sometimes onload fires too early)
++                    setTimeout(() => {
++                        // Check for UPC after brief delay
++                        const initialCheck = checkForUpc();
++                        if (initialCheck.upc) {
++                            cleanup();
++                            resolve(initialCheck.upc);
++                            return;
++                        }
++                        // If document is complete and no UPC found in JSON-LD, it's not there
++                        if (iframeDoc.readyState === 'complete' &&
++                            initialCheck.scriptsFound > 0) {
++                            cleanup();
++                            resolve(null);
++                            return;
++                        }
++                        // Poll for JSON-LD scripts (increased checks for high concurrency)
++                        let checkCount = 0;
++                        const maxChecks = 40; // 10 seconds max (40 × 250ms)
++                        checkInterval = setInterval(() => {
++                            try {
++                                checkCount++;
++                                const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
++                                if (!iframeDoc) {
++                                    if (checkInterval)
++                                        clearInterval(checkInterval);
++                                    cleanup();
++                                    reject(new Error('Lost access to iframe document'));
++                                    return;
++                                }
++                                const result = checkForUpc();
++                                if (result.upc) {
++                                    if (checkInterval)
++                                        clearInterval(checkInterval);
++                                    cleanup();
++                                    resolve(result.upc);
++                                    return;
++                                }
++                                // If document is now complete and we have JSON-LD scripts but no UPC, stop polling
++                                if (iframeDoc.readyState === 'complete' &&
++                                    result.scriptsFound > 0) {
++                                    if (checkInterval)
++                                        clearInterval(checkInterval);
++                                    cleanup();
++                                    resolve(null);
++                                    return;
++                                }
++                                // Max checks reached
++                                if (checkCount >= maxChecks) {
++                                    if (checkInterval)
++                                        clearInterval(checkInterval);
++                                    cleanup();
++                                    resolve(null);
++                                }
++                            }
++                            catch (error) {
++                                if (checkInterval)
++                                    clearInterval(checkInterval);
++                                cleanup();
++                                reject(error);
++                            }
++                        }, 250);
++                    }, 100); // Wait 100ms after onload before first check
++                }
++                catch (error) {
++                    cleanup();
++                    reject(error);
++                }
++            };
++            // Initial timeout - only for catching iframes that never load (network errors, etc)
++            // This is generous because with high concurrency, browsers queue iframe loads
++            // The real timeout happens after onload (15s from when iframe actually loads)
++            timeout = setTimeout(() => {
++                cleanup();
++                resolve(null);
++            }, 60000);
++        });
++    }
++    /**
++     * Scrape UPCs for all items in orders using a concurrent queue
++     * @param {Array} orders - Array of transformed orders with items
++     * @param {number} concurrency - Number of concurrent workers
++     * @returns {Promise<Map<string, string>>} - Map of usItemId to UPC
++     */
++    async function scrapeUPCs(orders, concurrency = 12) {
++        const usItemIdToUpc = new Map();
++        const uniqueUsItemIds = new Set();
++        // Collect all unique usItemIds from all orders (skip items that already have UPCs)
++        for (const order of orders) {
++            for (const group of order.groups) {
++                for (const item of group.items) {
++                    if (item.usItemId && !item.upc) {
++                        uniqueUsItemIds.add(item.usItemId);
++                    }
++                }
++            }
++        }
++        const usItemIdsArray = Array.from(uniqueUsItemIds);
++        let completed = 0;
++        let index = 0;
++        console.log(`🚀 Starting UPC scraping: ${usItemIdsArray.length} products with ${concurrency} workers`);
++        const worker = async (workerId) => {
++            while (index < usItemIdsArray.length) {
++                const currentIndex = index++;
++                if (currentIndex >= usItemIdsArray.length)
++                    break;
++                const usItemId = usItemIdsArray[currentIndex];
++                try {
++                    const upc = await retryWithBackoff(() => scrapeUpcInIframe(usItemId), 3, 2000);
++                    if (upc) {
++                        usItemIdToUpc.set(usItemId, upc);
++                    }
++                    completed++;
++                    if (completed % 5 === 0 || completed === usItemIdsArray.length) {
++                        console.log(`📊 UPC progress: ${completed}/${usItemIdsArray.length} (${usItemIdToUpc.size} found)`);
++                    }
++                }
++                catch (error) {
++                    completed++;
++                    console.error(`❌ Failed UPC for ${usItemId}:`, error.message);
++                }
++            }
++        };
++        const workers = Array.from({ length: concurrency }, (_, i) => worker(i + 1));
++        await Promise.all(workers);
++        console.log(`✅ UPC scraping complete: ${usItemIdToUpc.size}/${usItemIdsArray.length} found`);
++        return usItemIdToUpc;
++    }
++    /**
++     * Scrape detailed information for a list of orders using a concurrent queue
++     * @param {Array} orders - Array of orders with orderId property
++     * @param {number} concurrency - Number of concurrent workers
++     */
++    async function scrapeOrderDetails(orders, concurrency = 10) {
++        const detailedOrders = [];
++        const failed = [];
++        let completed = 0;
++        let index = 0;
++        console.log(`🚀 Starting order details scraping: ${orders.length} orders with ${concurrency} workers`);
++        // Worker function that processes orders from the queue
++        const worker = async (workerId) => {
++            while (index < orders.length) {
++                // Get next order from queue
++                const currentIndex = index++;
++                if (currentIndex >= orders.length)
++                    break;
++                const order = orders[currentIndex];
++                const orderId = order.orderId;
++                try {
++                    // Use retry with exponential backoff (3 retries, starting at 2 seconds)
++                    const detailData = await retryWithBackoff(() => scrapeOrderInIframe(orderId), 3, 2000);
++                    detailedOrders.push(detailData);
++                    completed++;
++                    if (completed % 5 === 0 || completed === orders.length) {
++                        console.log(`📊 Order details progress: ${completed}/${orders.length}`);
++                    }
++                }
++                catch (error) {
++                    failed.push({ orderId, error });
++                    completed++;
++                    console.error(`❌ Failed order ${orderId}:`, error.message);
++                }
++            }
++        };
++        // Start all workers concurrently
++        const workers = Array.from({ length: concurrency }, (_, i) => worker(i + 1));
++        // Wait for all workers to finish
++        await Promise.all(workers);
++        console.log(`✅ Order details complete: ${detailedOrders.length}/${orders.length} orders`);
++        if (failed.length > 0) {
++            console.log(`⚠️ Failed: ${failed.map(f => f.orderId).join(', ')}`);
++        }
++        return detailedOrders;
++    }
++    return async function () {
++        let orders;
++        // If specific order numbers provided, use those instead of scraping all pages
++        if (orderNumbers && orderNumbers.length > 0) {
++            console.log(`📋 Using provided order numbers: ${orderNumbers.join(', ')}`);
++            orders = orderNumbers.map(orderId => ({ orderId }));
++        }
++        else {
++            orders = (await scrapeAllPages(month, year)).filter(x => x.status !== 'CANCELED');
++        }
++        // Filter out existing order numbers if provided
++        if (existingOrderNumbers && existingOrderNumbers.length > 0) {
++            const beforeCount = orders.length;
++            orders = orders.filter(order => !existingOrderNumbers.includes(order.orderId));
++            console.log(`🔍 Filtered out ${beforeCount - orders.length} existing orders (${orders.length} new orders remaining)`);
++        }
++        console.log('📊 Initial scrape results:', orders);
++        // Deduplicate orders by orderId (Walmart pagination can show same order on multiple pages)
++        const uniqueOrders = Array.from(new Map(orders.map(order => [order.orderId, order])).values());
++        if (uniqueOrders.length < orders.length) {
++            console.log(`🔍 Removed ${orders.length - uniqueOrders.length} duplicate orders (${uniqueOrders.length} unique orders remaining)`);
++        }
++        // Scrape detailed information for each order
++        const detailedOrders = await scrapeOrderDetails(uniqueOrders, 12);
++        // Fill in UPCs from itemIdToUpcMap before scraping
++        console.log('📚 Filling in UPCs from itemIdToUpcMap...');
++        let filledCount = 0;
++        for (const order of detailedOrders) {
++            for (const group of order.groups) {
++                for (const item of group.items) {
++                    if (item.usItemId && itemIdToUpcMap[item.usItemId]) {
++                        const upcs = itemIdToUpcMap[item.usItemId];
++                        // itemIdToUpcMap values are arrays, take the first UPC
++                        item.upc = Array.isArray(upcs) ? upcs[0] : upcs;
++                        filledCount++;
++                    }
++                }
++            }
++        }
++        console.log(`✅ Filled ${filledCount} UPCs from itemIdToUpcMap`);
++        // Scrape UPCs for all unique products
++        console.log('📊 Starting UPC scraping...');
++        const usItemIdToUpc = await scrapeUPCs(detailedOrders, 12);
++        // Fill in UPCs for each item in each order using the map
++        for (const order of detailedOrders) {
++            for (const group of order.groups) {
++                for (const item of group.items) {
++                    if (item.usItemId && usItemIdToUpc.has(item.usItemId)) {
++                        item.upc = usItemIdToUpc.get(item.usItemId);
++                    }
++                }
++            }
++        }
++        console.log('🎉 Final detailed orders with UPCs:', detailedOrders);
++        return detailedOrders;
++    };
++}
++//# sourceMappingURL=walmart-scraper.js.map
+\ No newline at end of file
+
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.5.0/mac-arm64_code/package.json	2026-01-04 20:37:48
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.6.0/mac-arm64_code/package.json	2026-01-04 20:38:07
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.5.0",
++  "version": "1.6.0",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
+\ No newline at end of file

@@ -1,0 +1,11 @@
+--- /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.1/windows_code/package.json	2026-01-04 20:39:18
++++ /Users/yyang2/git/buyingaio-bgtracker-copy/releases/v1.7.2/windows_code/package.json	2026-01-04 20:39:37
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.7.1",
++  "version": "1.7.2",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
+\ No newline at end of file
