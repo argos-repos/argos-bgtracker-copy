@@ -148,7 +148,7 @@ class TestUpdateFrontendSnapshot:
         assert data["version"] == "v1.42.0"
         assert data["source_architecture"] == "mac-arm64"
         assert data["source_dir"] == "dist"
-        assert "updated_at" in data
+        assert "updated_at" not in data  # Stable metadata permits deterministic hashes.
 
     def test_overwrites_previous_snapshot(self, tmp_tracker, mock_code_dir):
         """Running twice should overwrite, not accumulate."""
@@ -217,7 +217,7 @@ class TestUpdateFrontendSnapshot:
             mock_beautify.assert_called_once()
             # First arg should be the snapshot dir, second is a .tmp dir (atomic write)
             call_args = mock_beautify.call_args[0]
-            assert call_args[0] == tmp_tracker.frontend_snapshot_dir
+            assert call_args[0].name == tmp_tracker.frontend_snapshot_dir.name + ".tmp"
             assert str(call_args[1]).endswith(".tmp")
 
     def test_does_not_affect_dist_electron(self, tmp_tracker, mock_code_dir):
@@ -289,7 +289,7 @@ class TestBeautifyDirectory:
         with patch("subprocess.run", side_effect=mock_run):
             result = tmp_tracker._beautify_directory(src, dest)
 
-        assert result is True  # npx was available
+        assert result is False  # Raw fallback is not successful beautification.
         assert (dest / "app.js").read_text() == js_content  # fell back to copy
 
     def test_falls_back_when_npx_returns_nonzero(self, tmp_tracker, tmp_path):

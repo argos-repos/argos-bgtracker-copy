@@ -23,6 +23,10 @@ from typing import Optional
 
 import requests
 from dateutil import parser as date_parser
+from capture_manifest import (
+    USABLE, DIFF_EXCLUDES, atomic_json, load_manifest, producer_info, publish_manifest,
+    seal_artifact, sha256, canonical_bytes,
+)
 
 # Configure logging
 logging.basicConfig(
@@ -106,8 +110,7 @@ class ReleaseTracker:
         return {"releases": [], "last_check": None}
 
     def _save_tracked_releases(self):
-        with open(self.tracked_file, "w") as f:
-            json.dump(self.tracked_releases, f, indent=2, default=str)
+        atomic_json(self.tracked_file, self.tracked_releases)
 
     def fetch_releases(self) -> list:
         """Fetch all releases from GitHub API with rate-limit handling."""
@@ -499,6 +502,8 @@ class ReleaseTracker:
         the binary and extracted bundle to save space.
         """
         tag = release["tag_name"]
+        if not re.fullmatch(r"v?\d+\.\d+\.\d+(?:[.-][A-Za-z0-9.-]+)?", tag):
+            raise ValueError(f"Unsupported release tag: {tag!r}")
         version_dir = self.releases_dir / tag
         version_dir.mkdir(parents=True, exist_ok=True)
         
@@ -514,7 +519,9 @@ class ReleaseTracker:
             result = {
                 "downloaded": False,
                 "code_extracted": False,
-                "cleaned_up": False
+                "cleaned_up": False,
+                "status": "unavailable",
+                "reason": "asset_missing",
             }
             
             # Find matching asset
@@ -532,19 +539,41 @@ class ReleaseTracker:
             binary_path = version_dir / asset["name"]
             extract_dir = version_dir / f"{arch_name}_extracted"
             code_dir = version_dir / f"{arch_name}_code"
+            identity_file = version_dir / f"{arch_name}.extraction-identity.json"
+            identity = {
+                "release_id": release.get("id"), "tag": tag,
+                "asset": {key: asset.get(key) for key in ("id", "name", "size", "updated_at", "digest")},
+                "retain_directories": self.retain_directories,
+            }
+            try:
+                cached_identity = json.loads(identity_file.read_text()) if identity_file.exists() else None
+            except (OSError, ValueError):
+                cached_identity = None
             
             # Skip if code already extracted successfully (has actual content)
-            if code_dir.exists() and self._code_dir_has_content(code_dir):
+            if self._code_dir_has_content(code_dir) and cached_identity == identity:
                 logger.info(f"    Code already extracted for {arch_name}")
                 result["code_extracted"] = True
                 result["cleaned_up"] = True
+                result.update(status="available", reason=None)
                 results[arch_name] = result
                 continue
             
             # Clean up previously failed extraction attempt
-            if code_dir.exists() and not self._code_dir_has_content(code_dir):
+            if code_dir.exists():
                 logger.info(f"    Removing incomplete extraction for {arch_name}, will retry")
                 shutil.rmtree(code_dir)
+            # Partial/stale archive trees are not reliable retry inputs.
+            if extract_dir.exists():
+                shutil.rmtree(extract_dir)
+            if binary_path.exists():
+                digest = asset.get("digest")
+                valid_size = asset.get("size") is not None and binary_path.stat().st_size == asset["size"]
+                valid_digest = (digest and digest.startswith("sha256:")
+                                and sha256(binary_path.read_bytes()) == digest[7:])
+                valid_binary = valid_digest if digest and digest.startswith("sha256:") else valid_size
+                if cached_identity != identity or not valid_binary:
+                    binary_path.unlink()
             
             # Download if needed
             if not binary_path.exists():
@@ -554,16 +583,26 @@ class ReleaseTracker:
                 if github_token:
                     headers["Authorization"] = f"token {github_token}"
                 
+                partial_path = binary_path.with_suffix(binary_path.suffix + ".partial")
                 try:
                     response = requests.get(asset["browser_download_url"], headers=headers, stream=True)
                     response.raise_for_status()
                     
-                    with open(binary_path, "wb") as f:
+                    with open(partial_path, "wb") as f:
                         for chunk in response.iter_content(chunk_size=8192):
                             f.write(chunk)
+                    if asset.get("size") is not None and partial_path.stat().st_size != asset["size"]:
+                        raise ValueError("Downloaded asset size mismatch")
+                    digest = asset.get("digest")
+                    if digest and digest.startswith("sha256:") and sha256(partial_path.read_bytes()) != digest[7:]:
+                        raise ValueError("Downloaded asset digest mismatch")
+                    partial_path.replace(binary_path)
                     result["downloaded"] = True
                 except Exception as e:
                     logger.error(f"    Error downloading: {e}")
+                    result.update(status="failed", reason="download_failed")
+                    if partial_path.exists():
+                        partial_path.unlink()
                     results[arch_name] = result
                     continue
             else:
@@ -572,17 +611,29 @@ class ReleaseTracker:
             
             # Extract code based on architecture type
             extracted_code_dir = None
-            if arch_type == "mac-zip":
-                extracted_code_dir = self.extract_mac_app(binary_path, version_dir, arch_name)
-            elif arch_type == "windows-nsis":
-                extracted_code_dir = self.extract_windows_exe(binary_path, version_dir, arch_name)
-            elif arch_type == "linux-deb":
-                extracted_code_dir = self.extract_linux_deb(binary_path, version_dir, arch_name)
-            else:
-                logger.info(f"    Unknown architecture type: {arch_type}")
+            try:
+                if arch_type == "mac-zip":
+                    extracted_code_dir = self.extract_mac_app(binary_path, version_dir, arch_name)
+                elif arch_type == "windows-nsis":
+                    extracted_code_dir = self.extract_windows_exe(binary_path, version_dir, arch_name)
+                elif arch_type == "linux-deb":
+                    extracted_code_dir = self.extract_linux_deb(binary_path, version_dir, arch_name)
+                else:
+                    logger.info(f"    Unknown architecture type: {arch_type}")
+            except Exception as error:
+                logger.error(f"    Extraction failed: {error}")
             
-            if extracted_code_dir:
+            if (extracted_code_dir and self._code_dir_has_content(extracted_code_dir)
+                    and self.filter_extracted_code(extracted_code_dir)):
                 result["code_extracted"] = True
+                result.update(status="available", reason=None)
+                atomic_json(identity_file, identity)
+            else:
+                result.update(status="failed", reason="extraction_failed")
+                if code_dir.exists():
+                    shutil.rmtree(code_dir)
+                if extract_dir.exists():
+                    shutil.rmtree(extract_dir)
             
             # Cleanup: delete binary and extracted bundle after code extraction
             if result["code_extracted"]:
@@ -609,13 +660,14 @@ class ReleaseTracker:
     def _beautify_directory(self, src_dir: Path, dest_dir: Path) -> bool:
         """Recursively beautify JS/CSS/HTML files from src_dir into dest_dir.
 
-        Non-beautifiable files are copied verbatim. Returns False if npx is
-        unavailable, True otherwise.
+        Non-beautifiable files are copied verbatim. Any beautification fallback
+        returns False, even when npx itself is available.
         """
         BEAUTIFY_EXTENSIONS = {".js", ".css", ".html"}
         dest_dir.mkdir(parents=True, exist_ok=True)
 
         npx_available = None  # lazy-check once
+        all_beautified = True
 
         for src_file in src_dir.rglob("*"):
             if src_file.is_dir():
@@ -647,18 +699,21 @@ class ReleaseTracker:
                         timeout=120,
                     )
                     if result.returncode != 0:
+                        all_beautified = False
                         logger.warning(f"    js-beautify failed for {rel}, copying verbatim")
                         shutil.copy2(src_file, dest_file)
                 except subprocess.TimeoutExpired:
+                    all_beautified = False
                     logger.warning(f"    js-beautify timed out for {rel}, copying verbatim")
                     shutil.copy2(src_file, dest_file)
                 except Exception as e:
+                    all_beautified = False
                     logger.warning(f"    js-beautify error for {rel}: {e}, copying verbatim")
                     shutil.copy2(src_file, dest_file)
             else:
                 shutil.copy2(src_file, dest_file)
 
-        return npx_available is not False
+        return npx_available is not False and all_beautified
 
     def update_frontend_snapshot(self, tag: str, code_dir: Path) -> bool:
         """Copy the latest dist/ into current_frontend/ and produce a beautified copy.
@@ -670,67 +725,68 @@ class ReleaseTracker:
         Returns:
             True if the snapshot was updated successfully, False otherwise.
         """
+        self.snapshot_status = {"raw": "unavailable", "beautified": "unavailable"}
         src = code_dir / self.frontend_source_dir
-        if not src.exists() or not src.is_dir() or not any(src.iterdir()):
+        current_metadata = self.frontend_snapshot_dir / "version.json"
+        if current_metadata.exists():
+            current_version = json.loads(current_metadata.read_text()).get("version", "")
+            if parse_version(current_version) > parse_version(tag):
+                logger.warning(f"Not downgrading frontend aliases from {current_version} to {tag}")
+                return False
+        if not src.is_dir() or not any(path.is_file() for path in src.rglob("*")):
             logger.warning(f"  Frontend snapshot: {self.frontend_source_dir}/ not found or empty in {code_dir.name}, skipping")
             return False
 
-        # Copy raw frontend to current_frontend/ using atomic write-to-temp-then-rename
         logger.info(f"  Updating {self.frontend_snapshot_dir.name}/ from {tag}...")
         tmp_snapshot = self.frontend_snapshot_dir.parent / (self.frontend_snapshot_dir.name + ".tmp")
+        tmp_beautified = self.frontend_beautified_dir.parent / (self.frontend_beautified_dir.name + ".tmp")
+        destinations = [(tmp_snapshot, self.frontend_snapshot_dir), (tmp_beautified, self.frontend_beautified_dir)]
+        backups = []
+        installed = []
         try:
-            if tmp_snapshot.exists():
-                shutil.rmtree(tmp_snapshot)
+            for staging, _ in destinations:
+                if staging.exists():
+                    shutil.rmtree(staging)
             shutil.copytree(src, tmp_snapshot)
-
-            # Write version.json so we know which release this came from
             version_meta = {
                 "version": tag,
-                "updated_at": datetime.now().isoformat(),
                 "source_architecture": self.primary_arch,
                 "source_dir": self.frontend_source_dir,
             }
-            with open(tmp_snapshot / "version.json", "w") as f:
-                json.dump(version_meta, f, indent=2)
-
-            # Swap: only remove old snapshot after new one is ready
-            if self.frontend_snapshot_dir.exists():
-                shutil.rmtree(self.frontend_snapshot_dir)
-            tmp_snapshot.rename(self.frontend_snapshot_dir)
-
-            file_count = sum(1 for _ in self.frontend_snapshot_dir.rglob("*") if _.is_file())
-            logger.info(f"  {self.frontend_snapshot_dir.name}/ updated ({file_count} files)")
+            atomic_json(tmp_snapshot / "version.json", version_meta)
+            success = self._beautify_directory(tmp_snapshot, tmp_beautified)
+            if not tmp_beautified.is_dir():
+                raise OSError("Beautifier produced no output directory")
+            atomic_json(tmp_beautified / "version.json", {
+                **version_meta, "transformation": "beautified" if success else "raw-fallback",
+            })
+            for staging, destination in destinations:
+                backup = destination.with_name(destination.name + ".previous")
+                if backup.exists():
+                    raise OSError(f"Unresolved snapshot backup: {backup}")
+                if destination.exists():
+                    destination.rename(backup)
+                    backups.append((backup, destination))
+                staging.rename(destination)
+                installed.append(destination)
+            self.snapshot_status = {"raw": "available", "beautified": "available" if success else "unavailable"}
         except Exception as e:
-            logger.error(f"  Failed to update {self.frontend_snapshot_dir.name}/: {e}")
-            if tmp_snapshot.exists():
-                shutil.rmtree(tmp_snapshot, ignore_errors=True)
+            logger.error(f"  Snapshot transaction failed: {e}")
+            for destination in installed:
+                shutil.rmtree(destination)
+            for backup, destination in reversed(backups):
+                backup.rename(destination)
+            self.snapshot_status = {"raw": "failed", "beautified": "failed"}
             return False
-
-        # Generate beautified copy using atomic write-to-temp-then-rename
-        logger.info(f"  Generating {self.frontend_beautified_dir.name}/...")
-        tmp_beautified = self.frontend_beautified_dir.parent / (self.frontend_beautified_dir.name + ".tmp")
-        try:
-            if tmp_beautified.exists():
-                shutil.rmtree(tmp_beautified)
-            success = self._beautify_directory(self.frontend_snapshot_dir, tmp_beautified)
-
-            # Swap
-            if self.frontend_beautified_dir.exists():
-                shutil.rmtree(self.frontend_beautified_dir)
-            tmp_beautified.rename(self.frontend_beautified_dir)
-
-            if success:
-                logger.info(f"  {self.frontend_beautified_dir.name}/ generated")
-            else:
-                logger.warning(f"  Beautification unavailable; {self.frontend_beautified_dir.name}/ contains raw copies")
-        except Exception as e:
-            logger.error(f"  Beautification error: {e}")
-            if tmp_beautified.exists():
-                shutil.rmtree(tmp_beautified, ignore_errors=True)
-
+        finally:
+            for staging, _ in destinations:
+                if staging.exists():
+                    shutil.rmtree(staging)
+        for backup, _ in backups:
+            shutil.rmtree(backup)
         return True
 
-    def generate_diff(self, old_tag: str, new_tag: str) -> Optional[Path]:
+    def generate_diff(self, old_tag: str, new_tag: str, predecessor_results: Optional[dict] = None) -> Optional[Path]:
         """Generate diff between two versions using extracted app code."""
         old_version_dir = self.releases_dir / old_tag
         new_version_dir = self.releases_dir / new_tag
@@ -745,6 +801,7 @@ class ReleaseTracker:
         
         summary_file = diff_dir / "summary.md"
         
+        self.comparison_results = {}
         total_lines_added = 0
         total_lines_removed = 0
         all_files_changed = set()
@@ -758,7 +815,19 @@ class ReleaseTracker:
             old_code = old_version_dir / f"{arch_name}_code"
             new_code = new_version_dir / f"{arch_name}_code"
             
-            if old_code.exists() and new_code.exists():
+            stage = {"from_version": old_tag, "to_version": new_tag, "status": "unavailable",
+                     "reason": "extracted_code_missing", "artifact": None}
+            self.comparison_results[arch_name] = stage
+            if predecessor_results is not None:
+                predecessor = predecessor_results.get(arch_name, {})
+                if predecessor.get("status") != "available" or not predecessor.get("code_extracted"):
+                    stage.update(
+                        status="failed" if predecessor.get("status") == "failed" else "unavailable",
+                        reason="predecessor_recovery_failed" if predecessor.get("status") == "failed"
+                        else "predecessor_identity_unavailable",
+                    )
+                    continue
+            if self._code_dir_has_content(old_code) and self._code_dir_has_content(new_code):
                 logger.info(f"  Generating diff for {arch_name}: {old_tag} -> {new_tag}...")
                 
                 # Use different filenames for each arch
@@ -770,11 +839,22 @@ class ReleaseTracker:
                 # Determine directories to include in diff
                 include_dirs = self.diff_include_directories
                 
-                lines_added, lines_removed, files_changed = self._generate_diff_file(
-                    old_code, new_code, diff_file,
-                    exclude_patterns=["node_modules", "*.node", "*.map", "*.woff", "*.woff2", "*.ttf", "*.eot", "*.png", "*.jpg", "*.gif", "*.ico", "*.icns"],
-                    include_directories=include_dirs
-                )
+                try:
+                    lines_added, lines_removed, files_changed = self._generate_diff_file(
+                        old_code, new_code, diff_file,
+                        exclude_patterns=DIFF_EXCLUDES,
+                        include_directories=include_dirs
+                    )
+                    stage.update(status="changed" if diff_file.stat().st_size else "unchanged",
+                                 reason=None, artifact=seal_artifact(self.base_dir, diff_file))
+                except FileNotFoundError as e:
+                    logger.warning(f"  Comparison unavailable: {e}")
+                    stage["reason"] = "comparison_input_missing"
+                    continue
+                except (OSError, ValueError, subprocess.SubprocessError) as e:
+                    logger.error(f"  Comparison failed: {e}")
+                    stage.update(status="failed", reason="diff_failed")
+                    continue
                 
                 if not primary_done:
                     total_lines_added = lines_added
@@ -798,7 +878,14 @@ class ReleaseTracker:
         # Write summary
         with open(summary_file, "w") as f:
             f.write(f"# Diff Summary: {old_tag} → {new_tag}\n\n")
-            f.write(f"**Generated:** {datetime.now().isoformat()}\n\n")
+            f.write("**Scope:** filtered backend code and package.json; not a complete application.\n\n")
+            f.write("## Stage Availability\n\n")
+            for arch, stage in self.comparison_results.items():
+                f.write(f"- **{arch}:** {stage['status']}")
+                if stage["reason"]:
+                    f.write(f" ({stage['reason']})")
+                f.write("\n")
+            f.write("\n")
             
             f.write("## Release Notes\n\n")
             if new_notes:
@@ -806,10 +893,13 @@ class ReleaseTracker:
             else:
                 f.write("No release notes available.\n\n")
             
-            f.write("## Statistics\n\n")
-            f.write(f"- **Files Changed:** {len(all_files_changed)}\n")
-            f.write(f"- **Lines Added:** {total_lines_added}\n")
-            f.write(f"- **Lines Removed:** {total_lines_removed}\n\n")
+            f.write("## Statistics (first available architecture)\n\n")
+            if primary_done:
+                f.write(f"- **Files Changed:** {len(all_files_changed)}\n")
+                f.write(f"- **Lines Added:** {total_lines_added}\n")
+                f.write(f"- **Lines Removed:** {total_lines_removed}\n\n")
+            else:
+                f.write("Unavailable: no successful comparison. Zero changes must not be inferred.\n\n")
             
             if diff_sections:
                 f.write("## Diff Files\n\n")
@@ -825,11 +915,11 @@ class ReleaseTracker:
                         f.write("\n")
             else:
                 f.write("## Notes\n\n")
-                f.write("Could not extract application code for diff comparison.\n")
-                f.write("This may be because:\n")
-                f.write("- The assets haven't been downloaded yet\n")
-                f.write("- The asar extraction failed (requires Node.js/npx)\n")
-                f.write("- Windows extraction failed (requires 7zip)\n")
+                f.write("No changed-code sections. Consult per-architecture statuses: unchanged is not unavailable.\n")
+
+        atomic_json(diff_dir / "comparison.json", {
+            "schema_version": 1, "architectures": self.comparison_results,
+        })
         
         return diff_dir
 
@@ -857,8 +947,9 @@ class ReleaseTracker:
                 for subdir in include_directories:
                     old_subdir = old_dir / subdir
                     new_subdir = new_dir / subdir
-                    if old_subdir.exists() or new_subdir.exists():
-                        dirs_to_diff.append((old_subdir, new_subdir, subdir))
+                    if not old_subdir.exists() or not new_subdir.exists():
+                        raise FileNotFoundError(f"Required comparison directory missing: {subdir}")
+                    dirs_to_diff.append((old_subdir, new_subdir, subdir))
                 
                 # Also always include package.json if it exists
                 old_pkg = old_dir / "package.json"
@@ -878,13 +969,22 @@ class ReleaseTracker:
                 cmd.extend([str(old_path), str(new_path)])
                 
                 result = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+                if result.returncode not in (0, 1):
+                    raise ValueError(f"diff exited {result.returncode}: {result.stderr.strip()}")
+                if any(line.startswith(("Binary files ", "Files ")) and line.endswith(" differ")
+                       for line in result.stdout.splitlines()):
+                    raise ValueError("Non-patchable binary comparison")
                 
                 if result.stdout.strip():
                     all_diff_content.append(result.stdout)
                 
                 # Parse diff for statistics
                 for line in result.stdout.split("\n"):
-                    if line.startswith("diff "):
+                    if line.startswith("+++ "):
+                        header_path = Path(line[4:].split("\t", 1)[0])
+                        if header_path.is_relative_to(new_dir):
+                            all_files_changed.add(header_path.relative_to(new_dir).as_posix())
+                    elif line.startswith("diff "):
                         # Extract filename from diff header
                         parts = line.split()
                         if len(parts) >= 4:
@@ -903,17 +1003,28 @@ class ReleaseTracker:
                         total_lines_removed += 1
             
             # Write combined diff content
-            with open(diff_file, "w") as f:
-                f.write("\n".join(all_diff_content))
+            normalized = []
+            for line in "\n".join(all_diff_content).splitlines():
+                if line.startswith("diff "):
+                    continue
+                if line.startswith(("--- ", "+++ ")):
+                    path = Path(line[4:].split("\t", 1)[0])
+                    root = old_dir if line.startswith("--- ") else new_dir
+                    relative = path.relative_to(root).as_posix()
+                    line = line[:4] + (relative if path.exists() else "/dev/null")
+                normalized.append(line)
+            diff_file.write_text("\n".join(normalized) + ("\n" if normalized else ""))
             
             return total_lines_added, total_lines_removed, all_files_changed
             
-        except Exception as e:
-            logger.error(f"  Error generating diff: {e}")
-            return 0, 0, set()
+        except Exception:
+            if diff_file.exists():
+                diff_file.unlink()
+            raise
 
     def process_release(self, release: dict) -> dict:
         """Process a single release."""
+        self.snapshot_status = {"raw": "unavailable", "beautified": "unavailable"}
         tag = release["tag_name"]
         logger.info(f"\nProcessing release: {tag}")
         
@@ -931,7 +1042,9 @@ class ReleaseTracker:
         # Download and extract code for all architectures (lean mode)
         extract_results = self.download_and_extract_all(release)
         result["architectures"] = {
-            arch: {"code_extracted": r["code_extracted"]}
+            arch: {"code_extracted": r["code_extracted"],
+                   "status": r.get("status", "available" if r["code_extracted"] else "unavailable"),
+                   "reason": r.get("reason")}
             for arch, r in extract_results.items()
         }
 
@@ -952,7 +1065,9 @@ class ReleaseTracker:
                 "published_at": release.get("published_at"),
                 "html_url": release.get("html_url"),
                 "body": release.get("body", ""),
-                "assets": [{"name": a["name"], "size": a["size"], "download_count": a["download_count"]} 
+                "release_id": release.get("id"),
+                "assets": [{"name": a["name"], "size": a.get("size"), "download_count": a.get("download_count"),
+                            "id": a.get("id"), "digest": a.get("digest"), "updated_at": a.get("updated_at")}
                           for a in release.get("assets", [])]
             }, f, indent=2)
         
@@ -1103,6 +1218,8 @@ class ReleaseTracker:
                 version_entry["diff_path"] = f"diffs/{prev_release['tag']}_to_{release['tag']}"
             
             versions.append(version_entry)
+            if release.get("comparisons"):
+                version_entry["comparisons"] = release["comparisons"]
 
         # Build diff files mapping
         diff_files = {}
@@ -1123,13 +1240,123 @@ class ReleaseTracker:
             "primary_architecture": self.primary_arch,
             "versions": versions,
             "diff_files": diff_files,
+            "reconstruction": {
+                "scope": "backend-only" if self.diff_include_directories == ["dist-electron"] else "filtered-code",
+                "include_directories": self.diff_include_directories or [],
+                "excluded_patterns": DIFF_EXCLUDES,
+                "baseline_required": True,
+                "verified": False,
+            },
         }
         
         with open(chain_file, "w") as f:
             json.dump(chain, f, indent=2)
         
         logger.info(f"Updated diff_chain.json with {len(versions)} versions")
-    
+
+    def recover_predecessor(self, tag, release):
+        """Restore only required inputs, never track or snapshot this release again."""
+        if release:
+            logger.info(f"Recovering predecessor inputs for {tag}")
+            try:
+                return self.download_and_extract_all(release)
+            except Exception as error:
+                logger.warning(f"Predecessor recovery failed: {error}")
+                return {arch["name"]: {"status": "failed", "code_extracted": False}
+                        for arch in self.architectures}
+        return {arch["name"]: {"status": "unavailable", "code_extracted": False}
+                for arch in self.architectures}
+
+    def capture_manifest(self, release, result, previous_tag, producer):
+        tag = release["tag_name"]
+        architectures = {}
+        required = []
+        for arch in self.architectures:
+            name = arch["name"]
+            extraction = result["architectures"].get(name, {})
+            architectures[name] = {
+                "extraction": {"status": extraction.get("status", "unavailable"),
+                               "reason": extraction.get("reason")},
+                "comparison": result["comparisons"].get(name, {
+                    "from_version": previous_tag, "to_version": tag, "status": "unavailable",
+                    "reason": "no_predecessor", "artifact": None,
+                }),
+            }
+            required.extend((f"architectures.{name}.extraction", f"architectures.{name}.comparison"))
+        snapshots = {}
+        for name, path in (("raw", self.frontend_snapshot_dir), ("beautified", self.frontend_beautified_dir)):
+            stage = {"version": None, "status": "unavailable", "reason": "snapshot_missing", "artifact": None}
+            try:
+                metadata = json.loads((path / "version.json").read_text())
+                stage["version"] = metadata["version"]
+                if metadata["version"] != tag:
+                    stage["reason"] = "snapshot_version_mismatch"
+                elif not result["architectures"].get(self.primary_arch, {}).get("code_extracted"):
+                    stage["reason"] = "current_extraction_unavailable"
+                elif getattr(self, "snapshot_status", {}).get(name) == "failed":
+                    stage.update(status="failed", reason="snapshot_failed")
+                elif getattr(self, "snapshot_status", {}).get(name) != "available":
+                    stage["reason"] = "snapshot_not_captured"
+                elif name == "beautified" and metadata.get("transformation") != "beautified":
+                    stage["reason"] = "beautification_unavailable"
+                else:
+                    stage.update(status="available", reason=None, artifact=seal_artifact(self.base_dir, path))
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, KeyError):
+                stage.update(status="failed", reason="snapshot_integrity_failed")
+            snapshots[name] = stage
+            required.append(f"snapshots.{name}")
+
+        last_usable = {}
+        index_path = self.base_dir / "capture-index.json"
+        if index_path.exists():
+            references = json.loads(index_path.read_text())["captures"]
+            for version in sorted(references, key=parse_version):
+                if parse_version(version) > parse_version(tag):
+                    continue
+                prior = load_manifest(self.base_dir, references[version])
+                last_usable.update(prior["last_usable_comparisons"])
+                for name, stages in prior["architectures"].items():
+                    if stages["comparison"]["status"] in USABLE:
+                        last_usable[name] = stages["comparison"]
+        for name, stages in architectures.items():
+            if stages["comparison"]["status"] in USABLE:
+                last_usable[name] = stages["comparison"]
+
+        complete = all(
+            stages["extraction"]["status"] == "available" and stages["comparison"]["status"] in USABLE
+            for stages in architectures.values()
+        ) and all(stage["status"] == "available" for stage in snapshots.values())
+        manifest = {
+            "schema_version": 1,
+            "kind": "buyingaio.upstream-capture",
+            "upstream": {
+                "repository": self.config["repository"], "version": tag, "tag_name": tag,
+                "release_id": release.get("id"), "published_at": release.get("published_at"),
+                "html_url": release.get("html_url"),
+                "assets": [
+                    {key: asset.get(key) for key in ("id", "name", "size", "updated_at", "digest")}
+                    for asset in sorted(release.get("assets", []), key=lambda asset: asset["name"])
+                ],
+            },
+            "producer": producer,
+            "architectures": architectures,
+            "snapshots": snapshots,
+            "last_usable_comparisons": last_usable,
+            "completeness": {"required_stages": sorted(required), "complete": complete},
+            "compatibility": {"status": "unverified", "requires_review": True},
+            "reconstruction": {
+                "scope": "backend-only" if self.diff_include_directories == ["dist-electron"] else "filtered-code",
+                "include_directories": self.diff_include_directories or [],
+                "excluded_patterns": DIFF_EXCLUDES,
+                "baseline_required": True, "verified": False,
+            },
+        }
+        result["capture"] = publish_manifest(self.base_dir, manifest)
+        result["capture_complete"] = complete
+        return manifest
+
     def run_once(self):
         """Run a single check for new releases."""
         logger.info(f"Checking for new releases at {datetime.now().isoformat()}")
@@ -1143,39 +1370,57 @@ class ReleaseTracker:
         # Sort by version (oldest first)
         releases.sort(key=lambda r: parse_version(r.get("tag_name", "")))
         
-        # Track which tags we already have
-        tracked_tags = {r["tag"] for r in self.tracked_releases["releases"]}
-        
+        producer = producer_info(self.base_dir, self.config)
+        tracked = {r["tag"]: r for r in self.tracked_releases["releases"]}
+        releases_by_tag = {r["tag_name"]: r for r in releases}
+        all_tags = sorted(set(tracked) | set(releases_by_tag), key=parse_version)
+        latest_tag = all_tags[-1] if all_tags else None
         new_releases = []
-        previous_tag = None
-        
-        # Find the most recent tracked release
-        if self.tracked_releases["releases"]:
-            sorted_tracked = sorted(
-                self.tracked_releases["releases"],
-                key=lambda r: parse_version(r.get("tag", "")),
-            )
-            previous_tag = sorted_tracked[-1]["tag"] if sorted_tracked else None
-        
         for release in releases:
             tag = release["tag_name"]
-            
-            if tag in tracked_tags:
-                previous_tag = tag
-                continue
-            
-            # Process new release
-            result = self.process_release(release)
-            
-            # Generate diff with previous version
+            existing = tracked.get(tag)
+            # Retry the latest incomplete capture only: historical retries must not
+            # downgrade the current frontend aliases or redownload the whole history.
+            if existing:
+                if tag != latest_tag:
+                    continue
+                if existing.get("capture_complete") is True and existing.get("capture"):
+                    prior = load_manifest(self.base_dir, existing["capture"])
+                    current_assets = [
+                        {key: asset.get(key) for key in ("id", "name", "size", "updated_at", "digest")}
+                        for asset in sorted(release.get("assets", []), key=lambda asset: asset["name"])
+                    ]
+                    if (prior["upstream"]["release_id"] == release.get("id")
+                            and prior["upstream"]["assets"] == current_assets
+                            and prior["producer"]["config_sha256"] == sha256(canonical_bytes(self.config))):
+                        continue
+            idx = all_tags.index(tag)
+            previous_tag = all_tags[idx - 1] if idx else None
+            self.snapshot_status = {}
+            predecessor_results = None
             if previous_tag:
-                diff_dir = self.generate_diff(previous_tag, tag)
-                if diff_dir:
+                predecessor_results = self.recover_predecessor(previous_tag, releases_by_tag.get(previous_tag))
+            try:
+                result = self.process_release(release)
+            except Exception as error:
+                logger.error(f"Capture extraction failed for {tag}: {error}")
+                result = {
+                    "tag": tag, "published_at": release.get("published_at"),
+                    "architectures": {a["name"]: {"status": "failed", "code_extracted": False,
+                                                 "reason": "processing_failed"} for a in self.architectures},
+                    "diff_generated": None,
+                }
+            result["comparisons"] = {}
+            if previous_tag:
+                diff_dir = self.generate_diff(previous_tag, tag, predecessor_results)
+                result["comparisons"] = self.comparison_results
+                if all(stage["status"] in USABLE for stage in self.comparison_results.values()):
                     result["diff_generated"] = f"diffs/{diff_dir.name}/summary.md"
-            
+            self.capture_manifest(release, result, previous_tag, producer)
+            if existing:
+                self.tracked_releases["releases"].remove(existing)
             self.tracked_releases["releases"].append(result)
             new_releases.append(result)
-            previous_tag = tag
         
         # Update tracking
         self.tracked_releases["last_check"] = datetime.now().isoformat()
@@ -1247,9 +1492,13 @@ class ReleaseTracker:
             logger.info(f"\nGenerating diff: {old_tag} -> {new_tag}")
             
             diff_dir = self.generate_diff(old_tag, new_tag)
-            if diff_dir:
-                # Update the tracked release record
+            new_release["comparisons"] = self.comparison_results
+            new_release["diff_generated"] = None
+            if all(stage["status"] in USABLE for stage in self.comparison_results.values()):
                 new_release["diff_generated"] = f"diffs/{diff_dir.name}/summary.md"
+            # Regeneration updates research comparisons, not historical attestations.
+            # A fresh capture is required before claiming complete capture inputs.
+            new_release["capture_complete"] = False
         
         # Save updated tracking data
         self._save_tracked_releases()

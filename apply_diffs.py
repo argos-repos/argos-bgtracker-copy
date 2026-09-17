@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Apply diffs to reconstruct versions of the tracked project.
+Apply diffs to reconstruct declared filtered code, not full application versions.
 
 This script provides utilities to:
 1. List all tracked versions and their relationships
-2. Reconstruct any version from the base + sequential diffs
-3. Verify that diffs can be applied correctly
+2. Reconstruct backend/filtered scope from an available baseline + sequential diffs
+3. Verify that scope against available extracted targets
 4. Generate portable diffs with relative paths
 
 Usage:
@@ -20,11 +20,16 @@ Usage:
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import fnmatch
+import uuid
 from pathlib import Path
 from typing import Optional
+from dateutil import parser as date_parser
+from capture_manifest import DIFF_EXCLUDES, USABLE, sha256
 
 
 def load_diff_chain(repo_root: Path) -> dict:
@@ -164,67 +169,199 @@ def reconstruct_version(
         print(f"Error: {e}")
         return False
     
-    if dry_run:
-        print(f"Would reconstruct {target_version} ({arch}) to {output_dir}")
-        print(f"Steps:")
-        for v in version_chain:
-            if v.get("is_base"):
-                print(f"  1. Copy {v['source_path']}/{arch}_code to {output_dir}")
-            else:
-                print(f"  {version_chain.index(v) + 1}. Apply {v['diff_path']}/{diff_filename}")
-        return True
-    
-    # Get base version info
     base_info = version_chain[0]
     base_source = repo_root / base_info["source_path"] / f"{arch}_code"
-    
-    if not base_source.exists():
-        print(f"Error: Base source not found at {base_source}")
+    scope = reconstruction_scope(repo_root, chain)
+    directories = scope["include_directories"]
+    if not directories:
+        print("Error: Explicit reconstruction include_directories required; full-app reconstruction is unsupported.")
         return False
-    
-    # Create output directory
+    if (not base_source.resolve().is_relative_to(repo_root.resolve())
+            or any(Path(d).is_absolute() or ".." in Path(d).parts for d in directories)):
+        print("Error: Baseline/scope paths must remain inside the repository.")
+        return False
+    if not base_source.is_dir() or any(not (base_source / d).is_dir() for d in directories):
+        print(f"Error: Required baseline {chain['base_version']} ({arch}) is unavailable at {base_source}.")
+        print("Restore an authorized, matching extracted baseline; a fresh checkout contains no *_code directories.")
+        return False
     output_dir = Path(output_dir)
     if output_dir.exists():
         print(f"Error: Output directory {output_dir} already exists")
         return False
-    
-    print(f"Reconstructing {target_version} ({arch})...")
-    
-    # Step 1: Copy base version
-    print(f"  Copying base version from {base_source}...")
-    shutil.copytree(base_source, output_dir)
-    
-    # Step 2: Apply each diff in sequence
-    for v in version_chain[1:]:
-        diff_file = repo_root / v["diff_path"] / diff_filename
-        
-        if not diff_file.exists():
-            print(f"  Error: Diff file not found: {diff_file}")
+    patches = []
+    try:
+        previous = base_info["version"]
+        for version in version_chain[1:]:
+            if version.get("previous_version") != previous:
+                raise ValueError(f"Broken predecessor chain for {version['version']}")
+            stage = version.get("comparisons", {}).get(arch)
+            metadata = repo_root / version["diff_path"] / "comparison.json"
+            if stage is None and metadata.is_file():
+                stage = json.loads(metadata.read_text())["architectures"].get(arch)
+            diff_file = repo_root / version["diff_path"] / diff_filename
+            if stage:
+                if stage["status"] not in USABLE:
+                    raise ValueError(f"Comparison {previous} -> {version['version']} ({arch}) is {stage['status']}")
+                if stage["from_version"] != previous or stage["to_version"] != version["version"]:
+                    raise ValueError("Comparison identity mismatch")
+                artifact = stage.get("artifact")
+                if not artifact:
+                    raise ValueError("Comparison lacks integrity evidence")
+                immutable_file = repo_root / artifact["path"]
+                if not immutable_file.resolve().is_relative_to(repo_root.resolve()):
+                    raise ValueError("Diff artifact path escapes repository")
+                # A checked-in diff is a valid restoration only if its bytes match
+                # the immutable evidence digest (local artifact stores are optional).
+                if immutable_file.exists():
+                    diff_file = immutable_file
+                if sha256(diff_file.read_bytes()) != artifact["sha256"]:
+                    raise ValueError("Diff integrity failure")
+                if stage["status"] == "unchanged" and diff_file.stat().st_size:
+                    raise ValueError("Unchanged comparison has nonempty diff")
+                if stage["status"] == "changed" and not diff_file.stat().st_size:
+                    raise ValueError("Changed comparison has empty diff")
+            elif not diff_file.is_file() or not diff_file.stat().st_size:
+                raise ValueError(f"Comparison unavailable: {diff_file} (legacy empty/absent diffs are not proof of unchanged)")
+            normalized = normalize_diff(diff_file.read_text(), arch, scope)
+            patches.append(normalized)
+            previous = version["version"]
+    except (OSError, ValueError, KeyError) as error:
+        print(f"Error: {error}")
+        return False
+    print(f"Reconstruction scope: {scope['scope']} ({', '.join(directories)} + package.json; exclusions apply).")
+    print("This is NOT a full application reconstruction or verified compatibility.")
+    if dry_run:
+        print(f"Inputs available for {target_version} ({arch}); {len(patches)} patch steps. Patches not applied.")
+        return True
+    try:
+        copy_scope(base_source, output_dir, scope)
+        for content in patches:
+            if not content.strip():
+                continue
+            result = subprocess.run(
+                ["patch", "-p0", "--forward", "--batch"],
+                input=content, cwd=output_dir, capture_output=True, text=True,
+            )
+            if result.returncode != 0:
+                raise ValueError(f"Patch failed: {result.stdout}\n{result.stderr}")
+            remove_explicit_deletions(content, output_dir)
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}")
+        if output_dir.exists():
             shutil.rmtree(output_dir)
-            return False
-        
-        print(f"  Applying diff: {v['diff_path']}/{diff_filename}...")
-        
-        # Apply the diff using patch command
-        # We need to handle the absolute paths in the diff files
-        result = subprocess.run(
-            ["patch", "-p0", "--forward", "--batch"],
-            input=diff_file.read_text(),
-            cwd=output_dir,
-            capture_output=True,
-            text=True
-        )
-        
-        if result.returncode != 0:
-            # Try with strip level adjustment for path handling
-            print(f"    Standard patch failed, trying alternative approach...")
-            success = apply_diff_manual(repo_root, diff_file, output_dir, arch)
-            if not success:
-                print(f"    Error applying diff: {result.stderr}")
-                return False
-    
-    print(f"Successfully reconstructed {target_version} to {output_dir}")
+        return False
+    print(f"Reconstructed {target_version} {scope['scope']} to {output_dir}; frontend was not copied unless explicitly in scope.")
     return True
+
+
+def reconstruction_scope(repo_root, chain):
+    if "reconstruction" in chain:
+        return chain["reconstruction"]
+    config_file = repo_root / "config.json"
+    config = json.loads(config_file.read_text()) if config_file.exists() else {}
+    return {"scope": "backend-only", "include_directories": config.get("diff_include_directories", ["dist-electron"]),
+            "excluded_patterns": DIFF_EXCLUDES}
+
+
+def copy_scope(source, destination, scope):
+    destination.mkdir(parents=True)
+    for name in [*scope["include_directories"], "package.json"]:
+        relative = Path(name)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("Invalid reconstruction scope")
+        item = source / relative
+        if item.is_symlink() or any(p.is_symlink() for p in item.rglob("*")):
+            raise ValueError("Symlinks are unsupported in reconstruction inputs")
+        target = destination / relative
+        if item.is_dir():
+            shutil.copytree(item, target, ignore=shutil.ignore_patterns(*scope.get("excluded_patterns", DIFF_EXCLUDES)))
+        elif item.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, target)
+
+
+def unified_headers(content):
+    """Locate file headers without mistaking header-like hunk content for metadata."""
+    lines = content.splitlines()
+    headers = []
+    old_remaining = new_remaining = 0
+    for index, line in enumerate(lines):
+        if old_remaining or new_remaining:
+            if line.startswith("\\"):
+                continue
+            prefix = line[:1]
+            old_remaining -= prefix in (" ", "-")
+            new_remaining -= prefix in (" ", "+")
+            if prefix not in (" ", "-", "+") or min(old_remaining, new_remaining) < 0:
+                raise ValueError("Invalid unified diff hunk")
+            continue
+        if line.startswith("@@"):
+            match = re.match(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@", line)
+            if not match:
+                raise ValueError("Invalid unified diff hunk header")
+            old_remaining = int(match.group(1) or 1)
+            new_remaining = int(match.group(2) or 1)
+        elif line.startswith("--- "):
+            if index + 1 >= len(lines) or not lines[index + 1].startswith("+++ "):
+                raise ValueError("Missing unified diff target header")
+            headers.append((index, index + 1))
+    if old_remaining or new_remaining:
+        raise ValueError("Incomplete unified diff hunk")
+    return headers
+
+
+def normalize_diff(content, arch, scope):
+    lines = []
+    header_pairs = unified_headers(content)
+    header_indices = {index for pair in header_pairs for index in pair}
+    for index, line in enumerate(content.splitlines()):
+        if line.startswith("diff "):
+            continue
+        if index in header_indices:
+            raw = line[4:].split("\t", 1)[0]
+            if raw == "/dev/null":
+                lines.append(line)
+                continue
+            marker = f"/{arch}_code/"
+            path = raw.split(marker, 1)[-1] if marker in raw else raw
+            relative = Path(path)
+            if relative.is_absolute() or ".." in relative.parts or path.startswith('"'):
+                raise ValueError("Unsafe or unsupported patch path")
+            if not relative.parts or not any(
+                relative == Path(root) or relative.is_relative_to(Path(root))
+                for root in [*scope["include_directories"], "package.json"]
+            ):
+                raise ValueError(f"Patch path outside reconstruction scope: {path}")
+            if any(fnmatch.fnmatch(part, pattern) for part in relative.parts
+                   for pattern in scope.get("excluded_patterns", DIFF_EXCLUDES)):
+                raise ValueError(f"Patch touches excluded content: {path}")
+            suffix = "\t" + line.split("\t", 1)[1] if "\t" in line else ""
+            # Legacy diff -N encodes absent files with epoch timestamps.
+            absent = False
+            if suffix:
+                try:
+                    absent = date_parser.parse(suffix.strip()).timestamp() == 0
+                except (ValueError, OverflowError):
+                    pass
+            line = line[:4] + ("/dev/null" if absent else relative.as_posix()) + suffix
+        lines.append(line)
+    if content.strip() and not header_pairs:
+        raise ValueError("Not a unified text patch")
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def remove_explicit_deletions(content, output_dir):
+    lines = content.splitlines()
+    for old_index, new_index in unified_headers(content):
+        if lines[new_index][4:].split("\t", 1)[0] != "/dev/null":
+            continue
+        target = output_dir / lines[old_index][4:].split("\t", 1)[0]
+        if not target.resolve().is_relative_to(output_dir.resolve()):
+            raise ValueError("Deletion path escapes reconstruction output")
+        if target.exists():
+            if not target.is_file() or target.stat().st_size:
+                raise ValueError("Deletion patch left a nonempty target")
+            target.unlink()
 
 
 def apply_diff_manual(repo_root: Path, diff_file: Path, output_dir: Path, arch: str) -> bool:
@@ -232,57 +369,19 @@ def apply_diff_manual(repo_root: Path, diff_file: Path, output_dir: Path, arch: 
     Apply a diff file by parsing it and handling paths manually.
     This handles the absolute paths in the generated diffs.
     """
-    content = diff_file.read_text()
-    
-    # The diffs use absolute paths - we need to extract relative file paths
-    # Example: /Users/.../releases/v1.5.0/mac-arm64_code/dist/file.js
-    # We want: dist/file.js
-    
-    import re
-    
-    # Find the code directory pattern
-    code_dir_pattern = rf"/{arch}_code/"
-    
-    # Create a modified diff with relative paths
-    modified_lines = []
-    for line in content.split('\n'):
-        if line.startswith('---') or line.startswith('+++'):
-            # Extract the relative path after the _code/ directory
-            if code_dir_pattern in line:
-                parts = line.split(code_dir_pattern)
-                if len(parts) >= 2:
-                    # Get everything after _code/ up to the tab (timestamp)
-                    rel_path = parts[1].split('\t')[0]
-                    prefix = '--- ' if line.startswith('---') else '+++ '
-                    # Handle /dev/null for new/deleted files
-                    if '/dev/null' in line:
-                        modified_lines.append(line)
-                    else:
-                        modified_lines.append(f"{prefix}{rel_path}")
-                else:
-                    modified_lines.append(line)
-            elif '/dev/null' in line:
-                modified_lines.append(line)
-            else:
-                modified_lines.append(line)
-        elif line.startswith('diff -ruN'):
-            # Skip the diff command line header - not needed for patch
-            continue
-        else:
-            modified_lines.append(line)
-    
-    modified_diff = '\n'.join(modified_lines)
-    
-    # Apply the modified diff
+    modified_diff = normalize_diff(diff_file.read_text(), arch, reconstruction_scope(repo_root, {}))
     result = subprocess.run(
-        ["patch", "-p0", "--forward", "--batch", "--ignore-whitespace"],
+        ["patch", "-p0", "--forward", "--batch"],
         input=modified_diff,
         cwd=output_dir,
         capture_output=True,
         text=True
     )
     
-    return result.returncode == 0
+    if result.returncode == 0:
+        remove_explicit_deletions(modified_diff, output_dir)
+        return True
+    return False
 
 
 def verify_diffs(repo_root: Path, chain: dict, architecture: Optional[str] = None) -> bool:
@@ -291,20 +390,23 @@ def verify_diffs(repo_root: Path, chain: dict, architecture: Optional[str] = Non
     
     Compares reconstructed versions against actual stored versions.
     """
-    import tempfile
-    
     arch = architecture or chain["primary_architecture"]
     print(f"Verifying diff chain for architecture: {arch}")
     print("-" * 60)
     
     all_valid = True
     versions = chain["versions"]
+    if len(versions) < 2:
+        print("No comparisons available; nothing verified.")
+        return False
     
     for v in versions[1:]:  # Skip base version
         print(f"\nVerifying {v['version']}...")
         
-        with tempfile.TemporaryDirectory() as tmpdir:
-            output_dir = Path(tmpdir) / "reconstructed"
+        workspace = repo_root / f".verification-{uuid.uuid4().hex}"
+        workspace.mkdir()
+        try:
+            output_dir = workspace / "reconstructed"
             
             # Reconstruct the version
             success = reconstruct_version(
@@ -320,12 +422,13 @@ def verify_diffs(repo_root: Path, chain: dict, architecture: Optional[str] = Non
             actual_dir = repo_root / v["source_path"] / f"{arch}_code"
             
             if not actual_dir.exists():
-                print(f"  SKIPPED: Actual version not found at {actual_dir}")
+                print(f"  UNAVAILABLE: Actual version not found at {actual_dir}")
+                all_valid = False
                 continue
-            
-            # Use diff to compare directories
+            expected_dir = workspace / "expected"
+            copy_scope(actual_dir, expected_dir, reconstruction_scope(repo_root, chain))
             result = subprocess.run(
-                ["diff", "-rq", str(output_dir), str(actual_dir)],
+                ["diff", "-rq", str(output_dir), str(expected_dir)],
                 capture_output=True,
                 text=True
             )
@@ -336,10 +439,12 @@ def verify_diffs(repo_root: Path, chain: dict, architecture: Optional[str] = Non
                 print(f"  MISMATCH: Reconstructed version differs from actual")
                 print(f"  {result.stdout[:500]}")
                 all_valid = False
+        finally:
+            shutil.rmtree(workspace)
     
     print()
     if all_valid:
-        print("All diffs verified successfully!")
+        print("All available backend/filtered comparisons verified; not full application compatibility.")
     else:
         print("Some diffs failed verification.")
     
@@ -420,7 +525,7 @@ def make_portable_diffs(repo_root: Path, chain: dict, output_dir: Path) -> None:
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Apply diffs to reconstruct versions",
+        description="Reconstruct backend/filtered code only; baseline and all comparisons required",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__
     )
@@ -440,7 +545,7 @@ def main():
     chain_parser.add_argument("to_version", help="Ending version")
     
     # reconstruct command
-    recon_parser = subparsers.add_parser("reconstruct", help="Reconstruct a version")
+    recon_parser = subparsers.add_parser("reconstruct", help="Reconstruct declared backend/filtered scope")
     recon_parser.add_argument("version", help="Version to reconstruct")
     recon_parser.add_argument("output", help="Output directory")
     recon_parser.add_argument("--arch", help="Architecture (default: primary)")
@@ -490,4 +595,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
