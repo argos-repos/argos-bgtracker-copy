@@ -2,7 +2,7 @@
 
 [![Track BGTracker Releases](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml/badge.svg)](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
 
-Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker) releases with version-to-version code diffs. BuyingAIO owns and maintains its application source separately. This repository supplies **review inputs, not automatic application replacements or verified compatibility**.
+Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker) releases with version-to-version code diffs. CooksAIO owns and maintains its application source separately. This repository supplies **review inputs, not automatic application replacements or verified compatibility**.
 
 <!-- STATUS:START - Do not remove or modify this section -->
 ## 📊 Status
@@ -31,29 +31,35 @@ file's top-level `last_check`. JSON is compared semantically without that field;
 other Markdown bytes are preserved. Missing/malformed fields, unrecognized
 changes, and changes to versions, evidence, manifests, schemas, or source are
 never discarded as heartbeats, even when timestamps change alongside them.
+Both legacy and current rendered layouts are recognized strictly. The current
+observed/captured/adopted/compatibility rows and required/optional policy paragraph
+remain substantive comparison data; only their existing clock fields are ignored.
 The ephemeral Actions runner need not commit a no-change check; its publication
 summary records the decision and current UTC observation time instead.
 Same-version repairs receive capture-refresh titles rather than an empty
 “new release” message.
 
 See [repository history and recovery provenance](docs/HISTORY.md) for the curated
-milestones and the boundary between historical evidence and current publication.
+milestones, current archive availability, and the boundary between historical
+evidence and current publication. Retained reference IDs and checksums do not
+guarantee recoverability; the original backup was deleted at the maintainer's request.
 
 ## Features
 
 - **Automated Tracking** — GitHub Actions checks for new releases weekly (Sundays at midnight UTC)
-- **Multi-Architecture** — Extracts code from macOS (arm64/x64), Windows, and Linux (.deb) binaries
+- **Explicit Platform Policy** — macOS arm64/x64 and Windows are required; Linux remains an optional observation, including historical evidence
+- **Bounded Stable Selection** — Captures only GitHub's latest stable release plus one predecessor; isolated exact-tag captures never update current aliases
 - **Lean Mode** — Downloads binaries, extracts code, then deletes binaries to save space
 - **Code Extraction** — Extracts JavaScript source from Electron `.asar` archives
 - **Diff Generation** — Recovers required predecessor extraction on fresh runners; reports each platform as changed, unchanged, unavailable, or failed
 - **Frontend Snapshot** — Keeps the latest successfully captured frontend in `current_frontend/` and a coherent beautified/raw-fallback copy in `current_frontend_beautified/`
-- **Capture Manifests** — Immutable, schema-versioned provenance and completeness records; incomplete latest captures are retried
+- **Capture Manifests** — Immutable v2 records with verified download metadata, extracted-tree hashes, predecessor inputs, and required-platform completeness; v1 remains readable without rewriting historical bytes
 - **Index Maintenance** — Auto-updates `INDEX.md` and `README.md` with release status
 
 ## Prerequisites
 
 - **Python 3.9+** (CI uses 3.11)
-- **Node.js** compatible with the selected `@electron/asar` and `js-beautify` versions. The existing `npx` paths resolve unpinned tools; successful extraction/beautification is not reproducible-build verification.
+- **Node.js 20+** (CI uses 22.1.0). `package-lock.json` locks `@electron/asar@3.4.1`, `js-beautify@1.15.4`, and their transitive dependencies. Install with `npm ci --ignore-scripts --no-audit --no-fund`. No `npx` network resolution or alternate extractor fallback occurs during capture.
 - **7zip** (required for Windows `.exe` and Linux `.deb` extraction)
   - macOS: `brew install p7zip`
   - Linux: `apt install p7zip-full`
@@ -69,8 +75,17 @@ milestones and the boundary between historical evidence and current publication.
 ├── diff_chain.json             # Ordered version chain (auto-generated)
 ├── diff_chain.schema.json      # JSON Schema for diff_chain.json
 ├── capture_manifest.py         # Canonical hashing, validation, immutable publication
-├── manifest.schema.json        # Producer manifest v1 interface
+├── manifest.schema.json        # Producer manifest v2 interface
+├── manifest.v1.schema.json     # Read-only legacy v1 contract
+├── capture-status.schema.json  # Observed/captured/adopted discovery status v1
+├── capture-status.json         # Generated mutable status; adoption is always external
+├── release_selection.py        # Stable-only selection and required/optional policy
+├── capture_tools.py            # Locked local tool commands; never starts the vendor app
+├── package-lock.json           # Exact first-party capture-tool dependency graph
 ├── capture-index.json          # Generated mutable version → latest manifest reference
+├── isolated-capture-index.schema.json # Separate non-default reference-list contract v1
+├── isolated-capture-index.json  # Generated version → ordered list of isolated references
+├── isolated-capture-work/       # Isolated extraction/diff workspace (gitignored)
 ├── manifests/<version>/<sha256>.json # Generated immutable metadata-only captures
 ├── capture-artifacts/          # Local content-addressed evidence (gitignored)
 ├── INDEX.md                    # Master index of releases (auto-generated)
@@ -102,9 +117,17 @@ milestones and the boundary between historical evidence and current publication.
         └── app_code_linux.diff     # Linux diff
 ```
 
-> **Current limitations:** Existing snapshots are v1.65.3, and the last two historical comparison directories contain summaries only. Those summaries do **not** prove unchanged code or complete comparisons. Per-version `*_code/` directories and the reconstruction baseline are gitignored and absent on fresh checkout. Historical metadata is not retroactively certified. No existing release artifacts or state were regenerated by this implementation.
+> **Current limitations:** Existing snapshots identify v1.65.3; a version label alone does **not** prove a complete capture or application backend parity. Historical summary-only comparisons do not prove unchanged code. Per-version `*_code/` directories, content-addressed artifacts, and the reconstruction baseline are gitignored and absent on fresh checkout. Historical metadata is not retroactively certified. Implementation changes do not recapture releases or certify application adoption.
+
+At implementation time, the official v1.65.3 release publishes macOS arm64/x64 ZIPs
+and a Windows installer, but no Linux `.deb`. The v2 policy therefore records Linux
+as `unavailable / asset_missing`, rather than making the required macOS/Windows
+capture perpetually incomplete. An optional platform is not a supported-platform or
+compatibility promise.
 
 `current_frontend*/version.json` identifies the actual captured version, which may lag the latest release after extraction failure. A matching version alone is insufficient: both snapshots require explicit success in the current capture attempt, so missing/empty frontend input on a same-tag retry cannot reuse stale snapshots as available. Raw fallback is labeled `transformation: "raw-fallback"` and does not count as successful beautification. Snapshot pairs are staged together and rolled back on handled errors; an interrupted filesystem transaction leaving `.previous` directories requires inspection/restoration before retry.
+Legacy extracted-code presence alone no longer triggers an unverified alias
+backfill; a fresh identity-validated capture must populate missing aliases.
 
 ## Setup
 
@@ -133,12 +156,13 @@ The existing scheduled capture workflow writes only this tracker repository. PR 
 
    ```bash
    pip install -r requirements.txt
+   npm ci --ignore-scripts --no-audit --no-fund
    ```
 
 3. Run once:
 
    ```bash
-   python tracker.py --once
+   python tracker.py --once --latest-only
    ```
 
 4. Or run with continuous polling:
@@ -153,10 +177,84 @@ The existing scheduled capture workflow writes only this tracker repository. PR 
 |------|-------------|
 | `--once` | Run a single check and exit |
 | `--interval N` | Poll every N minutes (continuous mode) |
-| `--reprocess` | Explicitly clear legacy tracking state and reprocess all releases (potentially large downloads); immutable manifests remain |
+| `--latest-only` | Default: latest stable release and at most one predecessor, never historical bulk capture |
+| `--expect-latest TAG` | Stop before asset downloads if the latest endpoint no longer matches this exact stable tag |
+| `--predecessor TAG` | Use this exact older stable release as comparison input; only two release metadata requests |
+| `--capture-version TAG` | Isolated exact stable capture; publishes only a non-default reference, never modifies shared tracking, default capture index, frontend aliases, release metadata/diffs, or discovery status. Without `--predecessor`, captures baseline inputs only |
+| `--architectures A,B` | Capture-only architecture subset for isolated captures; selected platforms become required, first becomes primary. Repository-wide policy and publication mappings are unchanged |
+| `--force-capture` | Explicitly retry selected capture even if required stages already completed |
+| `--reprocess` | Deprecated alias for `--force-capture`; no longer clears history or downloads historical releases |
 | `--config PATH` | Use a custom config file |
 | `--keep-binaries` | Keep binaries after extraction (override config) |
 | `--regenerate-diffs` | Regenerate all diffs from existing extracted code |
+
+### Bounded latest and migration inputs
+
+After the implementation has been committed/reachable, these are the bounded
+acquisition commands (not run as part of implementation validation):
+
+```bash
+# Authoritative latest, with exactly v1.65.2 as predecessor.
+# Downloads only published configured assets for the two versions.
+python tracker.py --once --latest-only --expect-latest v1.65.3 --predecessor v1.65.2
+python capture_manifest.py --require-artifacts
+
+# Isolated old baseline for source-owned three-way review; one asset only.
+python tracker.py --once --capture-version v1.50.2 --architectures mac-arm64
+python capture_manifest.py --require-artifacts
+```
+
+The first command checks the **current** `/releases/latest` result and stops before
+downloads if it is no longer v1.65.3. To select
+that exact pair regardless of a future upstream release, use
+`--capture-version v1.65.3 --predecessor v1.65.2`; isolated captures intentionally
+leave current aliases untouched and therefore are not complete snapshot captures.
+The baseline command publishes an intentionally **incomplete release manifest**
+(no predecessor comparisons or current snapshots), while retaining verified,
+content-addressed extraction inputs. It exits successfully only when all requested
+baseline extractions succeeded. It neither traverses v1.50.1 nor changes latest
+observed/captured status. Its working trees, metadata, and optional comparisons live
+under gitignored `isolated-capture-work/`, not the shared release/diff directories.
+It does not replace a richer historical tracked record or default manifest—even
+when capturing the same version with a smaller architecture subset.
+The latest manifest's `predecessor` object seals the
+v1.65.2 input trees and official metadata; it does not pretend v1.65.2 underwent its
+own frontend/comparison capture.
+
+**Retrieve isolated baseline evidence:** `isolated-capture-index.json` has its own
+schema v1 and stores `captures[version]` as an ordered list of distinct immutable
+`{path, sha256}` references. Default `capture-index.json` still stores one active
+reference per version and is never changed by an isolated capture. References
+append without removing earlier ones; repeating an identical manifest is a no-op.
+For the first bounded baseline capture above:
+
+```python
+import json
+from pathlib import Path
+from capture_manifest import load_manifest, verify_artifacts
+
+root = Path.cwd()
+references = json.loads((root / "isolated-capture-index.json").read_text())["captures"]["v1.50.2"]
+reference = references[-1]  # Most recently added distinct isolated manifest.
+manifest = load_manifest(root, reference)
+assert set(manifest["architectures"]) == {"mac-arm64"}
+stage = manifest["architectures"]["mac-arm64"]["extraction"]
+assert stage["status"] == "available"
+verify_artifacts(root, manifest)
+baseline_tree = root / stage["artifact"]["path"]
+print(reference, baseline_tree / "dist-electron")
+```
+
+When several isolated profiles exist for a version, inspect their platform policy,
+upstream identity, and predecessor before selecting/pinning a reference. The
+programmatic `ReleaseTracker.run_once()` return value also supplies the exact
+attempt's reference as `results[0]["capture"]`; do not infer it from the default
+tracked-release record. Neither index approves application compatibility.
+
+`--once` latest mode exits nonzero when required readiness is incomplete, even
+though it preserves truthful failure evidence. The scheduled workflow validates
+and publishes meaningful available evidence, then marks the run failed; it never
+converts that failure into a green readiness claim.
 
 ## Configuration
 
@@ -170,11 +268,12 @@ Edit `config.json` to customize behavior:
   "releases_dir": "releases",
   "diffs_dir": "diffs",
   "tracked_releases_file": "tracked_releases.json",
+  "release_selection": {"mode": "latest", "max_metadata_pages": 2},
   "architectures": [
-    { "name": "mac-arm64", "pattern": "BGTracker-mac-arm64.zip", "type": "mac-zip" },
-    { "name": "mac-x64", "pattern": "BGTracker-mac-x64.zip", "type": "mac-zip" },
-    { "name": "windows", "pattern": "BGTracker-Setup.exe", "type": "windows-nsis" },
-    { "name": "linux", "pattern": "BGTracker-linux-amd64.deb", "type": "linux-deb" }
+    { "name": "mac-arm64", "pattern": "BGTracker-mac-arm64.zip", "type": "mac-zip", "required": true },
+    { "name": "mac-x64", "pattern": "BGTracker-mac-x64.zip", "type": "mac-zip", "required": true },
+    { "name": "windows", "pattern": "BGTracker-Setup.exe", "type": "windows-nsis", "required": true },
+    { "name": "linux", "pattern": "BGTracker-linux-amd64.deb", "type": "linux-deb", "required": false }
   ],
   "primary_architecture": "mac-arm64",
   "retain_directories": ["dist-electron", "dist"],
@@ -193,7 +292,8 @@ Edit `config.json` to customize behavior:
 
 | Option | Description |
 |--------|-------------|
-| `architectures` | List of architectures to track with their asset patterns and types |
+| `architectures` | Unique platform names, exact asset filenames/types, and `required` boolean. Omitted `required` defaults to true for old configurations; the primary architecture must be required |
+| `release_selection.max_metadata_pages` | Bound on release-list metadata requests, 1–10 pages of 100 (default 2), in addition to `/latest`. Chooses the highest earlier stable version in that window. Specify `--predecessor` when an exact pair is required |
 | `primary_architecture` | Which architecture to use for primary diff file (`app_code.diff`) |
 | `retain_directories` | Directories to keep after extraction (default: `["dist-electron", "dist"]`). Set to `null` to keep everything |
 | `diff_include_directories` | Directories to include in diffs (default: `["dist-electron"]`). Set to `null` to diff everything |
@@ -219,7 +319,8 @@ Edit `config.json` to customize behavior:
 
 ## Storage Efficiency
 
-The lean mode downloads all architectures, extracts backend + frontend code, then cleans up:
+The lean mode downloads published configured assets for at most the target and one
+predecessor, extracts backend + frontend code, then cleans up:
 
 | Mode | Per-Version Storage | Notes |
 |------|---------------------|-------|
@@ -230,9 +331,14 @@ The lean mode downloads all architectures, extracts backend + frontend code, the
 
 The `current_frontend/` and `current_frontend_beautified/` directories add ~1-2 MB total and are overwritten with each new release (not accumulated).
 
-New captures also retain content-addressed evidence locally in `capture-artifacts/`. This grows over time and is **gitignored**, not guaranteed present in a checkout. Setting repository variable `STORE_CAPTURE_ARTIFACTS=true` opts into a 30-day GitHub Actions artifact upload; first review authorization, access, retention, and rights. No external storage is configured by default. Restoring authorized predecessor code or binary assets can reduce downloads, but cached extraction identities must match the release/asset metadata. Missing prerequisites or unavailable assets remain explicit incomplete stages.
+New captures also retain content-addressed evidence locally in `capture-artifacts/`, including the target **and predecessor's extracted trees**. This grows over time and is **gitignored**, not guaranteed present in a checkout. Setting repository variable `STORE_CAPTURE_ARTIFACTS=true` opts into a 30-day GitHub Actions artifact upload; first review authorization, access, retention, and rights. No external storage is configured by default. Cached extraction identities must match the release/asset metadata, extraction-tool lock hash, retention policy, and current extracted-tree hash. Legacy/unverified or tampered caches are not trusted. Required missing/failed inputs remain incomplete; optional absence remains visible without blocking required completeness.
 
-Manifests describe availability **at capture time**, not permanent artifact hosting. A complete capture means all configured architectures extracted and compared and both matching snapshots were produced. It does not mean patches were reconstructed/tested, vendor assets are signed/authentic, dependencies are safe, or BuyingAIO is compatible.
+Manifests describe availability **at capture time**, not permanent artifact hosting.
+In **v2**, complete means every explicitly **required** platform extracted and
+compared, and both matching snapshots were produced. **v1 retains its original
+all-configured-platforms meaning**. Neither means patches were reconstructed/tested,
+vendor assets are signed/authentic, dependencies are safe, or the companion app
+has full backend feature/behavior parity.
 
 ## Viewing Diffs
 
@@ -256,7 +362,7 @@ Reconstruction copies only declared diff directories plus `package.json`, with t
 
 Intentionally truncated zero-byte target files are preserved. Only explicit deletion headers (`/dev/null`, or legacy `diff -N` epoch metadata) authorize removal; header-like text inside a hunk is not deletion metadata.
 
-## Manifest handoff contract (v1)
+## Manifest handoff contract (v2, with v1 read compatibility)
 
 `capture-index.json` contains:
 
@@ -264,16 +370,26 @@ Intentionally truncated zero-byte target files are preserved. Only explicit dele
 {"schema_version":1,"captures":{"vX.Y.Z":{"path":"manifests/vX.Y.Z/<sha256>.json","sha256":"<sha256>"}}}
 ```
 
-The index is a discovery hint, **not an approval or immutable lock**. The companion should pin a reviewed manifest path/hash and tracker git revision in its own integration lock, record source-owned patches/tests in its own ledger, and reject unsupported schemas or failed hash validation.
+The index remains **schema v1**; it indexes both manifest v1 and v2 references.
+It is a discovery hint, **not an approval or immutable lock**. The companion should
+pin a reviewed manifest path/hash and tracker git revision in its own integration
+lock, record source-owned patches/tests in its own ledger, and reject unsupported
+schemas or failed hash validation. Raw v1 manifest bytes and producer identifiers
+are never upgraded in place; the original contract is in `manifest.v1.schema.json`.
+Isolated exact captures use the separate `isolated-capture-index.schema.json`
+contract and do not promote their references into this default index.
 
 Manifest contents are defined by [`manifest.schema.json`](manifest.schema.json):
 
 - `upstream`: repository, version/tag, release ID, publish time, release URL, and stable asset metadata (nullable IDs/digests are explicitly unknown).
-- `producer`: capture checkout git SHA, dirty flag, script/config hashes, Python/tool information. The git SHA is the checkout before generated-output commits, not the later commit containing the manifest.
-- `architectures.<name>.extraction`: `available`, `unavailable`, or `failed`; `comparison`: `changed`, `unchanged`, `unavailable`, or `failed`, predecessor/target, reason, and immutable artifact reference. An empty patch is usable only with a successful `unchanged` stage.
+- `producer`: capture checkout git SHA, dirty flag, script/config/lockfile hashes, actual Python/Node/7zip/diff versions and pinned extraction/beautification tools. The git SHA is the checkout before generated-output commits, not the later commit containing the manifest. A locked parser/formatter does not establish reproducible vendor builds.
+- `platform_policy`: disjoint, exhaustive `required`/`optional` architecture lists, and required `primary`.
+- `architectures.<name>.extraction`: `available`, `unavailable`, or `failed`, reason, immutable extracted-tree artifact, and download `verification` (asset ID/name, observed byte size/SHA256, `size_verified`, `digest_verified`). An available extraction requires evidence bound to an upstream asset. Every supplied official size and SHA256 digest is checked **before extraction**, including cached binaries. Unsupported/malformed digests fail; missing upstream checks are explicitly false rather than invented.
+- `architectures.<name>.comparison`: `changed`, `unchanged`, `unavailable`, or `failed`, predecessor/target, reason, and immutable artifact reference. A usable comparison requires both extraction inputs. An empty patch is usable only with `unchanged` and the empty-file SHA256.
+- `predecessor`: null, or official `upstream` metadata and per-architecture verified extraction stages/artifacts. This retains bounded predecessor review inputs without moving aliases or traversing its own predecessor.
 - `snapshots.raw` and `.beautified`: actual `version`, status/reason, and artifact reference. Older snapshots never count toward a new release's completeness.
 - `last_usable_comparisons`: latest successful comparison known from manifests through this release, per architecture. Absent entries are unknown; legacy summary-only history is not promoted to evidence.
-- `completeness`: exact required stage paths and aggregate boolean. No predecessor, any unavailable/failed stage, or beautification fallback means incomplete.
+- `completeness`: exact required platform stage paths plus both snapshot paths, and aggregate boolean. No predecessor, any unavailable/failed **required** stage, or beautification fallback means incomplete. Optional stages remain explicit and are not compatibility approvals.
 - `compatibility`: always `{"status":"unverified","requires_review":true}`.
 - `reconstruction`: scope, included directories, exclusions, `baseline_required:true`, `verified:false`.
 
@@ -283,7 +399,32 @@ Manifest and file-artifact bytes are written, flushed, and verified in same-dire
 
 Artifacts have `{path, sha256, hash_algorithm, storage:"local"}`. `sha256` hashes file bytes. `sha256-tree-v1` hashes canonical JSON of a path-sorted array of `{path, size, sha256}` for **every regular file**, including `version.json`, using POSIX-relative paths, byte sizes, and file-byte SHA256. File mtimes/directories are omitted; symlinks are rejected. Recompute this digest after any authorized artifact restoration. A hash proves content identity, not authenticity, ownership, or compatibility.
 
-**Retries:** newest incomplete or previously legacy/unmanifested captures are retried when they remain the newest known release. Changed release IDs, asset metadata, or configuration also trigger a fresh attempt for the newest capture. Required predecessors always pass through identity-aware extraction/cache validation, even when code directories already contain bytes, without being added as new releases or updating frontend aliases. Missing predecessor metadata or unsuccessful identity validation prevents a usable capture comparison. Historical incomplete captures are not automatically redownloaded. `--regenerate-diffs` is local-only comparison work and invalidates tracked completeness; it does not rewrite immutable capture records.
+**Discovery:** `capture-status.json` (schema v1) separates `latest_observed`
+(official upstream identity), `latest_attempt` (manifest reference and completeness),
+and `latest_captured` (most recent required-complete manifest). `latest_adopted`
+is always `{"status":"external","version":null}`: only the application's reviewed
+ledger may declare adoption. Compatibility stays `unverified`. A same-tag asset
+replacement can make observed identity differ from the last complete capture.
+Consumers must compare the **full upstream identity**, not just version strings,
+and inspect the current attempt, policy, and immutable manifest. Discovery has no
+timestamp heartbeat of its own. A lower upstream latest is observed but is not
+captured over newer known evidence; prereleases/drafts are never auto-selected.
+
+**Retries:** only the newest selected incomplete or legacy/unmanifested capture is
+retried. Completed required platforms plus optional Linux absence/failure do not
+trigger another capture, snapshot refresh, or download. Changed upstream identities,
+including newly published optional assets, predecessor metadata, or configuration
+trigger a fresh attempt. Required-stage failures retry on subsequent polls; valid
+identity/tree caches avoid redownloading completed platforms. Use `--force-capture`
+for an explicit same-input repair (including after tool/source changes). The
+predecessor is always identity-validated before comparison. Historical releases
+are never downloaded merely because they are untracked. `--regenerate-diffs` is
+local-only comparison work and invalidates tracked completeness without rewriting
+immutable records. Recovered Linux comparisons remain in `last_usable_comparisons`
+when available; absence is never promoted to `unchanged`.
+Extraction tree hashing, identity publication, and immutable extraction-artifact
+publication are scoped per platform: an optional Linux integrity failure remains
+a Linux failure instead of discarding successful required macOS/Windows stages.
 
 **Opt-in proposal:** after review and committing an actual capture, set repository variable `ENABLE_REVIEW_HANDOFF=true` and manually run **Propose reviewed upstream handoff** with its path and SHA256. It validates the metadata, then creates/updates a draft review issue in **this tracker repository**, idempotent by digest. It does not approve compatibility, copy vendor code, dispatch to the companion, or publish application artifacts. The companion owns its notification consumer, integration decisions, and tests. No remote action is needed for local development.
 
@@ -292,10 +433,23 @@ Artifacts have `{path, sha256, hash_algorithm, storage:"local"}`. `sha256` hashe
 ```bash
 python -m pytest -q --basetemp=.pytest-work
 python capture_manifest.py
+# Optional only when all locally referenced authorized evidence is present:
+python capture_manifest.py --require-artifacts
 ```
 
-Tests use offline fixtures, disable network/`npx`, and cover recovery, stage truthfulness, failures/retries, schema/hash consistency, snapshot coherence, reconstruction scope, and conservative heartbeat suppression. `python publication.py` inspects already-staged changes without staging, committing, or contacting a remote; it does not inspect unstaged/untracked content. Install pytest only if the existing runner is missing. The validator checks committed manifests/index without downloads and makes no compatibility claim.
+Tests use offline synthetic fixtures, disable network and capture-tool execution,
+and cover optional Linux/required failures, bounded stable selection, checksum
+rejection, v1 read compatibility, stage/hash consistency, tool provenance, snapshot
+coherence, reconstruction scope, and conservative heartbeat suppression.
+`python publication.py` inspects already-staged changes without staging, committing,
+or contacting a remote; it does not inspect unstaged/untracked content. Install
+pytest only if the existing runner is missing. The validator checks manifests,
+both reference indexes, and discovery status without downloads. `--require-artifacts` additionally
+rehashes every referenced local artifact, failing on missing/corrupt bytes. Neither
+mode makes any application compatibility claim. Extraction only runs locked archive
+parsers/formatters and system archive/diff tools, never vendor Electron, vendor
+backend modules, account APIs, or user databases.
 
 ## License
 
-The tracked software (BGTracker) is owned by its respective developers. Capture/extraction, retention, redistribution, and reverse engineering may be restricted by applicable licenses, terms, and law. Repository visibility is not permission to redistribute vendor bundles or incorporate vendor code into BuyingAIO. Retain only authorized research artifacts and metadata, review rights before enabling storage/notifications, and implement the companion using its own maintained source. This repository grants no additional rights in upstream software.
+The tracked software (BGTracker) is owned by its respective developers. Capture/extraction, retention, redistribution, and reverse engineering may be restricted by applicable licenses, terms, and law. Repository visibility is not permission to redistribute vendor bundles or incorporate vendor code into CooksAIO. Retain only authorized research artifacts and metadata, review rights before enabling storage/notifications, and implement the companion using its own maintained source. This repository grants no additional rights in upstream software.

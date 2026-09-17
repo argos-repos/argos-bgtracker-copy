@@ -43,7 +43,9 @@ changed content. The v1.41.0 → v1.41.1 macOS edits are header-only; its Window
 edit additionally introduces mojibake in one unchanged context line, not new
 added/removed lines. Their summaries differ only in timestamps/line endings.
 These eight artifacts were not copied. Neither were the obsolete tracker and
-workflow edits. The complete branch remains preserved in the original bundle.
+workflow edits. The complete branch was archived at recovery time, but the
+maintainer subsequently deleted the local bundle directory. The selected
+quarantined files remain available here; full branch recovery is not guaranteed.
 
 ## Quarantine boundary
 

@@ -21,6 +21,7 @@ def test_curated_milestones_preserve_original_endpoint_identity():
     assert re.fullmatch(r"[0-9a-f]{64}", archive["sha256"])
     assert archive["publishedMainRef"] == "refs/remotes/origin/main"
     assert archive["fullMetadataPreserved"] is True
+    assert archive["availability"] == "deleted-at-maintainer-request"
     assert "main" not in record["archivedBranches"]
 
 

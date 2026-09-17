@@ -44,8 +44,10 @@ releases/*/source.zip
 
 # Local immutable capture evidence; export only with explicit storage/rights review.
 capture-artifacts/
+isolated-capture-work/
 .pytest-work/
 .pytest_cache/
+node_modules/
 .verification-*/
 *.pending
 releases/*/*.extraction-identity.json

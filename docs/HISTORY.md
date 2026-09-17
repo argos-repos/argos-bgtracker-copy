@@ -15,8 +15,9 @@ forward changes; old runtime code is not merged during recovery.
 
 `history-provenance.json` records original/curated milestone IDs, tree IDs,
 retired branch heads, and the original bundle checksum. Original authorship,
-messages, early release evidence removed from the live tree, and all retired
-branch work remain in the external archive.
+messages, early release evidence removed from the live tree, and retired branch
+work were originally archived. The maintainer later deleted the local backup
+directory, so complete original-history recovery is no longer guaranteed.
 
 ## Backfill branch
 
@@ -31,34 +32,25 @@ do not change `diff_chain.json`, tracked release state, snapshot evidence, or
 compatibility status. Missing source baselines must be obtained and verified
 before promoting any recovered patch into an active reconstruction path.
 
-## External archive
+## Archive availability
 
-The maintainer's private `history-backups/buyingaio-curated-20260916/`
-directory contains:
+The maintainer requested deletion of
+`history-backups/buyingaio-curated-20260916/`, including both Git bundles,
+verification mirrors, the mapping file, receipt and operation scripts.
+The registry now records `availability: deleted-at-maintainer-request`.
 
-- `buyingaio-bgtracker-copy-original.bundle`
-- `cleanup-plan.json`, including the full original commit-group mapping
+The recovered evidence already committed in this repository is still present.
+It is only the selected quarantined subset, not a substitute for the full
+original history. Checksums and original commit IDs remain historical records;
+they do not guarantee that a recoverable bundle exists.
 
-Verify the bundle against the SHA256 in `history-provenance.json`, then run
-`git bundle verify` from an initialized repository. Retain a second secure
-owner-managed copy, not a bundle committed into this repo.
-
-Inspect old published main in a separate empty recovery repo:
-
-```sh
-git init tracker-history-recovery
-git -C tracker-history-recovery fetch /secure/path/buyingaio-bgtracker-copy-original.bundle \
-  refs/remotes/origin/main:refs/heads/archived-main
-git -C tracker-history-recovery switch archived-main
-```
-
-Other retired refs are recorded in the registry and retained under their
-original `refs/remotes/origin/` names in the bundle.
+If another copy is found, verify its checksum and original ref identities
+against the registry before using it. Do not rely on GitHub caches as a backup.
 
 ## Provenance rules
 
 Historical `producer.git_sha` and companion adoption IDs remain original
-identifiers. Resolve them through the archive; never rewrite immutable
+identifiers. Consult archive availability before attempting recovery; never rewrite immutable
 manifests to substitute new milestone SHAs. Future captures naturally record
 the current curated producer commit.
 

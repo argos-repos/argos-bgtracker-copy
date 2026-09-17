@@ -5,26 +5,34 @@
   "releases_dir": "releases",
   "diffs_dir": "diffs",
   "tracked_releases_file": "tracked_releases.json",
+  "release_selection": {
+    "mode": "latest",
+    "max_metadata_pages": 2
+  },
   "architectures": [
     {
       "name": "mac-arm64",
       "pattern": "BGTracker-mac-arm64.zip",
-      "type": "mac-zip"
+      "type": "mac-zip",
+      "required": true
     },
     {
       "name": "mac-x64",
       "pattern": "BGTracker-mac-x64.zip",
-      "type": "mac-zip"
+      "type": "mac-zip",
+      "required": true
     },
     {
       "name": "windows",
       "pattern": "BGTracker-Setup.exe",
-      "type": "windows-nsis"
+      "type": "windows-nsis",
+      "required": true
     },
     {
       "name": "linux",
       "pattern": "BGTracker-linux-amd64.deb",
-      "type": "linux-deb"
+      "type": "linux-deb",
+      "required": false
     }
   ],
   "primary_architecture": "mac-arm64",

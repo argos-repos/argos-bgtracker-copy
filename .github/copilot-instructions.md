@@ -9,9 +9,9 @@
   Never suppress a meaningful evidence, version, manifest, schema, or source
   change just because timestamps changed with it.
 - Preserve raw evidence bytes and original producer/adoption identifiers.
-  Recover old commits from the external archive recorded in
-  `history-provenance.json`; never rewrite immutable manifests to insert new
-  curated Git SHAs.
+  The original local archive was deleted at the maintainer's request; consult
+  availability in `history-provenance.json` and do not promise recovery.
+  Never rewrite immutable manifests to insert new curated Git SHAs.
 - Quarantined recovered evidence is not a verified reconstruction input or an
   approved application update. Never import old tracker runtime code as part
   of an evidence recovery.

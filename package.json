@@ -1,0 +1,11 @@
+{
+  "name": "bgtracker-capture-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "First-party capture toolchain only; never runs the upstream application",
+  "engines": {"node": ">=20"},
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "js-beautify": "1.15.4"
+  }
+}

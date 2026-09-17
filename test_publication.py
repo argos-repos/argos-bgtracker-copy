@@ -14,6 +14,7 @@ from publication import (
     FALLBACK_TITLE, STATUS_END, STATUS_START, classify_staged, commit_title,
     is_heartbeat_change,
 )
+from test_frontend_snapshot import tmp_tracker
 
 
 OLD_ISO = "2026-09-13T02:35:37.963814"
@@ -128,6 +129,66 @@ def test_all_three_heartbeats_skip_publication(staged_git, tmp_path):
     assert len(calls) == 7
 
 
+@pytest.fixture
+def rendered_heartbeats(tmp_tracker, monkeypatch):
+    from datetime import datetime
+    import tracker
+
+    tmp_tracker.architectures.extend([
+        {"name": "windows", "pattern": "synthetic.exe", "required": True},
+        {"name": "linux", "pattern": "synthetic.deb", "required": False},
+    ])
+    tmp_tracker.tracked_releases["releases"] = [{"tag": "v1.0.0", "published_at": "2026-09-01T00:00:00Z"}]
+    (tmp_tracker.base_dir / "README.md").write_bytes(README)
+    (tmp_tracker.base_dir / "capture-status.json").write_text(json.dumps({
+        "latest_observed": {"version": "v1.0.0"}, "latest_captured": {"version": "v1.0.0"},
+    }))
+
+    def render(timestamp):
+        moment = datetime.fromisoformat(timestamp)
+        monkeypatch.setattr(tracker, "datetime", SimpleNamespace(now=lambda: moment))
+        tmp_tracker.tracked_releases["last_check"] = timestamp
+        tmp_tracker._save_tracked_releases()
+        tmp_tracker.update_master_index()
+        tmp_tracker.update_readme()
+        return {path: (tmp_tracker.base_dir / path).read_bytes() for path in FILES}
+
+    return render(OLD_ISO), render(NEW_ISO)
+
+
+def test_actual_current_renderers_produce_heartbeat_only_changes(rendered_heartbeats, staged_git, tmp_path):
+    before, after = rendered_heartbeats
+    assert b"Latest Observed Stable" in before["README.md"]
+    assert b"Required capture platforms" in before["INDEX.md"]
+    for path in FILES:
+        assert is_heartbeat_change(path, before[path], after[path])
+    staged_git([entry(path, before[path], after[path]) for path in FILES])
+    assert classify_staged(tmp_path).kind == "heartbeat-only"
+
+
+@pytest.mark.parametrize("path,old,new", [
+    ("README.md", b"Observed Stable** | v1.0.0", b"Observed Stable** | v1.0.1"),
+    ("README.md", b"Capture Complete** | v1.0.0", b"Capture Complete** | v1.0.1"),
+    ("README.md", b"External app-owned ledger; not asserted here", b"v1.0.0 adopted"),
+    ("README.md", b"Compatibility** | Unverified", b"Compatibility** | Verified"),
+    ("INDEX.md", b"platforms:** mac-arm64, windows", b"platforms:** mac-arm64"),
+    ("INDEX.md", b"observations:** linux", b"observations:** none"),
+])
+def test_current_renderer_substantive_fields_are_never_heartbeats(rendered_heartbeats, path, old, new):
+    before, after = rendered_heartbeats
+    assert old in after[path]
+    assert not is_heartbeat_change(path, before[path], after[path].replace(old, new))
+
+
+@pytest.mark.parametrize("path,old,new", [
+    ("README.md", b"Latest Observed Stable", b"Unknown Observed Stable"),
+    ("INDEX.md", b"Capture availability is not application compatibility.", b"Unknown policy wording."),
+])
+def test_unknown_current_layout_is_not_heartbeat_even_if_only_time_changes(rendered_heartbeats, path, old, new):
+    before, after = rendered_heartbeats
+    assert not is_heartbeat_change(path, before[path].replace(old, new), after[path].replace(old, new))
+
+
 def test_no_staged_changes_is_distinct_from_heartbeat(staged_git, tmp_path):
     calls = staged_git([])
     decision = classify_staged(tmp_path)
@@ -170,6 +231,8 @@ def test_substantive_change_in_heartbeat_file_is_publishable(path, before, after
     "current_frontend_beautified/version.json",
     f"manifests/v1.0.0/{'a' * 64}.json",
     "capture-index.json",
+    "isolated-capture-index.json",
+    "isolated-capture-index.schema.json",
     "manifest.schema.json",
     "diff_chain.json",
     "tracker.py",
