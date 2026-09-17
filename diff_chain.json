@@ -288,7 +288,52 @@
       "published_at": "2026-08-23T19:07:30Z",
       "source_path": "releases/v1.65.3",
       "previous_version": "v1.65.2",
-      "diff_path": "diffs/v1.65.2_to_v1.65.3"
+      "diff_path": "diffs/v1.65.2_to_v1.65.3",
+      "comparisons": {
+        "mac-arm64": {
+          "from_version": "v1.65.2",
+          "to_version": "v1.65.3",
+          "status": "changed",
+          "reason": null,
+          "artifact": {
+            "path": "capture-artifacts/2679b85c04eee66e0272141bfa80af991bd52002b69822a01dc5531b545169f0.diff",
+            "sha256": "2679b85c04eee66e0272141bfa80af991bd52002b69822a01dc5531b545169f0",
+            "hash_algorithm": "sha256",
+            "storage": "local"
+          }
+        },
+        "mac-x64": {
+          "from_version": "v1.65.2",
+          "to_version": "v1.65.3",
+          "status": "changed",
+          "reason": null,
+          "artifact": {
+            "path": "capture-artifacts/2679b85c04eee66e0272141bfa80af991bd52002b69822a01dc5531b545169f0.diff",
+            "sha256": "2679b85c04eee66e0272141bfa80af991bd52002b69822a01dc5531b545169f0",
+            "hash_algorithm": "sha256",
+            "storage": "local"
+          }
+        },
+        "windows": {
+          "from_version": "v1.65.2",
+          "to_version": "v1.65.3",
+          "status": "changed",
+          "reason": null,
+          "artifact": {
+            "path": "capture-artifacts/4b20c009cd88efa58a774459a7063a6bd69012c706a4ced81033d369da78e4dd.diff",
+            "sha256": "4b20c009cd88efa58a774459a7063a6bd69012c706a4ced81033d369da78e4dd",
+            "hash_algorithm": "sha256",
+            "storage": "local"
+          }
+        },
+        "linux": {
+          "from_version": "v1.65.2",
+          "to_version": "v1.65.3",
+          "status": "unavailable",
+          "reason": "current_extraction_unavailable",
+          "artifact": null
+        }
+      }
     }
   ],
   "diff_files": {
@@ -296,5 +341,27 @@
     "mac-x64": "app_code_mac-x64.diff",
     "windows": "app_code_windows.diff",
     "linux": "app_code_linux.diff"
+  },
+  "reconstruction": {
+    "scope": "backend-only",
+    "include_directories": [
+      "dist-electron"
+    ],
+    "excluded_patterns": [
+      "node_modules",
+      "*.node",
+      "*.map",
+      "*.woff",
+      "*.woff2",
+      "*.ttf",
+      "*.eot",
+      "*.png",
+      "*.jpg",
+      "*.gif",
+      "*.ico",
+      "*.icns"
+    ],
+    "baseline_required": true,
+    "verified": false
   }
 }
