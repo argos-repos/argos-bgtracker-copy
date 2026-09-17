@@ -65,6 +65,8 @@ jobs:
               `Manifest: ${url}`, `SHA256: \`${digest}\``,
               `Required capture stages complete: **${process.env.CAPTURE_COMPLETE}**`,
               '**Compatibility remains unverified. No application update is authorized.**',
+              'Manifest v2 completeness covers only its explicitly required platforms; inspect optional-platform statuses separately. v1 required every configured platform.',
+              'latest_observed and latest_captured are tracker evidence, not latest_adopted; application adoption lives only in its own reviewed ledger.',
               'Review upstream identity, platform availability, provenance, rights, and relevant source-owned tests.',
               'The companion owns its integration lock and patch ledger. Import metadata only; never replace app code with vendor artifacts.',
               'Incomplete captures must be recovered before a complete-capture claim can be made.'

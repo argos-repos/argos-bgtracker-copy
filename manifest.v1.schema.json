@@ -1,0 +1,154 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BuyingAIO upstream capture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "upstream", "producer", "architectures", "snapshots", "last_usable_comparisons", "completeness", "compatibility", "reconstruction"],
+  "properties": {
+    "schema_version": {"const": 1, "type": "integer"},
+    "kind": {"const": "buyingaio.upstream-capture"},
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "version", "release_id", "tag_name", "published_at", "html_url", "assets"],
+      "properties": {
+        "repository": {"type": "string"},
+        "version": {"type": "string", "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+([.-][A-Za-z0-9.-]+)?$"},
+        "release_id": {"type": ["integer", "null"]},
+        "tag_name": {"type": "string"},
+        "published_at": {"type": ["string", "null"]},
+        "html_url": {"type": ["string", "null"]},
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "size", "updated_at", "digest"],
+            "properties": {
+              "id": {"type": ["integer", "null"]},
+              "name": {"type": "string"},
+              "size": {"type": ["integer", "null"]},
+              "updated_at": {"type": ["string", "null"]},
+              "digest": {"type": ["string", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "git_sha", "dirty", "config_sha256", "source_sha256", "tools"],
+      "properties": {
+        "name": {"const": "bgtracker-release-tracker"},
+        "version": {"type": "string"},
+        "git_sha": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40,64}$"},
+        "dirty": {"type": "boolean"},
+        "config_sha256": {"$ref": "#/definitions/hash"},
+        "source_sha256": {"type": "object", "additionalProperties": {"$ref": "#/definitions/hash"}},
+        "tools": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "architectures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["extraction", "comparison"],
+        "properties": {
+          "extraction": {"$ref": "#/definitions/stage"},
+          "comparison": {"$ref": "#/definitions/comparison"}
+        }
+      }
+    },
+    "snapshots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw", "beautified"],
+      "properties": {
+        "raw": {"$ref": "#/definitions/snapshot"},
+        "beautified": {"$ref": "#/definitions/snapshot"}
+      }
+    },
+    "last_usable_comparisons": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/definitions/comparison"}
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_stages", "complete"],
+      "properties": {
+        "required_stages": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+        "complete": {"type": "boolean"}
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "requires_review"],
+      "properties": {
+        "status": {"const": "unverified"},
+        "requires_review": {"const": true, "type": "boolean"}
+      }
+    },
+    "reconstruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "include_directories", "excluded_patterns", "baseline_required", "verified"],
+      "properties": {
+        "scope": {"enum": ["backend-only", "filtered-code"]},
+        "include_directories": {"type": "array", "items": {"type": "string"}},
+        "excluded_patterns": {"type": "array", "items": {"type": "string"}},
+        "baseline_required": {"const": true, "type": "boolean"},
+        "verified": {"const": false, "type": "boolean"}
+      }
+    }
+  },
+  "definitions": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["path", "sha256", "hash_algorithm", "storage"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^capture-artifacts/[0-9a-f]{64}(\\.diff)?$"},
+        "sha256": {"$ref": "#/definitions/hash"},
+        "hash_algorithm": {"enum": ["sha256", "sha256-tree-v1"]},
+        "storage": {"const": "local"}
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": {"enum": ["available", "unavailable", "failed"]},
+        "reason": {"type": ["string", "null"]}
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from_version", "to_version", "status", "reason", "artifact"],
+      "properties": {
+        "from_version": {"type": ["string", "null"]},
+        "to_version": {"type": "string"},
+        "status": {"enum": ["changed", "unchanged", "unavailable", "failed"]},
+        "reason": {"type": ["string", "null"]},
+        "artifact": {"$ref": "#/definitions/artifact"}
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "status", "reason", "artifact"],
+      "properties": {
+        "version": {"type": ["string", "null"]},
+        "status": {"enum": ["available", "unavailable", "failed"]},
+        "reason": {"type": ["string", "null"]},
+        "artifact": {"$ref": "#/definitions/artifact"}
+      }
+    }
+  }
+}

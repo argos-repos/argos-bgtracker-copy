@@ -258,15 +258,15 @@ class TestBeautifyDirectory:
 
         assert (dest / "assets" / "sub" / "file.txt").read_text() == "hello"
 
-    def test_falls_back_to_copy_when_npx_unavailable(self, tmp_tracker, tmp_path):
-        """If npx is not available, JS files should be copied verbatim."""
+    def test_falls_back_to_copy_when_tool_unavailable(self, tmp_tracker, tmp_path):
+        """Unavailable tools must label verbatim copies as unsuccessful."""
         src = tmp_path / "src_dir"
         dest = tmp_path / "dest_dir"
         src.mkdir()
         js_content = "function a(){return 1}"
         (src / "app.js").write_text(js_content)
 
-        with patch("subprocess.run", side_effect=FileNotFoundError("npx not found")):
+        with patch("subprocess.run", side_effect=FileNotFoundError("tool not found")):
             result = tmp_tracker._beautify_directory(src, dest)
 
         assert result is False
@@ -280,20 +280,21 @@ class TestBeautifyDirectory:
         js_content = "var x=1;"
         (src / "app.js").write_text(js_content)
 
-        # First call (npx --version) succeeds, second call (js-beautify) fails
+        # The version probe succeeds, but per-file formatting fails.
         def mock_run(cmd, **kwargs):
-            if cmd == ["npx", "--version"]:
+            if cmd[-1] == "--version":
                 return MagicMock(returncode=0)
             return MagicMock(returncode=1, stderr="error")
 
-        with patch("subprocess.run", side_effect=mock_run):
+        with patch("tracker.tool_command", return_value=["node", "synthetic-beautifier"]), \
+             patch("subprocess.run", side_effect=mock_run):
             result = tmp_tracker._beautify_directory(src, dest)
 
         assert result is False  # Raw fallback is not successful beautification.
         assert (dest / "app.js").read_text() == js_content  # fell back to copy
 
-    def test_falls_back_when_npx_returns_nonzero(self, tmp_tracker, tmp_path):
-        """If npx --version exits non-zero, should treat as unavailable."""
+    def test_falls_back_when_tool_returns_nonzero(self, tmp_tracker, tmp_path):
+        """If the tool version probe fails, treat formatting as unavailable."""
         src = tmp_path / "src_dir"
         dest = tmp_path / "dest_dir"
         src.mkdir()
@@ -301,7 +302,7 @@ class TestBeautifyDirectory:
         (src / "app.js").write_text(js_content)
 
         def mock_run(cmd, **kwargs):
-            return MagicMock(returncode=1)  # npx --version fails
+            return MagicMock(returncode=1)
 
         with patch("subprocess.run", side_effect=mock_run):
             result = tmp_tracker._beautify_directory(src, dest)
@@ -310,7 +311,7 @@ class TestBeautifyDirectory:
         assert (dest / "app.js").read_text() == js_content  # fell back to copy
 
     def test_returns_true_when_no_beautifiable_files(self, tmp_tracker, tmp_path):
-        """If there are no JS/CSS/HTML files, should return True (npx never checked)."""
+        """If there are no JS/CSS/HTML files, no formatter is needed."""
         src = tmp_path / "src_dir"
         dest = tmp_path / "dest_dir"
         src.mkdir()
@@ -448,8 +449,8 @@ class TestParseVersionRegression:
 
 
 class TestRunOnceBackfill:
-    def test_backfills_frontend_snapshot_for_existing_releases(self, tmp_tracker, mock_code_dir):
-        """If current_frontend/ doesn't exist but releases are tracked, run_once should backfill."""
+    def test_legacy_extraction_cannot_backfill_unverified_aliases(self, tmp_tracker, mock_code_dir):
+        """Legacy code presence alone cannot authorize new snapshot aliases."""
         # Simulate an already-tracked release
         tmp_tracker.tracked_releases["releases"] = [
             {"tag": "v1.42.0", "published_at": "2026-04-01T00:00:00Z"}
@@ -465,7 +466,7 @@ class TestRunOnceBackfill:
              patch.object(tmp_tracker, "update_frontend_snapshot") as mock_snapshot:
             tmp_tracker.run_once()
 
-            mock_snapshot.assert_called_once_with("v1.42.0", tmp_tracker.releases_dir / "v1.42.0" / "mac-arm64_code")
+            mock_snapshot.assert_not_called()
 
     def test_skips_backfill_when_snapshot_exists(self, tmp_tracker, mock_code_dir):
         """If current_frontend/ already exists, run_once should not backfill."""

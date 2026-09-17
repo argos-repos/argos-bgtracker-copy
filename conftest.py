@@ -12,8 +12,9 @@ def offline_tools(monkeypatch):
     original_run = subprocess.run
 
     def run(command, *args, **kwargs):
-        if command and command[0] == "npx":
-            raise FileNotFoundError("npx disabled in offline tests")
+        if command and (command[0] == "npx" or (command[0] == "node"
+                                               and any("node_modules" in str(part) for part in command))):
+            raise FileNotFoundError("Capture tools disabled in offline tests")
         return original_run(command, *args, **kwargs)
 
     def network_disabled(*args, **kwargs):

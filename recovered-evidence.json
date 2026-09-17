@@ -18,6 +18,8 @@
       "file": "buyingaio-bgtracker-copy-original.bundle",
       "sha256": "3cadba051ba0e7719c995e3e7f49e48e3d2d078e6397a6ceb1a7ceea143f4b02",
       "storage": "private-maintainer-managed-offline-bundle",
+      "availability": "deleted-at-maintainer-request",
+      "availability_note": "The original local history backup was later deleted by the maintainer. The quarantined recovered artifact bytes and their recorded hashes remain in this repository; full original-history recovery is not guaranteed.",
       "scope": "Complete original history, including every recovered and not-recovered branch artifact."
     }
   },

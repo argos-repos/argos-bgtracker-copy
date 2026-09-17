@@ -7,6 +7,8 @@
     "file": "buyingaio-bgtracker-copy-original.bundle",
     "sha256": "3cadba051ba0e7719c995e3e7f49e48e3d2d078e6397a6ceb1a7ceea143f4b02",
     "storage": "private-maintainer-managed-offline-bundle",
+    "availability": "deleted-at-maintainer-request",
+    "availabilityNote": "The local bundle, verification mirror, mapping file and receipt directory were deleted at the maintainer's request. Checksums and original IDs remain historical records, not a guarantee of recoverability.",
     "publishedMainRef": "refs/remotes/origin/main",
     "fullMetadataPreserved": true
   },
@@ -41,6 +43,6 @@
     "feat/reliable-upstream-handoff": "d82593ca152ebe21391fe5c1adc3d5d2157936a2"
   },
   "retainedOriginalPins": {},
-  "mappingSemantics": "Each listed milestone preserves its original endpoint tree exactly. Intermediate development/fixup commits are grouped, not represented as individually equivalent commits. The full grouping map, original authors, messages and all retired branch objects remain in the archive.",
+  "mappingSemantics": "Each listed milestone preserves its original endpoint tree exactly. Intermediate development/fixup commits were grouped, not represented as individually equivalent commits. The full originals and grouping map were verified during curation, but the maintainer later deleted the local archive. Only the listed mappings and files retained in this repository are available without another archive copy.",
   "provenancePolicy": "Historical adoption and producer commit IDs remain original archive identifiers. Do not rewrite immutable evidence to substitute new IDs. Curated snapshot authorship does not replace original code attribution."
 }

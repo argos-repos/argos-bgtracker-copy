@@ -18,7 +18,9 @@ from test_frontend_snapshot import tmp_tracker
 
 def release(version):
     return {"tag_name": version, "id": int(version.split(".")[-1]),
-            "published_at": "2026-01-01T00:00:00Z", "assets": []}
+            "published_at": "2026-01-01T00:00:00Z", "assets": [{
+                "name": "BGTracker-mac-arm64.zip", "id": 1, "size": 4, "digest": "sha256:" + sha256(b"data"),
+            }]}
 
 
 def code(tracker, version, content="old"):
@@ -36,16 +38,19 @@ def capture_setup(tracker, monkeypatch, versions=("v1.0.0", "v1.0.1")):
     tracker.tracked_releases["releases"] = [{"tag": versions[0], "published_at": "2026-01-01T00:00:00Z"}]
     monkeypatch.setattr(tracker, "fetch_releases", lambda: [release(v) for v in versions])
 
-    def extract(item):
+    def extract(active_tracker, item):
         calls.append(item["tag_name"])
-        code(tracker, item["tag_name"], item["tag_name"])
-        return {"mac-arm64": {"code_extracted": True, "status": "available", "reason": None}}
+        code(active_tracker, item["tag_name"], item["tag_name"])
+        return {"mac-arm64": {"code_extracted": True, "status": "available", "reason": None,
+                             "verification": {"asset_id": 1, "asset_name": "BGTracker-mac-arm64.zip",
+                                              "size": 4, "sha256": sha256(b"data"),
+                                              "size_verified": True, "digest_verified": True}}}
 
     def beautify(source, destination):
         shutil.copytree(source, destination)
         return True
 
-    monkeypatch.setattr(tracker, "download_and_extract_all", extract)
+    monkeypatch.setattr(type(tracker), "download_and_extract_all", extract)
     monkeypatch.setattr(tracker, "_beautify_directory", beautify)
     return calls
 
@@ -294,9 +299,9 @@ def test_failed_extraction_is_cleaned_and_retried(tmp_tracker, monkeypatch):
     assert tmp_tracker.download_and_extract_all(item)["mac-arm64"]["status"] == "failed"
     assert not (tmp_tracker.releases_dir / "v1.0.1" / "mac-arm64_code").exists()
     assert tmp_tracker.download_and_extract_all(item)["mac-arm64"]["status"] == "available"
-    assert network.call_count == 2
+    assert network.call_count == 1
     assert tmp_tracker.download_and_extract_all(item)["mac-arm64"]["status"] == "available"
-    assert network.call_count == 2  # Valid identity cache avoids another download.
+    assert network.call_count == 1  # Verified binary then identity cache avoid redundant downloads.
 
 
 def test_truncated_download_never_becomes_cached_binary(tmp_tracker, monkeypatch):
