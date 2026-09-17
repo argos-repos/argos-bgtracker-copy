@@ -3,7 +3,7 @@ name: Tracker regression tests
 on:
   pull_request:
   push:
-    branches: [main, feat/reliable-upstream-handoff]
+    branches: [main]
 
 permissions:
   contents: read
@@ -22,5 +22,5 @@ jobs:
           python -m pytest --version || python -m pip install pytest
       - name: Offline regressions and schema integrity
         run: |
-          python -m pytest -q test_frontend_snapshot.py test_capture.py --basetemp=.pytest-work
+          python -m pytest -q --basetemp=.pytest-work
           python capture_manifest.py

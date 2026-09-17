@@ -1,0 +1,335 @@
+{
+  "registry_version": 1,
+  "recovery_id": "backfill-20260419",
+  "recovery_root": "recovered-evidence/backfill-20260419",
+  "status": "legacy-unverified",
+  "requires_baseline_verification": true,
+  "source": {
+    "repository": "buyingaioorg/buyingaio-bgtracker-copy",
+    "branch": "feat/backfill-v1.41.1-v1.50.0-diff",
+    "head": "1b22adf5eb17f852de7cd6480bd88819df789f5d",
+    "unmerged_commits": [
+      "6d03ac9e253f20459c767af38bd0d7382acbcf8c",
+      "1b22adf5eb17f852de7cd6480bd88819df789f5d"
+    ],
+    "merge_base": "2a2999291c874b09f36dd71665acceec0a337ee0",
+    "original_published_main": "2312486135cda5c168e1f25495ed0f4183c5cfa8",
+    "archive": {
+      "file": "buyingaio-bgtracker-copy-original.bundle",
+      "sha256": "3cadba051ba0e7719c995e3e7f49e48e3d2d078e6397a6ceb1a7ceea143f4b02",
+      "storage": "private-maintainer-managed-offline-bundle",
+      "scope": "Complete original history, including every recovered and not-recovered branch artifact."
+    }
+  },
+  "quarantine_policy": {
+    "active_capture_evidence": false,
+    "runtime_application_allowed": false,
+    "immutable_manifest_updates": false,
+    "patch_chain_updates": false,
+    "baseline_verification": "not_performed",
+    "upstream_reconstruction": "not_verified",
+    "compatibility": "not_assessed",
+    "completeness": "not_assessed"
+  },
+  "verification": {
+    "source_bytes": "Each recovered file was compared byte-for-byte with its blob at the archived branch head during recovery.",
+    "offline_identity": "Tests recompute SHA-256 and Git blob SHA-1 from the recovered bytes; old Git objects and the private bundle are not required.",
+    "patch_checks": "UTF-8 decoding, paired unified-diff headers, nonempty changes beyond package.json, hunk line counts, expected old/new versions and platform, and safe relative file paths.",
+    "historical_header_root": "Q:/personal projects/buyingaio-bgtracker-copy/releases",
+    "summary_count_scope": "Compare original summary statistics only with mac-arm64 app_code.diff. Counts for the other platforms are recorded separately, not inferred from the summary.",
+    "limitations": [
+      "No source baselines are present in this repository. No patch was applied, and faithful reconstruction of upstream releases is unproven.",
+      "Structural validity and valid UTF-8 do not establish semantic accuracy, encoding fidelity, platform compatibility, or capture completeness.",
+      "Original absolute Windows header paths and diff command preambles remain opaque historical data. They are never used as filesystem destinations or executed.",
+      "Original summary discrepancies and raw bytes are preserved, not repaired. These files do not repair active captures, immutable manifests, or the patch chain."
+    ]
+  },
+  "transitions": [
+    {
+      "from_version": "v1.9.0",
+      "to_version": "v1.9.1",
+      "status": "legacy-unverified",
+      "requires_baseline_verification": true,
+      "source_commit": "1b22adf5eb17f852de7cd6480bd88819df789f5d",
+      "uniqueness": "All three platform patches were absent at both the merge base and original published main; the branch also revised the existing summary.",
+      "artifacts": [
+        {
+          "kind": "unified_diff",
+          "platform": "mac-arm64",
+          "source_change": "A",
+          "source_path": "diffs/v1.9.0_to_v1.9.1/app_code.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.0_to_v1.9.1/app_code.diff",
+          "bytes": 11774,
+          "sha256": "4c5ac1ea7e9dcd37f0fe5926e98eeafff14bdbcbd265a32fc996301281da2042",
+          "git_blob_sha1": "c01abb0b44a4ea4468f3b4ff41b4445d473e6abc",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 2, "hunks": 19, "lines_added": 22, "lines_removed": 52},
+          "issues": []
+        },
+        {
+          "kind": "unified_diff",
+          "platform": "mac-x64",
+          "source_change": "A",
+          "source_path": "diffs/v1.9.0_to_v1.9.1/app_code_mac-x64.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.0_to_v1.9.1/app_code_mac-x64.diff",
+          "bytes": 11762,
+          "sha256": "3e3b291b8e717242663ffb688d1024560c95109c4f6494a4c9dc6480f37a41a0",
+          "git_blob_sha1": "4cb98dced1de62c5c244003e748c489f184b6311",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 2, "hunks": 19, "lines_added": 22, "lines_removed": 52},
+          "issues": []
+        },
+        {
+          "kind": "unified_diff",
+          "platform": "windows",
+          "source_change": "A",
+          "source_path": "diffs/v1.9.0_to_v1.9.1/app_code_windows.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.0_to_v1.9.1/app_code_windows.diff",
+          "bytes": 12411,
+          "sha256": "02e21623f27b4e8c3c1536bbcc2058f9bc591f8075a3b726b45e8cb6bce6fb7a",
+          "git_blob_sha1": "984b8c6d41b42dbfddbeefc1a8bc82ebc924822a",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 2, "hunks": 20, "lines_added": 27, "lines_removed": 57},
+          "issues": []
+        },
+        {
+          "kind": "summary",
+          "source_change": "M",
+          "source_path": "diffs/v1.9.0_to_v1.9.1/summary.md",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.0_to_v1.9.1/summary.md",
+          "bytes": 492,
+          "sha256": "980922bd6d8dbb15b2c38cffe6aee9cf357d7a3542759b89ee3ff8925a6996a4",
+          "git_blob_sha1": "94a0a63985fe9a44806217db4e91710b90786e5a"
+        }
+      ],
+      "summary_verification": {
+        "reference_artifact": "app_code.diff",
+        "claimed_counts": {"files_changed": 1, "lines_added": 22, "lines_removed": 52},
+        "observed_counts": {"files_changed": 2, "lines_added": 22, "lines_removed": 52},
+        "checks_passed": ["utf8", "from_to_title", "lines_added", "lines_removed"],
+        "issues": [
+          "files_changed: summary claims 1; app_code.diff contains 2 file header pairs, including package.json.",
+          "Changed Files labels retain a trailing double quote from legacy path parsing."
+        ]
+      }
+    },
+    {
+      "from_version": "v1.9.3",
+      "to_version": "v1.10.0",
+      "status": "legacy-unverified",
+      "requires_baseline_verification": true,
+      "source_commit": "1b22adf5eb17f852de7cd6480bd88819df789f5d",
+      "uniqueness": "All three platform patches were absent at both the merge base and original published main; the branch also revised the existing summary.",
+      "artifacts": [
+        {
+          "kind": "unified_diff",
+          "platform": "mac-arm64",
+          "source_change": "A",
+          "source_path": "diffs/v1.9.3_to_v1.10.0/app_code.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.3_to_v1.10.0/app_code.diff",
+          "bytes": 371968,
+          "sha256": "02323a7350eb764a426dbdacb0e9c193c0d57bad9b9a0c5e07a8ca24ffc9fff6",
+          "git_blob_sha1": "af0ef451e95d81e7d33874f67be1bed8f97c6d44",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 26, "hunks": 220, "lines_added": 2619, "lines_removed": 1902},
+          "issues": []
+        },
+        {
+          "kind": "unified_diff",
+          "platform": "mac-x64",
+          "source_change": "A",
+          "source_path": "diffs/v1.9.3_to_v1.10.0/app_code_mac-x64.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.3_to_v1.10.0/app_code_mac-x64.diff",
+          "bytes": 371764,
+          "sha256": "7c5d36906f1a62c2ad2e574a044b3409e200682593941b6452aeb5265443120a",
+          "git_blob_sha1": "6990008d4750643a9e138bcba02f1b7a995cce0c",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 26, "hunks": 220, "lines_added": 2619, "lines_removed": 1902},
+          "issues": []
+        },
+        {
+          "kind": "unified_diff",
+          "platform": "windows",
+          "source_change": "A",
+          "source_path": "diffs/v1.9.3_to_v1.10.0/app_code_windows.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.3_to_v1.10.0/app_code_windows.diff",
+          "bytes": 422492,
+          "sha256": "bdfeffdd333770c004a376163b97aab45dbac114a2231697be1f4f40d05640e5",
+          "git_blob_sha1": "30114ee644e4e27b1fff5b38c7051a038dad2782",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 27, "hunks": 251, "lines_added": 3114, "lines_removed": 2399},
+          "issues": []
+        },
+        {
+          "kind": "summary",
+          "source_change": "M",
+          "source_path": "diffs/v1.9.3_to_v1.10.0/summary.md",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.9.3_to_v1.10.0/summary.md",
+          "bytes": 1244,
+          "sha256": "27a32accf3e90f83e78856bf106f7267db403e8076a096bcbf0b0e3d476c5d34",
+          "git_blob_sha1": "48902ce224995814542281d74c743f57702cd18b"
+        }
+      ],
+      "summary_verification": {
+        "reference_artifact": "app_code.diff",
+        "claimed_counts": {"files_changed": 25, "lines_added": 2619, "lines_removed": 1902},
+        "observed_counts": {"files_changed": 26, "lines_added": 2619, "lines_removed": 1902},
+        "checks_passed": ["utf8", "from_to_title", "lines_added", "lines_removed"],
+        "issues": [
+          "files_changed: summary claims 25; app_code.diff contains 26 file header pairs, including package.json.",
+          "Changed Files labels retain a trailing double quote from legacy path parsing."
+        ]
+      }
+    },
+    {
+      "from_version": "v1.41.1",
+      "to_version": "v1.50.0",
+      "status": "legacy-unverified",
+      "requires_baseline_verification": true,
+      "source_commit": "6d03ac9e253f20459c767af38bd0d7382acbcf8c",
+      "uniqueness": "All three platform patches were absent at both the merge base and original published main; the branch also revised the existing summary.",
+      "artifacts": [
+        {
+          "kind": "unified_diff",
+          "platform": "mac-arm64",
+          "source_change": "A",
+          "source_path": "diffs/v1.41.1_to_v1.50.0/app_code.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.41.1_to_v1.50.0/app_code.diff",
+          "bytes": 137351,
+          "sha256": "4c18a215a1974cd6a3e89a17453d3afad7e8d2de92de6751d88ae70c85555993",
+          "git_blob_sha1": "1e1d7ec9699ce692f3a28be74c4ac3272c23ac88",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 5, "hunks": 23, "lines_added": 1813, "lines_removed": 637},
+          "issues": []
+        },
+        {
+          "kind": "unified_diff",
+          "platform": "mac-x64",
+          "source_change": "A",
+          "source_path": "diffs/v1.41.1_to_v1.50.0/app_code_mac-x64.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.41.1_to_v1.50.0/app_code_mac-x64.diff",
+          "bytes": 137315,
+          "sha256": "0fb91dea1fe6414b6106f9317fd7f7e31d2c83ca5e6c1ad423b8f99690b3e0d3",
+          "git_blob_sha1": "f134f6b374b259acb81de0663f05efe00cbd9014",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 5, "hunks": 23, "lines_added": 1813, "lines_removed": 637},
+          "issues": []
+        },
+        {
+          "kind": "unified_diff",
+          "platform": "windows",
+          "source_change": "A",
+          "source_path": "diffs/v1.41.1_to_v1.50.0/app_code_windows.diff",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.41.1_to_v1.50.0/app_code_windows.diff",
+          "bytes": 185086,
+          "sha256": "58e4bcd6744db7945f5ecb2a25a1a795324cf795829378ea8b352d05d90eafb0",
+          "git_blob_sha1": "e38545817c778690da4c3de42d423c97c122ab8e",
+          "checks_passed": ["utf8", "nonempty_unified_diff", "nonpackage_changes", "hunk_lengths", "version_headers", "safe_relative_file_paths"],
+          "counts": {"files_changed": 8, "hunks": 26, "lines_added": 2812, "lines_removed": 639},
+          "issues": []
+        },
+        {
+          "kind": "summary",
+          "source_change": "M",
+          "source_path": "diffs/v1.41.1_to_v1.50.0/summary.md",
+          "recovery_path": "recovered-evidence/backfill-20260419/v1.41.1_to_v1.50.0/summary.md",
+          "bytes": 808,
+          "sha256": "db61b6cc6012bfbca0feaa633e9359ee3ae028d525911e2e84dc0f319de9f7fc",
+          "git_blob_sha1": "90fdee9b5d44004f69cc3d84b5415adf8f6276d9"
+        }
+      ],
+      "summary_verification": {
+        "reference_artifact": "app_code.diff",
+        "claimed_counts": {"files_changed": 4, "lines_added": 1813, "lines_removed": 637},
+        "observed_counts": {"files_changed": 5, "lines_added": 1813, "lines_removed": 637},
+        "checks_passed": ["utf8", "from_to_title", "lines_added", "lines_removed"],
+        "issues": [
+          "files_changed: summary claims 4; app_code.diff contains 5 file header pairs, including package.json.",
+          "Changed Files labels retain a trailing double quote from legacy path parsing."
+        ]
+      }
+    }
+  ],
+  "not_recovered": [
+    {
+      "classification": "header-and-newline-metadata-only",
+      "reason": "Added/removed content and hunk bodies match original main after excluding file headers and the removed no-newline marker. These are not strictly header-only changes; newline fidelity cannot be judged without baselines. Existing active artifacts were left untouched.",
+      "files": [
+        {
+          "source_path": "diffs/v1.7.1_to_v1.7.2/app_code.diff",
+          "original_main_sha256": "55c299ffb554c3921386d06f4b52a003445f8085913e5f27c939cf075c8117be",
+          "source_head_sha256": "76fd65932135888f13513c57fb6bd808facafd7de89733dfc41d00b1af5940dc"
+        },
+        {
+          "source_path": "diffs/v1.7.1_to_v1.7.2/app_code_mac-x64.diff",
+          "original_main_sha256": "205edcdb1211c3d0f7ebabef9fdfe287a2d32d756f698a3edac71e78ef52169c",
+          "source_head_sha256": "d7600d90f6eeec7f127366e5ca1bb9b56320bb1c207eba51ec14f1574b97de27"
+        },
+        {
+          "source_path": "diffs/v1.7.1_to_v1.7.2/app_code_windows.diff",
+          "original_main_sha256": "2af522ca67c9b38489a87c2e102ffccebdd90beecdc5124f10c91e71875e64be",
+          "source_head_sha256": "6e1ef6ca0c4bb0bb17792fadbb8e956047e2d2ae4507c355aeaf93695b86cd67"
+        }
+      ]
+    },
+    {
+      "classification": "header-only",
+      "reason": "Hunk bodies are identical to original main. Only historical paths and timestamps differ; no unique changed content was added.",
+      "files": [
+        {
+          "source_path": "diffs/v1.41.0_to_v1.41.1/app_code.diff",
+          "original_main_sha256": "b6b42736b2580b392f8e41c87db543fef2b4ded7139ff1835711ff2e355cec8e",
+          "source_head_sha256": "264edf1caf35b89a1c41be88e50c65a74f85989e29056677d1fac7a6684925da"
+        },
+        {
+          "source_path": "diffs/v1.41.0_to_v1.41.1/app_code_mac-x64.diff",
+          "original_main_sha256": "11a0722e71fe6f9f6649ad99bc0b2f35465c56ef89c5726fa1f437dcee2cc3de",
+          "source_head_sha256": "80bf3ad06a1dba1339865575006de4811ed47845f51550acf3f8e2400090b195"
+        }
+      ]
+    },
+    {
+      "classification": "header-and-context-encoding-change",
+      "reason": "Added/removed lines match original main. Besides headers and diff command paths, one unchanged context line replaces U+2014 with U+00E2 U+20AC U+201D (mojibake). Not a faithful header-only repair; copying it adds no unique changed content and may impair applicability.",
+      "files": [
+        {
+          "source_path": "diffs/v1.41.0_to_v1.41.1/app_code_windows.diff",
+          "original_main_sha256": "75a8a4fadd4a220dfa2886fb8ef9c711608214c3b169f996f5cda406f1acb9cb",
+          "source_head_sha256": "7a92c13ff6d6f25296c404deddf5663103830a94ab033625558dd2d8a754076a"
+        }
+      ]
+    },
+    {
+      "classification": "summary-timestamp-and-line-endings-only",
+      "reason": "Both summaries match original main after removing carriage returns and the generated timestamp. No unique substantive summary content was added.",
+      "files": [
+        {
+          "source_path": "diffs/v1.7.1_to_v1.7.2/summary.md",
+          "original_main_sha256": "500635e5b216a1dd227fed6b7ed7689599bc7b52161486347730548cb6056bf2",
+          "source_head_sha256": "d1d4f002c8b4fe687d018efdd7c75d379923fb8b1956272488e93e0ba318c91e"
+        },
+        {
+          "source_path": "diffs/v1.41.0_to_v1.41.1/summary.md",
+          "original_main_sha256": "b7116a6bca12fef35d2cdf64390e307104ff683d34a1bbc449261251b779a2f0",
+          "source_head_sha256": "2beeaf5a022d667c098bc31b0a0362aa9712c58de21bd97d3d4b2461fa0b414c"
+        }
+      ]
+    },
+    {
+      "classification": "obsolete-runtime-not-imported",
+      "reason": "The current capture engine is newer. Legacy tracker and workflow edits are excluded from this evidence-only recovery, not used to downgrade runtime behavior.",
+      "files": [
+        {
+          "source_path": "tracker.py",
+          "original_main_sha256": "e7aa335a18ef522e0269f05c3d27e50ec90e130aa7b54ef4bdf6969f06e2f8f9",
+          "source_head_sha256": "01bc1ec10b28734a9bd290fcccc9f2f2aff3ab7f2bb0f1b4d40709d46be439a4"
+        },
+        {
+          "source_path": ".github/workflows/track-releases.yml",
+          "original_main_sha256": "44eb0cd6e00b5a9436a2e92f87d6c93c83eb9deaa0a8d3abae956c32650db50c",
+          "source_head_sha256": "bd461e031c61be61a414f5d9d752de1c19fe89c5907805656a5de3c218e50880"
+        }
+      ]
+    }
+  ]
+}

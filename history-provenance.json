@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "repository": "buyingaioorg/buyingaio-bgtracker-copy",
+  "historyPolicy": "curated-milestones-main-only",
+  "archive": {
+    "id": "buyingaio-curated-20260916",
+    "file": "buyingaio-bgtracker-copy-original.bundle",
+    "sha256": "3cadba051ba0e7719c995e3e7f49e48e3d2d078e6397a6ceb1a7ceea143f4b02",
+    "storage": "private-maintainer-managed-offline-bundle",
+    "publishedMainRef": "refs/remotes/origin/main",
+    "fullMetadataPreserved": true
+  },
+  "originalMain": "2312486135cda5c168e1f25495ed0f4183c5cfa8",
+  "originalTree": "d8b8370bf9d692045461705d1c215a4e8067f301",
+  "curatedBaseline": "77fa61b1368fe72c6b57b39caaa61701a1551760",
+  "milestones": [
+    {
+      "subject": "feat: establish the multi-platform release evidence archive",
+      "originalCommit": "fa146c134ba7324d3f6187f3fc0df8fd54a56bd2",
+      "originalDate": "2026-01-28T21:10:37-05:00",
+      "curatedCommit": "64c57bfce5057d0121ef1e7a5af5c44dec5bfdb0",
+      "tree": "fb1a5b93c6cd46cd98c460a7aff58f451f44c1b6"
+    },
+    {
+      "subject": "feat: retain frontend snapshots and captures through v1.65.3",
+      "originalCommit": "a697a2ec024c6108908f437b3845644e1fba8c6c",
+      "originalDate": "2026-08-30T03:00:09+00:00",
+      "curatedCommit": "351cbbe405c83065be9c1e1e0d8cd6287c62f4cf",
+      "tree": "edd8a26d17f62a825b11d21ac12196d478900984"
+    },
+    {
+      "subject": "feat: make captures reliable and upstream handoffs review-only",
+      "originalCommit": "2312486135cda5c168e1f25495ed0f4183c5cfa8",
+      "originalDate": "2026-09-16T21:41:58-04:00",
+      "curatedCommit": "77fa61b1368fe72c6b57b39caaa61701a1551760",
+      "tree": "d8b8370bf9d692045461705d1c215a4e8067f301"
+    }
+  ],
+  "archivedBranches": {
+    "feat/backfill-v1.41.1-v1.50.0-diff": "1b22adf5eb17f852de7cd6480bd88819df789f5d",
+    "feat/reliable-upstream-handoff": "d82593ca152ebe21391fe5c1adc3d5d2157936a2"
+  },
+  "retainedOriginalPins": {},
+  "mappingSemantics": "Each listed milestone preserves its original endpoint tree exactly. Intermediate development/fixup commits are grouped, not represented as individually equivalent commits. The full grouping map, original authors, messages and all retired branch objects remain in the archive.",
+  "provenancePolicy": "Historical adoption and producer commit IDs remain original archive identifiers. Do not rewrite immutable evidence to substitute new IDs. Curated snapshot authorship does not replace original code attribution."
+}

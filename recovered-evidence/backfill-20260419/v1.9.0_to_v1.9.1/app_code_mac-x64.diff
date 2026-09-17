@@ -1,0 +1,212 @@
+diff -ruN --exclude node_modules --exclude '*.node' --exclude '*.map' --exclude '*.woff' --exclude '*.woff2' --exclude '*.ttf' --exclude '*.eot' --exclude '*.png' --exclude '*.jpg' --exclude '*.gif' --exclude '*.ico' --exclude '*.icns' "Q:\\personal projects\\buyingaio-bgtracker-copy\\releases\\v1.9.0\\mac-x64_code\\dist-electron/buying-group.js" "Q:\\personal projects\\buyingaio-bgtracker-copy\\releases\\v1.9.1\\mac-x64_code\\dist-electron/buying-group.js"
+--- "Q:\\personal projects\\buyingaio-bgtracker-copy\\releases\\v1.9.0\\mac-x64_code\\dist-electron/buying-group.js"	2026-04-19 16:09:20.026212000 -0400
++++ "Q:\\personal projects\\buyingaio-bgtracker-copy\\releases\\v1.9.1\\mac-x64_code\\dist-electron/buying-group.js"	2026-04-19 16:10:30.005819300 -0400
+@@ -47,7 +47,7 @@
+ const BG_CONSTANTS = {
+     // API endpoints and URLs
+     API: {
+-        BASE_URL: 'https://api.buyinggroup.com',
++        BASE_URL: 'https://api.prod.buyinggroup.com',
+         LOGIN_URL: 'https://buyinggroup.com/login',
+         TOKEN_ENDPOINT: '/v2/token/get',
+         REFRESH_ENDPOINT: '/v2/token/refresh',
+@@ -121,8 +121,7 @@
+     static async getInstance(config) {
+         const currentHash = BuyingGroupClient.getCredentialsHash(config);
+         // If we have an instance with the same credentials
+-        if (BuyingGroupClient.instance &&
+-            BuyingGroupClient.instanceCredentialsHash === currentHash) {
++        if (BuyingGroupClient.instance && BuyingGroupClient.instanceCredentialsHash === currentHash) {
+             // Check if authenticated, if not try to refresh token or re-login
+             if (BuyingGroupClient.instance.isAuthenticated()) {
+                 logger_1.default.info('Reusing existing authenticated client');
+@@ -231,9 +230,7 @@
+         this.refreshToken = data.token.refresh;
+         this.accessExpiresAt = data.token.access_expires_at;
+         // Set a default refresh token expiry
+-        this.refreshExpiresAt =
+-            Math.floor(Date.now() / 1000) +
+-                BG_CONSTANTS.AUTH.DEFAULT_REFRESH_TOKEN_EXPIRY;
++        this.refreshExpiresAt = Math.floor(Date.now() / 1000) + BG_CONSTANTS.AUTH.DEFAULT_REFRESH_TOKEN_EXPIRY;
+         // Save the tokens to settings
+         await this.persistTokensToSettings();
+     }
+@@ -349,9 +346,7 @@
+                     return;
+                 }
+                 catch (silentError) {
+-                    const silentErrorMessage = silentError instanceof Error
+-                        ? silentError.message
+-                        : String(silentError);
++                    const silentErrorMessage = silentError instanceof Error ? silentError.message : String(silentError);
+                     logger_1.default.error('Silent Google refresh failed:', silentErrorMessage);
+                     throw new BuyingGroupError('Your Google session has expired. Please go to Settings and login again.');
+                 }
+@@ -365,9 +360,7 @@
+                     return;
+                 }
+                 catch (loginError) {
+-                    const loginErrorMessage = loginError instanceof Error
+-                        ? loginError.message
+-                        : String(loginError);
++                    const loginErrorMessage = loginError instanceof Error ? loginError.message : String(loginError);
+                     logger_1.default.error('Full reauth failed:', loginErrorMessage);
+                     throw new BuyingGroupError('Your session has expired and automatic reauth failed. Please go to Settings and login again.');
+                 }
+@@ -487,9 +480,7 @@
+             for (const item of response.payload.items) {
+                 const upc = item.upc;
+                 // Extract all serials from the item
+-                const serials = item.serials
+-                    ? item.serials.map((s) => s.serial)
+-                    : [];
++                const serials = item.serials ? item.serials.map((s) => s.serial) : [];
+                 items[upc] = {
+                     upc,
+                     serials,
+@@ -535,9 +526,7 @@
+                             key: receipt.key,
+                             created_dt: receipt.created_dt,
+                             receipt_id: receipt.receipt_id,
+-                            items: receivedItemDetails
+-                                ? Object.values(receivedItemDetails)
+-                                : [],
++                            items: receivedItemDetails ? Object.values(receivedItemDetails) : [],
+                         };
+                     }
+                     catch (error) {
+@@ -562,9 +551,8 @@
+                 logger_1.default.info(`Processed batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(receipts.length / batchSize)}`);
+                 // Add a small delay between batches to avoid rate limiting
+                 if (i + batchSize < receipts.length) {
+-                    const delay = Math.floor(Math.random() *
+-                        (BG_CONSTANTS.REQUEST.MAX_DELAY -
+-                            BG_CONSTANTS.REQUEST.MIN_DELAY)) + BG_CONSTANTS.REQUEST.MIN_DELAY;
++                    const delay = Math.floor(Math.random() * (BG_CONSTANTS.REQUEST.MAX_DELAY - BG_CONSTANTS.REQUEST.MIN_DELAY)) +
++                        BG_CONSTANTS.REQUEST.MIN_DELAY;
+                     await new Promise(resolve => setTimeout(resolve, delay));
+                 }
+             }
+@@ -677,8 +665,7 @@
+                 },
+                 body: form,
+             });
+-            if (response.status === 'SUCCESS' &&
+-                response.payload?.deal?.deal_item?.length > 0) {
++            if (response.status === 'SUCCESS' && response.payload?.deal?.deal_item?.length > 0) {
+                 // Get the first deal item
+                 const dealItem = response.payload.deal.deal_item[0];
+                 // Collect all UPCs (main UPC + child UPCs)
+@@ -754,8 +741,8 @@
+             }
+             // Add random delay between requests (500ms - 3s) to avoid rate limiting
+             if (i < entries.length - 1) {
+-                const delay = Math.floor(Math.random() *
+-                    (BG_CONSTANTS.REQUEST.MAX_DELAY - BG_CONSTANTS.REQUEST.MIN_DELAY)) + BG_CONSTANTS.REQUEST.MIN_DELAY;
++                const delay = Math.floor(Math.random() * (BG_CONSTANTS.REQUEST.MAX_DELAY - BG_CONSTANTS.REQUEST.MIN_DELAY)) +
++                    BG_CONSTANTS.REQUEST.MIN_DELAY;
+                 logger_1.default.info(`Waiting ${delay}ms before next request...`);
+                 await new Promise(resolve => setTimeout(resolve, delay));
+             }
+@@ -845,12 +832,8 @@
+         const now = Math.floor(Date.now() / 1000);
+         const buffer = BG_CONSTANTS.AUTH.TOKEN_EXPIRY_BUFFER;
+         // Basic structure validation
+-        const hasValidAccessToken = this.accessToken !== null &&
+-            typeof this.accessToken === 'string' &&
+-            this.accessToken.length >= 20;
+-        const hasValidRefreshToken = this.refreshToken !== null &&
+-            typeof this.refreshToken === 'string' &&
+-            this.refreshToken.length >= 20;
++        const hasValidAccessToken = this.accessToken !== null && typeof this.accessToken === 'string' && this.accessToken.length >= 20;
++        const hasValidRefreshToken = this.refreshToken !== null && typeof this.refreshToken === 'string' && this.refreshToken.length >= 20;
+         // Time validation
+         const accessValid = hasValidAccessToken && now < this.accessExpiresAt - buffer;
+         const refreshValid = hasValidRefreshToken && now < this.refreshExpiresAt - buffer;
+@@ -888,9 +871,7 @@
+         }
+         else if (this.refreshToken && this.config.useGoogleAuth) {
+             // Default to 30 days from now if refresh token exists but no expiry provided
+-            this.refreshExpiresAt =
+-                Math.floor(Date.now() / 1000) +
+-                    BG_CONSTANTS.AUTH.DEFAULT_REFRESH_TOKEN_EXPIRY;
++            this.refreshExpiresAt = Math.floor(Date.now() / 1000) + BG_CONSTANTS.AUTH.DEFAULT_REFRESH_TOKEN_EXPIRY;
+             logger_1.default.info('No refresh token expiry provided, setting default (30 days)');
+         }
+         logger_1.default.info('Tokens restored from storage');
+@@ -1008,9 +989,7 @@
+             .catch(error => {
+             // If we can't get storage data, use defaults
+             clearTimeout(authTimeout);
+-            this.accessExpiresAt =
+-                Math.floor(Date.now() / 1000) +
+-                    BG_CONSTANTS.AUTH.DEFAULT_ACCESS_TOKEN_EXPIRY;
++            this.accessExpiresAt = Math.floor(Date.now() / 1000) + BG_CONSTANTS.AUTH.DEFAULT_ACCESS_TOKEN_EXPIRY;
+             logger_1.default.info(`${silent ? 'Silent' : 'Interactive'} login partial success (limited info):`, error);
+             authWindow.close();
+             resolve();
+@@ -1026,9 +1005,7 @@
+         }
+         else {
+             // Default to 30 days if no expiry found
+-            this.refreshExpiresAt =
+-                Math.floor(Date.now() / 1000) +
+-                    BG_CONSTANTS.AUTH.DEFAULT_REFRESH_TOKEN_EXPIRY;
++            this.refreshExpiresAt = Math.floor(Date.now() / 1000) + BG_CONSTANTS.AUTH.DEFAULT_REFRESH_TOKEN_EXPIRY;
+             logger_1.default.info(`No refresh expiry found, setting default (30 days)`);
+         }
+     }
+@@ -1042,9 +1019,7 @@
+         }
+         else {
+             // Default to 24 hours if no expiry found
+-            this.accessExpiresAt =
+-                Math.floor(Date.now() / 1000) +
+-                    BG_CONSTANTS.AUTH.DEFAULT_ACCESS_TOKEN_EXPIRY;
++            this.accessExpiresAt = Math.floor(Date.now() / 1000) + BG_CONSTANTS.AUTH.DEFAULT_ACCESS_TOKEN_EXPIRY;
+             logger_1.default.info(`No access expiry found, setting default (24 hours)`);
+         }
+     }
+@@ -1171,9 +1146,7 @@
+             catch (clientError) {
+                 logger_1.default.error('Failed to create client with validated credentials:', clientError);
+                 return {
+-                    error: clientError instanceof Error
+-                        ? clientError.message
+-                        : 'Failed to create client after validation.',
++                    error: clientError instanceof Error ? clientError.message : 'Failed to create client after validation.',
+                     needsReauth: true,
+                 };
+             }
+@@ -1181,8 +1154,7 @@
+         // If we get here, validation failed but doesn't need reauth yet
+         logger_1.default.warn('Credential validation failed but does not require immediate reauth');
+         return {
+-            error: testResult.error ||
+-                'Authentication validation failed. Please try again.',
++            error: testResult.error || 'Authentication validation failed. Please try again.',
+             needsReauth: false,
+         };
+     }
+@@ -1190,9 +1162,7 @@
+         logger_1.default.error('Error during credential testing:', testError);
+         // If testing throws an exception, it's likely a serious issue
+         return {
+-            error: testError instanceof Error
+-                ? testError.message
+-                : 'Failed to validate credentials.',
++            error: testError instanceof Error ? testError.message : 'Failed to validate credentials.',
+             needsReauth: true,
+         };
+     }
+
+--- "Q:\\personal projects\\buyingaio-bgtracker-copy\\releases\\v1.9.0\\mac-x64_code\\package.json"	2026-04-19 16:09:20.307487900 -0400
++++ "Q:\\personal projects\\buyingaio-bgtracker-copy\\releases\\v1.9.1\\mac-x64_code\\package.json"	2026-04-19 16:10:30.321213000 -0400
+@@ -1,6 +1,6 @@
+ {
+   "name": "bgtracker",
+-  "version": "1.9.0",
++  "version": "1.9.1",
+   "description": "Amazon Order Scraper + BuyingGroup Management Tool",
+   "main": "dist-electron/main.js",
+   "lint-staged": {
