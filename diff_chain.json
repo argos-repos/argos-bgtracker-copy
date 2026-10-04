@@ -334,6 +334,65 @@
           "to_version": "v1.65.3"
         }
       }
+    },
+    {
+      "version": "v1.65.5",
+      "published_at": "",
+      "source_path": "releases/v1.65.5",
+      "previous_version": "v1.65.3",
+      "diff_path": "diffs/v1.65.3_to_v1.65.5"
+    },
+    {
+      "version": "v1.65.6",
+      "published_at": "2026-09-28T21:54:38Z",
+      "source_path": "releases/v1.65.6",
+      "previous_version": "v1.65.5",
+      "diff_path": "diffs/v1.65.5_to_v1.65.6",
+      "comparisons": {
+        "mac-arm64": {
+          "from_version": "v1.65.5",
+          "to_version": "v1.65.6",
+          "status": "changed",
+          "reason": null,
+          "artifact": {
+            "path": "capture-artifacts/4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e.diff",
+            "sha256": "4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e",
+            "hash_algorithm": "sha256",
+            "storage": "local"
+          }
+        },
+        "mac-x64": {
+          "from_version": "v1.65.5",
+          "to_version": "v1.65.6",
+          "status": "changed",
+          "reason": null,
+          "artifact": {
+            "path": "capture-artifacts/4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e.diff",
+            "sha256": "4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e",
+            "hash_algorithm": "sha256",
+            "storage": "local"
+          }
+        },
+        "windows": {
+          "from_version": "v1.65.5",
+          "to_version": "v1.65.6",
+          "status": "changed",
+          "reason": null,
+          "artifact": {
+            "path": "capture-artifacts/a21c75787f4598455bdb0adada40dd5ffac60524dbdddc076424b84734169e33.diff",
+            "sha256": "a21c75787f4598455bdb0adada40dd5ffac60524dbdddc076424b84734169e33",
+            "hash_algorithm": "sha256",
+            "storage": "local"
+          }
+        },
+        "linux": {
+          "from_version": "v1.65.5",
+          "to_version": "v1.65.6",
+          "status": "unavailable",
+          "reason": "current_extraction_unavailable",
+          "artifact": null
+        }
+      }
     }
   ],
   "diff_files": {
