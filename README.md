@@ -1,8 +1,8 @@
 # BGTracker Release Tracker
 
-[![Track BGTracker Releases](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml/badge.svg)](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
+[![Track BGTracker Releases](https://github.com/buyingaioorg/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml/badge.svg)](https://github.com/buyingaioorg/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
 
-Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker) releases with version-to-version code diffs. CooksAIO owns and maintains its application source separately. This repository supplies **review inputs, not automatic application replacements or verified compatibility**.
+Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503/bgtracker) releases with version-to-version code diffs. BuyingAIO maintains its application source separately in [buyingaioorg/buyingaio-bgtracker-comp](https://github.com/buyingaioorg/buyingaio-bgtracker-comp) (private). This repository supplies **review inputs, not automatic application replacements or verified compatibility**.
 
 <!-- STATUS:START - Do not remove or modify this section -->
 ## 📊 Status
@@ -24,7 +24,7 @@ Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503
 **Check freshness:** the committed **Last Checked**, INDEX **Last Updated**, and
 `tracked_releases.json.last_check` record the last check retained in Git,
 not necessarily the latest run or the publication time. See the
-[Actions run log and publication summary](https://github.com/YiYang02/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
+[Actions run log and publication summary](https://github.com/buyingaioorg/buyingaio-bgtracker-copy/actions/workflows/track-releases.yml)
 for the latest attempt and its outcome. Failed runs remain visible in Actions.
 
 The tracker still updates local check timestamps. Before publishing, `publication.py`
@@ -121,7 +121,7 @@ guarantee recoverability; the original backup was deleted at the maintainer's re
         └── app_code_linux.diff     # Linux diff
 ```
 
-> **Current limitations:** Existing snapshots identify v1.65.3; a version label alone does **not** prove a complete capture or application backend parity. Historical summary-only comparisons do not prove unchanged code. Per-version `*_code/` directories, content-addressed artifacts, and the reconstruction baseline are gitignored and absent on fresh checkout. Historical metadata is not retroactively certified. Implementation changes do not recapture releases or certify application adoption.
+> **Current limitations:** `current_frontend*/version.json` records each snapshot's captured version; a version label alone does **not** prove a complete capture or application backend parity. Historical summary-only comparisons do not prove unchanged code. Per-version `*_code/` directories, content-addressed artifacts, and the reconstruction baseline are gitignored and absent on fresh checkout. Historical metadata is not retroactively certified. Implementation changes do not recapture releases or certify application adoption.
 
 At implementation time, the official v1.65.3 release publishes macOS arm64/x64 ZIPs
 and a Windows installer, but no Linux `.deb`. The v2 policy therefore records Linux
@@ -152,7 +152,7 @@ The existing scheduled capture workflow writes only this tracker repository. PR 
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/YiYang02/buyingaio-bgtracker-copy.git
+   git clone https://github.com/buyingaioorg/buyingaio-bgtracker-copy.git
    cd buyingaio-bgtracker-copy
    ```
 
@@ -198,9 +198,9 @@ After the implementation has been committed/reachable, these are the bounded
 acquisition commands (not run as part of implementation validation):
 
 ```bash
-# Authoritative latest, with exactly v1.65.2 as predecessor.
+# Authoritative latest, with exactly v1.65.5 as predecessor.
 # Downloads only published configured assets for the two versions.
-python tracker.py --once --latest-only --expect-latest v1.65.3 --predecessor v1.65.2
+python tracker.py --once --latest-only --expect-latest v1.65.6 --predecessor v1.65.5
 python capture_manifest.py --require-artifacts
 
 # Isolated old baseline for source-owned three-way review; one asset only.
@@ -209,9 +209,9 @@ python capture_manifest.py --require-artifacts
 ```
 
 The first command checks the **current** `/releases/latest` result and stops before
-downloads if it is no longer v1.65.3. To select
+downloads if it is no longer v1.65.6. To select
 that exact pair regardless of a future upstream release, use
-`--capture-version v1.65.3 --predecessor v1.65.2`; isolated captures intentionally
+`--capture-version v1.65.6 --predecessor v1.65.5`; isolated captures intentionally
 leave current aliases untouched and therefore are not complete snapshot captures.
 The baseline command publishes an intentionally **incomplete release manifest**
 (no predecessor comparisons or current snapshots), while retaining verified,
