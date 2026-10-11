@@ -349,45 +349,104 @@
       "previous_version": "v1.65.5",
       "diff_path": "diffs/v1.65.5_to_v1.65.6",
       "comparisons": {
-        "mac-arm64": {
+        "linux": {
+          "artifact": null,
           "from_version": "v1.65.5",
-          "to_version": "v1.65.6",
+          "reason": "current_extraction_unavailable",
+          "status": "unavailable",
+          "to_version": "v1.65.6"
+        },
+        "mac-arm64": {
+          "artifact": {
+            "hash_algorithm": "sha256",
+            "path": "capture-artifacts/4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e.diff",
+            "sha256": "4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e",
+            "storage": "local"
+          },
+          "from_version": "v1.65.5",
+          "reason": null,
+          "status": "changed",
+          "to_version": "v1.65.6"
+        },
+        "mac-x64": {
+          "artifact": {
+            "hash_algorithm": "sha256",
+            "path": "capture-artifacts/4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e.diff",
+            "sha256": "4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e",
+            "storage": "local"
+          },
+          "from_version": "v1.65.5",
+          "reason": null,
+          "status": "changed",
+          "to_version": "v1.65.6"
+        },
+        "windows": {
+          "artifact": {
+            "hash_algorithm": "sha256",
+            "path": "capture-artifacts/a21c75787f4598455bdb0adada40dd5ffac60524dbdddc076424b84734169e33.diff",
+            "sha256": "a21c75787f4598455bdb0adada40dd5ffac60524dbdddc076424b84734169e33",
+            "storage": "local"
+          },
+          "from_version": "v1.65.5",
+          "reason": null,
+          "status": "changed",
+          "to_version": "v1.65.6"
+        }
+      }
+    },
+    {
+      "version": "v1.66.1",
+      "published_at": "",
+      "source_path": "releases/v1.66.1",
+      "previous_version": "v1.65.6",
+      "diff_path": "diffs/v1.65.6_to_v1.66.1"
+    },
+    {
+      "version": "v1.66.2",
+      "published_at": "2026-10-07T03:59:23Z",
+      "source_path": "releases/v1.66.2",
+      "previous_version": "v1.66.1",
+      "diff_path": "diffs/v1.66.1_to_v1.66.2",
+      "comparisons": {
+        "mac-arm64": {
+          "from_version": "v1.66.1",
+          "to_version": "v1.66.2",
           "status": "changed",
           "reason": null,
           "artifact": {
-            "path": "capture-artifacts/4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e.diff",
-            "sha256": "4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e",
+            "path": "capture-artifacts/eedaae262e42ad8016eed1dc29372bdef6f8e76490ca0fc62afe98a9b674b24d.diff",
+            "sha256": "eedaae262e42ad8016eed1dc29372bdef6f8e76490ca0fc62afe98a9b674b24d",
             "hash_algorithm": "sha256",
             "storage": "local"
           }
         },
         "mac-x64": {
-          "from_version": "v1.65.5",
-          "to_version": "v1.65.6",
+          "from_version": "v1.66.1",
+          "to_version": "v1.66.2",
           "status": "changed",
           "reason": null,
           "artifact": {
-            "path": "capture-artifacts/4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e.diff",
-            "sha256": "4a3b31775e18eaa1dfc4ca18439c4aa76f7b1efbbf2e32b823d0dd6e486e2a8e",
+            "path": "capture-artifacts/eedaae262e42ad8016eed1dc29372bdef6f8e76490ca0fc62afe98a9b674b24d.diff",
+            "sha256": "eedaae262e42ad8016eed1dc29372bdef6f8e76490ca0fc62afe98a9b674b24d",
             "hash_algorithm": "sha256",
             "storage": "local"
           }
         },
         "windows": {
-          "from_version": "v1.65.5",
-          "to_version": "v1.65.6",
+          "from_version": "v1.66.1",
+          "to_version": "v1.66.2",
           "status": "changed",
           "reason": null,
           "artifact": {
-            "path": "capture-artifacts/a21c75787f4598455bdb0adada40dd5ffac60524dbdddc076424b84734169e33.diff",
-            "sha256": "a21c75787f4598455bdb0adada40dd5ffac60524dbdddc076424b84734169e33",
+            "path": "capture-artifacts/3fcf28cb0407d5378b8ad27a08d2124943ab1d03846ea2fdc929d193e3f800e5.diff",
+            "sha256": "3fcf28cb0407d5378b8ad27a08d2124943ab1d03846ea2fdc929d193e3f800e5",
             "hash_algorithm": "sha256",
             "storage": "local"
           }
         },
         "linux": {
-          "from_version": "v1.65.5",
-          "to_version": "v1.65.6",
+          "from_version": "v1.66.1",
+          "to_version": "v1.66.2",
           "status": "unavailable",
           "reason": "current_extraction_unavailable",
           "artifact": null

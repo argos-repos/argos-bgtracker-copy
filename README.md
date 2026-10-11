@@ -9,14 +9,14 @@ Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503
 
 | Metric | Value |
 |--------|-------|
-| **Total Releases Tracked** | 41 |
-| **Latest Version** | [v1.65.6](releases/v1.65.6/) |
-| **Latest Release Date** | 2026-09-28 |
-| **Latest Observed Stable** | v1.65.6 |
-| **Latest Required Capture Complete** | v1.65.6 |
+| **Total Releases Tracked** | 42 |
+| **Latest Version** | [v1.66.2](releases/v1.66.2/) |
+| **Latest Release Date** | 2026-10-07 |
+| **Latest Observed Stable** | v1.66.2 |
+| **Latest Required Capture Complete** | v1.66.2 |
 | **Latest Adopted by Application** | External app-owned ledger; not asserted here |
 | **Application Compatibility** | Unverified |
-| **Last Checked** | 2026-10-04 03:47 UTC |
+| **Last Checked** | 2026-10-11 03:23 UTC |
 
 👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
 <!-- STATUS:END -->
