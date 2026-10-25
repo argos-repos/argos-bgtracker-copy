@@ -4167,6 +4167,14 @@ body {
     text-decoration-line: line-through
 }
 
+.decoration-foreground\/40 {
+    text-decoration-color: hsl(var(--foreground) / .4)
+}
+
+.underline-offset-2 {
+    text-underline-offset: 2px
+}
+
 .underline-offset-4 {
     text-underline-offset: 4px
 }
@@ -5363,6 +5371,10 @@ body {
     color: rgb(147 51 234 / var(--tw-text-opacity, 1))
 }
 
+.group:hover .group-hover\:decoration-current {
+    text-decoration-color: currentColor
+}
+
 .group\/variants:hover .group-hover\/variants\:opacity-100,
 .group:hover .group-hover\:opacity-100 {
     opacity: 1
@@ -5744,6 +5756,11 @@ body {
     border-color: rgb(133 77 14 / var(--tw-border-opacity, 1))
 }
 
+.dark\:border-yellow-900:is(.dark *) {
+    --tw-border-opacity: 1;
+    border-color: rgb(113 63 18 / var(--tw-border-opacity, 1))
+}
+
 .dark\:bg-amber-500\/10:is(.dark *) {
     background-color: #f59e0b1a
 }
@@ -6092,6 +6109,10 @@ body {
 
 .dark\:bg-yellow-950\/10:is(.dark *) {
     background-color: #4220061a
+}
+
+.dark\:bg-yellow-950\/30:is(.dark *) {
+    background-color: #4220064d
 }
 
 .dark\:from-blue-800\/20:is(.dark *) {
