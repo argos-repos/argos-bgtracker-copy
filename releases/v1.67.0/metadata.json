@@ -1,0 +1,106 @@
+{
+  "tag": "v1.67.0",
+  "name": "1.67.0",
+  "published_at": "2026-11-08T18:46:00Z",
+  "html_url": "https://github.com/twann503/bgtracker/releases/tag/v1.67.0",
+  "body": "- update deal finder to find business only deals\r\n- performance improvements\r\n- bug fixes",
+  "release_id": 438445587,
+  "assets": [
+    {
+      "name": "BGTracker-mac-arm64.dmg",
+      "size": 121619928,
+      "download_count": 0,
+      "id": 724878056,
+      "digest": "sha256:04b6f6ba717fecf1041957360d16552d1927c41dd3b630b98ac2eb24d806c96a",
+      "updated_at": "2026-11-08T18:52:39Z"
+    },
+    {
+      "name": "BGTracker-mac-arm64.dmg.blockmap",
+      "size": 129077,
+      "download_count": 0,
+      "id": 724878057,
+      "digest": "sha256:4cfd260d1ff51261338942f044a1ec81b32b7e681ddb2fe208ad6a08012b7925",
+      "updated_at": "2026-11-08T18:52:29Z"
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip",
+      "size": 117043609,
+      "download_count": 7,
+      "id": 724879527,
+      "digest": "sha256:05692d7b231f1753d5c0824c631ea6183aca10bcf000f24171c8b797d4bfb8d3",
+      "updated_at": "2026-11-08T18:53:17Z"
+    },
+    {
+      "name": "BGTracker-mac-arm64.zip.blockmap",
+      "size": 121866,
+      "download_count": 5,
+      "id": 724879525,
+      "digest": "sha256:207fc41029ee0d6aeda71c0a47732cf4f6bf54d2ce43f18fe8f8da9c691ca4f0",
+      "updated_at": "2026-11-08T18:53:02Z"
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg",
+      "size": 128085242,
+      "download_count": 1,
+      "id": 724872612,
+      "digest": "sha256:2c3d94907c0d94553a1bfe9e4394b785eb4e0b8a81eb54842ae1ec45d1a1e767",
+      "updated_at": "2026-11-08T18:50:59Z"
+    },
+    {
+      "name": "BGTracker-mac-x64.dmg.blockmap",
+      "size": 134865,
+      "download_count": 1,
+      "id": 724872611,
+      "digest": "sha256:cb8e5eaa6192661f422705c64ba1851d162036b2a69124c7c601212174db16f9",
+      "updated_at": "2026-11-08T18:50:42Z"
+    },
+    {
+      "name": "BGTracker-mac-x64.zip",
+      "size": 123489486,
+      "download_count": 0,
+      "id": 724874753,
+      "digest": "sha256:7c45f09d8021f8c08c4fddf26a5a0fd8ea0b12981ae4227a779b7349b46b2a46",
+      "updated_at": "2026-11-08T18:51:37Z"
+    },
+    {
+      "name": "BGTracker-mac-x64.zip.blockmap",
+      "size": 131806,
+      "download_count": 0,
+      "id": 724874752,
+      "digest": "sha256:2303395f9f3898574475c0476157d41fab9709332471db9e52086250899053a7",
+      "updated_at": "2026-11-08T18:51:14Z"
+    },
+    {
+      "name": "BGTracker-Setup.exe",
+      "size": 96165266,
+      "download_count": 10,
+      "id": 724861342,
+      "digest": "sha256:f5e62160245968650309b4696720306302fdc0204ab4f94593f5c75fc4c9f697",
+      "updated_at": "2026-11-08T18:46:09Z"
+    },
+    {
+      "name": "BGTracker-Setup.exe.blockmap",
+      "size": 101426,
+      "download_count": 10,
+      "id": 724861343,
+      "digest": "sha256:a5c2fadfca8dc78ab2187c884f62009c02c2cb5023352b171f43427d233bb05c",
+      "updated_at": "2026-11-08T18:46:00Z"
+    },
+    {
+      "name": "latest-mac.yml",
+      "size": 800,
+      "download_count": 16,
+      "id": 724880223,
+      "digest": "sha256:41285f09e34232e6b7f0dbc549041a89aebc3be5e406cfe88def71b28577107f",
+      "updated_at": "2026-11-08T18:53:17Z"
+    },
+    {
+      "name": "latest.yml",
+      "size": 335,
+      "download_count": 37,
+      "id": 724861592,
+      "digest": "sha256:c62d0f52c5e9299348ee0aa70ac76c64ebb1353fbdcc4bb768c8815123842e1b",
+      "updated_at": "2026-11-08T18:46:09Z"
+    }
+  ]
+}
