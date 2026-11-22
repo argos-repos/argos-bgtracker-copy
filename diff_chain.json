@@ -512,48 +512,48 @@
       "previous_version": "v1.66.3",
       "diff_path": "diffs/v1.66.3_to_v1.67.0",
       "comparisons": {
-        "mac-arm64": {
+        "linux": {
+          "artifact": null,
           "from_version": "v1.66.3",
-          "to_version": "v1.67.0",
-          "status": "changed",
-          "reason": null,
+          "reason": "current_extraction_unavailable",
+          "status": "unavailable",
+          "to_version": "v1.67.0"
+        },
+        "mac-arm64": {
           "artifact": {
+            "hash_algorithm": "sha256",
             "path": "capture-artifacts/500bbf50ea35163acacb19470d4659945b5e7214f08a02327f875f5d550212c7.diff",
             "sha256": "500bbf50ea35163acacb19470d4659945b5e7214f08a02327f875f5d550212c7",
-            "hash_algorithm": "sha256",
             "storage": "local"
-          }
+          },
+          "from_version": "v1.66.3",
+          "reason": null,
+          "status": "changed",
+          "to_version": "v1.67.0"
         },
         "mac-x64": {
-          "from_version": "v1.66.3",
-          "to_version": "v1.67.0",
-          "status": "changed",
-          "reason": null,
           "artifact": {
+            "hash_algorithm": "sha256",
             "path": "capture-artifacts/500bbf50ea35163acacb19470d4659945b5e7214f08a02327f875f5d550212c7.diff",
             "sha256": "500bbf50ea35163acacb19470d4659945b5e7214f08a02327f875f5d550212c7",
-            "hash_algorithm": "sha256",
             "storage": "local"
-          }
+          },
+          "from_version": "v1.66.3",
+          "reason": null,
+          "status": "changed",
+          "to_version": "v1.67.0"
         },
         "windows": {
-          "from_version": "v1.66.3",
-          "to_version": "v1.67.0",
-          "status": "changed",
-          "reason": null,
           "artifact": {
+            "hash_algorithm": "sha256",
             "path": "capture-artifacts/c1ab39c3b6f25d4aef4f6d6ac28623eb4efea7dfbc9bf422ea79d57d8567ea7d.diff",
             "sha256": "c1ab39c3b6f25d4aef4f6d6ac28623eb4efea7dfbc9bf422ea79d57d8567ea7d",
-            "hash_algorithm": "sha256",
             "storage": "local"
-          }
-        },
-        "linux": {
+          },
           "from_version": "v1.66.3",
-          "to_version": "v1.67.0",
-          "status": "unavailable",
-          "reason": "current_extraction_unavailable",
-          "artifact": null
+          "reason": null,
+          "status": "changed",
+          "to_version": "v1.67.0"
         }
       }
     }

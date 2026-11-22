@@ -16,7 +16,7 @@ Research/provenance tracking of [twann503/bgtracker](https://github.com/twann503
 | **Latest Required Capture Complete** | v1.67.0 |
 | **Latest Adopted by Application** | External app-owned ledger; not asserted here |
 | **Application Compatibility** | Unverified |
-| **Last Checked** | 2026-11-15 04:18 UTC |
+| **Last Checked** | 2026-11-22 04:34 UTC |
 
 👉 See [INDEX.md](INDEX.md) for the full release list and diffs.
 <!-- STATUS:END -->
