@@ -1097,6 +1097,10 @@ body {
     max-height: 15rem
 }
 
+.max-h-72 {
+    max-height: 18rem
+}
+
 .max-h-80 {
     max-height: 20rem
 }
@@ -1127,10 +1131,6 @@ body {
 
 .max-h-\[90vh\] {
     max-height: 90vh
-}
-
-.max-h-\[calc\(90vh-200px\)\] {
-    max-height: calc(90vh - 200px)
 }
 
 .min-h-0 {
@@ -1427,10 +1427,6 @@ body {
 
 .max-w-\[1480px\] {
     max-width: 1480px
-}
-
-.max-w-\[200px\] {
-    max-width: 200px
 }
 
 .max-w-\[240px\] {
@@ -2221,10 +2217,6 @@ body {
     border-color: rgb(245 208 254 / var(--tw-border-opacity, 1))
 }
 
-.border-fuchsia-500\/40 {
-    border-color: #d946ef66
-}
-
 .border-gray-100 {
     --tw-border-opacity: 1;
     border-color: rgb(243 244 246 / var(--tw-border-opacity, 1))
@@ -2640,10 +2632,6 @@ body {
     background-color: rgb(250 232 255 / var(--tw-bg-opacity, 1))
 }
 
-.bg-fuchsia-500\/20 {
-    background-color: #d946ef33
-}
-
 .bg-gray-100 {
     --tw-bg-opacity: 1;
     background-color: rgb(243 244 246 / var(--tw-bg-opacity, 1))
@@ -2731,6 +2719,10 @@ body {
 .bg-indigo-500 {
     --tw-bg-opacity: 1;
     background-color: rgb(99 102 241 / var(--tw-bg-opacity, 1))
+}
+
+.bg-indigo-500\/10 {
+    background-color: #6366f11a
 }
 
 .bg-input {
@@ -3085,12 +3077,6 @@ body {
     --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to)
 }
 
-.from-fuchsia-500 {
-    --tw-gradient-from: #d946ef var(--tw-gradient-from-position);
-    --tw-gradient-to: rgb(217 70 239 / 0) var(--tw-gradient-to-position);
-    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to)
-}
-
 .from-green-600 {
     --tw-gradient-from: #16a34a var(--tw-gradient-from-position);
     --tw-gradient-to: rgb(22 163 74 / 0) var(--tw-gradient-to-position);
@@ -3145,20 +3131,9 @@ body {
     --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to)
 }
 
-.from-violet-500\/15 {
-    --tw-gradient-from: rgb(139 92 246 / .15) var(--tw-gradient-from-position);
-    --tw-gradient-to: rgb(139 92 246 / 0) var(--tw-gradient-to-position);
-    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to)
-}
-
 .via-blue-600 {
     --tw-gradient-to: rgb(37 99 235 / 0) var(--tw-gradient-to-position);
     --tw-gradient-stops: var(--tw-gradient-from), #2563eb var(--tw-gradient-via-position), var(--tw-gradient-to)
-}
-
-.via-fuchsia-500\/15 {
-    --tw-gradient-to: rgb(217 70 239 / 0) var(--tw-gradient-to-position);
-    --tw-gradient-stops: var(--tw-gradient-from), rgb(217 70 239 / .15) var(--tw-gradient-via-position), var(--tw-gradient-to)
 }
 
 .via-purple-500\/5 {
@@ -3169,14 +3144,6 @@ body {
 .via-transparent {
     --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position);
     --tw-gradient-stops: var(--tw-gradient-from), transparent var(--tw-gradient-via-position), var(--tw-gradient-to)
-}
-
-.to-amber-500 {
-    --tw-gradient-to: #f59e0b var(--tw-gradient-to-position)
-}
-
-.to-amber-500\/15 {
-    --tw-gradient-to: rgb(245 158 11 / .15) var(--tw-gradient-to-position)
 }
 
 .to-blue-600 {
@@ -3482,10 +3449,6 @@ body {
     padding-left: .5rem
 }
 
-.pl-2\.5 {
-    padding-left: .625rem
-}
-
 .pl-3 {
     padding-left: .75rem
 }
@@ -3520,6 +3483,10 @@ body {
 
 .pr-10 {
     padding-right: 2.5rem
+}
+
+.pr-16 {
+    padding-right: 4rem
 }
 
 .pr-2 {
@@ -3867,11 +3834,6 @@ body {
 
 .text-foreground\/90 {
     color: hsl(var(--foreground) / .9)
-}
-
-.text-fuchsia-500 {
-    --tw-text-opacity: 1;
-    color: rgb(217 70 239 / var(--tw-text-opacity, 1))
 }
 
 .text-fuchsia-700 {
@@ -4267,11 +4229,6 @@ body {
 
 .shadow-blue-500\/25 {
     --tw-shadow-color: rgb(59 130 246 / .25);
-    --tw-shadow: var(--tw-shadow-colored)
-}
-
-.shadow-fuchsia-500\/10 {
-    --tw-shadow-color: rgb(217 70 239 / .1);
     --tw-shadow: var(--tw-shadow-colored)
 }
 
@@ -5007,24 +4964,9 @@ body {
     --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to)
 }
 
-.hover\:from-violet-500\/25:hover {
-    --tw-gradient-from: rgb(139 92 246 / .25) var(--tw-gradient-from-position);
-    --tw-gradient-to: rgb(139 92 246 / 0) var(--tw-gradient-to-position);
-    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to)
-}
-
 .hover\:via-blue-700:hover {
     --tw-gradient-to: rgb(29 78 216 / 0) var(--tw-gradient-to-position);
     --tw-gradient-stops: var(--tw-gradient-from), #1d4ed8 var(--tw-gradient-via-position), var(--tw-gradient-to)
-}
-
-.hover\:via-fuchsia-500\/25:hover {
-    --tw-gradient-to: rgb(217 70 239 / 0) var(--tw-gradient-to-position);
-    --tw-gradient-stops: var(--tw-gradient-from), rgb(217 70 239 / .25) var(--tw-gradient-via-position), var(--tw-gradient-to)
-}
-
-.hover\:to-amber-500\/25:hover {
-    --tw-gradient-to: rgb(245 158 11 / .25) var(--tw-gradient-to-position)
 }
 
 .hover\:to-blue-700:hover {
@@ -5301,10 +5243,6 @@ body {
 
 .disabled\:opacity-50:disabled {
     opacity: .5
-}
-
-.disabled\:opacity-60:disabled {
-    opacity: .6
 }
 
 .disabled\:hover\:bg-transparent:hover:disabled {
@@ -5675,11 +5613,6 @@ body {
     border-color: rgb(153 27 27 / var(--tw-border-opacity, 1))
 }
 
-.dark\:border-red-900:is(.dark *) {
-    --tw-border-opacity: 1;
-    border-color: rgb(127 29 29 / var(--tw-border-opacity, 1))
-}
-
 .dark\:border-red-900\/40:is(.dark *) {
     border-color: #7f1d1d66
 }
@@ -6021,11 +5954,6 @@ body {
     background-color: #7f1d1d80
 }
 
-.dark\:bg-red-950:is(.dark *) {
-    --tw-bg-opacity: 1;
-    background-color: rgb(69 10 10 / var(--tw-bg-opacity, 1))
-}
-
 .dark\:bg-red-950\/10:is(.dark *) {
     background-color: #450a0a1a
 }
@@ -6151,11 +6079,6 @@ body {
     color: rgb(251 191 36 / var(--tw-text-opacity, 1))
 }
 
-.dark\:text-amber-500:is(.dark *) {
-    --tw-text-opacity: 1;
-    color: rgb(245 158 11 / var(--tw-text-opacity, 1))
-}
-
 .dark\:text-blue-100:is(.dark *) {
     --tw-text-opacity: 1;
     color: rgb(219 234 254 / var(--tw-text-opacity, 1))
@@ -6254,6 +6177,11 @@ body {
 .dark\:text-indigo-300:is(.dark *) {
     --tw-text-opacity: 1;
     color: rgb(165 180 252 / var(--tw-text-opacity, 1))
+}
+
+.dark\:text-indigo-400:is(.dark *) {
+    --tw-text-opacity: 1;
+    color: rgb(129 140 248 / var(--tw-text-opacity, 1))
 }
 
 .dark\:text-lime-300:is(.dark *) {
